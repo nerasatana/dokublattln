@@ -197,6 +197,12 @@ export default function EntryForm({
             {ocrHelp}
           </Typography>
         )}
+        {/* role="note": a permanent hint, not a message that should be announced like an error */}
+        <Alert id="md-info" severity="info" role="note" sx={{ mb: 1, fontWeight: 'normal' }}>
+          <strong>Markdown möglich:</strong> Hier kannst du mit Markdown schreiben, z. B. <code>**fett**</code>,
+          Listen mit <code>-</code> oder Tabellen. „Vorschau“ zeigt das Ergebnis, die Kurzanleitung steht unter dem
+          Feld.
+        </Alert>
         {textPreview ? (
           <Box className="md-preview" aria-labelledby="ocr-label" role="region">
             <MarkdownText text={values.ocrText} />
@@ -214,7 +220,7 @@ export default function EntryForm({
             slotProps={{
               htmlInput: {
                 'aria-labelledby': 'ocr-label',
-                'aria-describedby': ['md-help', ocrHelp && 'ocr-help'].filter(Boolean).join(' '),
+                'aria-describedby': [ocrHelp && 'ocr-help', 'md-info', 'md-help'].filter(Boolean).join(' '),
               },
             }}
           />
