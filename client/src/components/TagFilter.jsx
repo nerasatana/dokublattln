@@ -19,12 +19,17 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { loadTagGroups } from '../api.js';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
 import Box from '@mui/material/Box';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
+import Button from '@mui/material/Button';
+import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { loadTagGroups } from '../api.js';
+import FilterChip from './FilterChip.jsx';
 
 // Group icons by name from data/tag-groups.yaml; the tone reuses the category colors.
 const GROUP_ICONS = {
@@ -45,6 +50,34 @@ const groupStyle = (icon) => GROUP_ICONS[icon] ?? GROUP_ICONS.tag;
 
 const lower = (s) => s.toLocaleLowerCase('de');
 const equalsIgnoreCase = (a, b) => lower(a) === lower(b);
+
+// Small text buttons ("Alle aufklappen", "Alle entfernen", the panel toggle): no frame, no shadow
+const textButton = {
+  minWidth: 0,
+  px: '0.1rem',
+  py: '0.3rem',
+  borderRadius: '4px',
+  fontSize: '0.92rem',
+  lineHeight: 1.55,
+  '& .MuiButton-startIcon': { mr: '0.4rem' },
+  '& .MuiButton-endIcon': { ml: '0.4rem', mr: 0 },
+};
+
+// One parent group as an accordion row (layout of the former .tag-group / .tag-group-head / .tag-group-body)
+const groupSx = {
+  background: 'none',
+  color: 'var(--text)',
+  borderRadius: 0,
+  '&::before': { display: 'none' },
+  '& + &': { borderTop: '1px solid var(--border)' },
+  '&.Mui-expanded': { background: 'var(--surface-2)' },
+  '&.Mui-disabled': { background: 'var(--surface-2)' },
+  '& .MuiAccordionSummary-root': { px: '0.9rem', py: '0.65rem', minHeight: 0 },
+  '& .MuiAccordionSummary-root:hover:not(.Mui-disabled)': { background: 'var(--surface-2)' },
+  '& .MuiAccordionSummary-root.Mui-disabled': { opacity: 1 },
+  '& .MuiAccordionSummary-content': { m: 0, alignItems: 'center', gap: '0.75rem', minWidth: 0 },
+  '& .MuiAccordionSummary-expandIconWrapper': { color: 'var(--text-muted)' },
+};
 
 /** Several tags = OR: the entry needs at least one of them. */
 export default function TagFilter({ selected, onChange }) {
@@ -102,70 +135,91 @@ export default function TagFilter({ selected, onChange }) {
     <Box className="tag-filter">
       {allTags.length > 0 && (
         <>
-          <button
-            type="button"
-            className="tag-toggle"
+          <Button
+            variant="text"
             aria-expanded={isOpen}
             aria-controls={`${baseId}-panel`}
             onClick={togglePanel}
+            startIcon={<Tags aria-hidden="true" size={16} />}
+            endIcon={<ChevronDown aria-hidden="true" size={16} className={isOpen ? 'chevron open' : 'chevron'} />}
+            sx={{ ...textButton, color: 'var(--text-muted)', '&:hover': { color: 'var(--primary-text)', background: 'none' } }}
           >
-            <Tags aria-hidden="true" size={16} />
             Nach Tags filtern
-            <span className="tag-toggle-count">({allTags.length})</span>
-            <ChevronDown aria-hidden="true" size={16} className={isOpen ? 'chevron open' : 'chevron'} />
-          </button>
+            <Box component="span" sx={{ fontWeight: 400, ml: '0.4rem' }}>
+              ({allTags.length})
+            </Box>
+          </Button>
 
           {isOpen && (
             <Box id={`${baseId}-panel`} className="tag-panel">
               <Stack direction="row" className="tag-panel-bar">
-                <Box className="tag-search">
-                  <Search aria-hidden="true" size={16} className="tag-search-icon" />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    // Enter must not submit the surrounding search form
-                    onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
-                    placeholder="Tags durchsuchen …"
-                    aria-label="Tags durchsuchen"
-                    autoComplete="off"
-                  />
-                </Box>
+                <TextField
+                  type="search"
+                  size="small"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  // Enter must not submit the surrounding search form
+                  onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+                  placeholder="Tags durchsuchen …"
+                  autoComplete="off"
+                  slotProps={{
+                    htmlInput: { 'aria-label': 'Tags durchsuchen' },
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start" sx={{ color: 'var(--text-muted)' }}>
+                          <Search aria-hidden="true" size={16} />
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                  sx={{
+                    flex: '1 1 240px',
+                    maxWidth: 360,
+                    '& .MuiInputBase-root': { borderRadius: '999px', fontSize: '0.95rem' },
+                  }}
+                />
                 {!searchText && (
-                  <button
-                    type="button"
-                    className="btn-link small tag-expand-all"
+                  <Button
+                    variant="text"
+                    size="small"
                     onClick={() => setOpenGroups(allOpen ? new Set() : new Set(groups.map((g) => g.name)))}
+                    startIcon={
+                      allOpen ? <ChevronsDownUp aria-hidden="true" size={16} /> : <ChevronsUpDown aria-hidden="true" size={16} />
+                    }
+                    sx={{ ...textButton, fontSize: '0.88rem', color: 'var(--primary-text)' }}
                   >
-                    {allOpen ? (
-                      <ChevronsDownUp aria-hidden="true" size={16} />
-                    ) : (
-                      <ChevronsUpDown aria-hidden="true" size={16} />
-                    )}
                     {allOpen ? 'Alle zuklappen' : 'Alle aufklappen'}
-                  </button>
+                  </Button>
                 )}
               </Stack>
 
               {visibleGroups.length === 0 ? (
                 <Typography className="tag-empty">Kein Tag passt zu „{query.trim()}“.</Typography>
               ) : (
-                <List className="tag-groups">
+                <Box className="tag-groups">
                   {visibleGroups.map((g, i) => {
-                    // While searching, every group with matches is open
+                    // While searching, every group with matches is open (and cannot be closed)
                     const open = Boolean(searchText) || openGroups.has(g.name);
                     const activeCount = g.tags.filter((t) => isActive(t.tag)).length;
                     const { Icon, tone } = groupStyle(g.icon);
+                    const headId = `${baseId}-head-${i}`;
                     const bodyId = `${baseId}-group-${i}`;
                     return (
-                      <ListItem key={g.name} className={open ? 'tag-group open' : 'tag-group'}>
-                        <button
-                          type="button"
-                          className="tag-group-head"
-                          aria-expanded={open}
+                      <Accordion
+                        key={g.name}
+                        expanded={open}
+                        onChange={() => toggleGroup(g.name)}
+                        disabled={Boolean(searchText)}
+                        disableGutters
+                        elevation={0}
+                        square
+                        slotProps={{ region: { id: bodyId, 'aria-labelledby': headId }, transition: { timeout: 0 } }}
+                        sx={groupSx}
+                      >
+                        <AccordionSummary
+                          id={headId}
                           aria-controls={bodyId}
-                          disabled={Boolean(searchText)}
-                          onClick={() => toggleGroup(g.name)}
+                          expandIcon={searchText ? null : <ChevronDown aria-hidden="true" size={18} />}
                         >
                           <span className={`tag-group-icon ${tone}`} aria-hidden="true">
                             <Icon size={18} />
@@ -176,42 +230,29 @@ export default function TagFilter({ selected, onChange }) {
                               <span className="tag-group-count">
                                 {g.tags.length} {g.tags.length === 1 ? 'Tag' : 'Tags'}
                               </span>
-                              {activeCount > 0 && (
-                                <span className="tag-group-active">{activeCount} ausgewählt</span>
-                              )}
+                              {activeCount > 0 && <span className="tag-group-active">{activeCount} ausgewählt</span>}
                             </span>
                           </span>
-                          {!searchText && (
-                            <ChevronDown aria-hidden="true" size={18} className={open ? 'chevron open' : 'chevron'} />
-                          )}
-                        </button>
-                        {open && (
-                          <Box id={bodyId} className="tag-group-body">
-                            <Stack direction="row" className="chips" role="group" aria-label={`Tags: ${g.name}`}>
-                              {g.tags.map(({ tag, count }) => (
-                                <button
-                                  key={tag}
-                                  type="button"
-                                  className="chip chip-tag"
-                                  aria-pressed={isActive(tag)}
-                                  onClick={() => toggle(tag)}
-                                >
-                                  {tag}
-                                  <span
-                                    className="chip-count"
-                                    aria-label={`${count} ${count === 1 ? 'Eintrag' : 'Einträge'}`}
-                                  >
-                                    {count}
-                                  </span>
-                                </button>
-                              ))}
-                            </Stack>
-                          </Box>
-                        )}
-                      </ListItem>
+                        </AccordionSummary>
+                        <AccordionDetails sx={{ p: '0.4rem 0.9rem 0.95rem calc(0.9rem + 2.1rem + 0.75rem)' }}>
+                          <Stack direction="row" className="chips" role="group" aria-label={`Tags: ${g.name}`}>
+                            {g.tags.map(({ tag, count }) => (
+                              <FilterChip
+                                key={tag}
+                                size="small"
+                                label={tag}
+                                count={count}
+                                countLabel={`${count} ${count === 1 ? 'Eintrag' : 'Einträge'}`}
+                                pressed={isActive(tag)}
+                                onClick={() => toggle(tag)}
+                              />
+                            ))}
+                          </Stack>
+                        </AccordionDetails>
+                      </Accordion>
                     );
                   })}
-                </List>
+                </Box>
               )}
             </Box>
           )}
@@ -223,21 +264,24 @@ export default function TagFilter({ selected, onChange }) {
         <Stack direction="row" className="active-tags">
           <span className="active-tags-label">Ausgewählt:</span>
           {selected.map((tag) => (
-            <button
+            <FilterChip
               key={tag}
-              type="button"
-              className="chip chip-remove"
+              remove
+              label={displayName(tag)}
+              endIcon={<X aria-hidden="true" size={14} />}
               onClick={() => toggle(tag)}
               aria-label={`Tag-Filter „${displayName(tag)}“ entfernen`}
-            >
-              {displayName(tag)}
-              <X aria-hidden="true" size={14} />
-            </button>
+            />
           ))}
           {selected.length > 1 && (
-            <button type="button" className="btn-link small" onClick={() => onChange([])}>
+            <Button
+              variant="text"
+              size="small"
+              onClick={() => onChange([])}
+              sx={{ ...textButton, fontSize: '0.88rem', color: 'var(--primary-text)', textDecoration: 'underline' }}
+            >
               Alle entfernen
-            </button>
+            </Button>
           )}
         </Stack>
       )}
