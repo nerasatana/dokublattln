@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import IconButton from '@mui/material/IconButton';
 import { ArchiveRestore, Trash2, X } from 'lucide-react';
 import { trashFileUrl, loadTrashEntry } from '../api.js';
 import { formatDate } from '../helpers.js';
@@ -11,20 +14,9 @@ import Message from './Message.jsx';
 
 /** Quick read-only view of a deleted entry. entry = summary from the list, or null (= closed). */
 export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }) {
-  const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const [fullEntry, setFullEntry] = useState(null);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (entry && !dialog.open) {
-      dialog.showModal();
-      closeRef.current?.focus();
-    } else if (!entry && dialog.open) {
-      dialog.close();
-    }
-  }, [entry]);
 
   useEffect(() => {
     if (!entry) return;
@@ -40,16 +32,17 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
   }, [entry]);
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="confirm-dialog preview-dialog"
-      aria-labelledby="preview-title"
-      onCancel={(event) => {
-        event.preventDefault();
+    <Dialog
+      open={Boolean(entry)}
+      onClose={() => {
         if (!busy) onClose();
       }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current && !busy) onClose();
+      aria-labelledby="preview-title"
+      disableAutoFocus
+      slotProps={{
+        transition: { onEntered: () => closeRef.current?.focus() },
+        // Same size as before; only the content scrolls, not the whole dialog
+        paper: { sx: { width: 'min(52rem, calc(100vw - 2rem))', maxWidth: 'none', maxHeight: 'calc(100vh - 2rem)', m: '1rem', overflow: 'hidden' } },
       }}
     >
       {entry && (
@@ -64,16 +57,9 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                 {fullEntry?.created && <> · erstellt {formatDate(fullEntry.created)}</>}
               </p>
             </div>
-            <button
-              ref={closeRef}
-              type="button"
-              className="icon-button"
-              onClick={onClose}
-              disabled={busy}
-              aria-label="Vorschau schließen"
-            >
+            <IconButton ref={closeRef} onClick={onClose} disabled={busy} aria-label="Vorschau schließen">
               <X aria-hidden="true" size={20} />
-            </button>
+            </IconButton>
           </div>
 
           <div className="preview-content">
@@ -123,17 +109,26 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
           </div>
 
           <div className="button-row preview-buttons">
-            <button type="button" className="btn" onClick={() => onRestore(entry)} disabled={busy}>
-              <ArchiveRestore aria-hidden="true" size={16} />
+            <Button
+              variant="contained"
+              startIcon={<ArchiveRestore aria-hidden="true" size={16} />}
+              onClick={() => onRestore(entry)}
+              disabled={busy}
+            >
               Wiederherstellen
-            </button>
-            <button type="button" className="btn btn-danger" onClick={() => onDelete(entry)} disabled={busy}>
-              <Trash2 aria-hidden="true" size={16} />
+            </Button>
+            <Button
+              variant="outlined"
+              color="error"
+              startIcon={<Trash2 aria-hidden="true" size={16} />}
+              onClick={() => onDelete(entry)}
+              disabled={busy}
+            >
               Endgültig löschen
-            </button>
+            </Button>
           </div>
         </div>
       )}
-    </dialog>
+    </Dialog>
   );
 }

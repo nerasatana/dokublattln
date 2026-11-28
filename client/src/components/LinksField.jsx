@@ -1,4 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
 import { MAX_LINK_LABEL_LENGTH, MAX_LINKS, MAX_URL_LENGTH, normalizeUrl } from '../../../shared/links.js';
 
 let nextKey = 0;
@@ -23,6 +26,9 @@ export function linkErrors(rows) {
   }
   return errors;
 }
+
+// Phones: label below the address, delete button to the right of both (grid of .links-field-inputs)
+const PHONE = '@media (max-width: 560px)';
 
 /** Links in the entry form (new entry and "Bearbeiten"); saved together with the entry. */
 export default function LinksField({ links, setLinks, errors = {}, onFix, locked = false }) {
@@ -56,45 +62,49 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
           {links.map((l, i) => (
             <li key={l.key} className="links-field-row">
               <div className="links-field-inputs">
-                <input
+                <TextField
                   id={`${l.key}-url`}
-                  type="text"
-                  inputMode="url"
-                  autoComplete="url"
-                  maxLength={MAX_URL_LENGTH}
+                  size="small"
+                  label="Adresse"
                   value={l.url}
                   onChange={update(l.key, 'url')}
-                  placeholder="Adresse, z. B. www.oegk.at"
-                  aria-label={`Link ${i + 1}: Adresse`}
-                  aria-invalid={errors[l.key] ? 'true' : undefined}
-                  aria-describedby={errors[l.key] ? `${l.key}-error` : undefined}
+                  placeholder="z. B. www.beispiel.at"
+                  error={Boolean(errors[l.key])}
+                  helperText={errors[l.key]}
                   disabled={locked}
+                  slotProps={{
+                    htmlInput: {
+                      inputMode: 'url',
+                      autoComplete: 'url',
+                      maxLength: MAX_URL_LENGTH,
+                      'aria-label': `Link ${i + 1}: Adresse`,
+                    },
+                  }}
+                  sx={{ alignSelf: 'start' }}
                 />
-                <input
-                  type="text"
-                  maxLength={MAX_LINK_LABEL_LENGTH}
+                <TextField
+                  size="small"
+                  label="Bezeichnung"
                   value={l.label}
                   onChange={update(l.key, 'label')}
-                  placeholder="Bezeichnung"
-                  aria-label={`Link ${i + 1}: Bezeichnung`}
                   disabled={locked}
+                  slotProps={{ htmlInput: { maxLength: MAX_LINK_LABEL_LENGTH, 'aria-label': `Link ${i + 1}: Bezeichnung` } }}
+                  sx={{ alignSelf: 'start', [PHONE]: { gridColumn: 1, gridRow: 2 } }}
                 />
-                <button
-                  type="button"
-                  className="icon-button"
+                <IconButton
                   onClick={() => remove(l.key)}
                   aria-label={`Link ${i + 1} entfernen`}
                   title="Entfernen"
                   disabled={locked}
+                  sx={{
+                    alignSelf: 'start',
+                    '&:hover': { color: 'var(--danger)' },
+                    [PHONE]: { gridColumn: 2, gridRow: '1 / span 2', alignSelf: 'center' },
+                  }}
                 >
                   <Trash2 size={16} aria-hidden="true" />
-                </button>
+                </IconButton>
               </div>
-              {errors[l.key] && (
-                <p id={`${l.key}-error`} className="field-error">
-                  {errors[l.key]}
-                </p>
-              )}
             </li>
           ))}
         </ul>
@@ -102,10 +112,16 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
 
       {links.length < MAX_LINKS ? (
         <div>
-          <button type="button" className="btn btn-secondary btn-small" onClick={add} disabled={locked}>
-            <Plus aria-hidden="true" size={16} />
+          <Button
+            size="small"
+            variant="outlined"
+            color="inherit"
+            startIcon={<Plus aria-hidden="true" size={16} />}
+            onClick={add}
+            disabled={locked}
+          >
             Link hinzufügen
-          </button>
+          </Button>
         </div>
       ) : (
         <p className="field-help">Die Höchstzahl von {MAX_LINKS} Links ist erreicht.</p>

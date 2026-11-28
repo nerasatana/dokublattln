@@ -1,6 +1,8 @@
 import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { FileDown, Moon, Plus, Sun, Trash2 } from 'lucide-react';
+import { ThemeProvider } from '@mui/material/styles';
 import { useTheme } from './theme.js';
+import { muiThemes } from './muiTheme.js';
 import Logo from './components/Logo.jsx';
 import Home from './pages/Home.jsx';
 import NewEntry from './pages/NewEntry.jsx';
@@ -16,7 +18,7 @@ export default function App() {
   const isDark = currentTheme === 'dark';
 
   return (
-    <>
+    <ThemeProvider theme={muiThemes[currentTheme]}>
       <a className="skip-link" href="#content">
         Zum Inhalt springen
       </a>
@@ -69,7 +71,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </>
+    </ThemeProvider>
   );
 }
 

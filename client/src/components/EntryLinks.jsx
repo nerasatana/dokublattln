@@ -1,5 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ExternalLink, Globe, Link2, Pencil, Plus, Trash2, X } from 'lucide-react';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
 import { saveLinks } from '../api.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import Highlighted from './Highlighted.jsx';
@@ -86,57 +89,45 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
   const form = editing && (
     <form className="link-form" onSubmit={handleSubmit} aria-label={editing.index === -1 ? 'Link hinzufügen' : 'Link ändern'}>
       <div className="link-form-fields">
-        <div className="field">
-          <label htmlFor={`${formId}-url`}>Adresse (URL)</label>
-          <input
-            id={`${formId}-url`}
-            ref={urlRef}
-            type="text"
-            inputMode="url"
-            autoComplete="url"
-            maxLength={2000}
-            value={editing.url}
-            onChange={(e) => setEditing({ ...editing, url: e.target.value })}
-            placeholder="z. B. www.gesundheit.gv.at"
-            aria-invalid={Boolean(error) || undefined}
-            aria-describedby={error ? `${formId}-error` : undefined}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor={`${formId}-label`}>
-            Bezeichnung <span className="field-tag">(optional)</span>
-          </label>
-          <input
-            id={`${formId}-label`}
-            type="text"
-            maxLength={150}
-            value={editing.label}
-            onChange={(e) => setEditing({ ...editing, label: e.target.value })}
-            placeholder="z. B. Service-Seite des Herstellers"
-          />
-        </div>
+        <TextField
+          id={`${formId}-url`}
+          inputRef={urlRef}
+          size="small"
+          label="Adresse (URL)"
+          value={editing.url}
+          onChange={(e) => setEditing({ ...editing, url: e.target.value })}
+          placeholder="z. B. www.beispiel.at"
+          error={Boolean(error)}
+          slotProps={{ htmlInput: { inputMode: 'url', autoComplete: 'url', maxLength: 2000 } }}
+        />
+        <TextField
+          id={`${formId}-label`}
+          size="small"
+          label="Bezeichnung (optional)"
+          value={editing.label}
+          onChange={(e) => setEditing({ ...editing, label: e.target.value })}
+          placeholder="z. B. Service-Seite des Herstellers"
+          slotProps={{ htmlInput: { maxLength: 150 } }}
+        />
       </div>
-      {error && (
-        <p id={`${formId}-error`} className="field-error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <Alert severity="error">{error}</Alert>}
       <div className="button-row">
-        <button type="submit" className="btn btn-small" disabled={busy}>
+        <Button type="submit" size="small" variant="contained" disabled={busy}>
           {busy ? 'Wird gespeichert …' : editing.index === -1 ? 'Link speichern' : 'Änderung speichern'}
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary btn-small"
+        </Button>
+        <Button
+          size="small"
+          variant="outlined"
+          color="inherit"
+          startIcon={<X aria-hidden="true" size={14} />}
           onClick={() => {
             setEditing(null);
             setError('');
           }}
           disabled={busy}
         >
-          <X aria-hidden="true" size={14} />
           Abbrechen
-        </button>
+        </Button>
       </div>
     </form>
   );

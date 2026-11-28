@@ -18,7 +18,10 @@
     "import": "node scripts/import.js"
   },
   "dependencies": {
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
     "@expo-google-fonts/noto-sans": "0.4.2",
+    "@mui/material": "9.5.0",
     "@tesseract.js-data/deu": "^1.0.0",
     "dompurify": "3.4.17",
     "express": "^5.3.0",
@@ -39,5 +42,21 @@
     "@vitejs/plugin-react": "^6.3.0",
     "concurrently": "^10.0.7",
     "vite": "^8.3.8"
+  },
+  "overrides": {
+    "@mui/system": "9.5.0",
+    "@mui/utils": "9.5.0",
+    "@mui/types": "9.5.0",
+    "@mui/private-theming": "9.5.0",
+    "@mui/styled-engine": "9.5.0",
+    "@mui/core-downloads-tracker": "9.5.0",
+    "@babel/runtime": "7.29.14",
+    "csstype": "3.2.3",
+    "@babel/traverse": "7.29.14",
+    "@babel/generator": "7.29.14",
+    "@babel/types": "7.29.14",
+    "@babel/parser": "7.29.14",
+    "@babel/helper-string-parser": "7.29.14",
+    "@types/react": "19.3.0"
   }
 }

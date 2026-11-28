@@ -10,6 +10,7 @@ import Highlighted, { searchTerms } from '../components/Highlighted.jsx';
 import AttachmentList from '../components/AttachmentList.jsx';
 import EntryLinks from '../components/EntryLinks.jsx';
 import MarkdownText from '../components/MarkdownText.jsx';
+import TextField from '@mui/material/TextField';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { PagerBar, PagerBottom, usePager } from '../components/Pager.jsx';
 import { CategoryLabel } from '../categoryStyle.jsx';
@@ -320,7 +321,7 @@ export default function Detail() {
         title={entry.review ? 'Hinweis zur Kontrolle ändern' : 'Zur Kontrolle markieren'}
         Icon={Flag}
         confirmText={entry.review ? 'Hinweis speichern' : 'Markieren'}
-        buttonClass=""
+        tone="primary"
         initialFocus={noteRef}
         busy={reviewBusy}
         onConfirm={handleFlag}
@@ -330,17 +331,18 @@ export default function Detail() {
           Der Eintrag wird für alle sichtbar als <strong>„Zu kontrollieren“</strong> gekennzeichnet und lässt sich
           auf der Startseite herausfiltern. Wer ihn geprüft hat, klickt auf „Kontrolle erledigt“.
         </p>
-        <label htmlFor="review-notice">
-          Was soll geprüft werden? <span className="field-tag">(optional)</span>
-        </label>
-        <textarea
+        <TextField
           id="review-notice"
-          ref={noteRef}
-          rows={3}
-          maxLength={500}
+          label="Was soll geprüft werden? (optional)"
+          inputRef={noteRef}
+          multiline
+          minRows={3}
+          fullWidth
           value={note}
           onChange={(event) => setNote(event.target.value)}
           placeholder="z. B. Telefonnummer noch aktuell?"
+          slotProps={{ htmlInput: { maxLength: 500 } }}
+          sx={{ mt: 1 }}
         />
       </ConfirmDialog>
 
