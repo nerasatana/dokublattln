@@ -1,6 +1,10 @@
 import { useRef, useState } from 'react';
-import { Check, ClipboardList, Eye, FileText, Link2, Paperclip, PencilLine, Table } from 'lucide-react';
+import { Check, ChevronDown, ClipboardList, Eye, FileText, Info, Link2, Paperclip, PencilLine, Table } from 'lucide-react';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
 import Alert from '@mui/material/Alert';
+import { alpha } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
@@ -196,12 +200,69 @@ export default function EntryForm({
           </Stack>
         }
       >
-        {/* role="note": a permanent hint, not a message that should be announced like an error */}
-        <Alert id="md-info" severity="info" role="note" sx={{ fontWeight: 'normal' }}>
-          <strong>Markdown möglich:</strong> Hier kannst du mit Markdown schreiben, z. B. <code>**fett**</code>,
-          Listen mit <code>-</code> oder Tabellen. „Vorschau“ zeigt das Ergebnis, die Kurzanleitung steht unter dem
-          Feld.
-        </Alert>
+        {/* Markdown help: short hint in the summary, cheat sheet when opened */}
+        <Accordion
+          disableGutters
+          elevation={0}
+          slotProps={{ region: { id: 'md-help-content', 'aria-labelledby': 'md-help-summary' } }}
+          sx={(theme) => ({
+            border: '1px solid',
+            borderColor: alpha(theme.palette.info.main, 0.35),
+            borderRadius: 'var(--radius-small)',
+            background: alpha(theme.palette.info.main, 0.07),
+            '&::before': { display: 'none' }, // MUI's divider line between stacked accordions
+          })}
+        >
+          <AccordionSummary
+            id="md-help-summary"
+            aria-controls="md-help-content"
+            expandIcon={<ChevronDown aria-hidden="true" size={18} />}
+            sx={{ '& .MuiAccordionSummary-content': { alignItems: 'center', gap: '0.6rem' } }}
+          >
+            <Box component="span" aria-hidden="true" sx={{ display: 'flex', color: 'info.main' }}>
+              <Info size={18} />
+            </Box>
+            <span id="md-info">
+              <strong>Markdown möglich:</strong> fett, Listen, Tabellen und mehr – Kurzanleitung anzeigen
+            </span>
+          </AccordionSummary>
+          <AccordionDetails className="md-help" sx={{ pt: 0 }}>
+            <Typography>
+              Hier kannst du mit Markdown schreiben. „Vorschau“ oben rechts zeigt das Ergebnis.
+            </Typography>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Du schreibst</th>
+                  <th scope="col">Ergebnis</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>**fett**</code>, <code>*kursiv*</code></td>
+                  <td><strong>fett</strong>, <em>kursiv</em></td>
+                </tr>
+                <tr>
+                  <td><code>## Überschrift</code></td>
+                  <td>Zwischenüberschrift</td>
+                </tr>
+                <tr>
+                  <td><code>- Punkt</code> oder <code>1. Punkt</code></td>
+                  <td>Aufzählung bzw. nummerierte Liste</td>
+                </tr>
+                <tr>
+                  <td><code>| A | B |</code>, darunter <code>| --- | --- |</code></td>
+                  <td>Tabelle (Knopf „Tabelle einfügen“)</td>
+                </tr>
+                <tr>
+                  <td><code>[Text](https://…)</code></td>
+                  <td>Link</td>
+                </tr>
+              </tbody>
+            </table>
+            <Typography>Zeilenumbrüche bleiben wie geschrieben erhalten.</Typography>
+          </AccordionDetails>
+        </Accordion>
         {textPreview ? (
           <Box className="md-preview" aria-labelledby="ocr-label" role="region">
             <MarkdownText text={values.ocrText} />
@@ -219,45 +280,11 @@ export default function EntryForm({
             slotProps={{
               htmlInput: {
                 'aria-labelledby': 'ocr-label',
-                'aria-describedby': [ocrHelp && 'ocr-help', 'md-info', 'md-help'].filter(Boolean).join(' '),
+                'aria-describedby': [ocrHelp && 'ocr-help', 'md-info'].filter(Boolean).join(' '),
               },
             }}
           />
         )}
-        <details className="md-help">
-          <summary id="md-help">Formatierung mit Markdown möglich – Kurzanleitung</summary>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Du schreibst</th>
-                <th scope="col">Ergebnis</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>**fett**</code>, <code>*kursiv*</code></td>
-                <td><strong>fett</strong>, <em>kursiv</em></td>
-              </tr>
-              <tr>
-                <td><code>## Überschrift</code></td>
-                <td>Zwischenüberschrift</td>
-              </tr>
-              <tr>
-                <td><code>- Punkt</code> oder <code>1. Punkt</code></td>
-                <td>Aufzählung bzw. nummerierte Liste</td>
-              </tr>
-              <tr>
-                <td><code>| A | B |</code>, darunter <code>| --- | --- |</code></td>
-                <td>Tabelle (Knopf „Tabelle einfügen“)</td>
-              </tr>
-              <tr>
-                <td><code>[Text](https://…)</code></td>
-                <td>Link</td>
-              </tr>
-            </tbody>
-          </table>
-          <Typography>Zeilenumbrüche bleiben wie geschrieben erhalten.</Typography>
-        </details>
       </FormSection>
 
       <FormSection Icon={Paperclip} title="PDF-Anhänge">

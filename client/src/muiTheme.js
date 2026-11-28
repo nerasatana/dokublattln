@@ -131,6 +131,10 @@ function build(mode) {
           { props: { variant: 'body1' }, style: { ...INHERIT_FONT, margin: '1em 0' } },
         ],
       },
+      MuiAccordionSummary: {
+        // The summary is a <button>, which would otherwise get the browser's small button font
+        styleOverrides: { root: { font: 'inherit' } },
+      },
       MuiIconButton: {
         styleOverrides: { root: { borderRadius: 8, color: 'var(--text-muted)' } },
       },
