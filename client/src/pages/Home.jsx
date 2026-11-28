@@ -10,7 +10,6 @@ import ResultCard from '../components/ResultCard.jsx';
 import TagFilter from '../components/TagFilter.jsx';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
@@ -19,6 +18,8 @@ import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import FilterChip from '../components/FilterChip.jsx';
+import Pagination from '@mui/material/Pagination';
+import PaginationItem from '@mui/material/PaginationItem';
 
 const DEBOUNCE_MS = 200;
 const PAGE_SIZE = 12;
@@ -344,18 +345,38 @@ function HomeContent() {
 }
 
 /** Page numbers to show: first, last, current ± 1; gaps become "…" (null). */
-function visiblePages(page, pageCount) {
-  const wanted = new Set([1, pageCount, page - 1, page, page + 1]);
-  const pages = [...wanted].filter((n) => n >= 1 && n <= pageCount).sort((a, b) => a - b);
-  const result = [];
-  for (const n of pages) {
-    const last = result[result.length - 1];
-    if (last != null && n - last === 2) result.push(last + 1); // a single missing number instead of "…"
-    else if (last != null && n - last > 2) result.push(null);
-    result.push(n);
-  }
-  return result;
-}
+// Page numbers below the list: MUI Pagination, each item a router link (page in the URL, "back" works).
+// Look of the former .page-nav buttons: 2.25rem squares, the current page filled in the main colour.
+const PAGE_NAV_SX = {
+  '& .MuiPagination-ul': { gap: '0.25rem', justifyContent: 'center' },
+  '& .MuiPaginationItem-root': {
+    minWidth: '2.25rem',
+    height: '2.25rem',
+    m: 0,
+    px: '0.4rem',
+    border: '1px solid var(--border)',
+    borderRadius: 'var(--radius-small)',
+    background: 'var(--surface)',
+    color: 'var(--text)',
+    font: 'inherit',
+    fontWeight: 600,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  '& .MuiPaginationItem-root:hover': { borderColor: 'var(--primary)', background: 'var(--surface-2)' },
+  '& .MuiPaginationItem-root.Mui-selected, & .MuiPaginationItem-root.Mui-selected:hover': {
+    background: 'var(--primary)',
+    borderColor: 'var(--primary)',
+    color: 'var(--on-primary)',
+  },
+  // Previous / next: framed like the secondary buttons
+  '& .MuiPaginationItem-previousNext': { borderColor: 'var(--border-strong)', borderRadius: '10px', boxShadow: 'var(--shadow-1)' },
+  '& li:first-of-type .MuiPaginationItem-previousNext': { mr: '0.25rem' },
+  '& li:last-of-type .MuiPaginationItem-previousNext': { ml: '0.25rem' },
+  '& .MuiPaginationItem-root.Mui-disabled': { opacity: 0.45 },
+  '& .MuiPaginationItem-ellipsis': { border: 0, background: 'none', minWidth: '1.25rem', color: 'var(--text-muted)' },
+};
+
+const PAGE_LABELS = { previous: 'Vorherige Seite', next: 'Nächste Seite', first: 'Erste Seite', last: 'Letzte Seite' };
 
 function PageNav({ page, pageCount }) {
   const [searchParams] = useSearchParams();
@@ -369,48 +390,30 @@ function PageNav({ page, pageCount }) {
     return s ? `/?${s}` : '/';
   };
 
-  const step = (n, direction) => {
-    const back = direction === 'back';
-    const Icon = back ? ChevronLeft : ChevronRight;
-    const label = back ? 'Vorherige Seite' : 'Nächste Seite';
-    const content = <Icon aria-hidden="true" size={18} />;
-    const exists = n >= 1 && n <= pageCount;
-    return exists ? (
-      <Link to={pageLink(n)} className="btn btn-secondary btn-small page-nav-step" aria-label={label} title={label}>
-        {content}
-      </Link>
-    ) : (
-      <span className="btn btn-secondary btn-small page-nav-step" aria-disabled="true" aria-label={label}>
-        {content}
-      </span>
-    );
-  };
-
   return (
-    <nav className="page-nav" aria-label="Seiten der Einträge">
-      {step(page - 1, 'back')}
-      <List component="ol" className="page-nav-numbers">
-        {visiblePages(page, pageCount).map((n, i) =>
-          n == null ? (
-            <ListItem key={`gap-${i}`} className="page-nav-gap" aria-hidden="true">
-              …
-            </ListItem>
-          ) : (
-            <ListItem key={n}>
-              <Link
-                to={pageLink(n)}
-                className="page-nav-number"
-                aria-current={n === page ? 'page' : undefined}
-                aria-label={`Seite ${n}`}
-              >
-                {n}
-              </Link>
-            </ListItem>
-          ),
-        )}
-      </List>
-      {step(page + 1, 'next')}
-    </nav>
+    <Pagination
+      className="page-nav"
+      aria-label="Seiten der Einträge"
+      page={page}
+      count={pageCount}
+      siblingCount={1}
+      boundaryCount={1}
+      getItemAriaLabel={(type, n) => (type === 'page' ? `Seite ${n}` : PAGE_LABELS[type])}
+      renderItem={(item) =>
+        item.type.endsWith('ellipsis') ? (
+          <PaginationItem {...item} />
+        ) : (
+          <PaginationItem
+            {...item}
+            component={Link}
+            to={pageLink(item.page)}
+            slots={{ previous: ChevronLeft, next: ChevronRight }}
+            title={item.type === 'page' ? undefined : PAGE_LABELS[item.type]}
+          />
+        )
+      }
+      sx={PAGE_NAV_SX}
+    />
   );
 }
 

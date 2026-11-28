@@ -228,11 +228,11 @@ mark {
 /* All header controls share one height, so icons and labels sit on one line */
 .nav-link,
 .theme-toggle,
-.main-nav .btn {
+.main-nav .nav-action {
   box-sizing: border-box;
   height: 2.5rem;
 }
-.main-nav .btn {
+.main-nav .nav-action {
   white-space: nowrap;
   padding: 0 1rem;
 }
@@ -259,7 +259,7 @@ mark {
     height: 1.75rem;
   }
   .main-nav .nav-link,
-  .main-nav .btn {
+  .main-nav .nav-action {
     height: 2.25rem;
   }
   .main-nav .nav-link {
@@ -269,7 +269,7 @@ mark {
     width: 2.25rem;
     padding: 0;
   }
-  .main-nav .btn {
+  .main-nav .nav-action {
     padding: 0 0.65rem;
   }
   .nav-divider {
