@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
 import { ArchiveRestore, Trash2, X } from 'lucide-react';
 import { trashFileUrl, loadTrashEntry } from '../api.js';
 import { formatDate } from '../helpers.js';
@@ -17,6 +16,8 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import IconAction from './IconAction.jsx';
+import DangerButton from './DangerButton.jsx';
 
 /** Quick read-only view of a deleted entry. entry = summary from the list, or null (= closed). */
 export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }) {
@@ -59,9 +60,9 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                 {fullEntry?.created && <> · erstellt {formatDate(fullEntry.created)}</>}
               </Typography>
             </Box>
-            <IconButton ref={closeRef} onClick={onClose} disabled={busy} aria-label="Vorschau schließen">
+            <IconAction ref={closeRef} label="Vorschau schließen" onClick={onClose} disabled={busy}>
               <X aria-hidden="true" size={20} />
-            </IconButton>
+            </IconAction>
           </Stack>
 
           <Box className="preview-content">
@@ -113,15 +114,9 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
             >
               Wiederherstellen
             </Button>
-            <Button
-              variant="outlined"
-              color="error"
-              startIcon={<Trash2 aria-hidden="true" size={16} />}
-              onClick={() => onDelete(entry)}
-              disabled={busy}
-            >
+            <DangerButton startIcon={<Trash2 aria-hidden="true" size={16} />} onClick={() => onDelete(entry)} disabled={busy}>
               Endgültig löschen
-            </Button>
+            </DangerButton>
           </ButtonRow>
         </Stack>
       )}

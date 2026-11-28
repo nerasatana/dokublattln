@@ -7,6 +7,7 @@ import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '../../../shared/limits.js';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import HelpText, { LimitHint } from './HelpText.jsx';
+import IconAction from './IconAction.jsx';
 
 let nextKey = 1;
 
@@ -100,16 +101,15 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
                   {!a.status && [formatSize(a.size), a.note].filter(Boolean).join(' · ')}
                 </span>
               </span>
-              <button
-                type="button"
-                className="icon-button"
+              <IconAction
+                tone="danger"
+                label={`„${a.name}“ entfernen`}
+                title="Entfernen"
                 onClick={() => remove(a.key)}
                 disabled={locked || a.status === 'loading'}
-                aria-label={`„${a.name}“ entfernen`}
-                title="Entfernen"
               >
                 <X aria-hidden="true" size={18} />
-              </button>
+              </IconAction>
             </ListItem>
           ))}
         </List>

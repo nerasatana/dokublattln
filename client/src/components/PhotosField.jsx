@@ -9,6 +9,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import HelpText, { LimitHint } from './HelpText.jsx';
+import IconAction from './IconAction.jsx';
 
 let nextKey = 1;
 
@@ -112,38 +113,33 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
               <Stack direction="row" className="photo-tile-actions">
                 {p.status !== 'error' && (
                   <>
-                    <button
-                      type="button"
-                      className="icon-button neutral"
+                    <IconAction
+                      label={`${label(i)} nach vorne`}
+                      title="Nach vorne"
                       onClick={() => move(p.key, -1)}
                       disabled={locked || i === 0}
-                      aria-label={`${label(i)} nach vorne`}
-                      title="Nach vorne"
                     >
                       <ArrowLeft aria-hidden="true" size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-button neutral"
+                    </IconAction>
+                    <IconAction
+                      label={`${label(i)} nach hinten`}
+                      title="Nach hinten"
                       onClick={() => move(p.key, 1)}
                       disabled={locked || i === photos.length - 1}
-                      aria-label={`${label(i)} nach hinten`}
-                      title="Nach hinten"
                     >
                       <ArrowRight aria-hidden="true" size={16} />
-                    </button>
+                    </IconAction>
                   </>
                 )}
-                <button
-                  type="button"
-                  className="icon-button"
+                <IconAction
+                  tone="danger"
+                  label={`${p.status === 'error' ? `Hinweis zu „${p.name}“` : label(i)} entfernen`}
+                  title="Entfernen"
                   onClick={() => remove(p.key)}
                   disabled={locked || p.status === 'loading'}
-                  aria-label={`${p.status === 'error' ? `Hinweis zu „${p.name}“` : label(i)} entfernen`}
-                  title="Entfernen"
                 >
                   <X aria-hidden="true" size={16} />
-                </button>
+                </IconAction>
               </Stack>
             </ListItem>
           ))}

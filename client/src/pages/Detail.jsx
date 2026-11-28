@@ -21,6 +21,9 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
+import Button from '@mui/material/Button';
+import SecondaryButton from '../components/SecondaryButton.jsx';
+import DangerButton from '../components/DangerButton.jsx';
 
 // Coming from a search, the search text is in the URL (?q=…) and gets highlighted.
 export default function Detail() {
@@ -203,29 +206,30 @@ export default function Detail() {
       {/* Own bar between title and content; "Löschen" sits apart on the right */}
       <Stack direction="row" className="detail-actions" role="group" aria-label="Aktionen zum Eintrag">
         {/* Pass search text and state along so paging continues through the same list afterwards */}
-        <Link to={`/entry/${id}/edit${location.search}`} state={location.state} className="btn">
-          <Pencil aria-hidden="true" size={16} />
+        <Button
+          component={Link}
+          to={`/entry/${id}/edit${location.search}`}
+          state={location.state}
+          variant="contained"
+          startIcon={<Pencil aria-hidden="true" size={16} />}
+        >
           Bearbeiten
-        </Link>
-        <button
-          type="button"
-          className="btn btn-secondary"
+        </Button>
+        <SecondaryButton
           onClick={() => window.print()}
           title="Im Druckfenster „Als PDF speichern“ wählen"
+          startIcon={<FileDown aria-hidden="true" size={16} />}
         >
-          <FileDown aria-hidden="true" size={16} />
           Als PDF speichern
-        </button>
+        </SecondaryButton>
         {!entry.review && (
-          <button type="button" className="btn btn-secondary" onClick={openFlagDialog}>
-            <Flag aria-hidden="true" size={16} />
+          <SecondaryButton onClick={openFlagDialog} startIcon={<Flag aria-hidden="true" size={16} />}>
             Zur Kontrolle markieren
-          </button>
+          </SecondaryButton>
         )}
-        <button type="button" className="btn btn-danger detail-actions-end" onClick={() => setConfirmDelete(true)}>
-          <Trash2 aria-hidden="true" size={16} />
+        <DangerButton className="detail-actions-end" onClick={() => setConfirmDelete(true)} startIcon={<Trash2 aria-hidden="true" size={16} />}>
           Löschen
-        </button>
+        </DangerButton>
       </Stack>
 
       {entry.review && (
@@ -243,29 +247,27 @@ export default function Detail() {
             </Typography>
           </Box>
           <ButtonRow>
-            <button type="button" className="btn btn-small" onClick={() => handleReviewDone()} disabled={reviewBusy}>
-              <CheckCheck aria-hidden="true" size={16} />
-              {reviewBusy ? 'Wird gespeichert …' : 'Kontrolle erledigt'}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-small"
-              onClick={openFlagDialog}
+            <Button
+              variant="contained"
+              size="small"
+              startIcon={<CheckCheck aria-hidden="true" size={16} />}
+              onClick={() => handleReviewDone()}
               disabled={reviewBusy}
             >
-              <Pencil aria-hidden="true" size={14} />
+              {reviewBusy ? 'Wird gespeichert …' : 'Kontrolle erledigt'}
+            </Button>
+            <SecondaryButton size="small" startIcon={<Pencil aria-hidden="true" size={14} />} onClick={openFlagDialog} disabled={reviewBusy}>
               Hinweis ändern
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-small"
+            </SecondaryButton>
+            <SecondaryButton
+              size="small"
+              startIcon={<FlagOff aria-hidden="true" size={14} />}
               onClick={() => handleReviewDone(true)}
               disabled={reviewBusy}
               title="Markierung entfernen, ohne den Eintrag als kontrolliert zu vermerken"
             >
-              <FlagOff aria-hidden="true" size={14} />
               Markierung aufheben
-            </button>
+            </SecondaryButton>
           </ButtonRow>
         </section>
       )}

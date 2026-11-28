@@ -22,6 +22,8 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
+import Button from '@mui/material/Button';
+import SecondaryButton from '../components/SecondaryButton.jsx';
 
 const POLL_MS = 400;
 // Even a very fast export shows the progress briefly, so the change of state stays understandable.
@@ -252,10 +254,14 @@ export default function Export() {
             Einträge im Papierkorb sind nicht enthalten. Angehängte PDFs werden nur mit ihrem Namen aufgeführt.
           </Typography>
           <ButtonRow className="form-actions">
-            <button type="button" className="btn" onClick={begin} disabled={starting}>
-              <Download aria-hidden="true" size={18} strokeWidth={2.5} />
+            <Button
+              variant="contained"
+              startIcon={<Download aria-hidden="true" size={18} strokeWidth={2.5} />}
+              onClick={begin}
+              disabled={starting}
+            >
               {starting ? 'Wird gestartet …' : 'PDF erstellen'}
-            </button>
+            </Button>
           </ButtonRow>
         </Box>
       )}
@@ -276,14 +282,17 @@ export default function Export() {
             sonst hier herunterladen:
           </Typography>
           <ButtonRow>
-            <a className="btn" href={exportFileUrl(job.id)} download>
-              <Download aria-hidden="true" size={18} strokeWidth={2.5} />
+            <Button
+              variant="contained"
+              href={exportFileUrl(job.id)}
+              download
+              startIcon={<Download aria-hidden="true" size={18} strokeWidth={2.5} />}
+            >
               PDF herunterladen
-            </a>
-            <button type="button" className="btn btn-secondary" onClick={reset}>
-              <RotateCcw aria-hidden="true" size={16} />
+            </Button>
+            <SecondaryButton startIcon={<RotateCcw aria-hidden="true" size={16} />} onClick={reset}>
               Neu erstellen
-            </button>
+            </SecondaryButton>
           </ButtonRow>
           <Typography className="hint export-note">Die Datei liegt 30 Minuten zum Herunterladen bereit.</Typography>
         </Box>
@@ -295,10 +304,9 @@ export default function Export() {
             {job.status === 'error' ? job.error : 'Der Export wurde abgebrochen.'}
           </Message>
           <ButtonRow>
-            <button type="button" className="btn" onClick={reset}>
-              <RotateCcw aria-hidden="true" size={16} />
+            <Button variant="contained" startIcon={<RotateCcw aria-hidden="true" size={16} />} onClick={reset}>
               Zurück
-            </button>
+            </Button>
           </ButtonRow>
         </Box>
       )}
@@ -360,10 +368,9 @@ function ExportProgress({ job, onCancel }) {
         Du kannst die Seite offen lassen oder kurz woanders hinschauen – der Export läuft am Server weiter.
       </Typography>
       <ButtonRow className="form-actions">
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>
-          <X aria-hidden="true" size={16} />
+        <SecondaryButton startIcon={<X aria-hidden="true" size={16} />} onClick={onCancel}>
           Abbrechen
-        </button>
+        </SecondaryButton>
       </ButtonRow>
     </Box>
   );

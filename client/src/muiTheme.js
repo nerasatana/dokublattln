@@ -59,14 +59,23 @@ function build(mode) {
     components: {
       MuiButton: {
         defaultProps: { disableElevation: true },
+        // Sizes, shadow and colours as .btn / .btn-small / .btn-secondary / .btn-danger in styles.css
         styleOverrides: {
-          root: { borderRadius: 10, lineHeight: 1.2, padding: '0.6rem 1.1rem' },
-          sizeSmall: { padding: '0.4rem 0.8rem', fontSize: '0.92rem' },
-          containedPrimary: { boxShadow: 'var(--shadow-1)' },
+          root: {
+            borderRadius: 10,
+            lineHeight: 1.2,
+            padding: '0.65rem 1.1rem',
+            '&, &:hover, &:active': { boxShadow: 'var(--shadow-1)' },
+          },
+          sizeSmall: { padding: '0.45rem 0.8rem', fontSize: '0.92rem' },
+          // .btn has a transparent 1px border, so filled and outlined buttons are equally tall
+          contained: { border: '1px solid transparent' },
+          // .btn: icon and text 0.45rem apart, no negative margin
+          startIcon: { marginLeft: 0, marginRight: '0.45rem' },
         },
         variants: [
           {
-            // "Secondary" buttons (variant="outlined" color="inherit"), as .btn-secondary in styles.css
+            // Secondary actions (SecondaryButton)
             props: { variant: 'outlined', color: 'inherit' },
             style: {
               borderColor: 'var(--border-strong)',
@@ -74,7 +83,17 @@ function build(mode) {
               '&:hover': { borderColor: 'var(--primary)', background: 'var(--surface-2)' },
             },
           },
-          { props: { variant: 'outlined', color: 'error' }, style: { background: 'var(--surface)' } },
+          {
+            // Destructive secondary actions (DangerButton)
+            props: { variant: 'outlined', color: 'error' },
+            style: {
+              borderColor: 'var(--danger-border)',
+              background: 'var(--surface)',
+              '&:hover': { borderColor: 'var(--danger-border)', background: 'var(--danger-soft)' },
+            },
+          },
+          // Plain text buttons have no frame, so no shadow either
+          { props: { variant: 'text' }, style: { '&, &:hover, &:active': { boxShadow: 'none' } } },
         ],
       },
       MuiButtonBase: {
@@ -136,7 +155,18 @@ function build(mode) {
         styleOverrides: { root: { font: 'inherit' } },
       },
       MuiIconButton: {
-        styleOverrides: { root: { borderRadius: 8, color: 'var(--text-muted)' } },
+        // As .icon-button in styles.css: 2.1rem square, muted, light background on hover
+        styleOverrides: {
+          root: {
+            width: '2.1rem',
+            height: '2.1rem',
+            padding: 0,
+            borderRadius: 8,
+            color: 'var(--text-muted)',
+            '&:hover': { background: 'var(--surface-2)' },
+            '&.Mui-disabled': { opacity: 0.4, color: 'var(--text-muted)' },
+          },
+        },
       },
       MuiInputBase: {
         styleOverrides: { root: { ...RESET_NATIVE_INPUT, background: 'var(--surface)' } },
