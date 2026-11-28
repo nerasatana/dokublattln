@@ -15,6 +15,7 @@ import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 /** Quick read-only view of a deleted entry. entry = summary from the list, or null (= closed). */
 export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }) {
@@ -54,12 +55,12 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
           <Stack direction="row" className="preview-head">
             <Box className="preview-title-block">
               {entry.category && <CategoryLabel name={entry.category} />}
-              <h2 id="preview-title">{entry.title}</h2>
-              <p className="detail-date">
+              <Typography variant="h2" id="preview-title">{entry.title}</Typography>
+              <Typography variant="body1" className="detail-date">
                 Im Papierkorb
                 {entry.deletedAt && <> · gelöscht {formatDate(entry.deletedAt)}</>}
                 {fullEntry?.created && <> · erstellt {formatDate(fullEntry.created)}</>}
-              </p>
+              </Typography>
             </Box>
             <IconButton ref={closeRef} onClick={onClose} disabled={busy} aria-label="Vorschau schließen">
               <X aria-hidden="true" size={20} />
@@ -94,17 +95,17 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                 )}
                 {fullEntry.attachments.length > 0 && (
                   <section className="panel" aria-labelledby="preview-attachments">
-                    <h3 id="preview-attachments">PDF-Anhänge</h3>
+                    <Typography variant="h3" id="preview-attachments">PDF-Anhänge</Typography>
                     <AttachmentList attachments={fullEntry.attachments} urlFor={trashFileUrl} />
                   </section>
                 )}
                 <section className="panel" aria-labelledby="preview-description">
-                  <h3 id="preview-description">Beschreibung</h3>
-                  <p className="body-text">{fullEntry.description || '–'}</p>
+                  <Typography variant="h3" id="preview-description">Beschreibung</Typography>
+                  <Typography variant="body1" className="body-text">{fullEntry.description || '–'}</Typography>
                 </section>
                 {fullEntry.ocrText && (
                   <section className="panel" aria-labelledby="preview-text">
-                    <h3 id="preview-text">{fullEntry.photos.length ? 'Text von den Fotos' : 'Weitere Inhalte'}</h3>
+                    <Typography variant="h3" id="preview-text">{fullEntry.photos.length ? 'Text von den Fotos' : 'Weitere Inhalte'}</Typography>
                     <MarkdownText text={fullEntry.ocrText} />
                   </section>
                 )}

@@ -6,6 +6,7 @@ import { MAX_LINK_LABEL_LENGTH, MAX_LINKS, MAX_URL_LENGTH, normalizeUrl } from '
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import Typography from '@mui/material/Typography';
 
 let nextKey = 0;
 const withKey = (l) => ({ key: `link-${nextKey++}`, url: l.url ?? '', label: l.label ?? '' });
@@ -56,9 +57,9 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
   return (
     <fieldset className="attachments-field links-field">
       <legend>Links</legend>
-      <p id="links-help" className="field-help">
+      <Typography variant="body1" id="links-help" className="field-help">
         Webseiten zum Thema, z. B. Hersteller, Online-Formular oder Ansprechpartner. Die Bezeichnung ist optional.
-      </p>
+      </Typography>
 
       {links.length > 0 && (
         <List className="links-field-list">
@@ -127,7 +128,7 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
           </Button>
         </Box>
       ) : (
-        <p className="field-help">Die Höchstzahl von {MAX_LINKS} Links ist erreicht.</p>
+        <Typography variant="body1" className="field-help">Die Höchstzahl von {MAX_LINKS} Links ist erreicht.</Typography>
       )}
     </fieldset>
   );

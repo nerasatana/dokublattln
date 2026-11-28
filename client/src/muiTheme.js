@@ -39,6 +39,15 @@ const RESET_NATIVE_INPUT = {
   '& textarea.MuiInputBase-input': { resize: 'vertical' },
 };
 
+// Text takes its font from the surrounding element, like a plain HTML element would
+const INHERIT_FONT = {
+  fontFamily: 'inherit',
+  fontSize: 'inherit',
+  fontWeight: 'inherit',
+  lineHeight: 'inherit',
+  letterSpacing: 'inherit',
+};
+
 function build(mode) {
   return createTheme({
     palette: PALETTES[mode],
@@ -96,6 +105,31 @@ function build(mode) {
             textDecoration: 'revert',
           },
         },
+      },
+      // Typography only provides the semantics; the text looks as it did with plain <h1>/<h2>/<h3>/<p>.
+      // Values: h1 and h2 as in styles.css, h3 and p as the browser draws them (styles.css sets nothing
+      // for them). Only for the Typography component – MUI's fields and menus keep their own fonts.
+      // Classes in styles.css (e.g. ".panel-head h2") still win, as before.
+      MuiTypography: {
+        variants: [
+          {
+            props: { variant: 'h1' },
+            style: {
+              ...INHERIT_FONT,
+              fontSize: 'clamp(1.5rem, 1.2rem + 1vw, 1.9rem)',
+              fontWeight: 700,
+              lineHeight: 1.25,
+              letterSpacing: '-0.02em',
+              margin: '0 0 0.75rem',
+            },
+          },
+          {
+            props: { variant: 'h2' },
+            style: { ...INHERIT_FONT, fontSize: '1.05rem', fontWeight: 700, letterSpacing: '-0.01em', margin: '0 0 0.6rem' },
+          },
+          { props: { variant: 'h3' }, style: { ...INHERIT_FONT, fontSize: '1.17em', fontWeight: 700, margin: '1em 0' } },
+          { props: { variant: 'body1' }, style: { ...INHERIT_FONT, margin: '1em 0' } },
+        ],
       },
       MuiIconButton: {
         styleOverrides: { root: { borderRadius: 8, color: 'var(--text-muted)' } },

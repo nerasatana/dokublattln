@@ -20,6 +20,7 @@ import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 const POLL_MS = 400;
 // Even a very fast export shows the progress briefly, so the change of state stays understandable.
@@ -195,16 +196,16 @@ export default function Export() {
 
       <header className="detail-head">
         <Box className="detail-title-block">
-          <h1>Alle Einträge als PDF</h1>
-          <p className="detail-date">
+          <Typography variant="h1">Alle Einträge als PDF</Typography>
+          <Typography variant="body1" className="detail-date">
             Erstellt ein einziges PDF mit allen Einträgen – zum Archivieren, Weitergeben oder Ausdrucken.
-          </p>
+          </Typography>
         </Box>
       </header>
 
-      <p className="sr-only" role="status" aria-live="polite">
+      <Typography variant="body1" className="sr-only" role="status" aria-live="polite">
         {announcement}
-      </p>
+      </Typography>
       <Message>{error}</Message>
 
       {!info && !error && <Loading>Umfang wird berechnet …</Loading>}
@@ -223,12 +224,12 @@ export default function Export() {
       )}
 
       {info && info.entries === 0 && (
-        <p className="hint">Es gibt noch keine Einträge, die exportiert werden könnten.</p>
+        <Typography variant="body1" className="hint">Es gibt noch keine Einträge, die exportiert werden könnten.</Typography>
       )}
 
       {info && info.entries > 0 && !job && (
         <Box className="panel export-panel">
-          <h2>Das steckt im PDF</h2>
+          <Typography variant="h2">Das steckt im PDF</Typography>
           <List className="export-features">
             <ListItem>
               <ListOrdered aria-hidden="true" size={18} />
@@ -246,9 +247,9 @@ export default function Export() {
               <span>Lesezeichen je Kategorie und Eintrag für die Seitenleiste des PDF-Programms.</span>
             </ListItem>
           </List>
-          <p className="hint export-note">
+          <Typography variant="body1" className="hint export-note">
             Einträge im Papierkorb sind nicht enthalten. Angehängte PDFs werden nur mit ihrem Namen aufgeführt.
-          </p>
+          </Typography>
           <Stack direction="row" className="button-row form-actions">
             <button type="button" className="btn" onClick={begin} disabled={starting}>
               <Download aria-hidden="true" size={18} strokeWidth={2.5} />
@@ -265,14 +266,14 @@ export default function Export() {
           <Box className="export-result-icon" aria-hidden="true">
             <CircleCheck size={30} />
           </Box>
-          <h2 ref={resultHeading} tabIndex={-1}>
+          <Typography variant="h2" ref={resultHeading} tabIndex={-1}>
             Das PDF ist fertig
-          </h2>
-          <p>
+          </Typography>
+          <Typography variant="body1">
             {plural(job.entriesTotal, 'Eintrag', 'Einträge')} auf {plural(job.pages, 'Seite', 'Seiten')},{' '}
             {formatSize(job.bytes)}, erstellt in {durationText(job.elapsedMs)}. Der Download sollte bereits begonnen haben –
             sonst hier herunterladen:
-          </p>
+          </Typography>
           <Stack direction="row" className="button-row">
             <a className="btn" href={exportFileUrl(job.id)} download>
               <Download aria-hidden="true" size={18} strokeWidth={2.5} />
@@ -283,7 +284,7 @@ export default function Export() {
               Neu erstellen
             </button>
           </Stack>
-          <p className="hint export-note">Die Datei liegt 30 Minuten zum Herunterladen bereit.</p>
+          <Typography variant="body1" className="hint export-note">Die Datei liegt 30 Minuten zum Herunterladen bereit.</Typography>
         </Box>
       )}
 
@@ -333,8 +334,8 @@ function ExportProgress({ job, onCancel }) {
         <span className="export-stack" />
       </Box>
 
-      <h2>PDF wird erstellt …</h2>
-      <p className="export-step">{stepText(job)}</p>
+      <Typography variant="h2">PDF wird erstellt …</Typography>
+      <Typography variant="body1" className="export-step">{stepText(job)}</Typography>
 
       <Box
         className="export-bar"
@@ -354,9 +355,9 @@ function ExportProgress({ job, onCancel }) {
         <span className="export-elapsed">Bisher {durationText(job.elapsedMs)}</span>
       </Stack>
 
-      <p className="hint export-note">
+      <Typography variant="body1" className="hint export-note">
         Du kannst die Seite offen lassen oder kurz woanders hinschauen – der Export läuft am Server weiter.
-      </p>
+      </Typography>
       <Stack direction="row" className="button-row form-actions">
         <button type="button" className="btn btn-secondary" onClick={onCancel}>
           <X aria-hidden="true" size={16} />

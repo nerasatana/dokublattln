@@ -11,6 +11,7 @@ import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 /** "https://www.beispiel.at/service/" → "beispiel.at/service" – short form for display */
 export function shortUrl(url) {
@@ -139,7 +140,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
   return (
     <section className="panel entry-links" aria-labelledby="title-links">
       <Stack direction="row" className="panel-head">
-        <h2 id="title-links">Links</h2>
+        <Typography variant="h2" id="title-links">Links</Typography>
         {canAdd && !editing && (
           <button type="button" className="btn btn-secondary btn-small" onClick={startNew}>
             <Plus aria-hidden="true" size={16} />
@@ -149,7 +150,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
       </Stack>
 
       {links.length === 0 && !editing && (
-        <p className="links-empty">Noch keine Links – z. B. die Webseite eines Herstellers oder ein Online-Formular.</p>
+        <Typography variant="body1" className="links-empty">Noch keine Links – z. B. die Webseite eines Herstellers oder ein Online-Formular.</Typography>
       )}
 
       {links.length > 0 && (
@@ -219,10 +220,10 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
         onCancel={() => setToRemove(null)}
       >
         {toRemove != null && links[toRemove] && (
-          <p>
+          <Typography variant="body1">
             Der Link <strong>„{links[toRemove].label || shortUrl(links[toRemove].url)}“</strong> wird aus diesem Eintrag
             entfernt. Die Webseite selbst bleibt natürlich bestehen.
-          </p>
+          </Typography>
         )}
       </ConfirmDialog>
     </section>

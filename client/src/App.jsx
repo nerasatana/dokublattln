@@ -13,6 +13,7 @@ import Trash from './pages/Trash.jsx';
 import Export from './pages/Export.jsx';
 import { usePageTitle } from './helpers.js';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 export default function App() {
   const { currentTheme, toggle } = useTheme();
@@ -78,5 +79,5 @@ export default function App() {
 
 function NotFound() {
   usePageTitle('Seite nicht gefunden');
-  return <p>Diese Seite gibt es nicht.</p>;
+  return <Typography variant="body1">Diese Seite gibt es nicht.</Typography>;
 }

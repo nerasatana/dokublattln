@@ -6,6 +6,7 @@ import { formatSize } from '../helpers.js';
 import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '../../../shared/limits.js';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import Typography from '@mui/material/Typography';
 
 let nextKey = 1;
 
@@ -66,10 +67,10 @@ export default function AttachmentsField({ attachments, setAttachments, locked }
   return (
     <fieldset className="attachments-field">
       <legend>PDF-Anhänge</legend>
-      <p id="attachments-help" className="field-help">
+      <Typography variant="body1" id="attachments-help" className="field-help">
         Z. B. Bedienungsanleitung oder Prüfbericht. Bis zu {MAX_ATTACHMENTS} PDFs, je max. {MAX_PDF_BYTES / 1024 / 1024}{' '}
         MB. Der Text in den PDFs wird durchsuchbar.
-      </p>
+      </Typography>
 
       {attachments.length > 0 && (
         <List className="attachment-list" aria-live="polite">
@@ -125,7 +126,7 @@ export default function AttachmentsField({ attachments, setAttachments, locked }
         disabled={locked || fullEntry}
         aria-describedby="attachments-help"
       />
-      {fullEntry && <p className="field-help">Die Höchstzahl von {MAX_ATTACHMENTS} PDFs ist erreicht.</p>}
+      {fullEntry && <Typography variant="body1" className="field-help">Die Höchstzahl von {MAX_ATTACHMENTS} PDFs ist erreicht.</Typography>}
     </fieldset>
   );
 }

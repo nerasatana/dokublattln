@@ -4,6 +4,7 @@ import { searchSimilar } from '../api.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import Typography from '@mui/material/Typography';
 
 const DEBOUNCE_MS = 600;
 
@@ -30,17 +31,17 @@ export default function SimilarEntries({ title, tags, text }) {
   return (
     <>
       {/* Always present so screen readers reliably announce new results */}
-      <p className="sr-only" role="status">
+      <Typography variant="body1" className="sr-only" role="status">
         {results.length > 0 ? `${heading}. Hinweis vor dem Speichern-Knopf.` : ''}
-      </p>
+      </Typography>
 
       {results.length > 0 && (
         <section className="similar" aria-labelledby="similar-title">
-          <p id="similar-title" className="similar-title">
+          <Typography variant="body1" id="similar-title" className="similar-title">
             <Files aria-hidden="true" size={18} />
             {heading}
-          </p>
-          <p className="similar-help">Bitte kurz prüfen, ob es den Eintrag schon gibt. Speichern ist trotzdem möglich.</p>
+          </Typography>
+          <Typography variant="body1" className="similar-help">Bitte kurz prüfen, ob es den Eintrag schon gibt. Speichern ist trotzdem möglich.</Typography>
           <List className="similar-list">
             {results.map((e) => (
               <ListItem key={e.id}>

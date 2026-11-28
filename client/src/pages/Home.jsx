@@ -12,6 +12,7 @@ import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 const DEBOUNCE_MS = 200;
 const PAGE_SIZE = 12;
@@ -87,7 +88,7 @@ export default function Home() {
 
   return (
     <section>
-      <h1 className="sr-only">Dokublattln – Suche</h1>
+      <Typography variant="h1" className="sr-only">Dokublattln – Suche</Typography>
       <Message kind="success">{message}</Message>
 
       <form className="search-area" role="search" onSubmit={searchNow}>
@@ -179,19 +180,19 @@ function SearchResults({ q, category, tags, reviewOnly }) {
   };
   return (
     <Box className={isLoading ? 'results loading' : 'results'} aria-busy={isLoading}>
-      <p className="result-count" role="status">
+      <Typography variant="body1" className="result-count" role="status">
         {resultsText(results.length, truncated, q, category, tags, reviewOnly)}
-      </p>
+      </Typography>
 
       {results.length === 0 ? (
         <Box className="empty-state">
           <Search className="empty-icon" aria-hidden="true" size={40} />
-          <p className="empty-title">Dazu gibt es noch keinen Eintrag.</p>
+          <Typography variant="body1" className="empty-title">Dazu gibt es noch keinen Eintrag.</Typography>
           {q && (
-            <p className="hint">
+            <Typography variant="body1" className="hint">
               Tipp: Kürzere Suchwörter finden mehr – „steril“ findet auch „Sterilisator“. Die Suche findet aber nur
               Wortanfänge: „wartung“ findet nicht „Gerätewartung“.
-            </p>
+            </Typography>
           )}
           <Link to="/new" className="btn">
             <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
@@ -205,7 +206,7 @@ function SearchResults({ q, category, tags, reviewOnly }) {
           ))}
         </List>
       )}
-      {truncated && <p className="hint">Es werden die 50 besten Treffer angezeigt. Ein genaueres Suchwort hilft.</p>}
+      {truncated && <Typography variant="body1" className="hint">Es werden die 50 besten Treffer angezeigt. Ein genaueres Suchwort hilft.</Typography>}
     </Box>
   );
 }
@@ -278,8 +279,8 @@ function HomeContent() {
   if (data.total === 0) {
     return (
       <Box className="empty-state">
-        <p className="empty-title">Noch keine Einträge vorhanden.</p>
-        <p className="hint">Fotografiere einen Aushang, ein Typenschild oder eine Anleitung.</p>
+        <Typography variant="body1" className="empty-title">Noch keine Einträge vorhanden.</Typography>
+        <Typography variant="body1" className="hint">Fotografiere einen Aushang, ein Typenschild oder eine Anleitung.</Typography>
         <Link to="/new" className="btn">
           <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
           Ersten Eintrag anlegen
@@ -292,7 +293,7 @@ function HomeContent() {
     <>
       <Stack direction="row" className="list-head" ref={listTop}>
         <Stack direction="row" className="list-head-text">
-          <h2 className="section-title">Alle Einträge</h2>
+          <Typography variant="h2" className="section-title">Alle Einträge</Typography>
           <span className="list-range" role="status">
             {rangeText(data)}
           </span>

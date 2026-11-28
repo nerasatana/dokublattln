@@ -24,6 +24,7 @@ import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 // Group icons by name from data/tag-groups.yaml; the tone reuses the category colors.
 const GROUP_ICONS = {
@@ -147,7 +148,7 @@ export default function TagFilter({ selected, onChange }) {
               </Stack>
 
               {visibleGroups.length === 0 ? (
-                <p className="tag-empty">Kein Tag passt zu „{query.trim()}“.</p>
+                <Typography variant="body1" className="tag-empty">Kein Tag passt zu „{query.trim()}“.</Typography>
               ) : (
                 <List className="tag-groups">
                   {visibleGroups.map((g, i) => {

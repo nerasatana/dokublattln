@@ -19,6 +19,7 @@ import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 // Coming from a search, the search text is in the URL (?q=…) and gets highlighted.
 export default function Detail() {
@@ -176,14 +177,14 @@ export default function Detail() {
           <Link to={`/?category=${encodeURIComponent(entry.category)}`} className="category-label-link">
             <CategoryLabel name={entry.category} />
           </Link>
-          <h1>
+          <Typography variant="h1">
             <Highlighted text={entry.title} terms={terms} anywhere />
-          </h1>
-          <p className="detail-date">
+          </Typography>
+          <Typography variant="body1" className="detail-date">
             Erstellt {formatDate(entry.created)}
             {entry.updated !== entry.created && <> · geändert {formatDate(entry.updated)}</>}
             {entry.lastReviewed && <> · zuletzt kontrolliert {formatDate(entry.lastReviewed)}</>}
-          </p>
+          </Typography>
           {entry.tags.length > 0 && (
             <List className="tags" aria-label="Tags">
               {sortAlphabetically(entry.tags).map((t) => (
@@ -229,16 +230,16 @@ export default function Detail() {
       {entry.review && (
         <section className="review-notice" aria-labelledby="review-title">
           <Box className="review-content">
-            <h2 id="review-title" className="review-title">
+            <Typography variant="h2" id="review-title" className="review-title">
               <Flag aria-hidden="true" size={18} />
               Zur Kontrolle markiert
               {entry.review.flaggedAt && (
                 <span className="review-date">seit {formatDate(entry.review.flaggedAt)}</span>
               )}
-            </h2>
-            <p className="review-text">
+            </Typography>
+            <Typography variant="body1" className="review-text">
               {entry.review.note || 'Bitte prüfen, ob die Angaben in diesem Eintrag noch stimmen.'}
-            </p>
+            </Typography>
           </Box>
           <Stack direction="row" className="button-row">
             <button type="button" className="btn btn-small" onClick={() => handleReviewDone()} disabled={reviewBusy}>
@@ -285,22 +286,22 @@ export default function Detail() {
         <Box className="form-column">
           {entry.attachments.length > 0 && (
             <section className="panel" aria-labelledby="title-attachments">
-              <h2 id="title-attachments">PDF-Anhänge</h2>
+              <Typography variant="h2" id="title-attachments">PDF-Anhänge</Typography>
               <AttachmentList attachments={entry.attachments} terms={terms} />
             </section>
           )}
 
           <section className="panel" aria-labelledby="title-description">
-            <h2 id="title-description">Beschreibung</h2>
-            <p className="body-text">
+            <Typography variant="h2" id="title-description">Beschreibung</Typography>
+            <Typography variant="body1" className="body-text">
               {entry.description ? <Highlighted text={entry.description} terms={terms} /> : '–'}
-            </p>
+            </Typography>
           </section>
 
           <section className="panel" aria-labelledby="title-text">
-            <h2 id="title-text">
+            <Typography variant="h2" id="title-text">
               {photoCount > 1 ? 'Text von den Fotos' : photoCount ? 'Text vom Foto' : 'Weitere Inhalte'}
-            </h2>
+            </Typography>
             <MarkdownText text={entry.ocrText} terms={terms} />
           </section>
 
@@ -316,7 +317,7 @@ export default function Detail() {
         </Box>
       </Box>
 
-      <p ref={printInfoRef} className="print-only print-info" />
+      <Typography variant="body1" ref={printInfoRef} className="print-only print-info" />
 
       <PagerBottom info={pager} />
 
@@ -331,10 +332,10 @@ export default function Detail() {
         onConfirm={handleFlag}
         onCancel={() => setFlagDialogOpen(false)}
       >
-        <p>
+        <Typography variant="body1">
           Der Eintrag wird für alle sichtbar als <strong>„Zu kontrollieren“</strong> gekennzeichnet und lässt sich
           auf der Startseite herausfiltern. Wer ihn geprüft hat, klickt auf „Kontrolle erledigt“.
-        </p>
+        </Typography>
         <TextField
           id="review-notice"
           label="Was soll geprüft werden? (optional)"
@@ -359,7 +360,7 @@ export default function Detail() {
         onConfirm={handleDelete}
         onCancel={() => setConfirmDelete(false)}
       >
-        <p>Folgendes wird in den Papierkorb verschoben:</p>
+        <Typography variant="body1">Folgendes wird in den Papierkorb verschoben:</Typography>
         <List className="confirm-list">
           <ListItem>der Eintrag mit Titel, Tags, Beschreibung und Text</ListItem>
           {photoCount > 0 && <ListItem>{photoCount === 1 ? 'das Foto' : `die ${photoCount} Fotos`}</ListItem>}
@@ -370,11 +371,11 @@ export default function Detail() {
             </ListItem>
           )}
         </List>
-        <p>
+        <Typography variant="body1">
           Der Eintrag ist danach nicht mehr in der Suche zu finden. Die Dateien werden aber{' '}
           <strong>nicht endgültig gelöscht</strong>: Sie liegen im Ordner <code>data/trash</code> und lassen
           sich bei Bedarf wiederherstellen.
-        </p>
+        </Typography>
       </ConfirmDialog>
     </article>
   );

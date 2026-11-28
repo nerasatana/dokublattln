@@ -14,6 +14,7 @@ import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 // The three paths from the choice page; the path is in the URL: /new/<mode>
 const MODES = {
@@ -142,7 +143,7 @@ export default function NewEntry() {
     return (
       <section className="no-photo">
         {otherOption}
-        <h1>{modeConfig.title}</h1>
+        <Typography variant="h1">{modeConfig.title}</Typography>
         <Message>{error}</Message>
         <EntryForm
           onSave={save}
@@ -164,7 +165,7 @@ export default function NewEntry() {
     return (
       <section>
         {otherOption}
-        <h1>Eintrag prüfen</h1>
+        <Typography variant="h1">Eintrag prüfen</Typography>
         <Message>{error}</Message>
 
         <Box className="split-layout">
@@ -174,18 +175,18 @@ export default function NewEntry() {
 
           <Box className="form-column">
             {result.noOcr ? (
-              <p className="info-line">
+              <Typography variant="body1" className="info-line">
                 <ImagePlus aria-hidden="true" size={18} />
                 {several ? `${result.total} Fotos übernommen.` : 'Foto übernommen.'} Titel und Stichworte bitte selbst
                 eintragen.
-              </p>
+              </Typography>
             ) : anyReadable ? (
-              <p className="info-line">
+              <Typography variant="body1" className="info-line">
                 <ScanText aria-hidden="true" size={18} />
                 {result.readableCount < result.total
                   ? `Text auf ${result.readableCount} von ${result.total} Fotos erkannt (${result.seconds} s). Bitte prüfen und die Inhalte der übrigen Fotos selbst ergänzen.`
                   : `Text erkannt in ${result.seconds} s. Bitte prüfen und bei Bedarf korrigieren.`}
-              </p>
+              </Typography>
             ) : (
               <HandwritingNotice rawText={result.rawText} several={several} />
             )}
@@ -216,8 +217,8 @@ export default function NewEntry() {
   return (
     <section>
       {otherOption}
-      <h1>{modeConfig.title}</h1>
-      <p className="subtitle">{modeConfig.subtitle}</p>
+      <Typography variant="h1">{modeConfig.title}</Typography>
+      <Typography variant="body1" className="subtitle">{modeConfig.subtitle}</Typography>
 
       <form onSubmit={upload} className="upload-form">
         <DropZone
@@ -299,14 +300,14 @@ export default function NewEntry() {
 function HandwritingNotice({ rawText, several }) {
   return (
     <Box className="warning" role="status">
-      <p className="warning-title">
+      <Typography variant="body1" className="warning-title">
         <TriangleAlert aria-hidden="true" size={18} />
         <strong>{several ? 'Der Text auf diesen Fotos' : 'Der Text auf diesem Foto'} konnte nicht erkannt werden.</strong>
-      </p>
-      <p>
+      </Typography>
+      <Typography variant="body1">
         Handgeschriebener Text wird nicht erkannt – auch unscharfe oder schräge Fotos können die Ursache sein. Bitte
         trag Titel, Stichworte und die wichtigsten Inhalte selbst ein, damit der Eintrag über die Suche gefunden wird.
-      </p>
+      </Typography>
       {rawText && (
         <details>
           <summary>Unsicheres Ergebnis trotzdem ansehen</summary>

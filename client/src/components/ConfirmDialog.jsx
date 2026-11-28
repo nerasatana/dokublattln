@@ -3,6 +3,7 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 // Confirmation dialog (instead of window.confirm), built on MUI's Dialog. Focus deliberately starts on
 // "Abbrechen" (configurable via initialFocus) so an accidental Enter deletes nothing.
@@ -43,7 +44,7 @@ export default function ConfirmDialog({
               <Icon size={22} />
             </span>
           )}
-          <h2 id={`${id}-title`}>{title}</h2>
+          <Typography variant="h2" id={`${id}-title`}>{title}</Typography>
         </Stack>
 
         <Box id={`${id}-text`} className="confirm-text">

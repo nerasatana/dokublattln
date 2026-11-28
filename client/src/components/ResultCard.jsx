@@ -7,6 +7,7 @@ import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 /** entry.snippet is HTML escaped by the server with only <mark> tags – so dangerouslySetInnerHTML is safe. */
 export default function ResultCard({ entry, searchText = '', activeTags = [], linkState }) {
@@ -55,15 +56,15 @@ export default function ResultCard({ entry, searchText = '', activeTags = [], li
               )}
             </span>
           </Stack>
-          <h3 className="card-title">{entry.title}</h3>
+          <Typography variant="h3" className="card-title">{entry.title}</Typography>
           {entry.fromPdf && (
-            <p className="card-source">
+            <Typography variant="body1" className="card-source">
               <FileText aria-hidden="true" size={14} />
               <span>Gefunden in: {entry.fromPdf}</span>
-            </p>
+            </Typography>
           )}
           {entry.snippet && (
-            <p className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />
+            <Typography variant="body1" className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />
           )}
           {entry.tags.length > 0 && (
             <List className="card-tags" aria-label="Tags">

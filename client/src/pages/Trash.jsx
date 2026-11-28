@@ -19,6 +19,7 @@ import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 export default function Trash() {
   usePageTitle('Papierkorb');
@@ -85,10 +86,10 @@ export default function Trash() {
 
       <header className="detail-head">
         <Box className="detail-title-block">
-          <h1>Papierkorb</h1>
-          <p className="detail-date">
+          <Typography variant="h1">Papierkorb</Typography>
+          <Typography variant="body1" className="detail-date">
             Gelöschte Einträge bleiben hier, bis du sie wiederherstellst oder endgültig löschst.
-          </p>
+          </Typography>
         </Box>
         {content && !isEmpty && (
           <button type="button" className="btn btn-danger" onClick={() => setQuestion({ kind: 'empty' })}>
@@ -115,13 +116,13 @@ export default function Trash() {
       {isEmpty && (
         <Box className="empty-state">
           <Trash2 className="empty-icon" aria-hidden="true" size={40} />
-          <p className="empty-title">Der Papierkorb ist leer.</p>
+          <Typography variant="body1" className="empty-title">Der Papierkorb ist leer.</Typography>
         </Box>
       )}
 
       {content?.entries.length > 0 && (
         <>
-          <h2 className="section-title">Gelöschte Einträge ({content.entries.length})</h2>
+          <Typography variant="h2" className="section-title">Gelöschte Einträge ({content.entries.length})</Typography>
           <List className="trash-list">
             {content.entries.map((e) => (
               <ListItem key={e.id} className="trash-item">
@@ -173,10 +174,10 @@ export default function Trash() {
 
       {content?.orphanFiles.length > 0 && (
         <>
-          <h2 className="section-title">Entfernte Fotos und PDF-Anhänge ({content.orphanFiles.length})</h2>
-          <p className="hint trash-explanation">
+          <Typography variant="h2" className="section-title">Entfernte Fotos und PDF-Anhänge ({content.orphanFiles.length})</Typography>
+          <Typography variant="body1" className="hint trash-explanation">
             Diese Dateien wurden beim Bearbeiten aus einem Eintrag entfernt. Der Eintrag selbst existiert noch.
-          </p>
+          </Typography>
           <List className="trash-list">
             {content.orphanFiles.map((p) => (
               <ListItem key={p.file} className="trash-item">
@@ -239,7 +240,7 @@ export default function Trash() {
         onCancel={() => setQuestion(null)}
       >
         {question?.kind === 'empty' && content && (
-          <p>
+          <Typography variant="body1">
             Der Papierkorb enthält{' '}
             {[
               content.entries.length > 0 &&
@@ -250,22 +251,22 @@ export default function Trash() {
               .filter(Boolean)
               .join(' und ')}
             . Alles wird samt Fotos und PDF-Anhängen von der Festplatte gelöscht.
-          </p>
+          </Typography>
         )}
         {question?.kind === 'entry' && (
-          <p>
+          <Typography variant="body1">
             Der Eintrag wird mit allen Texten
             {question.target.photoCount === 1 && ', dem Foto'}
             {question.target.photoCount > 1 && `, ${question.target.photoCount} Fotos`}
             {question.target.attachmentCount === 1 && ' und dem PDF-Anhang'}
             {question.target.attachmentCount > 1 && ` und ${question.target.attachmentCount} PDF-Anhängen`} von der Festplatte
             gelöscht.
-          </p>
+          </Typography>
         )}
-        {question?.kind === 'file' && <p>Die Datei „{question.target.file}“ wird von der Festplatte gelöscht.</p>}
-        <p className="warning-text">
+        {question?.kind === 'file' && <Typography variant="body1">Die Datei „{question.target.file}“ wird von der Festplatte gelöscht.</Typography>}
+        <Typography variant="body1" className="warning-text">
           <strong>Das kann nicht rückgängig gemacht werden.</strong>
-        </p>
+        </Typography>
       </ConfirmDialog>
     </section>
   );

@@ -9,6 +9,7 @@ import EntryForm from '../components/EntryForm.jsx';
 import { attachmentsForForm } from '../components/AttachmentsField.jsx';
 import PhotosField, { photosForForm, photosForServer } from '../components/PhotosField.jsx';
 import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 
 export default function Edit() {
   const { id } = useParams();
@@ -66,7 +67,7 @@ export default function Edit() {
         <ArrowLeft aria-hidden="true" size={18} />
         Zurück zum Eintrag
       </Link>
-      <h1>Eintrag bearbeiten</h1>
+      <Typography variant="h1">Eintrag bearbeiten</Typography>
       <Message>{error}</Message>
 
       <Box className="split-layout">

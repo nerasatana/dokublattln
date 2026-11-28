@@ -14,6 +14,7 @@ import MarkdownText from './MarkdownText.jsx';
 import { TABLE_TEMPLATE } from '../../../shared/markdown.js';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 export const EMPTY_VALUES = {
   title: '',
@@ -132,7 +133,7 @@ export default function EntryForm({
 
   return (
     <form className="entry-form" onSubmit={submit} noValidate>
-      <p className="field-help">Mit * markierte Felder sind Pflichtfelder.</p>
+      <Typography variant="body1" className="field-help">Mit * markierte Felder sind Pflichtfelder.</Typography>
 
       <TextField {...requiredProps('title', 'Titel')} inputRef={refs.title} slotProps={{ htmlInput: { maxLength: 200 } }} />
 
@@ -192,9 +193,9 @@ export default function EntryForm({
           </Stack>
         </Stack>
         {ocrHelp && (
-          <p id="ocr-help" className="field-help field-help-top">
+          <Typography variant="body1" id="ocr-help" className="field-help field-help-top">
             {ocrHelp}
-          </p>
+          </Typography>
         )}
         {textPreview ? (
           <Box className="md-preview" aria-labelledby="ocr-label" role="region">
@@ -250,7 +251,7 @@ export default function EntryForm({
               </tr>
             </tbody>
           </table>
-          <p>Zeilenumbrüche bleiben wie geschrieben erhalten.</p>
+          <Typography variant="body1">Zeilenumbrüche bleiben wie geschrieben erhalten.</Typography>
         </details>
       </Box>
 
