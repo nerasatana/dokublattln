@@ -13,6 +13,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
 
 const DEBOUNCE_MS = 200;
 const PAGE_SIZE = 12;
@@ -194,10 +195,14 @@ function SearchResults({ q, category, tags, reviewOnly }) {
               Wortanfänge: „wartung“ findet nicht „Gerätewartung“.
             </Typography>
           )}
-          <Link to="/new" className="btn">
-            <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
+          <Button
+            component={Link}
+            to="/new"
+            variant="contained"
+            startIcon={<Plus aria-hidden="true" size={18} strokeWidth={2.5} />}
+          >
             Neuer Eintrag
-          </Link>
+          </Button>
         </Box>
       ) : (
         <List className="cards">
@@ -281,10 +286,14 @@ function HomeContent() {
       <Box className="empty-state">
         <Typography className="empty-title">Noch keine Einträge vorhanden.</Typography>
         <Typography className="hint">Fotografiere einen Aushang, ein Typenschild oder eine Anleitung.</Typography>
-        <Link to="/new" className="btn">
-          <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
+        <Button
+          component={Link}
+          to="/new"
+          variant="contained"
+          startIcon={<Plus aria-hidden="true" size={18} strokeWidth={2.5} />}
+        >
           Ersten Eintrag anlegen
-        </Link>
+        </Button>
       </Box>
     );
   }

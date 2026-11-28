@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, RotateCcw, RotateCw, X } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Button from '@mui/material/Button';
+import IconAction from './IconAction.jsx';
+import SecondaryButton from './SecondaryButton.jsx';
 
 /**
  * Large view of one photo (<dialog>, Esc closes). index = null → closed; ← / → switch between photos.
@@ -56,45 +59,37 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
           <Stack direction="row" className="photo-dialog-bar">
             {count > 1 && (
               <Box className="photo-dialog-nav">
-                <button type="button" className="icon-button neutral" onClick={() => go(-1)} aria-label="Vorheriges Foto">
+                <IconAction label="Vorheriges Foto" onClick={() => go(-1)}>
                   <ChevronLeft aria-hidden="true" size={20} />
-                </button>
+                </IconAction>
                 <span aria-live="polite">
                   Foto {index + 1} von {count}
                 </span>
-                <button type="button" className="icon-button neutral" onClick={() => go(1)} aria-label="Nächstes Foto">
+                <IconAction label="Nächstes Foto" onClick={() => go(1)}>
                   <ChevronRight aria-hidden="true" size={20} />
-                </button>
+                </IconAction>
               </Box>
             )}
             <Box className="photo-dialog-rotate">
-              <button
-                type="button"
-                className="icon-button neutral"
-                onClick={() => rotate(-90)}
-                aria-label="Foto nach links drehen"
-                title="Nach links drehen (Umschalt+R)"
-              >
+              <IconAction label="Foto nach links drehen" title="Nach links drehen (Umschalt+R)" onClick={() => rotate(-90)}>
                 <RotateCcw aria-hidden="true" size={20} />
-              </button>
-              <button
-                type="button"
-                className="icon-button neutral"
-                onClick={() => rotate(90)}
-                aria-label="Foto nach rechts drehen"
-                title="Nach rechts drehen (R)"
-              >
+              </IconAction>
+              <IconAction label="Foto nach rechts drehen" title="Nach rechts drehen (R)" onClick={() => rotate(90)}>
                 <RotateCw aria-hidden="true" size={20} />
-              </button>
+              </IconAction>
             </Box>
-            <a href={photo.src} target="_blank" rel="noreferrer" className="btn btn-secondary btn-small">
-              <ExternalLink aria-hidden="true" size={16} />
+            <SecondaryButton size="small" href={photo.src} target="_blank" rel="noreferrer" startIcon={<ExternalLink aria-hidden="true" size={16} />}>
               In neuem Tab öffnen
-            </a>
-            <button ref={closeRef} type="button" className="btn btn-small" onClick={() => dialogRef.current.close()}>
-              <X aria-hidden="true" size={16} />
+            </SecondaryButton>
+            <Button
+              ref={closeRef}
+              variant="contained"
+              size="small"
+              startIcon={<X aria-hidden="true" size={16} />}
+              onClick={() => dialogRef.current.close()}
+            >
               Schließen
-            </button>
+            </Button>
           </Stack>
           <RotatedImage photo={photo} rotation={rotation} />
         </>

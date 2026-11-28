@@ -3,6 +3,7 @@ import { attachmentUrl } from '../api.js';
 import Highlighted from './Highlighted.jsx';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import SecondaryButton from './SecondaryButton.jsx';
 
 /** urlFor – URL of a file (default: regular attachments; a different one in the trash) */
 export default function AttachmentList({ attachments, terms, urlFor = attachmentUrl }) {
@@ -19,15 +20,19 @@ export default function AttachmentList({ attachments, terms, urlFor = attachment
             </span>
           </span>
           <span className="attachment-actions">
-            <a href={urlFor(a.file)} target="_blank" rel="noreferrer" className="btn btn-secondary btn-small">
-              <ExternalLink aria-hidden="true" size={16} />
+            <SecondaryButton
+              size="small"
+              href={urlFor(a.file)}
+              target="_blank"
+              rel="noreferrer"
+              startIcon={<ExternalLink aria-hidden="true" size={16} />}
+            >
               Öffnen<span className="sr-only"> {a.name} (neuer Tab)</span>
-            </a>
+            </SecondaryButton>
             {/* download attribute: the browser saves the file under its original name */}
-            <a href={urlFor(a.file)} download={a.name} className="btn btn-secondary btn-small">
-              <Download aria-hidden="true" size={16} />
+            <SecondaryButton size="small" href={urlFor(a.file)} download={a.name} startIcon={<Download aria-hidden="true" size={16} />}>
               Herunterladen<span className="sr-only"> {a.name}</span>
-            </a>
+            </SecondaryButton>
           </span>
         </ListItem>
       ))}

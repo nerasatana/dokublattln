@@ -14,6 +14,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import IconAction from './IconAction.jsx';
 
 /** "https://www.beispiel.at/service/" → "beispiel.at/service" – short form for display */
 export function shortUrl(url) {
@@ -137,10 +138,9 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
       <Stack direction="row" className="panel-head">
         <Typography variant="h2" id="title-links">Links</Typography>
         {canAdd && !editing && (
-          <button type="button" className="btn btn-secondary btn-small" onClick={startNew}>
-            <Plus aria-hidden="true" size={16} />
+          <SecondaryButton size="small" startIcon={<Plus aria-hidden="true" size={16} />} onClick={startNew}>
             Link hinzufügen
-          </button>
+          </SecondaryButton>
         )}
       </Stack>
 
@@ -174,27 +174,24 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
                 </span>
                 {!editing && (
                   <span className="link-actions">
-                    <button
-                      type="button"
-                      className="icon-button neutral"
+                    <IconAction
+                      label={`Link „${l.label || shortUrl(l.url)}“ ändern`}
+                      title="Ändern"
                       onClick={() => {
                         setError('');
                         setEditing({ index: i, url: l.url, label: l.label });
                       }}
-                      aria-label={`Link „${l.label || shortUrl(l.url)}“ ändern`}
-                      title="Ändern"
                     >
                       <Pencil size={16} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      onClick={() => setToRemove(i)}
-                      aria-label={`Link „${l.label || shortUrl(l.url)}“ entfernen`}
+                    </IconAction>
+                    <IconAction
+                      tone="danger"
+                      label={`Link „${l.label || shortUrl(l.url)}“ entfernen`}
                       title="Entfernen"
+                      onClick={() => setToRemove(i)}
                     >
                       <Trash2 size={16} aria-hidden="true" />
-                    </button>
+                    </IconAction>
                   </span>
                 )}
               </ListItem>

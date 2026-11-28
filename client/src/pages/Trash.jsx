@@ -20,6 +20,8 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
+import SecondaryButton from '../components/SecondaryButton.jsx';
+import DangerButton from '../components/DangerButton.jsx';
 
 export default function Trash() {
   usePageTitle('Papierkorb');
@@ -92,10 +94,9 @@ export default function Trash() {
           </Typography>
         </Box>
         {content && !isEmpty && (
-          <button type="button" className="btn btn-danger" onClick={() => setQuestion({ kind: 'empty' })}>
-            <Trash2 aria-hidden="true" size={16} />
+          <DangerButton startIcon={<Trash2 aria-hidden="true" size={16} />} onClick={() => setQuestion({ kind: 'empty' })}>
             Papierkorb leeren
-          </button>
+          </DangerButton>
         )}
       </header>
 
@@ -148,23 +149,20 @@ export default function Trash() {
                   </span>
                 </Box>
                 <ButtonRow>
-                  <button type="button" className="btn btn-secondary btn-small" onClick={() => setPreview(e)} disabled={busy}>
-                    <Eye aria-hidden="true" size={16} />
+                  <SecondaryButton size="small" startIcon={<Eye aria-hidden="true" size={16} />} onClick={() => setPreview(e)} disabled={busy}>
                     Ansehen<span className="sr-only"> {e.title}</span>
-                  </button>
-                  <button type="button" className="btn btn-secondary btn-small" onClick={() => restore(e)} disabled={busy}>
-                    <ArchiveRestore aria-hidden="true" size={16} />
+                  </SecondaryButton>
+                  <SecondaryButton size="small" startIcon={<ArchiveRestore aria-hidden="true" size={16} />} onClick={() => restore(e)} disabled={busy}>
                     Wiederherstellen<span className="sr-only"> {e.title}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger btn-small"
+                  </SecondaryButton>
+                  <DangerButton
+                    size="small"
+                    startIcon={<Trash2 aria-hidden="true" size={16} />}
                     onClick={() => setQuestion({ kind: 'entry', target: e })}
                     disabled={busy}
                   >
-                    <Trash2 aria-hidden="true" size={16} />
                     Endgültig löschen<span className="sr-only"> {e.title}</span>
-                  </button>
+                  </DangerButton>
                 </ButtonRow>
               </ListItem>
             ))}
@@ -194,15 +192,14 @@ export default function Trash() {
                     {formatSize(p.size)} · entfernt {formatDate(p.deletedAt)}
                   </span>
                 </Box>
-                <button
-                  type="button"
-                  className="btn btn-danger btn-small"
+                <DangerButton
+                  size="small"
+                  startIcon={<Trash2 aria-hidden="true" size={16} />}
                   onClick={() => setQuestion({ kind: 'file', target: p })}
                   disabled={busy}
                 >
-                  <Trash2 aria-hidden="true" size={16} />
                   Endgültig löschen<span className="sr-only"> {p.file}</span>
-                </button>
+                </DangerButton>
               </ListItem>
             ))}
           </List>

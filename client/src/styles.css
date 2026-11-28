@@ -1609,7 +1609,8 @@ button.photo-tile-image:disabled {
   margin: 0;
   max-width: 34rem;
 }
-.empty-state .btn {
+.empty-state .btn,
+.empty-state .MuiButton-root {
   margin-top: 0.8rem;
 }
 .empty-icon {
@@ -2388,6 +2389,7 @@ button.photo-tile-image:disabled {
   .link-actions,
   .link-external,
   .panel-head .btn,
+  .panel-head .MuiButton-root,
   .links-empty,
   .link-form,
   .entry-links:not(:has(.link-item)) {

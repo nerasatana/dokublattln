@@ -1,5 +1,4 @@
 import { Plus, Trash2 } from 'lucide-react';
-import IconButton from '@mui/material/IconButton';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -7,6 +6,7 @@ import { MAX_LINKS, normalizeUrl } from '../../../shared/links.js';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { LinkLabelField, UrlField } from './LinkInputs.jsx';
+import IconAction from './IconAction.jsx';
 
 let nextKey = 0;
 const withKey = (l) => ({ key: `link-${nextKey++}`, url: l.url ?? '', label: l.label ?? '' });
@@ -86,19 +86,16 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
                   disabled={locked}
                   sx={{ alignSelf: 'start', [PHONE]: { gridColumn: 1, gridRow: 2 } }}
                 />
-                <IconButton
-                  onClick={() => remove(l.key)}
-                  aria-label={`Link ${i + 1} entfernen`}
+                <IconAction
+                  tone="danger"
+                  label={`Link ${i + 1} entfernen`}
                   title="Entfernen"
+                  onClick={() => remove(l.key)}
                   disabled={locked}
-                  sx={{
-                    alignSelf: 'start',
-                    '&:hover': { color: 'var(--danger)' },
-                    [PHONE]: { gridColumn: 2, gridRow: '1 / span 2', alignSelf: 'center' },
-                  }}
+                  sx={{ alignSelf: 'start', [PHONE]: { gridColumn: 2, gridRow: '1 / span 2', alignSelf: 'center' } }}
                 >
                   <Trash2 size={16} aria-hidden="true" />
-                </IconButton>
+                </IconAction>
               </Box>
             </ListItem>
           ))}

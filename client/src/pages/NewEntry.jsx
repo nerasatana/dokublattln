@@ -16,6 +16,8 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
+import Button from '@mui/material/Button';
+import IconAction from '../components/IconAction.jsx';
 
 // The three paths from the choice page; the path is in the URL: /new/<mode>
 const MODES = {
@@ -253,16 +255,15 @@ export default function NewEntry() {
                 </span>
                 <Stack direction="row" className="photo-tile-actions">
                   <span className="photo-tile-name">{p.file.name}</span>
-                  <button
-                    type="button"
-                    className="icon-button"
+                  <IconAction
+                    tone="danger"
+                    label={`„${p.file.name}“ entfernen`}
+                    title="Entfernen"
                     onClick={() => setPicked((prev) => prev.filter((x) => x.key !== p.key))}
                     disabled={uploading}
-                    aria-label={`„${p.file.name}“ entfernen`}
-                    title="Entfernen"
                   >
                     <X aria-hidden="true" size={16} />
-                  </button>
+                  </IconAction>
                 </Stack>
               </ListItem>
             ))}
@@ -279,19 +280,14 @@ export default function NewEntry() {
         {uploading && <Loading>{progress}</Loading>}
 
         <ButtonRow>
-          <button type="submit" className="btn" disabled={picked.length === 0 || uploading}>
-            {withOcr ? (
-              <>
-                <ScanText aria-hidden="true" size={18} />
-                Text erkennen
-              </>
-            ) : (
-              <>
-                <ImagePlus aria-hidden="true" size={18} />
-                {picked.length > 1 ? 'Fotos übernehmen' : 'Foto übernehmen'}
-              </>
-            )}
-          </button>
+          <Button
+            type="submit"
+            variant="contained"
+            startIcon={withOcr ? <ScanText aria-hidden="true" size={18} /> : <ImagePlus aria-hidden="true" size={18} />}
+            disabled={picked.length === 0 || uploading}
+          >
+            {withOcr ? 'Text erkennen' : picked.length > 1 ? 'Fotos übernehmen' : 'Foto übernehmen'}
+          </Button>
         </ButtonRow>
       </form>
     </section>
