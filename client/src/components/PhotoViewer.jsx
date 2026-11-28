@@ -3,30 +3,27 @@ import { ChevronLeft, ChevronRight, ExternalLink, RotateCcw, RotateCw, X } from 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
+import AppDialog from './AppDialog.jsx';
 import IconAction from './IconAction.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 
 /**
- * Large view of one photo (<dialog>, Esc closes). index = null → closed; ← / → switch between photos.
+ * Large view of one photo (AppDialog; Esc or a click next to the photo closes it). index = null → closed;
+ * ← / → switch between photos.
  * The photo can be rotated in 90° steps (view only, the file stays unchanged); R / Shift+R rotate.
  */
 export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
-  const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const photo = index == null ? null : photos[index];
   const count = photos.length;
   const [rotations, setRotations] = useState({}); // src → degrees (0/90/180/270), only while open
   const rotation = photo ? (rotations[photo.src] ?? 0) : 0;
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (photo && !dialog.open) {
-      dialog.showModal();
-      closeRef.current?.focus(); // otherwise focus lands on the first link
-    } else if (!photo && dialog.open) {
-      dialog.close();
-    }
-  }, [photo]);
+  // Rotations only last while the viewer is open
+  function close() {
+    setRotations({});
+    onClose();
+  }
 
   const go = (delta) => onIndexChange((index + delta + count) % count);
   const rotate = (delta) =>
@@ -43,16 +40,17 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="photo-dialog"
-      aria-label={photo?.alt}
-      onClose={() => {
-        setRotations({});
-        onClose();
-      }}
+    <AppDialog
+      open={photo}
+      onClose={close}
+      // Focus on "Schließen" – otherwise it would land on the first button
+      initialFocusRef={closeRef}
       onKeyDown={handleKey}
-      onClick={(event) => event.target === dialogRef.current && dialogRef.current.close()}
+      maxWidth={false}
+      // .photo-dialog in styles.css sizes the box and the image (up to 96 % of the window)
+      paperProps={{ className: 'photo-dialog', 'aria-label': photo?.alt }}
+      paperSx={{ m: 0, border: 'none', boxShadow: 'none' }}
+      backdropSx={{ '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgb(2 6 23 / 0.8)', backdropFilter: 'blur(3px)' } }}
     >
       {photo && (
         <>
@@ -86,7 +84,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
               variant="contained"
               size="small"
               startIcon={<X aria-hidden="true" size={16} />}
-              onClick={() => dialogRef.current.close()}
+              onClick={close}
             >
               Schließen
             </Button>
@@ -94,7 +92,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
           <RotatedImage photo={photo} rotation={rotation} />
         </>
       )}
-    </dialog>
+    </AppDialog>
   );
 }
 

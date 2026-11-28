@@ -3,9 +3,20 @@ import Dialog from '@mui/material/Dialog';
 /**
  * MUI Dialog with the app's rules: focus starts on initialFocusRef once the dialog is visible
  * (instead of the dialog itself), and while busy it cannot be closed (Esc, backdrop click).
- * paperSx: extra styles for the dialog box; all other props go to MUI's Dialog.
+ * paperSx / paperProps: styles and attributes of the dialog box (e.g. className, aria-label);
+ * backdropSx: styles of the dark background; all other props go to MUI's Dialog.
  */
-export default function AppDialog({ open, busy = false, onClose, initialFocusRef, paperSx, children, ...rest }) {
+export default function AppDialog({
+  open,
+  busy = false,
+  onClose,
+  initialFocusRef,
+  paperSx,
+  paperProps,
+  backdropSx,
+  children,
+  ...rest
+}) {
   return (
     <Dialog
       open={Boolean(open)}
@@ -15,7 +26,8 @@ export default function AppDialog({ open, busy = false, onClose, initialFocusRef
       disableAutoFocus
       slotProps={{
         transition: { onEntered: () => initialFocusRef?.current?.focus() },
-        ...(paperSx && { paper: { sx: paperSx } }),
+        ...((paperSx || paperProps) && { paper: { ...paperProps, sx: paperSx } }),
+        ...(backdropSx && { backdrop: { sx: backdropSx } }),
       }}
       {...rest}
     >
