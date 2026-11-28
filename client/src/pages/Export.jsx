@@ -16,6 +16,12 @@ import { cancelExport, exportFileUrl, loadExportInfo, loadExportStatus, startExp
 import { formatSize, usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import ButtonRow from '../components/ButtonRow.jsx';
 
 const POLL_MS = 400;
 // Even a very fast export shows the progress briefly, so the change of state stays understandable.
@@ -190,23 +196,23 @@ export default function Export() {
       </Link>
 
       <header className="detail-head">
-        <div className="detail-title-block">
-          <h1>Alle Einträge als PDF</h1>
-          <p className="detail-date">
+        <Box className="detail-title-block">
+          <Typography variant="h1">Alle Einträge als PDF</Typography>
+          <Typography className="detail-date">
             Erstellt ein einziges PDF mit allen Einträgen – zum Archivieren, Weitergeben oder Ausdrucken.
-          </p>
-        </div>
+          </Typography>
+        </Box>
       </header>
 
-      <p className="sr-only" role="status" aria-live="polite">
+      <Typography className="sr-only" role="status" aria-live="polite">
         {announcement}
-      </p>
+      </Typography>
       <Message>{error}</Message>
 
       {!info && !error && <Loading>Umfang wird berechnet …</Loading>}
 
       {info && (
-        <div className="export-stats" aria-label="Umfang des PDFs">
+        <Box className="export-stats" aria-label="Umfang des PDFs">
           <Stat Icon={FileStack} value={info.entries.toLocaleString('de-DE')} label={info.entries === 1 ? 'Eintrag' : 'Einträge'} />
           <Stat
             Icon={FileText}
@@ -215,61 +221,61 @@ export default function Export() {
             note={`davon ${plural(info.tocPages, 'Seite', 'Seiten')} Inhaltsverzeichnis`}
           />
           <Stat Icon={HardDrive} value={`ca. ${formatSize(info.estimatedBytes)}`} label="Dateigröße" note="Fotos verkleinert, gut lesbar" />
-        </div>
+        </Box>
       )}
 
       {info && info.entries === 0 && (
-        <p className="hint">Es gibt noch keine Einträge, die exportiert werden könnten.</p>
+        <Typography className="hint">Es gibt noch keine Einträge, die exportiert werden könnten.</Typography>
       )}
 
       {info && info.entries > 0 && !job && (
-        <div className="panel export-panel">
-          <h2>Das steckt im PDF</h2>
-          <ul className="export-features">
-            <li>
+        <Box className="panel export-panel">
+          <Typography variant="h2">Das steckt im PDF</Typography>
+          <List className="export-features">
+            <ListItem>
               <ListOrdered aria-hidden="true" size={18} />
               <span>
                 <strong>Inhaltsverzeichnis auf der ersten Seite</strong>, nach Kategorien geordnet, mit Seitenzahlen. Ein
                 Klick auf einen Titel springt zum Eintrag.
               </span>
-            </li>
-            <li>
+            </ListItem>
+            <ListItem>
               <FileText aria-hidden="true" size={18} />
               <span>Jeder Eintrag beginnt auf einer neuen Seite: Beschreibung, Text, Links, Namen der Anhänge und alle Fotos.</span>
-            </li>
-            <li>
+            </ListItem>
+            <ListItem>
               <Bookmark aria-hidden="true" size={18} />
               <span>Lesezeichen je Kategorie und Eintrag für die Seitenleiste des PDF-Programms.</span>
-            </li>
-          </ul>
-          <p className="hint export-note">
+            </ListItem>
+          </List>
+          <Typography className="hint export-note">
             Einträge im Papierkorb sind nicht enthalten. Angehängte PDFs werden nur mit ihrem Namen aufgeführt.
-          </p>
-          <div className="button-row form-actions">
+          </Typography>
+          <ButtonRow className="form-actions">
             <button type="button" className="btn" onClick={begin} disabled={starting}>
               <Download aria-hidden="true" size={18} strokeWidth={2.5} />
               {starting ? 'Wird gestartet …' : 'PDF erstellen'}
             </button>
-          </div>
-        </div>
+          </ButtonRow>
+        </Box>
       )}
 
       {showProgress && <ExportProgress job={job} onCancel={cancel} />}
 
       {job?.status === 'done' && (
-        <div className="panel export-panel export-result">
-          <div className="export-result-icon" aria-hidden="true">
+        <Box className="panel export-panel export-result">
+          <Box className="export-result-icon" aria-hidden="true">
             <CircleCheck size={30} />
-          </div>
-          <h2 ref={resultHeading} tabIndex={-1}>
+          </Box>
+          <Typography variant="h2" ref={resultHeading} tabIndex={-1}>
             Das PDF ist fertig
-          </h2>
-          <p>
+          </Typography>
+          <Typography>
             {plural(job.entriesTotal, 'Eintrag', 'Einträge')} auf {plural(job.pages, 'Seite', 'Seiten')},{' '}
             {formatSize(job.bytes)}, erstellt in {durationText(job.elapsedMs)}. Der Download sollte bereits begonnen haben –
             sonst hier herunterladen:
-          </p>
-          <div className="button-row">
+          </Typography>
+          <ButtonRow>
             <a className="btn" href={exportFileUrl(job.id)} download>
               <Download aria-hidden="true" size={18} strokeWidth={2.5} />
               PDF herunterladen
@@ -278,23 +284,23 @@ export default function Export() {
               <RotateCcw aria-hidden="true" size={16} />
               Neu erstellen
             </button>
-          </div>
-          <p className="hint export-note">Die Datei liegt 30 Minuten zum Herunterladen bereit.</p>
-        </div>
+          </ButtonRow>
+          <Typography className="hint export-note">Die Datei liegt 30 Minuten zum Herunterladen bereit.</Typography>
+        </Box>
       )}
 
       {(job?.status === 'cancelled' || job?.status === 'error') && (
-        <div className="panel export-panel">
+        <Box className="panel export-panel">
           <Message kind={job.status === 'error' ? 'error' : 'success'}>
             {job.status === 'error' ? job.error : 'Der Export wurde abgebrochen.'}
           </Message>
-          <div className="button-row">
+          <ButtonRow>
             <button type="button" className="btn" onClick={reset}>
               <RotateCcw aria-hidden="true" size={16} />
               Zurück
             </button>
-          </div>
-        </div>
+          </ButtonRow>
+        </Box>
       )}
     </section>
   );
@@ -302,7 +308,7 @@ export default function Export() {
 
 function Stat({ Icon, value, label, note }) {
   return (
-    <div className="export-stat">
+    <Stack direction="row" className="export-stat">
       <span className="export-stat-icon" aria-hidden="true">
         <Icon size={20} />
       </span>
@@ -313,7 +319,7 @@ function Stat({ Icon, value, label, note }) {
           {note && <span className="export-stat-note"> · {note}</span>}
         </span>
       </span>
-    </div>
+    </Stack>
   );
 }
 
@@ -321,18 +327,18 @@ function ExportProgress({ job, onCancel }) {
   const percent = Math.round((job.progress ?? 0) * 100);
   const remaining = remainingText(job);
   return (
-    <div className="panel export-panel export-progress" aria-busy="true">
-      <div className="export-animation" aria-hidden="true">
+    <Box className="panel export-panel export-progress" aria-busy="true">
+      <Box className="export-animation" aria-hidden="true">
         <span className="export-sheet sheet-1" />
         <span className="export-sheet sheet-2" />
         <span className="export-sheet sheet-3" />
         <span className="export-stack" />
-      </div>
+      </Box>
 
-      <h2>PDF wird erstellt …</h2>
-      <p className="export-step">{stepText(job)}</p>
+      <Typography variant="h2">PDF wird erstellt …</Typography>
+      <Typography className="export-step">{stepText(job)}</Typography>
 
-      <div
+      <Box
         className="export-bar"
         role="progressbar"
         aria-label="Fortschritt des Exports"
@@ -342,23 +348,23 @@ function ExportProgress({ job, onCancel }) {
         aria-valuetext={`${percent} Prozent. ${remaining}.`}
       >
         <span className="export-bar-fill" style={{ width: `${percent}%` }} />
-      </div>
+      </Box>
 
-      <div className="export-figures">
+      <Stack direction="row" className="export-figures">
         <span className="export-percent">{percent} %</span>
         <span>{remaining}</span>
         <span className="export-elapsed">Bisher {durationText(job.elapsedMs)}</span>
-      </div>
+      </Stack>
 
-      <p className="hint export-note">
+      <Typography className="hint export-note">
         Du kannst die Seite offen lassen oder kurz woanders hinschauen – der Export läuft am Server weiter.
-      </p>
-      <div className="button-row form-actions">
+      </Typography>
+      <ButtonRow className="form-actions">
         <button type="button" className="btn btn-secondary" onClick={onCancel}>
           <X aria-hidden="true" size={16} />
           Abbrechen
         </button>
-      </div>
-    </div>
+      </ButtonRow>
+    </Box>
   );
 }

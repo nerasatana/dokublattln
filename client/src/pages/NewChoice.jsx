@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight, FilePlus, ImagePlus, ScanText } from 'lucide-react';
 import { usePageTitle } from '../helpers.js';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Typography from '@mui/material/Typography';
 
 // Every option has its own URL (/new/…) so the browser's back button works.
 const OPTIONS = [
@@ -32,12 +35,12 @@ export default function NewChoice() {
 
   return (
     <section>
-      <h1>Neuer Eintrag</h1>
-      <p className="subtitle">Wie möchtest du den Eintrag anlegen?</p>
+      <Typography variant="h1">Neuer Eintrag</Typography>
+      <Typography className="subtitle">Wie möchtest du den Eintrag anlegen?</Typography>
 
-      <ul className="options">
+      <List className="options">
         {OPTIONS.map(({ filePath, Icon, tone, title, text }) => (
-          <li key={filePath}>
+          <ListItem key={filePath}>
             <Link to={filePath} className="option">
               <span className={`option-icon ${tone}`} aria-hidden="true">
                 <Icon size={26} />
@@ -48,9 +51,9 @@ export default function NewChoice() {
               </span>
               <ChevronRight className="option-arrow" aria-hidden="true" size={22} />
             </Link>
-          </li>
+          </ListItem>
         ))}
-      </ul>
+      </List>
     </section>
   );
 }

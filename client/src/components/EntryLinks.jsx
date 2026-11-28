@@ -1,9 +1,19 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ExternalLink, Globe, Link2, Pencil, Plus, Trash2, X } from 'lucide-react';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
 import { saveLinks } from '../api.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import Highlighted from './Highlighted.jsx';
+import ButtonRow from './ButtonRow.jsx';
+import SecondaryButton from './SecondaryButton.jsx';
+import { LinkLabelField, UrlField } from './LinkInputs.jsx';
 import { MAX_LINKS } from '../../../shared/links.js';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 /** "https://www.beispiel.at/service/" → "beispiel.at/service" – short form for display */
 export function shortUrl(url) {
@@ -85,85 +95,66 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
 
   const form = editing && (
     <form className="link-form" onSubmit={handleSubmit} aria-label={editing.index === -1 ? 'Link hinzufügen' : 'Link ändern'}>
-      <div className="link-form-fields">
-        <div className="field">
-          <label htmlFor={`${formId}-url`}>Adresse (URL)</label>
-          <input
-            id={`${formId}-url`}
-            ref={urlRef}
-            type="text"
-            inputMode="url"
-            autoComplete="url"
-            maxLength={2000}
-            value={editing.url}
-            onChange={(e) => setEditing({ ...editing, url: e.target.value })}
-            placeholder="z. B. www.gesundheit.gv.at"
-            aria-invalid={Boolean(error) || undefined}
-            aria-describedby={error ? `${formId}-error` : undefined}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor={`${formId}-label`}>
-            Bezeichnung <span className="field-tag">(optional)</span>
-          </label>
-          <input
-            id={`${formId}-label`}
-            type="text"
-            maxLength={150}
-            value={editing.label}
-            onChange={(e) => setEditing({ ...editing, label: e.target.value })}
-            placeholder="z. B. Service-Seite des Herstellers"
-          />
-        </div>
-      </div>
-      {error && (
-        <p id={`${formId}-error`} className="field-error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="button-row">
-        <button type="submit" className="btn btn-small" disabled={busy}>
+      <Box className="link-form-fields">
+        <UrlField
+          id={`${formId}-url`}
+          inputRef={urlRef}
+          label="Adresse (URL)"
+          value={editing.url}
+          onChange={(e) => setEditing({ ...editing, url: e.target.value })}
+          error={Boolean(error)}
+        />
+        <LinkLabelField
+          id={`${formId}-label`}
+          label="Bezeichnung (optional)"
+          value={editing.label}
+          onChange={(e) => setEditing({ ...editing, label: e.target.value })}
+          placeholder="z. B. Service-Seite des Herstellers"
+        />
+      </Box>
+      {error && <Alert severity="error">{error}</Alert>}
+      <ButtonRow>
+        <Button type="submit" size="small" variant="contained" disabled={busy}>
           {busy ? 'Wird gespeichert …' : editing.index === -1 ? 'Link speichern' : 'Änderung speichern'}
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary btn-small"
+        </Button>
+        <SecondaryButton
+          size="small"
+          startIcon={<X aria-hidden="true" size={14} />}
           onClick={() => {
             setEditing(null);
             setError('');
           }}
           disabled={busy}
         >
-          <X aria-hidden="true" size={14} />
           Abbrechen
-        </button>
-      </div>
+        </SecondaryButton>
+      </ButtonRow>
     </form>
   );
 
   return (
     <section className="panel entry-links" aria-labelledby="title-links">
-      <div className="panel-head">
-        <h2 id="title-links">Links</h2>
+      <Stack direction="row" className="panel-head">
+        <Typography variant="h2" id="title-links">Links</Typography>
         {canAdd && !editing && (
           <button type="button" className="btn btn-secondary btn-small" onClick={startNew}>
             <Plus aria-hidden="true" size={16} />
             Link hinzufügen
           </button>
         )}
-      </div>
+      </Stack>
 
       {links.length === 0 && !editing && (
-        <p className="links-empty">Noch keine Links – z. B. die Webseite eines Herstellers oder ein Online-Formular.</p>
+        <Typography className="links-empty">Noch keine Links – z. B. die Webseite eines Herstellers oder ein Online-Formular.</Typography>
       )}
 
       {links.length > 0 && (
-        <ul className="link-list">
+        <List className="link-list">
           {links.map((l, i) =>
             editing?.index === i ? (
-              <li key={i}>{form}</li>
+              <ListItem key={i}>{form}</ListItem>
             ) : (
-              <li key={i} className="link-item">
+              <ListItem key={i} className="link-item">
                 <span className="link-icon" aria-hidden="true">
                   <Globe size={18} />
                 </span>
@@ -206,10 +197,10 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
                     </button>
                   </span>
                 )}
-              </li>
+              </ListItem>
             ),
           )}
-        </ul>
+        </List>
       )}
 
       {editing?.index === -1 && form}
@@ -224,10 +215,10 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
         onCancel={() => setToRemove(null)}
       >
         {toRemove != null && links[toRemove] && (
-          <p>
+          <Typography>
             Der Link <strong>„{links[toRemove].label || shortUrl(links[toRemove].url)}“</strong> wird aus diesem Eintrag
             entfernt. Die Webseite selbst bleibt natürlich bestehen.
-          </p>
+          </Typography>
         )}
       </ConfirmDialog>
     </section>

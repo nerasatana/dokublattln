@@ -1,30 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
 import { ArchiveRestore, Trash2, X } from 'lucide-react';
 import { trashFileUrl, loadTrashEntry } from '../api.js';
 import { formatDate } from '../helpers.js';
-import { sortAlphabetically } from '../../../shared/categories.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
 import AttachmentList from './AttachmentList.jsx';
 import MarkdownText from './MarkdownText.jsx';
 import Loading from './Loading.jsx';
 import Message from './Message.jsx';
+import AppDialog from './AppDialog.jsx';
+import ButtonRow from './ButtonRow.jsx';
+import TagChips from './TagChips.jsx';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 /** Quick read-only view of a deleted entry. entry = summary from the list, or null (= closed). */
 export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }) {
-  const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const [fullEntry, setFullEntry] = useState(null);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (entry && !dialog.open) {
-      dialog.showModal();
-      closeRef.current?.focus();
-    } else if (!entry && dialog.open) {
-      dialog.close();
-    }
-  }, [entry]);
 
   useEffect(() => {
     if (!entry) return;
@@ -40,100 +38,93 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
   }, [entry]);
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="confirm-dialog preview-dialog"
+    <AppDialog
+      open={entry}
+      busy={busy}
+      onClose={onClose}
+      initialFocusRef={closeRef}
       aria-labelledby="preview-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!busy) onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current && !busy) onClose();
-      }}
+      // Wider than the confirmation dialogs; only the content scrolls, not the whole dialog
+      paperSx={{ width: 'min(52rem, calc(100vw - 2rem))', maxWidth: 'none', maxHeight: 'calc(100vh - 2rem)', m: '1rem', overflow: 'hidden' }}
     >
       {entry && (
-        <div className="preview-frame">
-          <div className="preview-head">
-            <div className="preview-title-block">
+        <Stack className="preview-frame">
+          <Stack direction="row" className="preview-head">
+            <Box className="preview-title-block">
               {entry.category && <CategoryLabel name={entry.category} />}
-              <h2 id="preview-title">{entry.title}</h2>
-              <p className="detail-date">
+              <Typography variant="h2" id="preview-title">{entry.title}</Typography>
+              <Typography className="detail-date">
                 Im Papierkorb
                 {entry.deletedAt && <> · gelöscht {formatDate(entry.deletedAt)}</>}
                 {fullEntry?.created && <> · erstellt {formatDate(fullEntry.created)}</>}
-              </p>
-            </div>
-            <button
-              ref={closeRef}
-              type="button"
-              className="icon-button"
-              onClick={onClose}
-              disabled={busy}
-              aria-label="Vorschau schließen"
-            >
+              </Typography>
+            </Box>
+            <IconButton ref={closeRef} onClick={onClose} disabled={busy} aria-label="Vorschau schließen">
               <X aria-hidden="true" size={20} />
-            </button>
-          </div>
+            </IconButton>
+          </Stack>
 
-          <div className="preview-content">
+          <Box className="preview-content">
             <Message>{error}</Message>
             {!fullEntry && !error && <Loading>Eintrag wird geladen …</Loading>}
             {fullEntry && (
               <>
-                {fullEntry.tags.length > 0 && (
-                  <ul className="card-tags" aria-label="Tags">
-                    {sortAlphabetically(fullEntry.tags).map((t) => (
-                      <li key={t}>{t}</li>
-                    ))}
-                  </ul>
-                )}
+                <TagChips tags={fullEntry.tags} />
                 {fullEntry.photos.length > 0 && (
-                  <ul className={fullEntry.photos.length > 1 ? 'preview-photos preview-photos-multiple' : 'preview-photos'}>
+                  <List className={fullEntry.photos.length > 1 ? 'preview-photos preview-photos-multiple' : 'preview-photos'}>
                     {fullEntry.photos.map((file, i) => (
-                      <li key={file}>
+                      <ListItem key={file}>
                         <a href={trashFileUrl(file)} target="_blank" rel="noreferrer" className="preview-photo">
                           <img
                             src={trashFileUrl(file)}
                             alt={`Foto ${fullEntry.photos.length > 1 ? `${i + 1} ` : ''}zu „${fullEntry.title}“ (in neuem Tab öffnen)`}
                           />
                         </a>
-                      </li>
+                      </ListItem>
                     ))}
-                  </ul>
+                  </List>
                 )}
                 {fullEntry.attachments.length > 0 && (
                   <section className="panel" aria-labelledby="preview-attachments">
-                    <h3 id="preview-attachments">PDF-Anhänge</h3>
+                    <Typography variant="h3" id="preview-attachments">PDF-Anhänge</Typography>
                     <AttachmentList attachments={fullEntry.attachments} urlFor={trashFileUrl} />
                   </section>
                 )}
                 <section className="panel" aria-labelledby="preview-description">
-                  <h3 id="preview-description">Beschreibung</h3>
-                  <p className="body-text">{fullEntry.description || '–'}</p>
+                  <Typography variant="h3" id="preview-description">Beschreibung</Typography>
+                  <Typography className="body-text">{fullEntry.description || '–'}</Typography>
                 </section>
                 {fullEntry.ocrText && (
                   <section className="panel" aria-labelledby="preview-text">
-                    <h3 id="preview-text">{fullEntry.photos.length ? 'Text von den Fotos' : 'Weitere Inhalte'}</h3>
+                    <Typography variant="h3" id="preview-text">{fullEntry.photos.length ? 'Text von den Fotos' : 'Weitere Inhalte'}</Typography>
                     <MarkdownText text={fullEntry.ocrText} />
                   </section>
                 )}
               </>
             )}
-          </div>
+          </Box>
 
-          <div className="button-row preview-buttons">
-            <button type="button" className="btn" onClick={() => onRestore(entry)} disabled={busy}>
-              <ArchiveRestore aria-hidden="true" size={16} />
+          <ButtonRow className="preview-buttons">
+            <Button
+              variant="contained"
+              startIcon={<ArchiveRestore aria-hidden="true" size={16} />}
+              onClick={() => onRestore(entry)}
+              disabled={busy}
+            >
               Wiederherstellen
-            </button>
-            <button type="button" className="btn btn-danger" onClick={() => onDelete(entry)} disabled={busy}>
-              <Trash2 aria-hidden="true" size={16} />
+            </Button>
+            <Button
+              variant="outlined"
+              color="error"
+              startIcon={<Trash2 aria-hidden="true" size={16} />}
+              onClick={() => onDelete(entry)}
+              disabled={busy}
+            >
               Endgültig löschen
-            </button>
-          </div>
-        </div>
+            </Button>
+          </ButtonRow>
+        </Stack>
       )}
-    </dialog>
+    </AppDialog>
   );
 }

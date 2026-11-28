@@ -1,6 +1,8 @@
 import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { FileDown, Moon, Plus, Sun, Trash2 } from 'lucide-react';
+import { ThemeProvider } from '@mui/material/styles';
 import { useTheme } from './theme.js';
+import { muiThemes } from './muiTheme.js';
 import Logo from './components/Logo.jsx';
 import Home from './pages/Home.jsx';
 import NewEntry from './pages/NewEntry.jsx';
@@ -10,18 +12,20 @@ import Edit from './pages/Edit.jsx';
 import Trash from './pages/Trash.jsx';
 import Export from './pages/Export.jsx';
 import { usePageTitle } from './helpers.js';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 export default function App() {
   const { currentTheme, toggle } = useTheme();
   const isDark = currentTheme === 'dark';
 
   return (
-    <>
+    <ThemeProvider theme={muiThemes[currentTheme]}>
       <a className="skip-link" href="#content">
         Zum Inhalt springen
       </a>
       <header className="site-header">
-        <div className="site-header-inner">
+        <Stack direction="row" className="site-header-inner">
           <Link to="/" className="brand">
             <span className="brand-icon" aria-hidden="true">
               <Logo />
@@ -55,7 +59,7 @@ export default function App() {
               <span className="nav-text">Neuer Eintrag</span>
             </Link>
           </nav>
-        </div>
+        </Stack>
       </header>
       <main id="content" className="content">
         <Routes>
@@ -69,11 +73,11 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </>
+    </ThemeProvider>
   );
 }
 
 function NotFound() {
   usePageTitle('Seite nicht gefunden');
-  return <p>Diese Seite gibt es nicht.</p>;
+  return <Typography>Diese Seite gibt es nicht.</Typography>;
 }

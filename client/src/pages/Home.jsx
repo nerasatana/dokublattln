@@ -8,6 +8,11 @@ import { CATEGORIES } from '../../../shared/categories.js';
 import Message from '../components/Message.jsx';
 import ResultCard from '../components/ResultCard.jsx';
 import TagFilter from '../components/TagFilter.jsx';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
 const DEBOUNCE_MS = 200;
 const PAGE_SIZE = 12;
@@ -83,14 +88,14 @@ export default function Home() {
 
   return (
     <section>
-      <h1 className="sr-only">Dokublattln – Suche</h1>
+      <Typography variant="h1" className="sr-only">Dokublattln – Suche</Typography>
       <Message kind="success">{message}</Message>
 
       <form className="search-area" role="search" onSubmit={searchNow}>
         <label htmlFor="search" className="search-heading">
           Was suchst du?
         </label>
-        <div className="search-field">
+        <Box className="search-field">
           <Search className="search-field-icon" aria-hidden="true" size={22} />
           <input
             id="search"
@@ -101,9 +106,9 @@ export default function Home() {
             autoComplete="off"
             autoFocus
           />
-        </div>
+        </Box>
 
-        <div className="chips" role="group" aria-label="Nach Kategorie oder Kontrolle filtern">
+        <Stack direction="row" className="chips" role="group" aria-label="Nach Kategorie oder Kontrolle filtern">
           {['', ...CATEGORIES].map((k) => {
             const Icon = k ? categoryStyle(k).Icon : LayoutGrid;
             return (
@@ -130,7 +135,7 @@ export default function Home() {
             Zu kontrollieren
             {reviewCount != null && <span className="chip-count">{reviewCount}</span>}
           </button>
-        </div>
+        </Stack>
 
         <TagFilter selected={tags} onChange={(tags) => updateUrl({ tag: tags })} />
       </form>
@@ -174,35 +179,35 @@ function SearchResults({ q, category, tags, reviewOnly }) {
     },
   };
   return (
-    <div className={isLoading ? 'results loading' : 'results'} aria-busy={isLoading}>
-      <p className="result-count" role="status">
+    <Box className={isLoading ? 'results loading' : 'results'} aria-busy={isLoading}>
+      <Typography className="result-count" role="status">
         {resultsText(results.length, truncated, q, category, tags, reviewOnly)}
-      </p>
+      </Typography>
 
       {results.length === 0 ? (
-        <div className="empty-state">
+        <Box className="empty-state">
           <Search className="empty-icon" aria-hidden="true" size={40} />
-          <p className="empty-title">Dazu gibt es noch keinen Eintrag.</p>
+          <Typography className="empty-title">Dazu gibt es noch keinen Eintrag.</Typography>
           {q && (
-            <p className="hint">
+            <Typography className="hint">
               Tipp: Kürzere Suchwörter finden mehr – „steril“ findet auch „Sterilisator“. Die Suche findet aber nur
               Wortanfänge: „wartung“ findet nicht „Gerätewartung“.
-            </p>
+            </Typography>
           )}
           <Link to="/new" className="btn">
             <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
             Neuer Eintrag
           </Link>
-        </div>
+        </Box>
       ) : (
-        <ul className="cards">
+        <List className="cards">
           {results.map((e) => (
             <ResultCard key={e.id} entry={e} searchText={q} activeTags={tags} linkState={linkState} />
           ))}
-        </ul>
+        </List>
       )}
-      {truncated && <p className="hint">Es werden die 50 besten Treffer angezeigt. Ein genaueres Suchwort hilft.</p>}
-    </div>
+      {truncated && <Typography className="hint">Es werden die 50 besten Treffer angezeigt. Ein genaueres Suchwort hilft.</Typography>}
+    </Box>
   );
 }
 
@@ -273,27 +278,27 @@ function HomeContent() {
 
   if (data.total === 0) {
     return (
-      <div className="empty-state">
-        <p className="empty-title">Noch keine Einträge vorhanden.</p>
-        <p className="hint">Fotografiere einen Aushang, ein Typenschild oder eine Anleitung.</p>
+      <Box className="empty-state">
+        <Typography className="empty-title">Noch keine Einträge vorhanden.</Typography>
+        <Typography className="hint">Fotografiere einen Aushang, ein Typenschild oder eine Anleitung.</Typography>
         <Link to="/new" className="btn">
           <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
           Ersten Eintrag anlegen
         </Link>
-      </div>
+      </Box>
     );
   }
 
   return (
     <>
-      <div className="list-head" ref={listTop}>
-        <div className="list-head-text">
-          <h2 className="section-title">Alle Einträge</h2>
+      <Stack direction="row" className="list-head" ref={listTop}>
+        <Stack direction="row" className="list-head-text">
+          <Typography variant="h2" className="section-title">Alle Einträge</Typography>
           <span className="list-range" role="status">
             {rangeText(data)}
           </span>
-        </div>
-        <div className="sort-switch" role="group" aria-label="Sortierung">
+        </Stack>
+        <Box className="sort-switch" role="group" aria-label="Sortierung">
           {SORT_OPTIONS.map(({ value, label, Icon }) => (
             <button
               key={value}
@@ -306,13 +311,13 @@ function HomeContent() {
               {label}
             </button>
           ))}
-        </div>
-      </div>
-      <ul className={isLoading ? 'cards loading' : 'cards'} aria-busy={isLoading}>
+        </Box>
+      </Stack>
+      <List className={isLoading ? 'cards loading' : 'cards'} aria-busy={isLoading}>
         {data.entries.map((e) => (
           <ResultCard key={e.id} entry={e} linkState={{ homePage: location.pathname + location.search }} />
         ))}
-      </ul>
+      </List>
       <PageNav page={data.page} pageCount={data.pageCount} />
     </>
   );
@@ -364,14 +369,14 @@ function PageNav({ page, pageCount }) {
   return (
     <nav className="page-nav" aria-label="Seiten der Einträge">
       {step(page - 1, 'back')}
-      <ol className="page-nav-numbers">
+      <List component="ol" className="page-nav-numbers">
         {visiblePages(page, pageCount).map((n, i) =>
           n == null ? (
-            <li key={`gap-${i}`} className="page-nav-gap" aria-hidden="true">
+            <ListItem key={`gap-${i}`} className="page-nav-gap" aria-hidden="true">
               …
-            </li>
+            </ListItem>
           ) : (
-            <li key={n}>
+            <ListItem key={n}>
               <Link
                 to={pageLink(n)}
                 className="page-nav-number"
@@ -380,10 +385,10 @@ function PageNav({ page, pageCount }) {
               >
                 {n}
               </Link>
-            </li>
+            </ListItem>
           ),
         )}
-      </ol>
+      </List>
       {step(page + 1, 'next')}
     </nav>
   );

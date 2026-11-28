@@ -4,12 +4,15 @@ import { uploadAttachment, attachmentUrl } from '../api.js';
 import DropZone from './DropZone.jsx';
 import { formatSize } from '../helpers.js';
 import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '../../../shared/limits.js';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import HelpText, { LimitHint } from './HelpText.jsx';
 
 let nextKey = 1;
 
 // Items: { file } = saved, { inboxId } = newly uploaded, status 'loading' | 'error'.
 // setAttachments takes an updater function so parallel uploads don't overwrite each other.
-export default function AttachmentsField({ attachments, setAttachments, locked }) {
+export default function AttachmentsField({ attachments, setAttachments, locked, hideLegend = false }) {
   const inputRef = useRef(null);
   const valid = attachments.filter((a) => a.status !== 'error');
   const fullEntry = valid.length >= MAX_ATTACHMENTS;
@@ -63,16 +66,17 @@ export default function AttachmentsField({ attachments, setAttachments, locked }
 
   return (
     <fieldset className="attachments-field">
-      <legend>PDF-Anhänge</legend>
-      <p id="attachments-help" className="field-help">
+      {/* hideLegend: the surrounding form section shows the title; screen readers still get it */}
+      <legend className={hideLegend ? 'sr-only' : undefined}>PDF-Anhänge</legend>
+      <HelpText id="attachments-help">
         Z. B. Bedienungsanleitung oder Prüfbericht. Bis zu {MAX_ATTACHMENTS} PDFs, je max. {MAX_PDF_BYTES / 1024 / 1024}{' '}
         MB. Der Text in den PDFs wird durchsuchbar.
-      </p>
+      </HelpText>
 
       {attachments.length > 0 && (
-        <ul className="attachment-list" aria-live="polite">
+        <List className="attachment-list" aria-live="polite">
           {attachments.map((a) => (
-            <li key={a.key} className={a.status === 'error' ? 'attachment attachment-error' : 'attachment'}>
+            <ListItem key={a.key} className={a.status === 'error' ? 'attachment attachment-error' : 'attachment'}>
               <span className="attachment-icon" aria-hidden="true">
                 {a.status === 'loading' ? (
                   <LoaderCircle className="spinning" size={20} />
@@ -106,9 +110,9 @@ export default function AttachmentsField({ attachments, setAttachments, locked }
               >
                 <X aria-hidden="true" size={18} />
               </button>
-            </li>
+            </ListItem>
           ))}
-        </ul>
+        </List>
       )}
 
       <DropZone
@@ -123,7 +127,7 @@ export default function AttachmentsField({ attachments, setAttachments, locked }
         disabled={locked || fullEntry}
         aria-describedby="attachments-help"
       />
-      {fullEntry && <p className="field-help">Die Höchstzahl von {MAX_ATTACHMENTS} PDFs ist erreicht.</p>}
+      {fullEntry && <LimitHint max={MAX_ATTACHMENTS} what="PDFs" />}
     </fieldset>
   );
 }

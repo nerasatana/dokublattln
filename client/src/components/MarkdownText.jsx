@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import DOMPurify from 'dompurify';
 import { markdown } from '../../../shared/markdown.js';
 import { highlightRanges } from './Highlighted.jsx';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 
 /** Wraps search hits in <mark> – per text node, so the HTML structure stays intact. */
 function highlight(root, terms) {
@@ -57,6 +59,6 @@ export default function MarkdownText({ text, terms, className = '' }) {
   const termKey = terms?.join('|') ?? '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const html = useMemo(() => markdownToHtml(text, terms), [text, termKey]);
-  if (!text?.trim()) return <p className="body-text">–</p>;
-  return <div className={`markdown-body ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />;
+  if (!text?.trim()) return <Typography className="body-text">–</Typography>;
+  return <Box className={`markdown-body ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />;
 }

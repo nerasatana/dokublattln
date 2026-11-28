@@ -10,6 +10,12 @@ import Message from '../components/Message.jsx';
 import EntryForm from '../components/EntryForm.jsx';
 import DropZone from '../components/DropZone.jsx';
 import PhotosField, { photosForServer, uploadedPhotosForForm } from '../components/PhotosField.jsx';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import ButtonRow from '../components/ButtonRow.jsx';
 
 // The three paths from the choice page; the path is in the URL: /new/<mode>
 const MODES = {
@@ -138,7 +144,7 @@ export default function NewEntry() {
     return (
       <section className="no-photo">
         {otherOption}
-        <h1>{modeConfig.title}</h1>
+        <Typography variant="h1">{modeConfig.title}</Typography>
         <Message>{error}</Message>
         <EntryForm
           onSave={save}
@@ -160,28 +166,28 @@ export default function NewEntry() {
     return (
       <section>
         {otherOption}
-        <h1>Eintrag prüfen</h1>
+        <Typography variant="h1">Eintrag prüfen</Typography>
         <Message>{error}</Message>
 
-        <div className="split-layout">
-          <div className="photo-column">
+        <Box className="split-layout">
+          <Box className="photo-column">
             <PhotosField photos={photos} setPhotos={setPhotos} locked={saving} />
-          </div>
+          </Box>
 
-          <div className="form-column">
+          <Box className="form-column">
             {result.noOcr ? (
-              <p className="info-line">
+              <Typography className="info-line">
                 <ImagePlus aria-hidden="true" size={18} />
                 {several ? `${result.total} Fotos übernommen.` : 'Foto übernommen.'} Titel und Stichworte bitte selbst
                 eintragen.
-              </p>
+              </Typography>
             ) : anyReadable ? (
-              <p className="info-line">
+              <Typography className="info-line">
                 <ScanText aria-hidden="true" size={18} />
                 {result.readableCount < result.total
                   ? `Text auf ${result.readableCount} von ${result.total} Fotos erkannt (${result.seconds} s). Bitte prüfen und die Inhalte der übrigen Fotos selbst ergänzen.`
                   : `Text erkannt in ${result.seconds} s. Bitte prüfen und bei Bedarf korrigieren.`}
-              </p>
+              </Typography>
             ) : (
               <HandwritingNotice rawText={result.rawText} several={several} />
             )}
@@ -202,8 +208,8 @@ export default function NewEntry() {
               }
               ocrPlaceholder={anyReadable ? '' : 'Inhalte und Stichworte von den Fotos abschreiben …'}
             />
-          </div>
-        </div>
+          </Box>
+        </Box>
       </section>
     );
   }
@@ -212,8 +218,8 @@ export default function NewEntry() {
   return (
     <section>
       {otherOption}
-      <h1>{modeConfig.title}</h1>
-      <p className="subtitle">{modeConfig.subtitle}</p>
+      <Typography variant="h1">{modeConfig.title}</Typography>
+      <Typography className="subtitle">{modeConfig.subtitle}</Typography>
 
       <form onSubmit={upload} className="upload-form">
         <DropZone
@@ -238,14 +244,14 @@ export default function NewEntry() {
         />
 
         {picked.length > 0 && (
-          <ul className="photo-grid" aria-label="Ausgewählte Fotos">
+          <List className="photo-grid" aria-label="Ausgewählte Fotos">
             {picked.map((p, i) => (
-              <li key={p.key} className="photo-tile">
+              <ListItem key={p.key} className="photo-tile">
                 <span className="photo-tile-image">
                   <img src={p.src} alt={`Foto ${i + 1}: ${p.file.name}`} />
                   {i === 0 && <span className="photo-tile-badge">Titelbild</span>}
                 </span>
-                <div className="photo-tile-actions">
+                <Stack direction="row" className="photo-tile-actions">
                   <span className="photo-tile-name">{p.file.name}</span>
                   <button
                     type="button"
@@ -257,10 +263,10 @@ export default function NewEntry() {
                   >
                     <X aria-hidden="true" size={16} />
                   </button>
-                </div>
-              </li>
+                </Stack>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         )}
 
         {rejected.length > 0 && (
@@ -272,7 +278,7 @@ export default function NewEntry() {
         <Message>{error}</Message>
         {uploading && <Loading>{progress}</Loading>}
 
-        <div className="button-row">
+        <ButtonRow>
           <button type="submit" className="btn" disabled={picked.length === 0 || uploading}>
             {withOcr ? (
               <>
@@ -286,7 +292,7 @@ export default function NewEntry() {
               </>
             )}
           </button>
-        </div>
+        </ButtonRow>
       </form>
     </section>
   );
@@ -294,21 +300,21 @@ export default function NewEntry() {
 
 function HandwritingNotice({ rawText, several }) {
   return (
-    <div className="warning" role="status">
-      <p className="warning-title">
+    <Box className="warning" role="status">
+      <Typography className="warning-title">
         <TriangleAlert aria-hidden="true" size={18} />
         <strong>{several ? 'Der Text auf diesen Fotos' : 'Der Text auf diesem Foto'} konnte nicht erkannt werden.</strong>
-      </p>
-      <p>
+      </Typography>
+      <Typography>
         Handgeschriebener Text wird nicht erkannt – auch unscharfe oder schräge Fotos können die Ursache sein. Bitte
         trag Titel, Stichworte und die wichtigsten Inhalte selbst ein, damit der Eintrag über die Suche gefunden wird.
-      </p>
+      </Typography>
       {rawText && (
         <details>
           <summary>Unsicheres Ergebnis trotzdem ansehen</summary>
           <pre className="raw-text">{rawText}</pre>
         </details>
       )}
-    </div>
+    </Box>
   );
 }

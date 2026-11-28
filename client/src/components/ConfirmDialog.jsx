@@ -1,7 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useId, useRef } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import AppDialog from './AppDialog.jsx';
+import ButtonRow from './ButtonRow.jsx';
+import SecondaryButton from './SecondaryButton.jsx';
 
-// Confirmation dialog (instead of window.confirm) based on <dialog>. Focus deliberately starts on
-// "Abbrechen" (configurable via initialFocus) so an accidental Enter deletes nothing.
+// Confirmation dialog (instead of window.confirm). Focus deliberately starts on "Abbrechen"
+// (configurable via initialFocus) so an accidental Enter deletes nothing.
+// tone: 'danger' (default, red confirm button) or 'primary'.
 export default function ConfirmDialog({
   isOpen,
   title,
@@ -9,61 +17,49 @@ export default function ConfirmDialog({
   children,
   confirmText,
   busy = false,
-  buttonClass = 'btn-danger-solid',
+  tone = 'danger',
   initialFocus,
   onConfirm,
   onCancel,
 }) {
-  const dialogRef = useRef(null);
   const cancelRef = useRef(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (isOpen && !dialog.open) {
-      dialog.showModal();
-      (initialFocus ?? cancelRef).current?.focus();
-    } else if (!isOpen && dialog.open) {
-      dialog.close();
-    }
-  }, [isOpen]);
+  const id = useId();
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="confirm-dialog"
-      aria-labelledby="confirm-title"
-      aria-describedby="confirm-text"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!busy) onCancel();
-      }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current && !busy) onCancel();
-      }}
+    <AppDialog
+      open={isOpen}
+      busy={busy}
+      onClose={onCancel}
+      initialFocusRef={initialFocus ?? cancelRef}
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-text`}
+      fullWidth
     >
-      <div className="confirm-body">
-        <div className="confirm-head">
+      <Box className="confirm-body">
+        <Stack direction="row" className="confirm-head">
           {Icon && (
             <span className="confirm-icon" aria-hidden="true">
               <Icon size={22} />
             </span>
           )}
-          <h2 id="confirm-title">{title}</h2>
-        </div>
+          <Typography variant="h2" id={`${id}-title`}>
+            {title}
+          </Typography>
+        </Stack>
 
-        <div id="confirm-text" className="confirm-text">
+        <Box id={`${id}-text`} className="confirm-text">
           {children}
-        </div>
+        </Box>
 
-        <div className="button-row confirm-buttons">
-          <button ref={cancelRef} type="button" className="btn btn-secondary" onClick={onCancel} disabled={busy}>
+        <ButtonRow className="confirm-buttons">
+          <SecondaryButton ref={cancelRef} onClick={onCancel} disabled={busy}>
             Abbrechen
-          </button>
-          <button type="button" className={`btn ${buttonClass}`} onClick={onConfirm} disabled={busy}>
+          </SecondaryButton>
+          <Button variant="contained" color={tone === 'danger' ? 'error' : 'primary'} onClick={onConfirm} disabled={busy}>
             {busy ? 'Wird ausgeführt …' : confirmText}
-          </button>
-        </div>
-      </div>
-    </dialog>
+          </Button>
+        </ButtonRow>
+      </Box>
+    </AppDialog>
   );
 }

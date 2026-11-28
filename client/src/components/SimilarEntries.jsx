@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { ExternalLink, Files } from 'lucide-react';
 import { searchSimilar } from '../api.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Typography from '@mui/material/Typography';
 
 const DEBOUNCE_MS = 600;
 
@@ -28,20 +31,20 @@ export default function SimilarEntries({ title, tags, text }) {
   return (
     <>
       {/* Always present so screen readers reliably announce new results */}
-      <p className="sr-only" role="status">
+      <Typography className="sr-only" role="status">
         {results.length > 0 ? `${heading}. Hinweis vor dem Speichern-Knopf.` : ''}
-      </p>
+      </Typography>
 
       {results.length > 0 && (
         <section className="similar" aria-labelledby="similar-title">
-          <p id="similar-title" className="similar-title">
+          <Typography id="similar-title" className="similar-title">
             <Files aria-hidden="true" size={18} />
             {heading}
-          </p>
-          <p className="similar-help">Bitte kurz prüfen, ob es den Eintrag schon gibt. Speichern ist trotzdem möglich.</p>
-          <ul className="similar-list">
+          </Typography>
+          <Typography className="similar-help">Bitte kurz prüfen, ob es den Eintrag schon gibt. Speichern ist trotzdem möglich.</Typography>
+          <List className="similar-list">
             {results.map((e) => (
-              <li key={e.id}>
+              <ListItem key={e.id}>
                 <a href={`/entry/${e.id}`} target="_blank" rel="noreferrer" className="similar-link">
                   <span className="similar-head">
                     <CategoryLabel name={e.category} />
@@ -51,9 +54,9 @@ export default function SimilarEntries({ title, tags, text }) {
                   </span>
                   <span className="similar-shared">Gemeinsame Begriffe: {e.shared.slice(0, 6).join(', ')}</span>
                 </a>
-              </li>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </section>
       )}
     </>

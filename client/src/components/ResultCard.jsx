@@ -2,7 +2,11 @@ import { Link } from 'react-router-dom';
 import { FileText, Flag, Images, Paperclip } from 'lucide-react';
 import { photoUrl } from '../api.js';
 import { CategoryLabel, categoryStyle } from '../categoryStyle.jsx';
-import { sortAlphabetically } from '../../../shared/categories.js';
+import Box from '@mui/material/Box';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import TagChips from './TagChips.jsx';
 
 /** entry.snippet is HTML escaped by the server with only <mark> tags – so dangerouslySetInnerHTML is safe. */
 export default function ResultCard({ entry, searchText = '', activeTags = [], linkState }) {
@@ -11,9 +15,9 @@ export default function ResultCard({ entry, searchText = '', activeTags = [], li
   const { Icon, tone } = categoryStyle(entry.category);
 
   return (
-    <li className="card">
+    <ListItem className="card">
       <Link to={target} state={linkState} className="card-link">
-        <div className="card-image">
+        <Box className="card-image">
           {/* alt="" because the title is right next to it – otherwise everything would be read twice */}
           {entry.photo ? (
             <img src={photoUrl(entry.photo)} alt="" loading="lazy" decoding="async" />
@@ -32,9 +36,9 @@ export default function ResultCard({ entry, searchText = '', activeTags = [], li
               Zu kontrollieren
             </span>
           )}
-        </div>
-        <div className="card-text">
-          <div className="card-head">
+        </Box>
+        <Box className="card-text">
+          <Stack direction="row" className="card-head">
             <CategoryLabel name={entry.category} />
             <span className="card-counts">
               {entry.photoCount > 1 && (
@@ -50,28 +54,20 @@ export default function ResultCard({ entry, searchText = '', activeTags = [], li
                 </span>
               )}
             </span>
-          </div>
-          <h3 className="card-title">{entry.title}</h3>
+          </Stack>
+          <Typography variant="h3" className="card-title">{entry.title}</Typography>
           {entry.fromPdf && (
-            <p className="card-source">
+            <Typography className="card-source">
               <FileText aria-hidden="true" size={14} />
               <span>Gefunden in: {entry.fromPdf}</span>
-            </p>
+            </Typography>
           )}
           {entry.snippet && (
-            <p className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />
+            <Typography className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />
           )}
-          {entry.tags.length > 0 && (
-            <ul className="card-tags" aria-label="Tags">
-              {sortAlphabetically(entry.tags).map((t) => (
-                <li key={t} className={active.has(t.toLocaleLowerCase('de')) ? 'active' : undefined}>
-                  {t}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+          <TagChips tags={entry.tags} isActive={(t) => active.has(t.toLocaleLowerCase('de'))} />
+        </Box>
       </Link>
-    </li>
+    </ListItem>
   );
 }

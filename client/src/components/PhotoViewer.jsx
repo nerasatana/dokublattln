@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, RotateCcw, RotateCw, X } from 'lucide-react';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
 
 /**
  * Large view of one photo (<dialog>, Esc closes). index = null → closed; ← / → switch between photos.
@@ -51,9 +53,9 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
     >
       {photo && (
         <>
-          <div className="photo-dialog-bar">
+          <Stack direction="row" className="photo-dialog-bar">
             {count > 1 && (
-              <div className="photo-dialog-nav">
+              <Box className="photo-dialog-nav">
                 <button type="button" className="icon-button neutral" onClick={() => go(-1)} aria-label="Vorheriges Foto">
                   <ChevronLeft aria-hidden="true" size={20} />
                 </button>
@@ -63,9 +65,9 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
                 <button type="button" className="icon-button neutral" onClick={() => go(1)} aria-label="Nächstes Foto">
                   <ChevronRight aria-hidden="true" size={20} />
                 </button>
-              </div>
+              </Box>
             )}
-            <div className="photo-dialog-rotate">
+            <Box className="photo-dialog-rotate">
               <button
                 type="button"
                 className="icon-button neutral"
@@ -84,7 +86,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
               >
                 <RotateCw aria-hidden="true" size={20} />
               </button>
-            </div>
+            </Box>
             <a href={photo.src} target="_blank" rel="noreferrer" className="btn btn-secondary btn-small">
               <ExternalLink aria-hidden="true" size={16} />
               In neuem Tab öffnen
@@ -93,7 +95,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
               <X aria-hidden="true" size={16} />
               Schließen
             </button>
-          </div>
+          </Stack>
           <RotatedImage photo={photo} rotation={rotation} />
         </>
       )}
@@ -133,7 +135,7 @@ function RotatedImage({ photo, rotation }) {
   const boxH = sideways ? natural.w : natural.h;
   const scale = Math.min(1, space.w / boxW, space.h / boxH);
   return (
-    <div className="photo-dialog-rotated" style={{ width: boxW * scale, height: boxH * scale }}>
+    <Box className="photo-dialog-rotated" style={{ width: boxW * scale, height: boxH * scale }}>
       <img
         src={photo.src}
         alt={photo.alt}
@@ -144,6 +146,6 @@ function RotatedImage({ photo, rotation }) {
           transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
         }}
       />
-    </div>
+    </Box>
   );
 }

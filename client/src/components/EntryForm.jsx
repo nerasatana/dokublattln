@@ -1,11 +1,21 @@
 import { useRef, useState } from 'react';
-import { Check, Eye, PencilLine, Table } from 'lucide-react';
+import { Check, ClipboardList, FileText, Link2, Paperclip } from 'lucide-react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
 import { CATEGORIES } from '../../../shared/categories.js';
+import { TABLE_TEMPLATE } from '../../../shared/markdown.js';
 import AttachmentsField, { attachmentsForServer } from './AttachmentsField.jsx';
 import LinksField, { linkErrors, linksForForm, linksForServer } from './LinksField.jsx';
 import SimilarEntries from './SimilarEntries.jsx';
 import MarkdownText from './MarkdownText.jsx';
-import { TABLE_TEMPLATE } from '../../../shared/markdown.js';
+import MarkdownToolbar from './MarkdownToolbar.jsx';
+import MarkdownHelp, { MARKDOWN_HINT_ID } from './MarkdownHelp.jsx';
+import FormSection from './FormSection.jsx';
+import ButtonRow from './ButtonRow.jsx';
+import SecondaryButton from './SecondaryButton.jsx';
 
 export const EMPTY_VALUES = {
   title: '',
@@ -46,7 +56,13 @@ export default function EntryForm({
   const [linkError, setLinkError] = useState({}); // { [row key]: message }
   const [textPreview, setTextPreview] = useState(false); // text field: write or show formatted
   const textRef = useRef(null);
+  // title, tags, description: the <input>/<textarea>; category: the field's root (the select is focused inside it)
   const refs = { title: useRef(null), category: useRef(null), tags: useRef(null), description: useRef(null) };
+
+  function focusField(field) {
+    if (field === 'category') refs.category.current?.querySelector('[role="combobox"]')?.focus();
+    else refs[field].current?.focus();
+  }
 
   const handleChange = (field) => (event) => {
     setValues((prev) => ({ ...prev, [field]: event.target.value }));
@@ -90,7 +106,7 @@ export default function EntryForm({
 
     const firstMissing = REQUIRED_FIELDS.find(([field]) => newErrors[field]);
     if (firstMissing) {
-      refs[firstMissing[0]].current?.focus();
+      focusField(firstMissing[0]);
       return;
     }
     const firstBadLink = values.links.find((l) => newLinkErrors[l.key]);
@@ -102,189 +118,128 @@ export default function EntryForm({
     onSave({ ...values, attachments: attachmentsForServer(values.attachments), links: linksForServer(values.links) });
   }
 
-  const requiredProps = (field, helpId) => ({
+  /** Props shared by the required fields: label, error state and message (or help text). */
+  const requiredProps = (field, label, help = '') => ({
     id: field,
-    ref: refs[field],
+    label,
     required: true,
-    'aria-required': 'true',
-    'aria-invalid': error[field] ? 'true' : undefined,
-    'aria-describedby': [helpId, error[field] && `${field}-error`].filter(Boolean).join(' ') || undefined,
+    fullWidth: true,
+    value: values[field],
+    onChange: handleChange(field),
+    error: Boolean(error[field]),
+    helperText: error[field] || help || undefined,
   });
-  const errorText = (field) =>
-    error[field] && (
-      <p id={`${field}-error`} className="field-error">
-        {error[field]}
-      </p>
-    );
-  const requiredHint = <span className="field-tag">(Pflichtfeld)</span>;
 
   const errorCount = Object.keys(error).length;
 
   return (
     <form className="entry-form" onSubmit={submit} noValidate>
-      <div className="field">
-        <label htmlFor="title">Titel {requiredHint}</label>
-        <input {...requiredProps('title')} value={values.title} onChange={handleChange('title')} maxLength={200} />
-        {errorText('title')}
-      </div>
+      <FormSection Icon={ClipboardList} title="Grunddaten" hint="Mit * markierte Felder sind Pflichtfelder.">
+        <TextField {...requiredProps('title', 'Titel')} inputRef={refs.title} slotProps={{ htmlInput: { maxLength: 200 } }} />
 
-      <div className="field">
-        <label htmlFor="category">Kategorie {requiredHint}</label>
-        <select {...requiredProps('category')} value={values.category} onChange={handleChange('category')}>
-          <option value="">– Bitte wählen –</option>
+        <TextField {...requiredProps('category', 'Kategorie')} ref={refs.category} select>
           {CATEGORIES.map((k) => (
-            <option key={k} value={k}>
+            <MenuItem key={k} value={k}>
               {k}
-            </option>
+            </MenuItem>
           ))}
-        </select>
-        {errorText('category')}
-      </div>
+        </TextField>
 
-      <div className="field">
-        <label htmlFor="tags">Tags {requiredHint}</label>
-        <input {...requiredProps('tags', 'tags-help')} value={values.tags} onChange={handleChange('tags')} />
-        <p id="tags-help" className="field-help">
-          Mehrere Tags mit Komma trennen, z. B. „Küche, Wartung“.
-        </p>
-        {errorText('tags')}
-      </div>
-
-      <div className="field">
-        <label htmlFor="description">Beschreibung {requiredHint}</label>
-        <p id="description-help" className="field-help field-help-top">
-          In eigenen Worten: Worum geht es, wo befindet es sich, wer ist zuständig?
-        </p>
-        <textarea
-          {...requiredProps('description', 'description-help')}
-          rows={4}
-          value={values.description}
-          onChange={handleChange('description')}
+        <TextField
+          {...requiredProps('tags', 'Tags', 'Mehrere Tags mit Komma trennen, z. B. „Küche, Wartung“.')}
+          inputRef={refs.tags}
         />
-        {errorText('description')}
-      </div>
 
-      <div className="field">
-        <div className="md-field-head">
-          {/* In preview the textarea is hidden: the label then points nowhere, so it becomes plain text */}
-          {textPreview ? (
-            <span className="label-text" id="ocr-label">
-              {ocrLabel}
-            </span>
-          ) : (
-            <label htmlFor="ocr-text" id="ocr-label">
-              {ocrLabel}
-            </label>
-          )}
-          <div className="md-toolbar" role="group" aria-label="Textfeld">
-            <button type="button" className="md-tool" onClick={insertTable} disabled={saving}>
-              <Table aria-hidden="true" size={16} />
-              Tabelle einfügen
-            </button>
-            <div className="md-switch" role="group" aria-label="Ansicht des Textfelds">
-              <button type="button" aria-pressed={!textPreview} onClick={() => setTextPreview(false)}>
-                <PencilLine aria-hidden="true" size={16} />
-                Schreiben
-              </button>
-              <button type="button" aria-pressed={textPreview} onClick={() => setTextPreview(true)}>
-                <Eye aria-hidden="true" size={16} />
-                Vorschau
-              </button>
-            </div>
-          </div>
-        </div>
-        {ocrHelp && (
-          <p id="ocr-help" className="field-help field-help-top">
-            {ocrHelp}
-          </p>
-        )}
+        <TextField
+          {...requiredProps('description', 'Beschreibung', 'In eigenen Worten: Worum geht es, wo befindet es sich, wer ist zuständig?')}
+          inputRef={refs.description}
+          multiline
+          minRows={4}
+        />
+      </FormSection>
+
+      <FormSection
+        Icon={FileText}
+        title={ocrLabel}
+        titleId="ocr-label"
+        hint={ocrHelp}
+        hintId="ocr-help"
+        actions={
+          <MarkdownToolbar
+            preview={textPreview}
+            onPreviewChange={setTextPreview}
+            onInsertTable={insertTable}
+            disabled={saving}
+          />
+        }
+      >
+        <MarkdownHelp />
         {textPreview ? (
-          <div className="md-preview" aria-labelledby="ocr-label" role="region">
+          <Box className="md-preview" aria-labelledby="ocr-label" role="region">
             <MarkdownText text={values.ocrText} />
-          </div>
+          </Box>
         ) : (
-          <textarea
+          <TextField
             id="ocr-text"
-            ref={textRef}
-            aria-describedby={['md-help', ocrHelp && 'ocr-help'].filter(Boolean).join(' ')}
-            rows={12}
+            inputRef={textRef}
+            multiline
+            minRows={12}
+            fullWidth
             value={values.ocrText}
             onChange={handleChange('ocrText')}
             placeholder={ocrPlaceholder}
+            slotProps={{
+              htmlInput: {
+                'aria-labelledby': 'ocr-label',
+                'aria-describedby': [ocrHelp && 'ocr-help', MARKDOWN_HINT_ID].filter(Boolean).join(' '),
+              },
+            }}
           />
         )}
-        <details className="md-help">
-          <summary id="md-help">Formatierung mit Markdown möglich – Kurzanleitung</summary>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Du schreibst</th>
-                <th scope="col">Ergebnis</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>**fett**</code>, <code>*kursiv*</code></td>
-                <td><strong>fett</strong>, <em>kursiv</em></td>
-              </tr>
-              <tr>
-                <td><code>## Überschrift</code></td>
-                <td>Zwischenüberschrift</td>
-              </tr>
-              <tr>
-                <td><code>- Punkt</code> oder <code>1. Punkt</code></td>
-                <td>Aufzählung bzw. nummerierte Liste</td>
-              </tr>
-              <tr>
-                <td><code>| A | B |</code>, darunter <code>| --- | --- |</code></td>
-                <td>Tabelle (Knopf „Tabelle einfügen“)</td>
-              </tr>
-              <tr>
-                <td><code>[Text](https://…)</code></td>
-                <td>Link</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>Zeilenumbrüche bleiben wie geschrieben erhalten.</p>
-        </details>
-      </div>
+      </FormSection>
 
-      <AttachmentsField attachments={values.attachments} setAttachments={setAttachments} locked={saving} />
+      <FormSection Icon={Paperclip} title="PDF-Anhänge">
+        <AttachmentsField attachments={values.attachments} setAttachments={setAttachments} locked={saving} hideLegend />
+      </FormSection>
 
-      <LinksField
-        links={values.links}
-        setLinks={setLinks}
-        errors={linkError}
-        onFix={(key) => setLinkError(({ [key]: _, ...rest }) => rest)}
-        locked={saving}
-      />
+      <FormSection Icon={Link2} title="Links">
+        <LinksField
+          links={values.links}
+          setLinks={setLinks}
+          errors={linkError}
+          onFix={(key) => setLinkError(({ [key]: _, ...rest }) => rest)}
+          locked={saving}
+          hideLegend
+        />
+      </FormSection>
 
       {/* Right above "Speichern": noticeable without anything jumping while typing */}
       {checkSimilar && <SimilarEntries title={values.title} tags={values.tags} text={values.ocrText} />}
 
       {errorCount > 0 && (
-        <p className="field-error form-error" role="alert">
-          {errorCount === 1 ? 'Ein Pflichtfeld fehlt noch.' : `${errorCount} Pflichtfelder fehlen noch.`} Bitte
-          ergänzen.
-        </p>
+        <Alert severity="error">
+          {errorCount === 1 ? 'Ein Pflichtfeld fehlt noch.' : `${errorCount} Pflichtfelder fehlen noch.`} Bitte ergänzen.
+        </Alert>
       )}
       {errorCount === 0 && Object.keys(linkError).length > 0 && (
-        <p className="field-error form-error" role="alert">
-          Bitte die markierten Links prüfen.
-        </p>
+        <Alert severity="error">Bitte die markierten Links prüfen.</Alert>
       )}
 
-      <div className="button-row form-actions">
-        <button type="submit" className="btn" disabled={saving || pdfUploading || Boolean(waitingFor)}>
-          <Check aria-hidden="true" size={18} strokeWidth={2.5} />
+      <ButtonRow className="form-actions">
+        <Button
+          type="submit"
+          variant="contained"
+          startIcon={<Check aria-hidden="true" size={18} strokeWidth={2.5} />}
+          disabled={saving || pdfUploading || Boolean(waitingFor)}
+        >
           {saving ? 'Wird gespeichert …' : pdfUploading ? 'PDF wird noch gelesen …' : waitingFor || buttonText}
-        </button>
+        </Button>
         {onCancel && (
-          <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={saving}>
+          <SecondaryButton onClick={onCancel} disabled={saving}>
             Abbrechen
-          </button>
+          </SecondaryButton>
         )}
-      </div>
+      </ButtonRow>
     </form>
   );
 }

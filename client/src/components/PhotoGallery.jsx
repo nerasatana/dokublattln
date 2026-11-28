@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import PhotoViewer from './PhotoViewer.jsx';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 
 /**
  * One large photo plus thumbnails to switch; click opens the large view.
@@ -14,7 +17,7 @@ export default function PhotoGallery({ photos }) {
   const multiple = photos.length > 1;
 
   return (
-    <div className={multiple ? 'gallery gallery-multiple' : 'gallery'}>
+    <Box className={multiple ? 'gallery gallery-multiple' : 'gallery'}>
       <button type="button" className="photo-button" onClick={() => setViewerIndex(selected)}>
         <img src={current.src} alt={current.alt} />
         <span className="photo-button-hint">
@@ -24,9 +27,9 @@ export default function PhotoGallery({ photos }) {
       </button>
 
       {multiple && (
-        <ul className="thumbs" aria-label="Alle Fotos">
+        <List className="thumbs" aria-label="Alle Fotos">
           {photos.map((p, i) => (
-            <li key={p.src}>
+            <ListItem key={p.src}>
               <button
                 type="button"
                 className="thumb"
@@ -36,18 +39,18 @@ export default function PhotoGallery({ photos }) {
               >
                 <img src={p.src} alt="" loading="lazy" decoding="async" />
               </button>
-            </li>
+            </ListItem>
           ))}
-        </ul>
+        </List>
       )}
 
       {/* When printing / saving as PDF: all photos one below the other instead of the gallery,
           as smaller copies (printSrc) so the PDF stays small */}
-      <div className="print-only print-photos">
+      <Box className="print-only print-photos">
         {photos.map((p) => (
           <img key={p.src} src={p.printSrc ?? p.src} alt={p.alt} />
         ))}
-      </div>
+      </Box>
 
       <PhotoViewer
         photos={photos}
@@ -58,6 +61,6 @@ export default function PhotoGallery({ photos }) {
         }}
         onClose={() => setViewerIndex(null)}
       />
-    </div>
+    </Box>
   );
 }

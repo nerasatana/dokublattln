@@ -1,5 +1,12 @@
 import { Plus, Trash2 } from 'lucide-react';
-import { MAX_LINK_LABEL_LENGTH, MAX_LINKS, MAX_URL_LENGTH, normalizeUrl } from '../../../shared/links.js';
+import IconButton from '@mui/material/IconButton';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import { MAX_LINKS, normalizeUrl } from '../../../shared/links.js';
+import HelpText, { LimitHint } from './HelpText.jsx';
+import SecondaryButton from './SecondaryButton.jsx';
+import { LinkLabelField, UrlField } from './LinkInputs.jsx';
 
 let nextKey = 0;
 const withKey = (l) => ({ key: `link-${nextKey++}`, url: l.url ?? '', label: l.label ?? '' });
@@ -24,8 +31,11 @@ export function linkErrors(rows) {
   return errors;
 }
 
+// Phones: label below the address, delete button to the right of both (grid of .links-field-inputs)
+const PHONE = '@media (max-width: 560px)';
+
 /** Links in the entry form (new entry and "Bearbeiten"); saved together with the entry. */
-export default function LinksField({ links, setLinks, errors = {}, onFix, locked = false }) {
+export default function LinksField({ links, setLinks, errors = {}, onFix, locked = false, hideLegend = false }) {
   const update = (key, field) => (event) => {
     const value = event.target.value;
     setLinks((prev) => prev.map((l) => (l.key === key ? { ...l, [field]: value } : l)));
@@ -46,69 +56,63 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
 
   return (
     <fieldset className="attachments-field links-field">
-      <legend>Links</legend>
-      <p id="links-help" className="field-help">
+      {/* hideLegend: the surrounding form section shows the title; screen readers still get it */}
+      <legend className={hideLegend ? 'sr-only' : undefined}>Links</legend>
+      <HelpText id="links-help">
         Webseiten zum Thema, z. B. Hersteller, Online-Formular oder Ansprechpartner. Die Bezeichnung ist optional.
-      </p>
+      </HelpText>
 
       {links.length > 0 && (
-        <ul className="links-field-list">
+        <List className="links-field-list">
           {links.map((l, i) => (
-            <li key={l.key} className="links-field-row">
-              <div className="links-field-inputs">
-                <input
+            <ListItem key={l.key} className="links-field-row">
+              <Box className="links-field-inputs">
+                <UrlField
                   id={`${l.key}-url`}
-                  type="text"
-                  inputMode="url"
-                  autoComplete="url"
-                  maxLength={MAX_URL_LENGTH}
+                  label="Adresse"
+                  ariaLabel={`Link ${i + 1}: Adresse`}
                   value={l.url}
                   onChange={update(l.key, 'url')}
-                  placeholder="Adresse, z. B. www.oegk.at"
-                  aria-label={`Link ${i + 1}: Adresse`}
-                  aria-invalid={errors[l.key] ? 'true' : undefined}
-                  aria-describedby={errors[l.key] ? `${l.key}-error` : undefined}
+                  error={Boolean(errors[l.key])}
+                  helperText={errors[l.key]}
                   disabled={locked}
+                  sx={{ alignSelf: 'start' }}
                 />
-                <input
-                  type="text"
-                  maxLength={MAX_LINK_LABEL_LENGTH}
+                <LinkLabelField
+                  label="Bezeichnung"
+                  ariaLabel={`Link ${i + 1}: Bezeichnung`}
                   value={l.label}
                   onChange={update(l.key, 'label')}
-                  placeholder="Bezeichnung"
-                  aria-label={`Link ${i + 1}: Bezeichnung`}
                   disabled={locked}
+                  sx={{ alignSelf: 'start', [PHONE]: { gridColumn: 1, gridRow: 2 } }}
                 />
-                <button
-                  type="button"
-                  className="icon-button"
+                <IconButton
                   onClick={() => remove(l.key)}
                   aria-label={`Link ${i + 1} entfernen`}
                   title="Entfernen"
                   disabled={locked}
+                  sx={{
+                    alignSelf: 'start',
+                    '&:hover': { color: 'var(--danger)' },
+                    [PHONE]: { gridColumn: 2, gridRow: '1 / span 2', alignSelf: 'center' },
+                  }}
                 >
                   <Trash2 size={16} aria-hidden="true" />
-                </button>
-              </div>
-              {errors[l.key] && (
-                <p id={`${l.key}-error`} className="field-error">
-                  {errors[l.key]}
-                </p>
-              )}
-            </li>
+                </IconButton>
+              </Box>
+            </ListItem>
           ))}
-        </ul>
+        </List>
       )}
 
       {links.length < MAX_LINKS ? (
-        <div>
-          <button type="button" className="btn btn-secondary btn-small" onClick={add} disabled={locked}>
-            <Plus aria-hidden="true" size={16} />
+        <Box>
+          <SecondaryButton size="small" startIcon={<Plus aria-hidden="true" size={16} />} onClick={add} disabled={locked}>
             Link hinzufügen
-          </button>
-        </div>
+          </SecondaryButton>
+        </Box>
       ) : (
-        <p className="field-help">Die Höchstzahl von {MAX_LINKS} Links ist erreicht.</p>
+        <LimitHint max={MAX_LINKS} what="Links" />
       )}
     </fieldset>
   );

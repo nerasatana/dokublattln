@@ -8,6 +8,8 @@ import Message from '../components/Message.jsx';
 import EntryForm from '../components/EntryForm.jsx';
 import { attachmentsForForm } from '../components/AttachmentsField.jsx';
 import PhotosField, { photosForForm, photosForServer } from '../components/PhotosField.jsx';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 
 export default function Edit() {
   const { id } = useParams();
@@ -65,14 +67,14 @@ export default function Edit() {
         <ArrowLeft aria-hidden="true" size={18} />
         Zurück zum Eintrag
       </Link>
-      <h1>Eintrag bearbeiten</h1>
+      <Typography variant="h1">Eintrag bearbeiten</Typography>
       <Message>{error}</Message>
 
-      <div className="split-layout">
-        <div className="photo-column">
+      <Box className="split-layout">
+        <Box className="photo-column">
           <PhotosField photos={photos} setPhotos={setPhotos} locked={saving} title={entry.title} />
-        </div>
-        <div className="form-column">
+        </Box>
+        <Box className="form-column">
           <EntryForm
             initialValues={{ ...entry, tags: entry.tags.join(', '), attachments: attachmentsForForm(entry.attachments) }}
             onSave={save}
@@ -87,8 +89,8 @@ export default function Edit() {
                 : 'Z. B. längere Anleitungen oder abgeschriebene Listen – alles, was über die Beschreibung hinausgeht.'
             }
           />
-        </div>
-      </div>
+        </Box>
+      </Box>
     </section>
   );
 }

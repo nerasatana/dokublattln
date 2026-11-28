@@ -15,6 +15,11 @@ import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import TrashPreview from '../components/TrashPreview.jsx';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Typography from '@mui/material/Typography';
+import ButtonRow from '../components/ButtonRow.jsx';
 
 export default function Trash() {
   usePageTitle('Papierkorb');
@@ -80,12 +85,12 @@ export default function Trash() {
       </Link>
 
       <header className="detail-head">
-        <div className="detail-title-block">
-          <h1>Papierkorb</h1>
-          <p className="detail-date">
+        <Box className="detail-title-block">
+          <Typography variant="h1">Papierkorb</Typography>
+          <Typography className="detail-date">
             Gelöschte Einträge bleiben hier, bis du sie wiederherstellst oder endgültig löschst.
-          </p>
-        </div>
+          </Typography>
+        </Box>
         {content && !isEmpty && (
           <button type="button" className="btn btn-danger" onClick={() => setQuestion({ kind: 'empty' })}>
             <Trash2 aria-hidden="true" size={16} />
@@ -109,19 +114,19 @@ export default function Trash() {
       {!content && !error && <Loading>Papierkorb wird geladen …</Loading>}
 
       {isEmpty && (
-        <div className="empty-state">
+        <Box className="empty-state">
           <Trash2 className="empty-icon" aria-hidden="true" size={40} />
-          <p className="empty-title">Der Papierkorb ist leer.</p>
-        </div>
+          <Typography className="empty-title">Der Papierkorb ist leer.</Typography>
+        </Box>
       )}
 
       {content?.entries.length > 0 && (
         <>
-          <h2 className="section-title">Gelöschte Einträge ({content.entries.length})</h2>
-          <ul className="trash-list">
+          <Typography variant="h2" className="section-title">Gelöschte Einträge ({content.entries.length})</Typography>
+          <List className="trash-list">
             {content.entries.map((e) => (
-              <li key={e.id} className="trash-item">
-                <div className="trash-info">
+              <ListItem key={e.id} className="trash-item">
+                <Box className="trash-info">
                   {e.category && <CategoryLabel name={e.category} />}
                   <button type="button" className="trash-title trash-title-button" onClick={() => setPreview(e)}>
                     {e.title}
@@ -141,8 +146,8 @@ export default function Trash() {
                       </span>
                     )}
                   </span>
-                </div>
-                <div className="button-row">
+                </Box>
+                <ButtonRow>
                   <button type="button" className="btn btn-secondary btn-small" onClick={() => setPreview(e)} disabled={busy}>
                     <Eye aria-hidden="true" size={16} />
                     Ansehen<span className="sr-only"> {e.title}</span>
@@ -160,23 +165,23 @@ export default function Trash() {
                     <Trash2 aria-hidden="true" size={16} />
                     Endgültig löschen<span className="sr-only"> {e.title}</span>
                   </button>
-                </div>
-              </li>
+                </ButtonRow>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </>
       )}
 
       {content?.orphanFiles.length > 0 && (
         <>
-          <h2 className="section-title">Entfernte Fotos und PDF-Anhänge ({content.orphanFiles.length})</h2>
-          <p className="hint trash-explanation">
+          <Typography variant="h2" className="section-title">Entfernte Fotos und PDF-Anhänge ({content.orphanFiles.length})</Typography>
+          <Typography className="hint trash-explanation">
             Diese Dateien wurden beim Bearbeiten aus einem Eintrag entfernt. Der Eintrag selbst existiert noch.
-          </p>
-          <ul className="trash-list">
+          </Typography>
+          <List className="trash-list">
             {content.orphanFiles.map((p) => (
-              <li key={p.file} className="trash-item">
-                <div className="trash-info">
+              <ListItem key={p.file} className="trash-item">
+                <Box className="trash-info">
                   <a href={trashFileUrl(p.file)} target="_blank" rel="noreferrer" className="trash-title trash-file">
                     {p.kind === 'photo' ? (
                       <Image aria-hidden="true" size={16} />
@@ -188,7 +193,7 @@ export default function Trash() {
                   <span className="trash-meta">
                     {formatSize(p.size)} · entfernt {formatDate(p.deletedAt)}
                   </span>
-                </div>
+                </Box>
                 <button
                   type="button"
                   className="btn btn-danger btn-small"
@@ -198,9 +203,9 @@ export default function Trash() {
                   <Trash2 aria-hidden="true" size={16} />
                   Endgültig löschen<span className="sr-only"> {p.file}</span>
                 </button>
-              </li>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </>
       )}
 
@@ -235,7 +240,7 @@ export default function Trash() {
         onCancel={() => setQuestion(null)}
       >
         {question?.kind === 'empty' && content && (
-          <p>
+          <Typography>
             Der Papierkorb enthält{' '}
             {[
               content.entries.length > 0 &&
@@ -246,22 +251,22 @@ export default function Trash() {
               .filter(Boolean)
               .join(' und ')}
             . Alles wird samt Fotos und PDF-Anhängen von der Festplatte gelöscht.
-          </p>
+          </Typography>
         )}
         {question?.kind === 'entry' && (
-          <p>
+          <Typography>
             Der Eintrag wird mit allen Texten
             {question.target.photoCount === 1 && ', dem Foto'}
             {question.target.photoCount > 1 && `, ${question.target.photoCount} Fotos`}
             {question.target.attachmentCount === 1 && ' und dem PDF-Anhang'}
             {question.target.attachmentCount > 1 && ` und ${question.target.attachmentCount} PDF-Anhängen`} von der Festplatte
             gelöscht.
-          </p>
+          </Typography>
         )}
-        {question?.kind === 'file' && <p>Die Datei „{question.target.file}“ wird von der Festplatte gelöscht.</p>}
-        <p className="warning-text">
+        {question?.kind === 'file' && <Typography>Die Datei „{question.target.file}“ wird von der Festplatte gelöscht.</Typography>}
+        <Typography className="warning-text">
           <strong>Das kann nicht rückgängig gemacht werden.</strong>
-        </p>
+        </Typography>
       </ConfirmDialog>
     </section>
   );

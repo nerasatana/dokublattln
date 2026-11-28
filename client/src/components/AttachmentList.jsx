@@ -1,13 +1,15 @@
 import { Download, ExternalLink, FileText } from 'lucide-react';
 import { attachmentUrl } from '../api.js';
 import Highlighted from './Highlighted.jsx';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 
 /** urlFor – URL of a file (default: regular attachments; a different one in the trash) */
 export default function AttachmentList({ attachments, terms, urlFor = attachmentUrl }) {
   return (
-    <ul className="attachment-list">
+    <List className="attachment-list">
       {attachments.map((a) => (
-        <li key={a.file} className="attachment">
+        <ListItem key={a.file} className="attachment">
           <span className="attachment-icon" aria-hidden="true">
             <FileText size={20} />
           </span>
@@ -27,8 +29,8 @@ export default function AttachmentList({ attachments, terms, urlFor = attachment
               Herunterladen<span className="sr-only"> {a.name}</span>
             </a>
           </span>
-        </li>
+        </ListItem>
       ))}
-    </ul>
+    </List>
   );
 }
