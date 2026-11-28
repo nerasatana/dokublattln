@@ -1,0 +1,339 @@
+// API routes: validation and dispatch only; the logic lives in the other modules.
+
+import path from 'node:path';
+import { Router } from 'express';
+import { groupTags } from './tagGroups.js';
+import { exportInfo, startExport, exportStatus, cancelExport, exportFile } from './exportPdf.js';
+import { pdfPhotoPath } from './pdfPhotos.js';
+import multer from 'multer';
+import { config } from './config.js';
+import { UserError } from './errors.js';
+import { saveToInbox, saveInboxPdf, detectImageType, PHOTO_FILE_PATTERN } from './inbox.js';
+import { isPdf, readPdfText } from './pdf.js';
+import { recognizeText, suggestTitle } from './ocr.js';
+import {
+  createEntry,
+  readEntry,
+  updateEntry,
+  deleteEntry,
+  flagForReview,
+  setLinks,
+  completeReview,
+  clearReview,
+  ATTACHMENT_PATTERN,
+  getTrashContents,
+  getTrashEntry,
+  trashFilePath,
+  restoreFromTrash,
+  purgeTrashEntry,
+  purgeTrashFile,
+  emptyTrash,
+} from './entries.js';
+import {
+  latestEntries,
+  entryPage,
+  countCategories,
+  search,
+  getAllTags,
+  similarEntries,
+  getNeighbors,
+  countNeedingReview,
+} from './db.js';
+import { reindex } from './reindex.js';
+import { CATEGORIES } from '../shared/categories.js';
+
+export const router = Router();
+
+// Uploads go to memory first: check the image type and pick a name before anything is stored.
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: config.maxUploadBytes, files: 2, fields: 0 },
+});
+
+const pdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: config.maxPdfBytes, files: 1, fields: 0 },
+});
+
+// photo = original (stored), ocrImage = optional browser-prepared version used only for OCR.
+// If recognition is too uncertain (handwriting), `text` stays empty; `rawText` holds the uncertain result.
+router.post(
+  '/analyze',
+  upload.fields([
+    { name: 'photo', maxCount: 1 },
+    { name: 'ocrImage', maxCount: 1 },
+  ]),
+  async (req, res) => {
+    const photo = req.files?.photo?.[0];
+    const ocrImage = req.files?.ocrImage?.[0];
+    if (!photo) throw new UserError('Bitte ein Foto auswählen.');
+
+    let ocrSource = photo.buffer;
+    if (ocrImage) {
+      if (!detectImageType(ocrImage.buffer)) throw new UserError('Das aufbereitete Bild ist ungültig.');
+      ocrSource = ocrImage.buffer;
+    }
+
+    const { inboxId } = await saveToInbox(photo.buffer);
+
+    if (req.query.ocr === 'no') {
+      return res.json({ inboxId, noOcr: true, readable: null, text: '', rawText: '', suggestedTitle: '', durationMs: 0 });
+    }
+
+    const start = Date.now();
+    const { text, confidence } = await recognizeText(ocrSource);
+    const readable = text.length > 0 && confidence >= config.ocrMinConfidence;
+
+    res.json({
+      inboxId,
+      readable,
+      confidence,
+      text: readable ? text : '',
+      rawText: readable ? '' : text,
+      suggestedTitle: readable ? suggestTitle(text) : '',
+      durationMs: Date.now() - start,
+    });
+  },
+);
+
+// ---- PDF attachments ----
+
+/** Stores the PDF in the inbox and extracts its text; the inboxId is sent along in `attachments` on save. */
+router.post('/attachments', pdfUpload.single('pdf'), async (req, res) => {
+  const file = req.file;
+  if (!file) throw new UserError('Bitte ein PDF auswählen.');
+  if (!isPdf(file.buffer)) throw new UserError('Die Datei ist kein PDF.', 415);
+
+  const { text, pages, note } = await readPdfText(file.buffer);
+  const inboxId = await saveInboxPdf(file.buffer, text);
+  res.status(201).json({
+    inboxId,
+    // multer delivers the file name as latin1 – convert to UTF-8 for umlauts
+    name: Buffer.from(file.originalname, 'latin1').toString('utf8'),
+    size: file.size,
+    pages,
+    textFound: text.length > 0,
+    note,
+  });
+});
+
+/** Downloading with the original name is handled by the frontend (download attribute). */
+router.get('/attachments/:file', (req, res) => {
+  const { file } = req.params;
+  if (!ATTACHMENT_PATTERN.test(file)) return res.status(404).json({ error: 'PDF nicht gefunden.' });
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.sendFile(path.join(config.dirs.attachments, file), { maxAge: '1d' }, (err) => {
+    if (err && !res.headersSent) res.status(404).json({ error: 'PDF nicht gefunden.' });
+  });
+});
+
+// ---- Entries ----
+
+router.get('/entries', (req, res) => {
+  if (req.query.page !== undefined) {
+    const page = Number.parseInt(req.query.page, 10) || 1;
+    const pageSize = Math.min(Math.max(Number.parseInt(req.query.pageSize, 10) || 12, 1), 100);
+    return res.json(entryPage(page, pageSize, req.query.sort));
+  }
+  const count = Math.min(Math.max(Number.parseInt(req.query.latest, 10) || 10, 1), 100);
+  res.json(latestEntries(count));
+});
+
+router.post('/entries', async (req, res) => {
+  res.status(201).json(await createEntry(req.body));
+});
+
+router.put('/entries/:id/links', async (req, res) => {
+  res.json(await setLinks(req.params.id, req.body?.links));
+});
+
+router.put('/entries/:id/review', async (req, res) => {
+  res.json(await flagForReview(req.params.id, req.body?.note));
+});
+
+router.post('/entries/:id/review/done', async (req, res) => {
+  res.json(await completeReview(req.params.id));
+});
+
+router.delete('/entries/:id/review', async (req, res) => {
+  res.json(await clearReview(req.params.id));
+});
+
+router.get('/review-count', (req, res) => {
+  res.json({ count: countNeedingReview() });
+});
+
+router.get('/entries/:id/neighbors', (req, res) => {
+  res.json(getNeighbors(req.params.id, req.query.sort));
+});
+
+router.get('/entries/:id', async (req, res) => {
+  res.json(await readEntry(req.params.id));
+});
+
+/** attachments = the desired list; missing ones move to the trash. */
+router.put('/entries/:id', async (req, res) => {
+  res.json(await updateEntry(req.params.id, req.body));
+});
+
+router.delete('/entries/:id', async (req, res) => {
+  await deleteEntry(req.params.id);
+  res.status(204).end();
+});
+
+// Only a guard against absurdly long hand-made URLs – the UI has no limit.
+const MAX_FILTER_TAGS = 100;
+
+/** `snippet` is HTML: text escaped, search words in <mark>. */
+router.get('/search', (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 200) : '';
+  const category = typeof req.query.category === 'string' ? req.query.category : '';
+  if (category && !CATEGORIES.includes(category)) throw new UserError('Unbekannte Kategorie.');
+
+  // ?tag=a&tag=b arrives as a list, ?tag=a as a single string
+  const raw = req.query.tag == null ? [] : [].concat(req.query.tag);
+  const tags = raw.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim().slice(0, 50));
+  if (tags.length > MAX_FILTER_TAGS) throw new UserError(`Zu viele Tags in der Anfrage (höchstens ${MAX_FILTER_TAGS}).`);
+
+  const reviewOnly = req.query.review === '1';
+
+  res.json(search({ q, category, tags, reviewOnly }));
+});
+
+/** POST instead of GET because the text can be long. */
+router.post('/similar', (req, res) => {
+  const text = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
+  const { title, tags, text: content } = req.body ?? {};
+  const tagList = (Array.isArray(tags) ? tags : String(tags ?? '').split(','))
+    .filter((t) => typeof t === 'string')
+    .slice(0, 50);
+  res.json(similarEntries({ title: text(title, 200), tags: tagList, text: text(content, 20_000) }));
+});
+
+router.get('/tags', (req, res) => {
+  res.json(getAllTags());
+});
+
+router.get('/tag-groups', (req, res) => {
+  res.json(groupTags(getAllTags()));
+});
+
+// ---- Trash ----
+
+router.get('/trash', async (req, res) => {
+  res.json(await getTrashContents());
+});
+
+router.get('/trash/file/:file', (req, res) => {
+  const filePath = trashFilePath(req.params.file);
+  if (!filePath) return res.status(404).json({ error: 'Datei nicht gefunden.' });
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.sendFile(filePath, (err) => {
+    if (err && !res.headersSent) res.status(404).json({ error: 'Datei nicht gefunden.' });
+  });
+});
+
+router.get('/trash/:id', async (req, res) => {
+  res.json(await getTrashEntry(req.params.id));
+});
+
+router.post('/trash/:id/restore', async (req, res) => {
+  res.json(await restoreFromTrash(req.params.id));
+});
+
+router.delete('/trash/file/:file', async (req, res) => {
+  await purgeTrashFile(req.params.file);
+  res.status(204).end();
+});
+
+router.delete('/trash/:id', async (req, res) => {
+  res.json(await purgeTrashEntry(req.params.id));
+});
+
+router.delete('/trash', async (req, res) => {
+  res.json(await emptyTrash());
+});
+
+router.get('/categories', (req, res) => {
+  const counts = countCategories();
+  res.json(CATEGORIES.map((name) => ({ name, count: counts[name] ?? 0 })));
+});
+
+router.post('/reindex', async (req, res) => {
+  res.json(await reindex());
+});
+
+router.get('/photos/:file', (req, res) => {
+  const { file } = req.params;
+  if (!PHOTO_FILE_PATTERN.test(file)) return res.status(404).json({ error: 'Foto nicht gefunden.' });
+  res.sendFile(path.join(config.dirs.photos, file), { maxAge: '1d' }, (err) => {
+    if (err && !res.headersSent) res.status(404).json({ error: 'Foto nicht gefunden.' });
+  });
+});
+
+/** Smaller copy for printing / "Als PDF speichern" on the detail page (see pdfPhotos.js). */
+router.get('/photos/:file/print', async (req, res) => {
+  const { file } = req.params;
+  if (!PHOTO_FILE_PATTERN.test(file)) return res.status(404).json({ error: 'Foto nicht gefunden.' });
+  let target;
+  try {
+    target = await pdfPhotoPath(file);
+  } catch (err) {
+    console.error(`Print photo ${file} could not be compressed, sending the original:`, err.message);
+    target = path.join(config.dirs.photos, file);
+  }
+  if (!target) return res.status(404).json({ error: 'Foto nicht gefunden.' });
+  res.sendFile(target, { maxAge: '1d' }, (err) => {
+    if (err && !res.headersSent) res.status(404).json({ error: 'Foto nicht gefunden.' });
+  });
+});
+
+// ---- Export of all entries as one PDF ----
+
+router.get('/export/info', async (req, res) => {
+  res.json(await exportInfo());
+});
+
+router.post('/export', async (req, res) => {
+  res.status(202).json(await startExport());
+});
+
+router.get('/export/:jobId', (req, res) => {
+  res.json(exportStatus(req.params.jobId));
+});
+
+router.delete('/export/:jobId', (req, res) => {
+  res.json(cancelExport(req.params.jobId));
+});
+
+router.get('/export/:jobId/file', (req, res) => {
+  const { file, name } = exportFile(req.params.jobId);
+  res.download(file, name, (err) => {
+    if (err && !res.headersSent) res.status(404).json({ error: 'Die Exportdatei ist nicht mehr vorhanden.' });
+  });
+});
+
+router.use((req, res) => {
+  res.status(404).json({ error: 'Diese Adresse gibt es nicht.' });
+});
+
+/** Errors are always JSON with a German message for the UI. */
+export function apiErrorHandler(err, req, res, _next) {
+  if (err instanceof UserError) {
+    return res.status(err.status).json({ error: err.message });
+  }
+  if (err instanceof multer.MulterError) {
+    const messages = {
+      LIMIT_FILE_SIZE: req.path.startsWith('/attachments')
+        ? `Das PDF ist zu groß (maximal ${config.maxPdfBytes / 1024 / 1024} MB).`
+        : `Das Bild ist zu groß (maximal ${config.maxUploadBytes / 1024 / 1024} MB).`,
+      LIMIT_FILE_COUNT: 'Zu viele Dateien auf einmal.',
+      LIMIT_UNEXPECTED_FILE: 'Unerwartetes Feld im Upload.',
+    };
+    return res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({
+      error: messages[err.code] ?? 'Der Upload ist fehlgeschlagen.',
+    });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Interner Fehler im Server. Details stehen im Server-Log.' });
+}

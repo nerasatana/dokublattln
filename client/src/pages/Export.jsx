@@ -1,0 +1,364 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Bookmark,
+  CircleCheck,
+  Download,
+  FileStack,
+  FileText,
+  HardDrive,
+  ListOrdered,
+  RotateCcw,
+  X,
+} from 'lucide-react';
+import { cancelExport, exportFileUrl, loadExportInfo, loadExportStatus, startExport } from '../api.js';
+import { formatSize, usePageTitle } from '../helpers.js';
+import Loading from '../components/Loading.jsx';
+import Message from '../components/Message.jsx';
+
+const POLL_MS = 400;
+// Even a very fast export shows the progress briefly, so the change of state stays understandable.
+const MIN_PROGRESS_MS = 900;
+// Survives a page change: coming back shows the running or finished export again.
+const STORAGE_KEY = 'dokublattln-export-job';
+
+const remember = (id) => {
+  try {
+    if (id) sessionStorage.setItem(STORAGE_KEY, id);
+    else sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* storage blocked – then the page simply starts fresh */
+  }
+};
+const remembered = () => {
+  try {
+    return sessionStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const plural = (n, one, many) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
+
+function durationText(ms) {
+  const s = Math.max(1, Math.round(ms / 1000));
+  if (s < 60) return plural(s, 'Sekunde', 'Sekunden');
+  return plural(Math.round(s / 60), 'Minute', 'Minuten');
+}
+
+/** Remaining time from the progress so far; null while there is too little to go on. */
+function remainingText(job) {
+  if (job.phase === 'finish') return 'Gleich fertig';
+  if (job.progress < 0.03 || job.elapsedMs < 300) return 'Restzeit wird berechnet …';
+  const remaining = (job.elapsedMs * (1 - job.progress)) / job.progress;
+  if (remaining < 3000) return 'Gleich fertig';
+  return `Noch etwa ${durationText(remaining)}`;
+}
+
+function stepText(job) {
+  if (job.phase === 'prepare') return 'Einträge und Fotos werden gesammelt …';
+  if (job.phase === 'finish') return 'Inhaltsverzeichnis und Seitenzahlen werden eingetragen, Datei wird gespeichert …';
+  return `Eintrag ${Math.min(job.entriesDone + 1, job.entriesTotal)} von ${job.entriesTotal} wird eingefügt`;
+}
+
+export default function Export() {
+  usePageTitle('Alle Einträge als PDF');
+  const [info, setInfo] = useState(null);
+  const [error, setError] = useState('');
+  const [job, setJob] = useState(null);
+  const [starting, setStarting] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const shownSince = useRef(0);
+  const downloadedId = useRef(null);
+  const resultHeading = useRef(null);
+
+  useEffect(() => {
+    loadExportInfo()
+      .then(setInfo)
+      .catch((err) => setError(err.message));
+    const id = remembered();
+    if (id) {
+      loadExportStatus(id)
+        .then((j) => {
+          if (j.status === 'done') downloadedId.current = j.id; // already downloaded before
+          shownSince.current = Date.now() - MIN_PROGRESS_MS;
+          setJob(j);
+        })
+        .catch(() => remember(null));
+    }
+  }, []);
+
+  // Poll while running; hold back "done" until the progress was visible for a moment.
+  const running = job?.status === 'running';
+  useEffect(() => {
+    if (!running) return undefined;
+    let stopped = false;
+    let timer;
+    const poll = async () => {
+      try {
+        const next = await loadExportStatus(job.id);
+        if (stopped) return;
+        if (next.status === 'running') {
+          setJob(next);
+          timer = setTimeout(poll, POLL_MS);
+          return;
+        }
+        if (next.status !== 'done') {
+          setJob(next); // cancelled or failed: show at once
+          return;
+        }
+        // Finished: let the bar reach 100 % first
+        setJob({ ...next, status: 'running', phase: 'finish', progress: 1 });
+        const wait = Math.max(MIN_PROGRESS_MS - (Date.now() - shownSince.current), 350);
+        timer = setTimeout(() => !stopped && setJob(next), wait);
+      } catch (err) {
+        if (!stopped) {
+          setError(err.message);
+          setJob(null);
+          remember(null);
+        }
+      }
+    };
+    timer = setTimeout(poll, POLL_MS);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+    // Only (re)start when a new job begins running – not on every progress update
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, job?.id]);
+
+  // Screen readers: announce steps of 25 %, not every update
+  const quarter = running ? Math.floor((job.progress ?? 0) * 4) : -1;
+  useEffect(() => {
+    if (quarter > 0 && quarter < 4) setAnnouncement(`${quarter * 25} Prozent erstellt.`);
+  }, [quarter]);
+
+  // Finished → download once automatically, move focus to the result
+  useEffect(() => {
+    if (job?.status !== 'done') return;
+    resultHeading.current?.focus();
+    setAnnouncement(`Das PDF ist fertig: ${plural(job.pages, 'Seite', 'Seiten')}.`);
+    if (downloadedId.current === job.id) return;
+    downloadedId.current = job.id;
+    const a = document.createElement('a');
+    a.href = exportFileUrl(job.id);
+    a.download = '';
+    document.body.append(a);
+    a.click();
+    a.remove();
+  }, [job?.status, job?.id, job?.pages]);
+
+  async function begin() {
+    setError('');
+    setStarting(true);
+    try {
+      const j = await startExport();
+      shownSince.current = Date.now();
+      remember(j.id);
+      setAnnouncement('Export gestartet.');
+      setJob(j);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  async function cancel() {
+    try {
+      await cancelExport(job.id);
+    } catch {
+      /* already finished or gone – the next poll shows the real state */
+    }
+  }
+
+  function reset() {
+    remember(null);
+    setJob(null);
+    setAnnouncement('');
+  }
+
+  const showProgress = job?.status === 'running';
+
+  return (
+    <section className="export-page">
+      <Link to="/" className="back">
+        <ArrowLeft aria-hidden="true" size={18} />
+        Zur Startseite
+      </Link>
+
+      <header className="detail-head">
+        <div className="detail-title-block">
+          <h1>Alle Einträge als PDF</h1>
+          <p className="detail-date">
+            Erstellt ein einziges PDF mit allen Einträgen – zum Archivieren, Weitergeben oder Ausdrucken.
+          </p>
+        </div>
+      </header>
+
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
+      <Message>{error}</Message>
+
+      {!info && !error && <Loading>Umfang wird berechnet …</Loading>}
+
+      {info && (
+        <div className="export-stats" aria-label="Umfang des PDFs">
+          <Stat Icon={FileStack} value={info.entries.toLocaleString('de-DE')} label={info.entries === 1 ? 'Eintrag' : 'Einträge'} />
+          <Stat
+            Icon={FileText}
+            value={info.pages.toLocaleString('de-DE')}
+            label="Seiten"
+            note={`davon ${plural(info.tocPages, 'Seite', 'Seiten')} Inhaltsverzeichnis`}
+          />
+          <Stat Icon={HardDrive} value={`ca. ${formatSize(info.estimatedBytes)}`} label="Dateigröße" note="Fotos verkleinert, gut lesbar" />
+        </div>
+      )}
+
+      {info && info.entries === 0 && (
+        <p className="hint">Es gibt noch keine Einträge, die exportiert werden könnten.</p>
+      )}
+
+      {info && info.entries > 0 && !job && (
+        <div className="panel export-panel">
+          <h2>Das steckt im PDF</h2>
+          <ul className="export-features">
+            <li>
+              <ListOrdered aria-hidden="true" size={18} />
+              <span>
+                <strong>Inhaltsverzeichnis auf der ersten Seite</strong>, nach Kategorien geordnet, mit Seitenzahlen. Ein
+                Klick auf einen Titel springt zum Eintrag.
+              </span>
+            </li>
+            <li>
+              <FileText aria-hidden="true" size={18} />
+              <span>Jeder Eintrag beginnt auf einer neuen Seite: Beschreibung, Text, Links, Namen der Anhänge und alle Fotos.</span>
+            </li>
+            <li>
+              <Bookmark aria-hidden="true" size={18} />
+              <span>Lesezeichen je Kategorie und Eintrag für die Seitenleiste des PDF-Programms.</span>
+            </li>
+          </ul>
+          <p className="hint export-note">
+            Einträge im Papierkorb sind nicht enthalten. Angehängte PDFs werden nur mit ihrem Namen aufgeführt.
+          </p>
+          <div className="button-row form-actions">
+            <button type="button" className="btn" onClick={begin} disabled={starting}>
+              <Download aria-hidden="true" size={18} strokeWidth={2.5} />
+              {starting ? 'Wird gestartet …' : 'PDF erstellen'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showProgress && <ExportProgress job={job} onCancel={cancel} />}
+
+      {job?.status === 'done' && (
+        <div className="panel export-panel export-result">
+          <div className="export-result-icon" aria-hidden="true">
+            <CircleCheck size={30} />
+          </div>
+          <h2 ref={resultHeading} tabIndex={-1}>
+            Das PDF ist fertig
+          </h2>
+          <p>
+            {plural(job.entriesTotal, 'Eintrag', 'Einträge')} auf {plural(job.pages, 'Seite', 'Seiten')},{' '}
+            {formatSize(job.bytes)}, erstellt in {durationText(job.elapsedMs)}. Der Download sollte bereits begonnen haben –
+            sonst hier herunterladen:
+          </p>
+          <div className="button-row">
+            <a className="btn" href={exportFileUrl(job.id)} download>
+              <Download aria-hidden="true" size={18} strokeWidth={2.5} />
+              PDF herunterladen
+            </a>
+            <button type="button" className="btn btn-secondary" onClick={reset}>
+              <RotateCcw aria-hidden="true" size={16} />
+              Neu erstellen
+            </button>
+          </div>
+          <p className="hint export-note">Die Datei liegt 30 Minuten zum Herunterladen bereit.</p>
+        </div>
+      )}
+
+      {(job?.status === 'cancelled' || job?.status === 'error') && (
+        <div className="panel export-panel">
+          <Message kind={job.status === 'error' ? 'error' : 'success'}>
+            {job.status === 'error' ? job.error : 'Der Export wurde abgebrochen.'}
+          </Message>
+          <div className="button-row">
+            <button type="button" className="btn" onClick={reset}>
+              <RotateCcw aria-hidden="true" size={16} />
+              Zurück
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Stat({ Icon, value, label, note }) {
+  return (
+    <div className="export-stat">
+      <span className="export-stat-icon" aria-hidden="true">
+        <Icon size={20} />
+      </span>
+      <span className="export-stat-text">
+        <span className="export-stat-value">{value}</span>
+        <span className="export-stat-label">
+          {label}
+          {note && <span className="export-stat-note"> · {note}</span>}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function ExportProgress({ job, onCancel }) {
+  const percent = Math.round((job.progress ?? 0) * 100);
+  const remaining = remainingText(job);
+  return (
+    <div className="panel export-panel export-progress" aria-busy="true">
+      <div className="export-animation" aria-hidden="true">
+        <span className="export-sheet sheet-1" />
+        <span className="export-sheet sheet-2" />
+        <span className="export-sheet sheet-3" />
+        <span className="export-stack" />
+      </div>
+
+      <h2>PDF wird erstellt …</h2>
+      <p className="export-step">{stepText(job)}</p>
+
+      <div
+        className="export-bar"
+        role="progressbar"
+        aria-label="Fortschritt des Exports"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-valuetext={`${percent} Prozent. ${remaining}.`}
+      >
+        <span className="export-bar-fill" style={{ width: `${percent}%` }} />
+      </div>
+
+      <div className="export-figures">
+        <span className="export-percent">{percent} %</span>
+        <span>{remaining}</span>
+        <span className="export-elapsed">Bisher {durationText(job.elapsedMs)}</span>
+      </div>
+
+      <p className="hint export-note">
+        Du kannst die Seite offen lassen oder kurz woanders hinschauen – der Export läuft am Server weiter.
+      </p>
+      <div className="button-row form-actions">
+        <button type="button" className="btn btn-secondary" onClick={onCancel}>
+          <X aria-hidden="true" size={16} />
+          Abbrechen
+        </button>
+      </div>
+    </div>
+  );
+}

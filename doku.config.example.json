@@ -1,0 +1,5 @@
+{
+  "dataPath": "./data",
+  "port": 3001,
+  "ocrMinConfidence": 50
+}

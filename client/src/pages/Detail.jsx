@@ -1,0 +1,375 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, CheckCheck, FileDown, Flag, FlagOff, Pencil, Trash2 } from 'lucide-react';
+import { loadEntry, deleteEntry, photoUrl, printPhotoUrl, clearReview, completeReview, flagForReview } from '../api.js';
+import { formatDate, pdfFileName, useFlashMessage, usePageTitle } from '../helpers.js';
+import Loading from '../components/Loading.jsx';
+import Message from '../components/Message.jsx';
+import PhotoGallery from '../components/PhotoGallery.jsx';
+import Highlighted, { searchTerms } from '../components/Highlighted.jsx';
+import AttachmentList from '../components/AttachmentList.jsx';
+import EntryLinks from '../components/EntryLinks.jsx';
+import MarkdownText from '../components/MarkdownText.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import { PagerBar, PagerBottom, usePager } from '../components/Pager.jsx';
+import { CategoryLabel } from '../categoryStyle.jsx';
+import { sortAlphabetically } from '../../../shared/categories.js';
+
+// Coming from a search, the search text is in the URL (?q=…) and gets highlighted.
+export default function Detail() {
+  const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const searchText = searchParams.get('q') ?? '';
+  const terms = useMemo(() => searchTerms(searchText), [searchText]);
+  const message = useFlashMessage();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pager = usePager(id, searchText);
+  const returnTo = location.state?.pager?.returnTo;
+  const homePage = location.state?.homePage; // page of the start-page list this entry was opened from
+
+  const [entry, setEntry] = useState(null);
+  const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [flagDialogOpen, setFlagDialogOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [success, setSuccess] = useState('');
+  const noteRef = useRef(null);
+  const printInfoRef = useRef(null);
+
+  // PDF export via the print dialog (also Ctrl+P): while printing, the page title equals the PDF file name
+  // (browsers suggest it as the name); printing always uses the light theme.
+  useEffect(() => {
+    if (!entry) return;
+    let saved = null;
+    function beforePrint() {
+      saved = { title: document.title, currentTheme: document.documentElement.dataset.theme };
+      const now = new Date();
+      document.title = pdfFileName(entry.title, now);
+      document.documentElement.dataset.theme = 'light';
+      if (printInfoRef.current) {
+        printInfoRef.current.textContent = `Exportiert am ${formatDate(now.toISOString())} aus Dokublattln`;
+      }
+    }
+    function afterPrint() {
+      if (!saved) return;
+      document.title = saved.title;
+      document.documentElement.dataset.theme = saved.currentTheme;
+      saved = null;
+    }
+    window.addEventListener('beforeprint', beforePrint);
+    window.addEventListener('afterprint', afterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', beforePrint);
+      window.removeEventListener('afterprint', afterPrint);
+    };
+  }, [entry]);
+  usePageTitle(entry?.title);
+
+  // While paging, the previous entry stays visible until the next one has loaded – otherwise the page jumps.
+  useEffect(() => {
+    let cancelled = false;
+    setError('');
+    setSuccess('');
+    loadEntry(id)
+      .then((e) => {
+        if (cancelled) return;
+        setEntry(e);
+        window.scrollTo({ top: 0 });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setEntry(null);
+        setError(err.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  async function handleDelete() {
+    setDeleting(true);
+    try {
+      await deleteEntry(id);
+      navigate('/', { state: { message: `„${entry.title}“ wurde in den Papierkorb verschoben.` } });
+    } catch (err) {
+      setConfirmDelete(false);
+      setError(err.message);
+      setDeleting(false);
+    }
+  }
+
+  function openFlagDialog() {
+    setNote(entry.review?.note ?? '');
+    setFlagDialogOpen(true);
+  }
+
+  async function handleFlag() {
+    setReviewBusy(true);
+    try {
+      const updated = await flagForReview(id, note);
+      setSuccess(entry.review ? 'Hinweis geändert.' : 'Eintrag ist jetzt zur Kontrolle markiert.');
+      setEntry(updated);
+      setFlagDialogOpen(false);
+    } catch (err) {
+      setError(err.message);
+      setFlagDialogOpen(false);
+    } finally {
+      setReviewBusy(false);
+    }
+  }
+
+  async function handleReviewDone(unflagOnly = false) {
+    setReviewBusy(true);
+    setError('');
+    try {
+      setEntry(await (unflagOnly ? clearReview(id) : completeReview(id)));
+      setSuccess(unflagOnly ? 'Markierung aufgehoben.' : 'Kontrolle erledigt – die Markierung wurde entfernt.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setReviewBusy(false);
+    }
+  }
+
+  const backLink = (
+    <Link to={returnTo ?? (searchText ? `/?q=${encodeURIComponent(searchText)}` : (homePage ?? '/'))} className="back">
+      <ArrowLeft aria-hidden="true" size={18} />
+      {returnTo || searchText
+        ? 'Zurück zu den Suchergebnissen'
+        : homePage && homePage !== '/'
+          ? `Zurück zur Liste (Seite ${new URLSearchParams(homePage.split('?')[1]).get('page') ?? 1})`
+          : 'Zur Startseite'}
+    </Link>
+  );
+
+  if (error && !entry) {
+    return (
+      <section>
+        {backLink}
+        <Message>{error}</Message>
+      </section>
+    );
+  }
+  if (!entry) return <Loading>Eintrag wird geladen …</Loading>;
+  const switching = entry.id !== id;
+  const photoCount = entry.photos.length;
+
+  return (
+    <article className={switching ? 'switching' : undefined} aria-busy={switching}>
+      <div className="detail-bar">
+        {backLink}
+        <PagerBar info={pager} />
+      </div>
+      <Message kind="success">{success || message}</Message>
+      <Message>{error}</Message>
+
+      <header className="detail-head detail-head-entry">
+        <div className="detail-title-block">
+          <Link to={`/?category=${encodeURIComponent(entry.category)}`} className="category-label-link">
+            <CategoryLabel name={entry.category} />
+          </Link>
+          <h1>
+            <Highlighted text={entry.title} terms={terms} anywhere />
+          </h1>
+          <p className="detail-date">
+            Erstellt {formatDate(entry.created)}
+            {entry.updated !== entry.created && <> · geändert {formatDate(entry.updated)}</>}
+            {entry.lastReviewed && <> · zuletzt kontrolliert {formatDate(entry.lastReviewed)}</>}
+          </p>
+          {entry.tags.length > 0 && (
+            <ul className="tags" aria-label="Tags">
+              {sortAlphabetically(entry.tags).map((t) => (
+                <li key={t}>
+                  <Link to={`/?tag=${encodeURIComponent(t)}`} title={`Alle Einträge mit dem Tag „${t}“`}>
+                    <Highlighted text={t} terms={terms} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </header>
+
+      {/* Own bar between title and content; "Löschen" sits apart on the right */}
+      <div className="detail-actions" role="group" aria-label="Aktionen zum Eintrag">
+        {/* Pass search text and state along so paging continues through the same list afterwards */}
+        <Link to={`/entry/${id}/edit${location.search}`} state={location.state} className="btn">
+          <Pencil aria-hidden="true" size={16} />
+          Bearbeiten
+        </Link>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => window.print()}
+          title="Im Druckfenster „Als PDF speichern“ wählen"
+        >
+          <FileDown aria-hidden="true" size={16} />
+          Als PDF speichern
+        </button>
+        {!entry.review && (
+          <button type="button" className="btn btn-secondary" onClick={openFlagDialog}>
+            <Flag aria-hidden="true" size={16} />
+            Zur Kontrolle markieren
+          </button>
+        )}
+        <button type="button" className="btn btn-danger detail-actions-end" onClick={() => setConfirmDelete(true)}>
+          <Trash2 aria-hidden="true" size={16} />
+          Löschen
+        </button>
+      </div>
+
+      {entry.review && (
+        <section className="review-notice" aria-labelledby="review-title">
+          <div className="review-content">
+            <h2 id="review-title" className="review-title">
+              <Flag aria-hidden="true" size={18} />
+              Zur Kontrolle markiert
+              {entry.review.flaggedAt && (
+                <span className="review-date">seit {formatDate(entry.review.flaggedAt)}</span>
+              )}
+            </h2>
+            <p className="review-text">
+              {entry.review.note || 'Bitte prüfen, ob die Angaben in diesem Eintrag noch stimmen.'}
+            </p>
+          </div>
+          <div className="button-row">
+            <button type="button" className="btn btn-small" onClick={() => handleReviewDone()} disabled={reviewBusy}>
+              <CheckCheck aria-hidden="true" size={16} />
+              {reviewBusy ? 'Wird gespeichert …' : 'Kontrolle erledigt'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-small"
+              onClick={openFlagDialog}
+              disabled={reviewBusy}
+            >
+              <Pencil aria-hidden="true" size={14} />
+              Hinweis ändern
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-small"
+              onClick={() => handleReviewDone(true)}
+              disabled={reviewBusy}
+              title="Markierung entfernen, ohne den Eintrag als kontrolliert zu vermerken"
+            >
+              <FlagOff aria-hidden="true" size={14} />
+              Markierung aufheben
+            </button>
+          </div>
+        </section>
+      )}
+
+      <div className={photoCount ? 'split-layout detail-split' : 'split-layout detail-split no-photo'}>
+        {photoCount > 0 && (
+          <figure className="photo-column">
+            <PhotoGallery
+              key={entry.id}
+              photos={entry.photos.map((file, i) => ({
+                src: photoUrl(file),
+                printSrc: printPhotoUrl(file),
+                alt: photoCount > 1 ? `Foto ${i + 1} von ${photoCount} zu „${entry.title}“` : `Foto zu „${entry.title}“`,
+              }))}
+            />
+          </figure>
+        )}
+
+        <div className="form-column">
+          {entry.attachments.length > 0 && (
+            <section className="panel" aria-labelledby="title-attachments">
+              <h2 id="title-attachments">PDF-Anhänge</h2>
+              <AttachmentList attachments={entry.attachments} terms={terms} />
+            </section>
+          )}
+
+          <section className="panel" aria-labelledby="title-description">
+            <h2 id="title-description">Beschreibung</h2>
+            <p className="body-text">
+              {entry.description ? <Highlighted text={entry.description} terms={terms} /> : '–'}
+            </p>
+          </section>
+
+          <section className="panel" aria-labelledby="title-text">
+            <h2 id="title-text">
+              {photoCount > 1 ? 'Text von den Fotos' : photoCount ? 'Text vom Foto' : 'Weitere Inhalte'}
+            </h2>
+            <MarkdownText text={entry.ocrText} terms={terms} />
+          </section>
+
+          <EntryLinks
+            entry={entry}
+            terms={terms}
+            onSaved={setEntry}
+            onMessage={(text) => {
+              setError('');
+              setSuccess(text);
+            }}
+          />
+        </div>
+      </div>
+
+      <p ref={printInfoRef} className="print-only print-info" />
+
+      <PagerBottom info={pager} />
+
+      <ConfirmDialog
+        isOpen={flagDialogOpen}
+        title={entry.review ? 'Hinweis zur Kontrolle ändern' : 'Zur Kontrolle markieren'}
+        Icon={Flag}
+        confirmText={entry.review ? 'Hinweis speichern' : 'Markieren'}
+        buttonClass=""
+        initialFocus={noteRef}
+        busy={reviewBusy}
+        onConfirm={handleFlag}
+        onCancel={() => setFlagDialogOpen(false)}
+      >
+        <p>
+          Der Eintrag wird für alle sichtbar als <strong>„Zu kontrollieren“</strong> gekennzeichnet und lässt sich
+          auf der Startseite herausfiltern. Wer ihn geprüft hat, klickt auf „Kontrolle erledigt“.
+        </p>
+        <label htmlFor="review-notice">
+          Was soll geprüft werden? <span className="field-tag">(optional)</span>
+        </label>
+        <textarea
+          id="review-notice"
+          ref={noteRef}
+          rows={3}
+          maxLength={500}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder="z. B. Telefonnummer noch aktuell?"
+        />
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        isOpen={confirmDelete}
+        title={`„${entry.title}“ löschen?`}
+        Icon={Trash2}
+        confirmText="In den Papierkorb verschieben"
+        busy={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(false)}
+      >
+        <p>Folgendes wird in den Papierkorb verschoben:</p>
+        <ul className="confirm-list">
+          <li>der Eintrag mit Titel, Tags, Beschreibung und Text</li>
+          {photoCount > 0 && <li>{photoCount === 1 ? 'das Foto' : `die ${photoCount} Fotos`}</li>}
+          {entry.attachments.length > 0 && (
+            <li>
+              {entry.attachments.length === 1 ? 'der PDF-Anhang' : `die ${entry.attachments.length} PDF-Anhänge`}:{' '}
+              {entry.attachments.map((a) => a.name).join(', ')}
+            </li>
+          )}
+        </ul>
+        <p>
+          Der Eintrag ist danach nicht mehr in der Suche zu finden. Die Dateien werden aber{' '}
+          <strong>nicht endgültig gelöscht</strong>: Sie liegen im Ordner <code>data/trash</code> und lassen
+          sich bei Bedarf wiederherstellen.
+        </p>
+      </ConfirmDialog>
+    </article>
+  );
+}

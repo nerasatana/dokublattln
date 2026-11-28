@@ -1,0 +1,34 @@
+import { Download, ExternalLink, FileText } from 'lucide-react';
+import { attachmentUrl } from '../api.js';
+import Highlighted from './Highlighted.jsx';
+
+/** urlFor – URL of a file (default: regular attachments; a different one in the trash) */
+export default function AttachmentList({ attachments, terms, urlFor = attachmentUrl }) {
+  return (
+    <ul className="attachment-list">
+      {attachments.map((a) => (
+        <li key={a.file} className="attachment">
+          <span className="attachment-icon" aria-hidden="true">
+            <FileText size={20} />
+          </span>
+          <span className="attachment-text">
+            <span className="attachment-name">
+              <Highlighted text={a.name} terms={terms} />
+            </span>
+          </span>
+          <span className="attachment-actions">
+            <a href={urlFor(a.file)} target="_blank" rel="noreferrer" className="btn btn-secondary btn-small">
+              <ExternalLink aria-hidden="true" size={16} />
+              Öffnen<span className="sr-only"> {a.name} (neuer Tab)</span>
+            </a>
+            {/* download attribute: the browser saves the file under its original name */}
+            <a href={urlFor(a.file)} download={a.name} className="btn btn-secondary btn-small">
+              <Download aria-hidden="true" size={16} />
+              Herunterladen<span className="sr-only"> {a.name}</span>
+            </a>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
