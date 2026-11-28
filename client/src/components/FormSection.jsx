@@ -2,6 +2,7 @@ import { useId } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import HelpText from './HelpText.jsx';
 
 /**
  * One clearly separated part of the entry form: framed block with a heading (icon + title),
@@ -50,9 +51,9 @@ export default function FormSection({ Icon, title, titleId, hint, hintId, action
           {actions}
         </Stack>
         {hint && (
-          <Typography id={hintId} className="field-help">
+          <HelpText id={hintId}>
             {hint}
-          </Typography>
+          </HelpText>
         )}
       </Box>
       {children}

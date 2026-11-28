@@ -2,10 +2,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ExternalLink, Globe, Link2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
 import { saveLinks } from '../api.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import Highlighted from './Highlighted.jsx';
+import ButtonRow from './ButtonRow.jsx';
+import SecondaryButton from './SecondaryButton.jsx';
+import { LinkLabelField, UrlField } from './LinkInputs.jsx';
 import { MAX_LINKS } from '../../../shared/links.js';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
@@ -94,36 +96,29 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
   const form = editing && (
     <form className="link-form" onSubmit={handleSubmit} aria-label={editing.index === -1 ? 'Link hinzufügen' : 'Link ändern'}>
       <Box className="link-form-fields">
-        <TextField
+        <UrlField
           id={`${formId}-url`}
           inputRef={urlRef}
-          size="small"
           label="Adresse (URL)"
           value={editing.url}
           onChange={(e) => setEditing({ ...editing, url: e.target.value })}
-          placeholder="z. B. www.beispiel.at"
           error={Boolean(error)}
-          slotProps={{ htmlInput: { inputMode: 'url', autoComplete: 'url', maxLength: 2000 } }}
         />
-        <TextField
+        <LinkLabelField
           id={`${formId}-label`}
-          size="small"
           label="Bezeichnung (optional)"
           value={editing.label}
           onChange={(e) => setEditing({ ...editing, label: e.target.value })}
           placeholder="z. B. Service-Seite des Herstellers"
-          slotProps={{ htmlInput: { maxLength: 150 } }}
         />
       </Box>
       {error && <Alert severity="error">{error}</Alert>}
-      <Stack direction="row" className="button-row">
+      <ButtonRow>
         <Button type="submit" size="small" variant="contained" disabled={busy}>
           {busy ? 'Wird gespeichert …' : editing.index === -1 ? 'Link speichern' : 'Änderung speichern'}
         </Button>
-        <Button
+        <SecondaryButton
           size="small"
-          variant="outlined"
-          color="inherit"
           startIcon={<X aria-hidden="true" size={14} />}
           onClick={() => {
             setEditing(null);
@@ -132,8 +127,8 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
           disabled={busy}
         >
           Abbrechen
-        </Button>
-      </Stack>
+        </SecondaryButton>
+      </ButtonRow>
     </form>
   );
 

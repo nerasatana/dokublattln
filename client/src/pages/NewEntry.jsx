@@ -15,6 +15,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import ButtonRow from '../components/ButtonRow.jsx';
 
 // The three paths from the choice page; the path is in the URL: /new/<mode>
 const MODES = {
@@ -277,7 +278,7 @@ export default function NewEntry() {
         <Message>{error}</Message>
         {uploading && <Loading>{progress}</Loading>}
 
-        <Stack direction="row" className="button-row">
+        <ButtonRow>
           <button type="submit" className="btn" disabled={picked.length === 0 || uploading}>
             {withOcr ? (
               <>
@@ -291,7 +292,7 @@ export default function NewEntry() {
               </>
             )}
           </button>
-        </Stack>
+        </ButtonRow>
       </form>
     </section>
   );

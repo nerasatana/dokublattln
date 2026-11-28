@@ -2,12 +2,11 @@ import { Link } from 'react-router-dom';
 import { FileText, Flag, Images, Paperclip } from 'lucide-react';
 import { photoUrl } from '../api.js';
 import { CategoryLabel, categoryStyle } from '../categoryStyle.jsx';
-import { sortAlphabetically } from '../../../shared/categories.js';
 import Box from '@mui/material/Box';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import TagChips from './TagChips.jsx';
 
 /** entry.snippet is HTML escaped by the server with only <mark> tags – so dangerouslySetInnerHTML is safe. */
 export default function ResultCard({ entry, searchText = '', activeTags = [], linkState }) {
@@ -66,15 +65,7 @@ export default function ResultCard({ entry, searchText = '', activeTags = [], li
           {entry.snippet && (
             <Typography className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />
           )}
-          {entry.tags.length > 0 && (
-            <List className="card-tags" aria-label="Tags">
-              {sortAlphabetically(entry.tags).map((t) => (
-                <ListItem key={t} className={active.has(t.toLocaleLowerCase('de')) ? 'active' : undefined}>
-                  {t}
-                </ListItem>
-              ))}
-            </List>
-          )}
+          <TagChips tags={entry.tags} isActive={(t) => active.has(t.toLocaleLowerCase('de'))} />
         </Box>
       </Link>
     </ListItem>

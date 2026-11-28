@@ -8,7 +8,7 @@ import PhotoViewer from './PhotoViewer.jsx';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
+import HelpText, { LimitHint } from './HelpText.jsx';
 
 let nextKey = 1;
 
@@ -75,10 +75,10 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
   return (
     <fieldset className="photos-field">
       <legend>Fotos</legend>
-      <Typography id="photos-help" className="field-help">
+      <HelpText id="photos-help">
         Das erste Foto erscheint in der Übersicht. Bis zu {MAX_PHOTOS} Fotos (JPG, PNG oder WebP), je max.{' '}
         {MAX_PHOTO_BYTES / 1024 / 1024} MB.
-      </Typography>
+      </HelpText>
 
       {photos.length > 0 && (
         <List className="photo-grid" aria-live="polite">
@@ -162,7 +162,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
         disabled={locked || full}
         aria-describedby="photos-help"
       />
-      {full && <Typography className="field-help">Die Höchstzahl von {MAX_PHOTOS} Fotos ist erreicht.</Typography>}
+      {full && <LimitHint max={MAX_PHOTOS} what="Fotos" />}
 
       <PhotoViewer
         photos={shown.map((p) => ({ src: p.src, alt: label(photos.indexOf(p)) }))}

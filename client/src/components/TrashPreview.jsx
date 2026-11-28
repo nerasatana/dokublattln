@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
 import { ArchiveRestore, Trash2, X } from 'lucide-react';
 import { trashFileUrl, loadTrashEntry } from '../api.js';
 import { formatDate } from '../helpers.js';
-import { sortAlphabetically } from '../../../shared/categories.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
 import AttachmentList from './AttachmentList.jsx';
 import MarkdownText from './MarkdownText.jsx';
 import Loading from './Loading.jsx';
 import Message from './Message.jsx';
+import AppDialog from './AppDialog.jsx';
+import ButtonRow from './ButtonRow.jsx';
+import TagChips from './TagChips.jsx';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -37,18 +38,14 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
   }, [entry]);
 
   return (
-    <Dialog
-      open={Boolean(entry)}
-      onClose={() => {
-        if (!busy) onClose();
-      }}
+    <AppDialog
+      open={entry}
+      busy={busy}
+      onClose={onClose}
+      initialFocusRef={closeRef}
       aria-labelledby="preview-title"
-      disableAutoFocus
-      slotProps={{
-        transition: { onEntered: () => closeRef.current?.focus() },
-        // Same size as before; only the content scrolls, not the whole dialog
-        paper: { sx: { width: 'min(52rem, calc(100vw - 2rem))', maxWidth: 'none', maxHeight: 'calc(100vh - 2rem)', m: '1rem', overflow: 'hidden' } },
-      }}
+      // Wider than the confirmation dialogs; only the content scrolls, not the whole dialog
+      paperSx={{ width: 'min(52rem, calc(100vw - 2rem))', maxWidth: 'none', maxHeight: 'calc(100vh - 2rem)', m: '1rem', overflow: 'hidden' }}
     >
       {entry && (
         <Stack className="preview-frame">
@@ -72,13 +69,7 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
             {!fullEntry && !error && <Loading>Eintrag wird geladen …</Loading>}
             {fullEntry && (
               <>
-                {fullEntry.tags.length > 0 && (
-                  <List className="card-tags" aria-label="Tags">
-                    {sortAlphabetically(fullEntry.tags).map((t) => (
-                      <ListItem key={t}>{t}</ListItem>
-                    ))}
-                  </List>
-                )}
+                <TagChips tags={fullEntry.tags} />
                 {fullEntry.photos.length > 0 && (
                   <List className={fullEntry.photos.length > 1 ? 'preview-photos preview-photos-multiple' : 'preview-photos'}>
                     {fullEntry.photos.map((file, i) => (
@@ -113,7 +104,7 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
             )}
           </Box>
 
-          <Stack direction="row" className="button-row preview-buttons">
+          <ButtonRow className="preview-buttons">
             <Button
               variant="contained"
               startIcon={<ArchiveRestore aria-hidden="true" size={16} />}
@@ -131,9 +122,9 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
             >
               Endgültig löschen
             </Button>
-          </Stack>
+          </ButtonRow>
         </Stack>
       )}
-    </Dialog>
+    </AppDialog>
   );
 }

@@ -20,6 +20,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import ButtonRow from '../components/ButtonRow.jsx';
 
 // Coming from a search, the search text is in the URL (?q=…) and gets highlighted.
 export default function Detail() {
@@ -241,7 +242,7 @@ export default function Detail() {
               {entry.review.note || 'Bitte prüfen, ob die Angaben in diesem Eintrag noch stimmen.'}
             </Typography>
           </Box>
-          <Stack direction="row" className="button-row">
+          <ButtonRow>
             <button type="button" className="btn btn-small" onClick={() => handleReviewDone()} disabled={reviewBusy}>
               <CheckCheck aria-hidden="true" size={16} />
               {reviewBusy ? 'Wird gespeichert …' : 'Kontrolle erledigt'}
@@ -265,7 +266,7 @@ export default function Detail() {
               <FlagOff aria-hidden="true" size={14} />
               Markierung aufheben
             </button>
-          </Stack>
+          </ButtonRow>
         </section>
       )}
 

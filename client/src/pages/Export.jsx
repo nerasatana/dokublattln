@@ -21,6 +21,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import ButtonRow from '../components/ButtonRow.jsx';
 
 const POLL_MS = 400;
 // Even a very fast export shows the progress briefly, so the change of state stays understandable.
@@ -250,12 +251,12 @@ export default function Export() {
           <Typography className="hint export-note">
             Einträge im Papierkorb sind nicht enthalten. Angehängte PDFs werden nur mit ihrem Namen aufgeführt.
           </Typography>
-          <Stack direction="row" className="button-row form-actions">
+          <ButtonRow className="form-actions">
             <button type="button" className="btn" onClick={begin} disabled={starting}>
               <Download aria-hidden="true" size={18} strokeWidth={2.5} />
               {starting ? 'Wird gestartet …' : 'PDF erstellen'}
             </button>
-          </Stack>
+          </ButtonRow>
         </Box>
       )}
 
@@ -274,7 +275,7 @@ export default function Export() {
             {formatSize(job.bytes)}, erstellt in {durationText(job.elapsedMs)}. Der Download sollte bereits begonnen haben –
             sonst hier herunterladen:
           </Typography>
-          <Stack direction="row" className="button-row">
+          <ButtonRow>
             <a className="btn" href={exportFileUrl(job.id)} download>
               <Download aria-hidden="true" size={18} strokeWidth={2.5} />
               PDF herunterladen
@@ -283,7 +284,7 @@ export default function Export() {
               <RotateCcw aria-hidden="true" size={16} />
               Neu erstellen
             </button>
-          </Stack>
+          </ButtonRow>
           <Typography className="hint export-note">Die Datei liegt 30 Minuten zum Herunterladen bereit.</Typography>
         </Box>
       )}
@@ -293,12 +294,12 @@ export default function Export() {
           <Message kind={job.status === 'error' ? 'error' : 'success'}>
             {job.status === 'error' ? job.error : 'Der Export wurde abgebrochen.'}
           </Message>
-          <Stack direction="row" className="button-row">
+          <ButtonRow>
             <button type="button" className="btn" onClick={reset}>
               <RotateCcw aria-hidden="true" size={16} />
               Zurück
             </button>
-          </Stack>
+          </ButtonRow>
         </Box>
       )}
     </section>
@@ -358,12 +359,12 @@ function ExportProgress({ job, onCancel }) {
       <Typography className="hint export-note">
         Du kannst die Seite offen lassen oder kurz woanders hinschauen – der Export läuft am Server weiter.
       </Typography>
-      <Stack direction="row" className="button-row form-actions">
+      <ButtonRow className="form-actions">
         <button type="button" className="btn btn-secondary" onClick={onCancel}>
           <X aria-hidden="true" size={16} />
           Abbrechen
         </button>
-      </Stack>
+      </ButtonRow>
     </Box>
   );
 }

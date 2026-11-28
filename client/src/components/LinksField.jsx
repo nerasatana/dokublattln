@@ -1,12 +1,12 @@
 import { Plus, Trash2 } from 'lucide-react';
-import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
-import TextField from '@mui/material/TextField';
-import { MAX_LINK_LABEL_LENGTH, MAX_LINKS, MAX_URL_LENGTH, normalizeUrl } from '../../../shared/links.js';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import Typography from '@mui/material/Typography';
+import { MAX_LINKS, normalizeUrl } from '../../../shared/links.js';
+import HelpText, { LimitHint } from './HelpText.jsx';
+import SecondaryButton from './SecondaryButton.jsx';
+import { LinkLabelField, UrlField } from './LinkInputs.jsx';
 
 let nextKey = 0;
 const withKey = (l) => ({ key: `link-${nextKey++}`, url: l.url ?? '', label: l.label ?? '' });
@@ -58,42 +58,32 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
     <fieldset className="attachments-field links-field">
       {/* hideLegend: the surrounding form section shows the title; screen readers still get it */}
       <legend className={hideLegend ? 'sr-only' : undefined}>Links</legend>
-      <Typography id="links-help" className="field-help">
+      <HelpText id="links-help">
         Webseiten zum Thema, z. B. Hersteller, Online-Formular oder Ansprechpartner. Die Bezeichnung ist optional.
-      </Typography>
+      </HelpText>
 
       {links.length > 0 && (
         <List className="links-field-list">
           {links.map((l, i) => (
             <ListItem key={l.key} className="links-field-row">
               <Box className="links-field-inputs">
-                <TextField
+                <UrlField
                   id={`${l.key}-url`}
-                  size="small"
                   label="Adresse"
+                  ariaLabel={`Link ${i + 1}: Adresse`}
                   value={l.url}
                   onChange={update(l.key, 'url')}
-                  placeholder="z. B. www.beispiel.at"
                   error={Boolean(errors[l.key])}
                   helperText={errors[l.key]}
                   disabled={locked}
-                  slotProps={{
-                    htmlInput: {
-                      inputMode: 'url',
-                      autoComplete: 'url',
-                      maxLength: MAX_URL_LENGTH,
-                      'aria-label': `Link ${i + 1}: Adresse`,
-                    },
-                  }}
                   sx={{ alignSelf: 'start' }}
                 />
-                <TextField
-                  size="small"
+                <LinkLabelField
                   label="Bezeichnung"
+                  ariaLabel={`Link ${i + 1}: Bezeichnung`}
                   value={l.label}
                   onChange={update(l.key, 'label')}
                   disabled={locked}
-                  slotProps={{ htmlInput: { maxLength: MAX_LINK_LABEL_LENGTH, 'aria-label': `Link ${i + 1}: Bezeichnung` } }}
                   sx={{ alignSelf: 'start', [PHONE]: { gridColumn: 1, gridRow: 2 } }}
                 />
                 <IconButton
@@ -117,19 +107,12 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
 
       {links.length < MAX_LINKS ? (
         <Box>
-          <Button
-            size="small"
-            variant="outlined"
-            color="inherit"
-            startIcon={<Plus aria-hidden="true" size={16} />}
-            onClick={add}
-            disabled={locked}
-          >
+          <SecondaryButton size="small" startIcon={<Plus aria-hidden="true" size={16} />} onClick={add} disabled={locked}>
             Link hinzufügen
-          </Button>
+          </SecondaryButton>
         </Box>
       ) : (
-        <Typography className="field-help">Die Höchstzahl von {MAX_LINKS} Links ist erreicht.</Typography>
+        <LimitHint max={MAX_LINKS} what="Links" />
       )}
     </fieldset>
   );

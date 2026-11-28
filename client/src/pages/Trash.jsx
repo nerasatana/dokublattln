@@ -18,8 +18,8 @@ import TrashPreview from '../components/TrashPreview.jsx';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import ButtonRow from '../components/ButtonRow.jsx';
 
 export default function Trash() {
   usePageTitle('Papierkorb');
@@ -147,7 +147,7 @@ export default function Trash() {
                     )}
                   </span>
                 </Box>
-                <Stack direction="row" className="button-row">
+                <ButtonRow>
                   <button type="button" className="btn btn-secondary btn-small" onClick={() => setPreview(e)} disabled={busy}>
                     <Eye aria-hidden="true" size={16} />
                     Ansehen<span className="sr-only"> {e.title}</span>
@@ -165,7 +165,7 @@ export default function Trash() {
                     <Trash2 aria-hidden="true" size={16} />
                     Endgültig löschen<span className="sr-only"> {e.title}</span>
                   </button>
-                </Stack>
+                </ButtonRow>
               </ListItem>
             ))}
           </List>

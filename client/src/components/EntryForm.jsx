@@ -1,25 +1,21 @@
 import { useRef, useState } from 'react';
-import { Check, ChevronDown, ClipboardList, Eye, FileText, Info, Link2, Paperclip, PencilLine, Table } from 'lucide-react';
-import Accordion from '@mui/material/Accordion';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import AccordionSummary from '@mui/material/AccordionSummary';
+import { Check, ClipboardList, FileText, Link2, Paperclip } from 'lucide-react';
 import Alert from '@mui/material/Alert';
-import { alpha } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { CATEGORIES } from '../../../shared/categories.js';
+import { TABLE_TEMPLATE } from '../../../shared/markdown.js';
 import AttachmentsField, { attachmentsForServer } from './AttachmentsField.jsx';
 import LinksField, { linkErrors, linksForForm, linksForServer } from './LinksField.jsx';
 import SimilarEntries from './SimilarEntries.jsx';
 import MarkdownText from './MarkdownText.jsx';
+import MarkdownToolbar from './MarkdownToolbar.jsx';
+import MarkdownHelp, { MARKDOWN_HINT_ID } from './MarkdownHelp.jsx';
 import FormSection from './FormSection.jsx';
-import { TABLE_TEMPLATE } from '../../../shared/markdown.js';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
+import ButtonRow from './ButtonRow.jsx';
+import SecondaryButton from './SecondaryButton.jsx';
 
 export const EMPTY_VALUES = {
   title: '',
@@ -169,100 +165,15 @@ export default function EntryForm({
         hint={ocrHelp}
         hintId="ocr-help"
         actions={
-          <Stack direction="row" className="md-toolbar" role="group" aria-label="Textfeld">
-            <Button
-              size="small"
-              variant="outlined"
-              color="inherit"
-              startIcon={<Table aria-hidden="true" size={16} />}
-              onClick={insertTable}
-              disabled={saving}
-            >
-              Tabelle einfügen
-            </Button>
-            <ToggleButtonGroup
-              size="small"
-              color="primary"
-              exclusive
-              value={textPreview ? 'preview' : 'write'}
-              onChange={(_, value) => value && setTextPreview(value === 'preview')}
-              aria-label="Ansicht des Textfelds"
-            >
-              <ToggleButton value="write">
-                <PencilLine aria-hidden="true" size={16} />
-                Schreiben
-              </ToggleButton>
-              <ToggleButton value="preview">
-                <Eye aria-hidden="true" size={16} />
-                Vorschau
-              </ToggleButton>
-            </ToggleButtonGroup>
-          </Stack>
+          <MarkdownToolbar
+            preview={textPreview}
+            onPreviewChange={setTextPreview}
+            onInsertTable={insertTable}
+            disabled={saving}
+          />
         }
       >
-        {/* Markdown help: short hint in the summary, cheat sheet when opened */}
-        <Accordion
-          disableGutters
-          elevation={0}
-          slotProps={{ region: { id: 'md-help-content', 'aria-labelledby': 'md-help-summary' } }}
-          sx={(theme) => ({
-            border: '1px solid',
-            borderColor: alpha(theme.palette.info.main, 0.35),
-            borderRadius: 'var(--radius-small)',
-            background: alpha(theme.palette.info.main, 0.07),
-            '&::before': { display: 'none' }, // MUI's divider line between stacked accordions
-          })}
-        >
-          <AccordionSummary
-            id="md-help-summary"
-            aria-controls="md-help-content"
-            expandIcon={<ChevronDown aria-hidden="true" size={18} />}
-            sx={{ '& .MuiAccordionSummary-content': { alignItems: 'center', gap: '0.6rem' } }}
-          >
-            <Box component="span" aria-hidden="true" sx={{ display: 'flex', color: 'info.main' }}>
-              <Info size={18} />
-            </Box>
-            <span id="md-info">
-              <strong>Markdown möglich:</strong> fett, Listen, Tabellen und mehr – Kurzanleitung anzeigen
-            </span>
-          </AccordionSummary>
-          <AccordionDetails className="md-help" sx={{ pt: 0 }}>
-            <Typography>
-              Hier kannst du mit Markdown schreiben. „Vorschau“ oben rechts zeigt das Ergebnis.
-            </Typography>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Du schreibst</th>
-                  <th scope="col">Ergebnis</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>**fett**</code>, <code>*kursiv*</code></td>
-                  <td><strong>fett</strong>, <em>kursiv</em></td>
-                </tr>
-                <tr>
-                  <td><code>## Überschrift</code></td>
-                  <td>Zwischenüberschrift</td>
-                </tr>
-                <tr>
-                  <td><code>- Punkt</code> oder <code>1. Punkt</code></td>
-                  <td>Aufzählung bzw. nummerierte Liste</td>
-                </tr>
-                <tr>
-                  <td><code>| A | B |</code>, darunter <code>| --- | --- |</code></td>
-                  <td>Tabelle (Knopf „Tabelle einfügen“)</td>
-                </tr>
-                <tr>
-                  <td><code>[Text](https://…)</code></td>
-                  <td>Link</td>
-                </tr>
-              </tbody>
-            </table>
-            <Typography>Zeilenumbrüche bleiben wie geschrieben erhalten.</Typography>
-          </AccordionDetails>
-        </Accordion>
+        <MarkdownHelp />
         {textPreview ? (
           <Box className="md-preview" aria-labelledby="ocr-label" role="region">
             <MarkdownText text={values.ocrText} />
@@ -280,7 +191,7 @@ export default function EntryForm({
             slotProps={{
               htmlInput: {
                 'aria-labelledby': 'ocr-label',
-                'aria-describedby': [ocrHelp && 'ocr-help', 'md-info'].filter(Boolean).join(' '),
+                'aria-describedby': [ocrHelp && 'ocr-help', MARKDOWN_HINT_ID].filter(Boolean).join(' '),
               },
             }}
           />
@@ -314,7 +225,7 @@ export default function EntryForm({
         <Alert severity="error">Bitte die markierten Links prüfen.</Alert>
       )}
 
-      <Stack direction="row" className="button-row form-actions">
+      <ButtonRow className="form-actions">
         <Button
           type="submit"
           variant="contained"
@@ -324,11 +235,11 @@ export default function EntryForm({
           {saving ? 'Wird gespeichert …' : pdfUploading ? 'PDF wird noch gelesen …' : waitingFor || buttonText}
         </Button>
         {onCancel && (
-          <Button variant="outlined" color="inherit" onClick={onCancel} disabled={saving}>
+          <SecondaryButton onClick={onCancel} disabled={saving}>
             Abbrechen
-          </Button>
+          </SecondaryButton>
         )}
-      </Stack>
+      </ButtonRow>
     </form>
   );
 }
