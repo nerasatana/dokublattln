@@ -191,9 +191,38 @@ function build(mode) {
       MuiFormHelperText: {
         styleOverrides: { root: { marginLeft: 2, fontSize: '0.88rem' } },
       },
+      // Segmented switches (sort order, write/preview): a pill with round options, as .sort-switch / .md-switch
+      MuiToggleButtonGroup: {
+        styleOverrides: {
+          root: {
+            padding: 3,
+            gap: 3,
+            border: '1px solid var(--border)',
+            borderRadius: 999,
+            background: 'var(--surface)',
+          },
+          grouped: { border: 0, margin: 0, borderRadius: 999 },
+          firstButton: { borderRadius: 999 },
+          middleButton: { borderRadius: 999 },
+          lastButton: { borderRadius: 999, marginLeft: 0, borderLeft: 0 },
+        },
+      },
       MuiToggleButton: {
         styleOverrides: {
-          root: { textTransform: 'none', fontWeight: 600, fontSize: '0.88rem', padding: '0.3rem 0.75rem', gap: '0.35rem' },
+          root: {
+            gap: '0.35rem',
+            padding: '0.35rem 0.8rem',
+            border: 0,
+            borderRadius: 999,
+            color: 'var(--text-muted)',
+            font: 'inherit',
+            fontSize: '0.88rem',
+            fontWeight: 600,
+            lineHeight: 'inherit',
+            textTransform: 'none',
+            '&:hover': { color: 'var(--text)', background: 'var(--surface-2)' },
+            '&.Mui-selected, &.Mui-selected:hover': { background: 'var(--primary)', color: 'var(--on-primary)' },
+          },
         },
       },
       MuiDialog: {

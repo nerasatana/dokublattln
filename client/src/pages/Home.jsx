@@ -14,6 +14,11 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
+import InputAdornment from '@mui/material/InputAdornment';
+import TextField from '@mui/material/TextField';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import FilterChip from '../components/FilterChip.jsx';
 
 const DEBOUNCE_MS = 200;
 const PAGE_SIZE = 12;
@@ -96,46 +101,53 @@ export default function Home() {
         <label htmlFor="search" className="search-heading">
           Was suchst du?
         </label>
-        <Box className="search-field">
-          <Search className="search-field-icon" aria-hidden="true" size={22} />
-          <input
-            id="search"
-            type="search"
-            value={inputText}
-            onChange={handleInputChange}
-            placeholder="z. B. Sterilisator, Notfall, Hygieneplan …"
-            autoComplete="off"
-            autoFocus
-          />
-        </Box>
+        <TextField
+          id="search"
+          type="search"
+          fullWidth
+          value={inputText}
+          onChange={handleInputChange}
+          placeholder="z. B. Sterilisator, Notfall, Hygieneplan …"
+          autoComplete="off"
+          autoFocus
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start" sx={{ color: 'var(--text-muted)', ml: '0.3rem', mr: '0.85rem' }}>
+                  <Search aria-hidden="true" size={22} />
+                </InputAdornment>
+              ),
+            },
+          }}
+          // The big search field of the start page, as .search-field before
+          sx={{
+            '& .MuiInputBase-root': { borderRadius: '14px', boxShadow: 'var(--shadow-2)', fontSize: '1.2rem' },
+            '& .MuiInputBase-input': { py: '1rem', pr: '1.2rem', height: 'auto', lineHeight: 1.55 },
+          }}
+        />
 
         <Stack direction="row" className="chips" role="group" aria-label="Nach Kategorie oder Kontrolle filtern">
           {['', ...CATEGORIES].map((k) => {
             const Icon = k ? categoryStyle(k).Icon : LayoutGrid;
             return (
-              <button
+              <FilterChip
                 key={k || 'all'}
-                type="button"
-                className="chip"
-                aria-pressed={category === k}
+                icon={<Icon aria-hidden="true" size={16} />}
+                label={k || 'Alle'}
+                pressed={category === k}
                 onClick={() => updateUrl({ category: k })}
-              >
-                <Icon aria-hidden="true" size={16} />
-                {k || 'Alle'}
-              </button>
+              />
             );
           })}
           <span className="chips-divider" aria-hidden="true" />
-          <button
-            type="button"
-            className="chip chip-review"
-            aria-pressed={reviewOnly}
+          <FilterChip
+            tone="warning"
+            icon={<Flag aria-hidden="true" size={16} />}
+            label="Zu kontrollieren"
+            count={reviewCount ?? undefined}
+            pressed={reviewOnly}
             onClick={() => updateUrl({ review: reviewOnly ? '' : '1' })}
-          >
-            <Flag aria-hidden="true" size={16} />
-            Zu kontrollieren
-            {reviewCount != null && <span className="chip-count">{reviewCount}</span>}
-          </button>
+          />
         </Stack>
 
         <TagFilter selected={tags} onChange={(tags) => updateUrl({ tag: tags })} />
@@ -307,20 +319,19 @@ function HomeContent() {
             {rangeText(data)}
           </span>
         </Stack>
-        <Box className="sort-switch" role="group" aria-label="Sortierung">
+        <ToggleButtonGroup
+          exclusive
+          value={sort}
+          onChange={(_, value) => value && value !== sort && changeSort(value)}
+          aria-label="Sortierung"
+        >
           {SORT_OPTIONS.map(({ value, label, Icon }) => (
-            <button
-              key={value}
-              type="button"
-              className="sort-option"
-              aria-pressed={sort === value}
-              onClick={() => sort !== value && changeSort(value)}
-            >
+            <ToggleButton key={value} value={value}>
               <Icon aria-hidden="true" size={16} />
               {label}
-            </button>
+            </ToggleButton>
           ))}
-        </Box>
+        </ToggleButtonGroup>
       </Stack>
       <List className={isLoading ? 'cards loading' : 'cards'} aria-busy={isLoading}>
         {data.entries.map((e) => (
