@@ -2,6 +2,8 @@
 // colours and radii come from its CSS variables wherever MUI accepts them. MUI's palette needs real
 // colour values (it computes hover and focus shades from them), so those few are mirrored here –
 // keep them in sync with :root and :root[data-theme="dark"] in styles.css.
+import { createElement } from 'react';
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
 import { createTheme } from '@mui/material/styles';
 
 const PALETTES = {
@@ -212,8 +214,66 @@ function build(mode) {
           root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgb(2 6 23 / 0.55)', backdropFilter: 'blur(2px)' } },
         },
       },
+      // Messages and notices: look of the former .error / .success / .warning / .info-line boxes
       MuiAlert: {
-        styleOverrides: { root: { borderRadius: 10, fontWeight: 600 } },
+        defaultProps: {
+          // The app's icons (lucide) instead of MUI's – same as before in the messages
+          iconMapping: {
+            error: createElement(CircleAlert, { size: 20 }),
+            success: createElement(CircleCheck, { size: 20 }),
+            warning: createElement(TriangleAlert, { size: 20 }),
+            info: createElement(Info, { size: 20 }),
+          },
+        },
+        styleOverrides: {
+          root: {
+            alignItems: 'flex-start',
+            padding: '0.75rem 1rem',
+            border: '1px solid',
+            borderRadius: 'var(--radius)',
+            fontSize: 'inherit',
+            lineHeight: 'inherit',
+            fontWeight: 500,
+          },
+          icon: { marginRight: '0.6rem', padding: '0.1rem 0 0', opacity: 1, fontSize: 'inherit', color: 'inherit' },
+          message: { padding: 0, minWidth: 0, overflowWrap: 'anywhere' },
+        },
+        variants: [
+          {
+            props: { severity: 'error' },
+            style: { color: 'var(--danger)', background: 'var(--danger-soft)', borderColor: 'var(--danger-border)' },
+          },
+          {
+            props: { severity: 'success' },
+            style: { color: 'var(--success)', background: 'var(--success-soft)', borderColor: 'var(--success-border)' },
+          },
+          {
+            // Warnings: dark text on yellow, only icon and title in the warning colour
+            props: { severity: 'warning' },
+            style: {
+              padding: '0.9rem 1rem',
+              color: 'var(--text)',
+              background: 'var(--warning-soft)',
+              borderColor: 'var(--warning-border)',
+              '& .MuiAlert-icon, & .MuiAlertTitle-root': { color: 'var(--warning)' },
+            },
+          },
+          {
+            // Short status line (former .info-line): no frame, icon centred next to the text
+            props: { severity: 'info' },
+            style: {
+              alignItems: 'center',
+              padding: '0.65rem 0.9rem',
+              border: 0,
+              color: 'var(--primary-text)',
+              background: 'var(--primary-soft)',
+              '& .MuiAlert-icon': { padding: 0, marginRight: '0.5rem' },
+            },
+          },
+        ],
+      },
+      MuiAlertTitle: {
+        styleOverrides: { root: { margin: '0 0 0.4rem', fontSize: 'inherit', fontWeight: 700, lineHeight: 'inherit' } },
       },
     },
   });

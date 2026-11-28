@@ -2322,6 +2322,7 @@ button.photo-tile-image:disabled {
   .photo-button-hint,
   article > .success,
   article > .error,
+  article > .message,
   dialog {
     display: none !important;
   }
