@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Camera, ImagePlus, ScanText, TriangleAlert, X } from 'lucide-react';
+import { ArrowLeft, Camera, ImagePlus, ScanText, X } from 'lucide-react';
+import Alert from '@mui/material/Alert';
+import AlertTitle from '@mui/material/AlertTitle';
 import { analyze, saveEntry, uploadPhotoOnly } from '../api.js';
 import { prepareImageForOcr } from '../prepareImage.js';
 import { imageFileError, usePageTitle } from '../helpers.js';
@@ -178,18 +180,16 @@ export default function NewEntry() {
 
           <Box className="form-column">
             {result.noOcr ? (
-              <Typography className="info-line">
-                <ImagePlus aria-hidden="true" size={18} />
+              <Alert severity="info" role="status" icon={<ImagePlus size={18} />} sx={{ mb: '1rem' }}>
                 {several ? `${result.total} Fotos übernommen.` : 'Foto übernommen.'} Titel und Stichworte bitte selbst
                 eintragen.
-              </Typography>
+              </Alert>
             ) : anyReadable ? (
-              <Typography className="info-line">
-                <ScanText aria-hidden="true" size={18} />
+              <Alert severity="info" role="status" icon={<ScanText size={18} />} sx={{ mb: '1rem' }}>
                 {result.readableCount < result.total
                   ? `Text auf ${result.readableCount} von ${result.total} Fotos erkannt (${result.seconds} s). Bitte prüfen und die Inhalte der übrigen Fotos selbst ergänzen.`
                   : `Text erkannt in ${result.seconds} s. Bitte prüfen und bei Bedarf korrigieren.`}
-              </Typography>
+              </Alert>
             ) : (
               <HandwritingNotice rawText={result.rawText} several={several} />
             )}
@@ -296,21 +296,21 @@ export default function NewEntry() {
 
 function HandwritingNotice({ rawText, several }) {
   return (
-    <Box className="warning" role="status">
-      <Typography className="warning-title">
-        <TriangleAlert aria-hidden="true" size={18} />
-        <strong>{several ? 'Der Text auf diesen Fotos' : 'Der Text auf diesem Foto'} konnte nicht erkannt werden.</strong>
-      </Typography>
-      <Typography>
+    <Alert severity="warning" role="status" sx={{ mb: '1rem', fontWeight: 'normal' }}>
+      <AlertTitle>{several ? 'Der Text auf diesen Fotos' : 'Der Text auf diesem Foto'} konnte nicht erkannt werden.</AlertTitle>
+      <Typography sx={{ m: 0 }}>
         Handgeschriebener Text wird nicht erkannt – auch unscharfe oder schräge Fotos können die Ursache sein. Bitte
         trag Titel, Stichworte und die wichtigsten Inhalte selbst ein, damit der Eintrag über die Suche gefunden wird.
       </Typography>
       {rawText && (
-        <details>
+        <Box
+          component="details"
+          sx={{ mt: '0.5rem', '& summary': { cursor: 'pointer', fontWeight: 600, color: 'var(--primary-text)' } }}
+        >
           <summary>Unsicheres Ergebnis trotzdem ansehen</summary>
           <pre className="raw-text">{rawText}</pre>
-        </details>
+        </Box>
       )}
-    </Box>
+    </Alert>
   );
 }
