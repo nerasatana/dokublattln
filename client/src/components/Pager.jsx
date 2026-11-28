@@ -54,7 +54,8 @@ export function usePager(id, searchText) {
       const neighbor = event.key === 'ArrowLeft' ? info.previous : event.key === 'ArrowRight' ? info.next : null;
       if (!neighbor) return;
       if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-      if (document.querySelector('dialog[open]')) return;
+      // Not while a dialog is open (the photo view uses ← / → itself) or the key was already handled
+      if (event.defaultPrevented || document.querySelector('dialog[open], .MuiDialog-root')) return;
       event.preventDefault();
       navigate(target(neighbor), { state });
     }
