@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { loadNeighbors } from '../api.js';
+import SecondaryButton from './SecondaryButton.jsx';
 
 // From a search: through the passed result list (location.state.pager, see Home.jsx).
 // Otherwise through all entries in the start page's order (neighbors from the server). Arrow keys ← / → too.
@@ -121,24 +122,30 @@ function NeighborLink({ info, entry, direction }) {
     </>
   );
 
+  // Icon and text as children with a gap: on phones the text is hidden and the icon stays centred
+  const sx = { gap: '0.45rem', '&.Mui-disabled': { opacity: 0.45, color: 'var(--text)', borderColor: 'var(--border-strong)' } };
+
   // At the end of the list: visible but disabled – so the bar doesn't jump
   if (!entry) {
     return (
-      <span className="btn btn-secondary btn-small pager-button" aria-disabled="true">
+      <SecondaryButton size="small" className="pager-button" disabled sx={sx}>
         {content}
-      </span>
+      </SecondaryButton>
     );
   }
   return (
-    <Link
+    <SecondaryButton
+      component={Link}
       to={info.target(entry)}
       state={info.state}
-      className="btn btn-secondary btn-small pager-button"
+      size="small"
+      className="pager-button"
       aria-label={`${text} Eintrag: ${entry.title}`}
       title={`${entry.title} (Pfeiltaste ${backLink ? '←' : '→'})`}
       aria-keyshortcuts={backLink ? 'ArrowLeft' : 'ArrowRight'}
+      sx={sx}
     >
       {content}
-    </Link>
+    </SecondaryButton>
   );
 }

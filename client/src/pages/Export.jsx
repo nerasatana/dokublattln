@@ -23,6 +23,23 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
 import Button from '@mui/material/Button';
+import LinearProgress from '@mui/material/LinearProgress';
+
+// Progress bar of the export: thick, round, striped and moving (look of the former .export-bar)
+const EXPORT_BAR_SX = {
+  height: '0.85rem',
+  borderRadius: '999px',
+  background: 'var(--primary-soft)',
+  border: '1px solid var(--border-strong)', // track edge ≥ 3:1
+  '& .MuiLinearProgress-bar': {
+    borderRadius: 'inherit',
+    backgroundColor: 'var(--primary)',
+    backgroundImage: 'repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.18) 0 10px, transparent 10px 20px)',
+    backgroundSize: '28px 28px',
+    transition: 'transform 0.4s ease-out',
+    animation: 'export-stripes 0.9s linear infinite', // keyframes in styles.css
+  },
+};
 import SecondaryButton from '../components/SecondaryButton.jsx';
 
 const POLL_MS = 400;
@@ -346,17 +363,13 @@ function ExportProgress({ job, onCancel }) {
       <Typography variant="h2">PDF wird erstellt …</Typography>
       <Typography className="export-step">{stepText(job)}</Typography>
 
-      <Box
-        className="export-bar"
-        role="progressbar"
+      <LinearProgress
+        variant="determinate"
+        value={percent}
         aria-label="Fortschritt des Exports"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
         aria-valuetext={`${percent} Prozent. ${remaining}.`}
-      >
-        <span className="export-bar-fill" style={{ width: `${percent}%` }} />
-      </Box>
+        sx={EXPORT_BAR_SX}
+      />
 
       <Stack direction="row" className="export-figures">
         <span className="export-percent">{percent} %</span>

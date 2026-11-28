@@ -12,7 +12,10 @@ import Edit from './pages/Edit.jsx';
 import Trash from './pages/Trash.jsx';
 import Export from './pages/Export.jsx';
 import { usePageTitle } from './helpers.js';
-import Stack from '@mui/material/Stack';
+import AppBar from '@mui/material/AppBar';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 
 export default function App() {
@@ -24,8 +27,10 @@ export default function App() {
       <a className="skip-link" href="#content">
         Zum Inhalt springen
       </a>
-      <header className="site-header">
-        <Stack direction="row" className="site-header-inner">
+      {/* Look and stickiness from .site-header / .site-header-inner in styles.css */}
+      <AppBar component="header" position="sticky" color="inherit" elevation={0} className="site-header">
+        {/* width: in the AppBar's flex column the auto margins of .site-header-inner would shrink it */}
+        <Toolbar disableGutters className="site-header-inner" sx={{ width: '100%', minHeight: { xs: 'auto', sm: 'auto' } }}>
           <Link to="/" className="brand">
             <span className="brand-icon" aria-hidden="true">
               <Logo />
@@ -34,33 +39,33 @@ export default function App() {
           </Link>
           <nav aria-label="Hauptnavigation" className="main-nav">
             {/* Pages: NavLink marks the current one with aria-current="page" */}
-            <NavLink to="/export" className="nav-link" title="PDF-Export">
+            <Button component={NavLink} to="/export" variant="text" className="nav-link" title="PDF-Export">
               <FileDown aria-hidden="true" size={18} />
               <span className="nav-text nav-text-page">PDF-Export</span>
-            </NavLink>
-            <NavLink to="/trash" className="nav-link" title="Papierkorb">
+            </Button>
+            <Button component={NavLink} to="/trash" variant="text" className="nav-link" title="Papierkorb">
               <Trash2 aria-hidden="true" size={18} />
               <span className="nav-text nav-text-page">Papierkorb</span>
-            </NavLink>
+            </Button>
             <span className="nav-divider" aria-hidden="true" />
             {/* Shows the icon of the theme it switches to */}
-            <button
-              type="button"
+            <IconButton
               className="nav-link theme-toggle"
               onClick={toggle}
               aria-label={isDark ? 'Helles Design einschalten' : 'Dunkles Design einschalten'}
               title={isDark ? 'Helles Design' : 'Dunkles Design'}
             >
               {isDark ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}
-            </button>
-            {/* Main action last: the rightmost, most prominent spot */}
-            <Link to="/new" className="btn btn-small nav-action">
+            </IconButton>
+            {/* Main action last: the rightmost, most prominent spot. Icon and text as children with a gap:
+                on narrow screens the text is hidden and the icon stays centred */}
+            <Button component={Link} to="/new" variant="contained" size="small" className="nav-action" sx={{ gap: '0.45rem' }}>
               <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
               <span className="nav-text">Neuer Eintrag</span>
-            </Link>
+            </Button>
           </nav>
-        </Stack>
-      </header>
+        </Toolbar>
+      </AppBar>
       <main id="content" className="content">
         <Routes>
           <Route path="/" element={<Home />} />

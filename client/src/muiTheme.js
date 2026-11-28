@@ -64,6 +64,7 @@ function build(mode) {
         // Sizes, shadow and colours as .btn / .btn-small / .btn-secondary / .btn-danger in styles.css
         styleOverrides: {
           root: {
+            minWidth: 0, // .btn had no minimum width (icon-only buttons in the header stay square)
             borderRadius: 10,
             lineHeight: 1.2,
             padding: '0.65rem 1.1rem',
