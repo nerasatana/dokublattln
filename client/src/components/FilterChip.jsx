@@ -9,7 +9,7 @@ const PRESSED = {
 /**
  * Round toggle button for filters (category, "Zu kontrollieren", tags) – an MUI Chip rendered as <button>.
  * pressed: on/off (aria-pressed); icon: optional lucide icon before the text; count: small number at the end;
- * tone: 'primary' | 'warning' (colour when pressed); large: bigger text (tags);
+ * tone: 'primary' | 'warning' (colour when pressed); size: 'medium' | 'small' (compact, e.g. the tags in the tag filter);
  * remove: a selected filter that is removed on click (soft colour, endIcon e.g. an X).
  */
 export default function FilterChip({
@@ -20,16 +20,18 @@ export default function FilterChip({
   endIcon,
   pressed,
   tone = 'primary',
-  large = false,
+  size = 'medium',
   remove = false,
   sx,
   ...rest
 }) {
   const on = pressed && !remove;
+  const small = size === 'small';
   return (
     <Chip
       component="button"
       type="button"
+      size={size}
       aria-pressed={remove ? undefined : Boolean(pressed)}
       icon={icon}
       label={
@@ -47,26 +49,32 @@ export default function FilterChip({
         {
           height: 'auto',
           gap: '0.4rem',
-          padding: large ? '0.35rem 0.45rem 0.35rem 0.85rem' : '0.4rem 0.85rem',
+          padding: small ? '0.15rem 0.3rem 0.15rem 0.6rem' : '0.4rem 0.85rem',
           border: '1px solid var(--border-strong)',
           borderRadius: '999px',
           background: 'var(--surface)',
           color: 'var(--text)',
           font: 'inherit',
-          fontSize: large ? '1rem' : '0.92rem',
+          fontSize: small ? '0.85rem' : '0.92rem',
           fontWeight: 500,
           lineHeight: 'inherit',
           transition: 'background-color 0.15s, border-color 0.15s',
           '&:hover': { borderColor: 'var(--primary)', background: 'var(--surface)' },
           '& .MuiChip-icon': { m: 0, color: 'inherit' },
-          '& .MuiChip-label': { display: 'inline-flex', alignItems: 'center', gap: '0.4rem', p: 0, overflow: 'visible' },
+          '& .MuiChip-label': {
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: small ? '0.3rem' : '0.4rem',
+            p: 0,
+            overflow: 'visible',
+          },
           '& .filter-chip-count': {
             display: 'inline-grid',
             placeItems: 'center',
-            minWidth: '1.4rem',
-            px: '0.35rem',
+            minWidth: small ? '1.2rem' : '1.4rem',
+            px: small ? '0.3rem' : '0.35rem',
             borderRadius: '999px',
-            fontSize: '0.82rem',
+            fontSize: small ? '0.72rem' : '0.82rem',
             fontWeight: 700,
             background: 'var(--surface-2)',
             color: 'var(--text-muted)',

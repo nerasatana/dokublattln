@@ -239,7 +239,7 @@ export default function TagFilter({ selected, onChange }) {
                             {g.tags.map(({ tag, count }) => (
                               <FilterChip
                                 key={tag}
-                                large
+                                size="small"
                                 label={tag}
                                 count={count}
                                 countLabel={`${count} ${count === 1 ? 'Eintrag' : 'Einträge'}`}
