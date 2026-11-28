@@ -35,7 +35,7 @@ export function linkErrors(rows) {
 const PHONE = '@media (max-width: 560px)';
 
 /** Links in the entry form (new entry and "Bearbeiten"); saved together with the entry. */
-export default function LinksField({ links, setLinks, errors = {}, onFix, locked = false }) {
+export default function LinksField({ links, setLinks, errors = {}, onFix, locked = false, hideLegend = false }) {
   const update = (key, field) => (event) => {
     const value = event.target.value;
     setLinks((prev) => prev.map((l) => (l.key === key ? { ...l, [field]: value } : l)));
@@ -56,7 +56,8 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
 
   return (
     <fieldset className="attachments-field links-field">
-      <legend>Links</legend>
+      {/* hideLegend: the surrounding form section shows the title; screen readers still get it */}
+      <legend className={hideLegend ? 'sr-only' : undefined}>Links</legend>
       <Typography id="links-help" className="field-help">
         Webseiten zum Thema, z. B. Hersteller, Online-Formular oder Ansprechpartner. Die Bezeichnung ist optional.
       </Typography>

@@ -12,7 +12,7 @@ let nextKey = 1;
 
 // Items: { file } = saved, { inboxId } = newly uploaded, status 'loading' | 'error'.
 // setAttachments takes an updater function so parallel uploads don't overwrite each other.
-export default function AttachmentsField({ attachments, setAttachments, locked }) {
+export default function AttachmentsField({ attachments, setAttachments, locked, hideLegend = false }) {
   const inputRef = useRef(null);
   const valid = attachments.filter((a) => a.status !== 'error');
   const fullEntry = valid.length >= MAX_ATTACHMENTS;
@@ -66,7 +66,8 @@ export default function AttachmentsField({ attachments, setAttachments, locked }
 
   return (
     <fieldset className="attachments-field">
-      <legend>PDF-Anhänge</legend>
+      {/* hideLegend: the surrounding form section shows the title; screen readers still get it */}
+      <legend className={hideLegend ? 'sr-only' : undefined}>PDF-Anhänge</legend>
       <Typography id="attachments-help" className="field-help">
         Z. B. Bedienungsanleitung oder Prüfbericht. Bis zu {MAX_ATTACHMENTS} PDFs, je max. {MAX_PDF_BYTES / 1024 / 1024}{' '}
         MB. Der Text in den PDFs wird durchsuchbar.

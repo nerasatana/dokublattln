@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Check, Eye, PencilLine, Table } from 'lucide-react';
+import { Check, ClipboardList, Eye, FileText, Link2, Paperclip, PencilLine, Table } from 'lucide-react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
@@ -11,6 +11,7 @@ import AttachmentsField, { attachmentsForServer } from './AttachmentsField.jsx';
 import LinksField, { linkErrors, linksForForm, linksForServer } from './LinksField.jsx';
 import SimilarEntries from './SimilarEntries.jsx';
 import MarkdownText from './MarkdownText.jsx';
+import FormSection from './FormSection.jsx';
 import { TABLE_TEMPLATE } from '../../../shared/markdown.js';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -133,35 +134,37 @@ export default function EntryForm({
 
   return (
     <form className="entry-form" onSubmit={submit} noValidate>
-      <Typography className="field-help">Mit * markierte Felder sind Pflichtfelder.</Typography>
+      <FormSection Icon={ClipboardList} title="Grunddaten" hint="Mit * markierte Felder sind Pflichtfelder.">
+        <TextField {...requiredProps('title', 'Titel')} inputRef={refs.title} slotProps={{ htmlInput: { maxLength: 200 } }} />
 
-      <TextField {...requiredProps('title', 'Titel')} inputRef={refs.title} slotProps={{ htmlInput: { maxLength: 200 } }} />
+        <TextField {...requiredProps('category', 'Kategorie')} ref={refs.category} select>
+          {CATEGORIES.map((k) => (
+            <MenuItem key={k} value={k}>
+              {k}
+            </MenuItem>
+          ))}
+        </TextField>
 
-      <TextField {...requiredProps('category', 'Kategorie')} ref={refs.category} select>
-        {CATEGORIES.map((k) => (
-          <MenuItem key={k} value={k}>
-            {k}
-          </MenuItem>
-        ))}
-      </TextField>
+        <TextField
+          {...requiredProps('tags', 'Tags', 'Mehrere Tags mit Komma trennen, z. B. „Küche, Wartung“.')}
+          inputRef={refs.tags}
+        />
 
-      <TextField
-        {...requiredProps('tags', 'Tags', 'Mehrere Tags mit Komma trennen, z. B. „Küche, Wartung“.')}
-        inputRef={refs.tags}
-      />
+        <TextField
+          {...requiredProps('description', 'Beschreibung', 'In eigenen Worten: Worum geht es, wo befindet es sich, wer ist zuständig?')}
+          inputRef={refs.description}
+          multiline
+          minRows={4}
+        />
+      </FormSection>
 
-      <TextField
-        {...requiredProps('description', 'Beschreibung', 'In eigenen Worten: Worum geht es, wo befindet es sich, wer ist zuständig?')}
-        inputRef={refs.description}
-        multiline
-        minRows={4}
-      />
-
-      <Box className="field">
-        <Stack direction="row" className="md-field-head">
-          <span className="label-text" id="ocr-label">
-            {ocrLabel}
-          </span>
+      <FormSection
+        Icon={FileText}
+        title={ocrLabel}
+        titleId="ocr-label"
+        hint={ocrHelp}
+        hintId="ocr-help"
+        actions={
           <Stack direction="row" className="md-toolbar" role="group" aria-label="Textfeld">
             <Button
               size="small"
@@ -191,14 +194,10 @@ export default function EntryForm({
               </ToggleButton>
             </ToggleButtonGroup>
           </Stack>
-        </Stack>
-        {ocrHelp && (
-          <Typography id="ocr-help" className="field-help field-help-top">
-            {ocrHelp}
-          </Typography>
-        )}
+        }
+      >
         {/* role="note": a permanent hint, not a message that should be announced like an error */}
-        <Alert id="md-info" severity="info" role="note" sx={{ mb: 1, fontWeight: 'normal' }}>
+        <Alert id="md-info" severity="info" role="note" sx={{ fontWeight: 'normal' }}>
           <strong>Markdown möglich:</strong> Hier kannst du mit Markdown schreiben, z. B. <code>**fett**</code>,
           Listen mit <code>-</code> oder Tabellen. „Vorschau“ zeigt das Ergebnis, die Kurzanleitung steht unter dem
           Feld.
@@ -259,17 +258,22 @@ export default function EntryForm({
           </table>
           <Typography>Zeilenumbrüche bleiben wie geschrieben erhalten.</Typography>
         </details>
-      </Box>
+      </FormSection>
 
-      <AttachmentsField attachments={values.attachments} setAttachments={setAttachments} locked={saving} />
+      <FormSection Icon={Paperclip} title="PDF-Anhänge">
+        <AttachmentsField attachments={values.attachments} setAttachments={setAttachments} locked={saving} hideLegend />
+      </FormSection>
 
-      <LinksField
-        links={values.links}
-        setLinks={setLinks}
-        errors={linkError}
-        onFix={(key) => setLinkError(({ [key]: _, ...rest }) => rest)}
-        locked={saving}
-      />
+      <FormSection Icon={Link2} title="Links">
+        <LinksField
+          links={values.links}
+          setLinks={setLinks}
+          errors={linkError}
+          onFix={(key) => setLinkError(({ [key]: _, ...rest }) => rest)}
+          locked={saving}
+          hideLegend
+        />
+      </FormSection>
 
       {/* Right above "Speichern": noticeable without anything jumping while typing */}
       {checkSimilar && <SimilarEntries title={values.title} tags={values.tags} text={values.ocrText} />}
