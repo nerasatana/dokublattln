@@ -10,6 +10,10 @@ import Message from '../components/Message.jsx';
 import EntryForm from '../components/EntryForm.jsx';
 import DropZone from '../components/DropZone.jsx';
 import PhotosField, { photosForServer, uploadedPhotosForForm } from '../components/PhotosField.jsx';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
 
 // The three paths from the choice page; the path is in the URL: /new/<mode>
 const MODES = {
@@ -163,12 +167,12 @@ export default function NewEntry() {
         <h1>Eintrag prüfen</h1>
         <Message>{error}</Message>
 
-        <div className="split-layout">
-          <div className="photo-column">
+        <Box className="split-layout">
+          <Box className="photo-column">
             <PhotosField photos={photos} setPhotos={setPhotos} locked={saving} />
-          </div>
+          </Box>
 
-          <div className="form-column">
+          <Box className="form-column">
             {result.noOcr ? (
               <p className="info-line">
                 <ImagePlus aria-hidden="true" size={18} />
@@ -202,8 +206,8 @@ export default function NewEntry() {
               }
               ocrPlaceholder={anyReadable ? '' : 'Inhalte und Stichworte von den Fotos abschreiben …'}
             />
-          </div>
-        </div>
+          </Box>
+        </Box>
       </section>
     );
   }
@@ -238,14 +242,14 @@ export default function NewEntry() {
         />
 
         {picked.length > 0 && (
-          <ul className="photo-grid" aria-label="Ausgewählte Fotos">
+          <List className="photo-grid" aria-label="Ausgewählte Fotos">
             {picked.map((p, i) => (
-              <li key={p.key} className="photo-tile">
+              <ListItem key={p.key} className="photo-tile">
                 <span className="photo-tile-image">
                   <img src={p.src} alt={`Foto ${i + 1}: ${p.file.name}`} />
                   {i === 0 && <span className="photo-tile-badge">Titelbild</span>}
                 </span>
-                <div className="photo-tile-actions">
+                <Stack direction="row" className="photo-tile-actions">
                   <span className="photo-tile-name">{p.file.name}</span>
                   <button
                     type="button"
@@ -257,10 +261,10 @@ export default function NewEntry() {
                   >
                     <X aria-hidden="true" size={16} />
                   </button>
-                </div>
-              </li>
+                </Stack>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         )}
 
         {rejected.length > 0 && (
@@ -272,7 +276,7 @@ export default function NewEntry() {
         <Message>{error}</Message>
         {uploading && <Loading>{progress}</Loading>}
 
-        <div className="button-row">
+        <Stack direction="row" className="button-row">
           <button type="submit" className="btn" disabled={picked.length === 0 || uploading}>
             {withOcr ? (
               <>
@@ -286,7 +290,7 @@ export default function NewEntry() {
               </>
             )}
           </button>
-        </div>
+        </Stack>
       </form>
     </section>
   );
@@ -294,7 +298,7 @@ export default function NewEntry() {
 
 function HandwritingNotice({ rawText, several }) {
   return (
-    <div className="warning" role="status">
+    <Box className="warning" role="status">
       <p className="warning-title">
         <TriangleAlert aria-hidden="true" size={18} />
         <strong>{several ? 'Der Text auf diesen Fotos' : 'Der Text auf diesem Foto'} konnte nicht erkannt werden.</strong>
@@ -309,6 +313,6 @@ function HandwritingNotice({ rawText, several }) {
           <pre className="raw-text">{rawText}</pre>
         </details>
       )}
-    </div>
+    </Box>
   );
 }

@@ -12,6 +12,7 @@ import Edit from './pages/Edit.jsx';
 import Trash from './pages/Trash.jsx';
 import Export from './pages/Export.jsx';
 import { usePageTitle } from './helpers.js';
+import Stack from '@mui/material/Stack';
 
 export default function App() {
   const { currentTheme, toggle } = useTheme();
@@ -23,7 +24,7 @@ export default function App() {
         Zum Inhalt springen
       </a>
       <header className="site-header">
-        <div className="site-header-inner">
+        <Stack direction="row" className="site-header-inner">
           <Link to="/" className="brand">
             <span className="brand-icon" aria-hidden="true">
               <Logo />
@@ -57,7 +58,7 @@ export default function App() {
               <span className="nav-text">Neuer Eintrag</span>
             </Link>
           </nav>
-        </div>
+        </Stack>
       </header>
       <main id="content" className="content">
         <Routes>

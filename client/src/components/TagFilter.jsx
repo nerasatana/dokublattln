@@ -20,6 +20,10 @@ import {
   X,
 } from 'lucide-react';
 import { loadTagGroups } from '../api.js';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
 
 // Group icons by name from data/tag-groups.yaml; the tone reuses the category colors.
 const GROUP_ICONS = {
@@ -94,7 +98,7 @@ export default function TagFilter({ selected, onChange }) {
   if (allTags.length === 0 && selected.length === 0) return null;
 
   return (
-    <div className="tag-filter">
+    <Box className="tag-filter">
       {allTags.length > 0 && (
         <>
           <button
@@ -111,9 +115,9 @@ export default function TagFilter({ selected, onChange }) {
           </button>
 
           {isOpen && (
-            <div id={`${baseId}-panel`} className="tag-panel">
-              <div className="tag-panel-bar">
-                <div className="tag-search">
+            <Box id={`${baseId}-panel`} className="tag-panel">
+              <Stack direction="row" className="tag-panel-bar">
+                <Box className="tag-search">
                   <Search aria-hidden="true" size={16} className="tag-search-icon" />
                   <input
                     type="search"
@@ -125,7 +129,7 @@ export default function TagFilter({ selected, onChange }) {
                     aria-label="Tags durchsuchen"
                     autoComplete="off"
                   />
-                </div>
+                </Box>
                 {!searchText && (
                   <button
                     type="button"
@@ -140,12 +144,12 @@ export default function TagFilter({ selected, onChange }) {
                     {allOpen ? 'Alle zuklappen' : 'Alle aufklappen'}
                   </button>
                 )}
-              </div>
+              </Stack>
 
               {visibleGroups.length === 0 ? (
                 <p className="tag-empty">Kein Tag passt zu „{query.trim()}“.</p>
               ) : (
-                <ul className="tag-groups">
+                <List className="tag-groups">
                   {visibleGroups.map((g, i) => {
                     // While searching, every group with matches is open
                     const open = Boolean(searchText) || openGroups.has(g.name);
@@ -153,7 +157,7 @@ export default function TagFilter({ selected, onChange }) {
                     const { Icon, tone } = groupStyle(g.icon);
                     const bodyId = `${baseId}-group-${i}`;
                     return (
-                      <li key={g.name} className={open ? 'tag-group open' : 'tag-group'}>
+                      <ListItem key={g.name} className={open ? 'tag-group open' : 'tag-group'}>
                         <button
                           type="button"
                           className="tag-group-head"
@@ -181,8 +185,8 @@ export default function TagFilter({ selected, onChange }) {
                           )}
                         </button>
                         {open && (
-                          <div id={bodyId} className="tag-group-body">
-                            <div className="chips" role="group" aria-label={`Tags: ${g.name}`}>
+                          <Box id={bodyId} className="tag-group-body">
+                            <Stack direction="row" className="chips" role="group" aria-label={`Tags: ${g.name}`}>
                               {g.tags.map(({ tag, count }) => (
                                 <button
                                   key={tag}
@@ -200,22 +204,22 @@ export default function TagFilter({ selected, onChange }) {
                                   </span>
                                 </button>
                               ))}
-                            </div>
-                          </div>
+                            </Stack>
+                          </Box>
                         )}
-                      </li>
+                      </ListItem>
                     );
                   })}
-                </ul>
+                </List>
               )}
-            </div>
+            </Box>
           )}
         </>
       )}
 
       {/* Selected tags BELOW the filter so nothing above jumps when clicking */}
       {selected.length > 0 && (
-        <div className="active-tags">
+        <Stack direction="row" className="active-tags">
           <span className="active-tags-label">Ausgewählt:</span>
           {selected.map((tag) => (
             <button
@@ -234,8 +238,8 @@ export default function TagFilter({ selected, onChange }) {
               Alle entfernen
             </button>
           )}
-        </div>
+        </Stack>
       )}
-    </div>
+    </Box>
   );
 }

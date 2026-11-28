@@ -68,6 +68,35 @@ function build(mode) {
           { props: { variant: 'outlined', color: 'error' }, style: { background: 'var(--surface)' } },
         ],
       },
+      MuiButtonBase: {
+        // Keyboard focus: the same ring as everywhere else in styles.css
+        styleOverrides: { root: { '&.Mui-focusVisible': { outline: '3px solid var(--focus)', outlineOffset: 2 } } },
+      },
+      // Lists and list items only provide the semantics here; their look comes from styles.css.
+      // "revert" falls back to the browser's normal <ul>/<li> styles, so lists without a class look
+      // as before. The select menu (also a List) keeps MUI's layout. :where() keeps specificity low.
+      MuiList: {
+        styleOverrides: {
+          root: {
+            '&:where(:not(.MuiMenu-list))': { margin: 'revert', padding: 'revert', listStyle: 'revert', position: 'revert' },
+          },
+        },
+      },
+      MuiListItem: {
+        defaultProps: { disablePadding: true, disableGutters: true },
+        styleOverrides: {
+          root: {
+            display: 'revert',
+            width: 'revert',
+            padding: 'revert',
+            position: 'revert',
+            alignItems: 'revert',
+            justifyContent: 'revert',
+            textAlign: 'revert',
+            textDecoration: 'revert',
+          },
+        },
+      },
       MuiIconButton: {
         styleOverrides: { root: { borderRadius: 8, color: 'var(--text-muted)' } },
       },

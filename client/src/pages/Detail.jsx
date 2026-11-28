@@ -15,6 +15,10 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { PagerBar, PagerBottom, usePager } from '../components/Pager.jsx';
 import { CategoryLabel } from '../categoryStyle.jsx';
 import { sortAlphabetically } from '../../../shared/categories.js';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
 
 // Coming from a search, the search text is in the URL (?q=…) and gets highlighted.
 export default function Detail() {
@@ -160,15 +164,15 @@ export default function Detail() {
 
   return (
     <article className={switching ? 'switching' : undefined} aria-busy={switching}>
-      <div className="detail-bar">
+      <Stack direction="row" className="detail-bar">
         {backLink}
         <PagerBar info={pager} />
-      </div>
+      </Stack>
       <Message kind="success">{success || message}</Message>
       <Message>{error}</Message>
 
       <header className="detail-head detail-head-entry">
-        <div className="detail-title-block">
+        <Box className="detail-title-block">
           <Link to={`/?category=${encodeURIComponent(entry.category)}`} className="category-label-link">
             <CategoryLabel name={entry.category} />
           </Link>
@@ -181,21 +185,21 @@ export default function Detail() {
             {entry.lastReviewed && <> · zuletzt kontrolliert {formatDate(entry.lastReviewed)}</>}
           </p>
           {entry.tags.length > 0 && (
-            <ul className="tags" aria-label="Tags">
+            <List className="tags" aria-label="Tags">
               {sortAlphabetically(entry.tags).map((t) => (
-                <li key={t}>
+                <ListItem key={t}>
                   <Link to={`/?tag=${encodeURIComponent(t)}`} title={`Alle Einträge mit dem Tag „${t}“`}>
                     <Highlighted text={t} terms={terms} />
                   </Link>
-                </li>
+                </ListItem>
               ))}
-            </ul>
+            </List>
           )}
-        </div>
+        </Box>
       </header>
 
       {/* Own bar between title and content; "Löschen" sits apart on the right */}
-      <div className="detail-actions" role="group" aria-label="Aktionen zum Eintrag">
+      <Stack direction="row" className="detail-actions" role="group" aria-label="Aktionen zum Eintrag">
         {/* Pass search text and state along so paging continues through the same list afterwards */}
         <Link to={`/entry/${id}/edit${location.search}`} state={location.state} className="btn">
           <Pencil aria-hidden="true" size={16} />
@@ -220,11 +224,11 @@ export default function Detail() {
           <Trash2 aria-hidden="true" size={16} />
           Löschen
         </button>
-      </div>
+      </Stack>
 
       {entry.review && (
         <section className="review-notice" aria-labelledby="review-title">
-          <div className="review-content">
+          <Box className="review-content">
             <h2 id="review-title" className="review-title">
               <Flag aria-hidden="true" size={18} />
               Zur Kontrolle markiert
@@ -235,8 +239,8 @@ export default function Detail() {
             <p className="review-text">
               {entry.review.note || 'Bitte prüfen, ob die Angaben in diesem Eintrag noch stimmen.'}
             </p>
-          </div>
-          <div className="button-row">
+          </Box>
+          <Stack direction="row" className="button-row">
             <button type="button" className="btn btn-small" onClick={() => handleReviewDone()} disabled={reviewBusy}>
               <CheckCheck aria-hidden="true" size={16} />
               {reviewBusy ? 'Wird gespeichert …' : 'Kontrolle erledigt'}
@@ -260,11 +264,11 @@ export default function Detail() {
               <FlagOff aria-hidden="true" size={14} />
               Markierung aufheben
             </button>
-          </div>
+          </Stack>
         </section>
       )}
 
-      <div className={photoCount ? 'split-layout detail-split' : 'split-layout detail-split no-photo'}>
+      <Box className={photoCount ? 'split-layout detail-split' : 'split-layout detail-split no-photo'}>
         {photoCount > 0 && (
           <figure className="photo-column">
             <PhotoGallery
@@ -278,7 +282,7 @@ export default function Detail() {
           </figure>
         )}
 
-        <div className="form-column">
+        <Box className="form-column">
           {entry.attachments.length > 0 && (
             <section className="panel" aria-labelledby="title-attachments">
               <h2 id="title-attachments">PDF-Anhänge</h2>
@@ -309,8 +313,8 @@ export default function Detail() {
               setSuccess(text);
             }}
           />
-        </div>
-      </div>
+        </Box>
+      </Box>
 
       <p ref={printInfoRef} className="print-only print-info" />
 
@@ -356,16 +360,16 @@ export default function Detail() {
         onCancel={() => setConfirmDelete(false)}
       >
         <p>Folgendes wird in den Papierkorb verschoben:</p>
-        <ul className="confirm-list">
-          <li>der Eintrag mit Titel, Tags, Beschreibung und Text</li>
-          {photoCount > 0 && <li>{photoCount === 1 ? 'das Foto' : `die ${photoCount} Fotos`}</li>}
+        <List className="confirm-list">
+          <ListItem>der Eintrag mit Titel, Tags, Beschreibung und Text</ListItem>
+          {photoCount > 0 && <ListItem>{photoCount === 1 ? 'das Foto' : `die ${photoCount} Fotos`}</ListItem>}
           {entry.attachments.length > 0 && (
-            <li>
+            <ListItem>
               {entry.attachments.length === 1 ? 'der PDF-Anhang' : `die ${entry.attachments.length} PDF-Anhänge`}:{' '}
               {entry.attachments.map((a) => a.name).join(', ')}
-            </li>
+            </ListItem>
           )}
-        </ul>
+        </List>
         <p>
           Der Eintrag ist danach nicht mehr in der Suche zu finden. Die Dateien werden aber{' '}
           <strong>nicht endgültig gelöscht</strong>: Sie liegen im Ordner <code>data/trash</code> und lassen

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ExternalLink, Files } from 'lucide-react';
 import { searchSimilar } from '../api.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 
 const DEBOUNCE_MS = 600;
 
@@ -39,9 +41,9 @@ export default function SimilarEntries({ title, tags, text }) {
             {heading}
           </p>
           <p className="similar-help">Bitte kurz prüfen, ob es den Eintrag schon gibt. Speichern ist trotzdem möglich.</p>
-          <ul className="similar-list">
+          <List className="similar-list">
             {results.map((e) => (
-              <li key={e.id}>
+              <ListItem key={e.id}>
                 <a href={`/entry/${e.id}`} target="_blank" rel="noreferrer" className="similar-link">
                   <span className="similar-head">
                     <CategoryLabel name={e.category} />
@@ -51,9 +53,9 @@ export default function SimilarEntries({ title, tags, text }) {
                   </span>
                   <span className="similar-shared">Gemeinsame Begriffe: {e.shared.slice(0, 6).join(', ')}</span>
                 </a>
-              </li>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </section>
       )}
     </>

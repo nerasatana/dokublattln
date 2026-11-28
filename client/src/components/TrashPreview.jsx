@@ -11,6 +11,10 @@ import AttachmentList from './AttachmentList.jsx';
 import MarkdownText from './MarkdownText.jsx';
 import Loading from './Loading.jsx';
 import Message from './Message.jsx';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
 
 /** Quick read-only view of a deleted entry. entry = summary from the list, or null (= closed). */
 export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }) {
@@ -46,9 +50,9 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
       }}
     >
       {entry && (
-        <div className="preview-frame">
-          <div className="preview-head">
-            <div className="preview-title-block">
+        <Stack className="preview-frame">
+          <Stack direction="row" className="preview-head">
+            <Box className="preview-title-block">
               {entry.category && <CategoryLabel name={entry.category} />}
               <h2 id="preview-title">{entry.title}</h2>
               <p className="detail-date">
@@ -56,37 +60,37 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                 {entry.deletedAt && <> · gelöscht {formatDate(entry.deletedAt)}</>}
                 {fullEntry?.created && <> · erstellt {formatDate(fullEntry.created)}</>}
               </p>
-            </div>
+            </Box>
             <IconButton ref={closeRef} onClick={onClose} disabled={busy} aria-label="Vorschau schließen">
               <X aria-hidden="true" size={20} />
             </IconButton>
-          </div>
+          </Stack>
 
-          <div className="preview-content">
+          <Box className="preview-content">
             <Message>{error}</Message>
             {!fullEntry && !error && <Loading>Eintrag wird geladen …</Loading>}
             {fullEntry && (
               <>
                 {fullEntry.tags.length > 0 && (
-                  <ul className="card-tags" aria-label="Tags">
+                  <List className="card-tags" aria-label="Tags">
                     {sortAlphabetically(fullEntry.tags).map((t) => (
-                      <li key={t}>{t}</li>
+                      <ListItem key={t}>{t}</ListItem>
                     ))}
-                  </ul>
+                  </List>
                 )}
                 {fullEntry.photos.length > 0 && (
-                  <ul className={fullEntry.photos.length > 1 ? 'preview-photos preview-photos-multiple' : 'preview-photos'}>
+                  <List className={fullEntry.photos.length > 1 ? 'preview-photos preview-photos-multiple' : 'preview-photos'}>
                     {fullEntry.photos.map((file, i) => (
-                      <li key={file}>
+                      <ListItem key={file}>
                         <a href={trashFileUrl(file)} target="_blank" rel="noreferrer" className="preview-photo">
                           <img
                             src={trashFileUrl(file)}
                             alt={`Foto ${fullEntry.photos.length > 1 ? `${i + 1} ` : ''}zu „${fullEntry.title}“ (in neuem Tab öffnen)`}
                           />
                         </a>
-                      </li>
+                      </ListItem>
                     ))}
-                  </ul>
+                  </List>
                 )}
                 {fullEntry.attachments.length > 0 && (
                   <section className="panel" aria-labelledby="preview-attachments">
@@ -106,9 +110,9 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                 )}
               </>
             )}
-          </div>
+          </Box>
 
-          <div className="button-row preview-buttons">
+          <Stack direction="row" className="button-row preview-buttons">
             <Button
               variant="contained"
               startIcon={<ArchiveRestore aria-hidden="true" size={16} />}
@@ -126,8 +130,8 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
             >
               Endgültig löschen
             </Button>
-          </div>
-        </div>
+          </Stack>
+        </Stack>
       )}
     </Dialog>
   );

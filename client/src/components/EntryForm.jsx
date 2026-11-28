@@ -12,6 +12,8 @@ import LinksField, { linkErrors, linksForForm, linksForServer } from './LinksFie
 import SimilarEntries from './SimilarEntries.jsx';
 import MarkdownText from './MarkdownText.jsx';
 import { TABLE_TEMPLATE } from '../../../shared/markdown.js';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
 
 export const EMPTY_VALUES = {
   title: '',
@@ -154,12 +156,12 @@ export default function EntryForm({
         minRows={4}
       />
 
-      <div className="field">
-        <div className="md-field-head">
+      <Box className="field">
+        <Stack direction="row" className="md-field-head">
           <span className="label-text" id="ocr-label">
             {ocrLabel}
           </span>
-          <div className="md-toolbar" role="group" aria-label="Textfeld">
+          <Stack direction="row" className="md-toolbar" role="group" aria-label="Textfeld">
             <Button
               size="small"
               variant="outlined"
@@ -187,17 +189,17 @@ export default function EntryForm({
                 Vorschau
               </ToggleButton>
             </ToggleButtonGroup>
-          </div>
-        </div>
+          </Stack>
+        </Stack>
         {ocrHelp && (
           <p id="ocr-help" className="field-help field-help-top">
             {ocrHelp}
           </p>
         )}
         {textPreview ? (
-          <div className="md-preview" aria-labelledby="ocr-label" role="region">
+          <Box className="md-preview" aria-labelledby="ocr-label" role="region">
             <MarkdownText text={values.ocrText} />
-          </div>
+          </Box>
         ) : (
           <TextField
             id="ocr-text"
@@ -250,7 +252,7 @@ export default function EntryForm({
           </table>
           <p>Zeilenumbrüche bleiben wie geschrieben erhalten.</p>
         </details>
-      </div>
+      </Box>
 
       <AttachmentsField attachments={values.attachments} setAttachments={setAttachments} locked={saving} />
 
@@ -274,7 +276,7 @@ export default function EntryForm({
         <Alert severity="error">Bitte die markierten Links prüfen.</Alert>
       )}
 
-      <div className="button-row form-actions">
+      <Stack direction="row" className="button-row form-actions">
         <Button
           type="submit"
           variant="contained"
@@ -288,7 +290,7 @@ export default function EntryForm({
             Abbrechen
           </Button>
         )}
-      </div>
+      </Stack>
     </form>
   );
 }

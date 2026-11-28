@@ -7,6 +7,10 @@ import { saveLinks } from '../api.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import Highlighted from './Highlighted.jsx';
 import { MAX_LINKS } from '../../../shared/links.js';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
 
 /** "https://www.beispiel.at/service/" → "beispiel.at/service" – short form for display */
 export function shortUrl(url) {
@@ -88,7 +92,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
 
   const form = editing && (
     <form className="link-form" onSubmit={handleSubmit} aria-label={editing.index === -1 ? 'Link hinzufügen' : 'Link ändern'}>
-      <div className="link-form-fields">
+      <Box className="link-form-fields">
         <TextField
           id={`${formId}-url`}
           inputRef={urlRef}
@@ -109,9 +113,9 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
           placeholder="z. B. Service-Seite des Herstellers"
           slotProps={{ htmlInput: { maxLength: 150 } }}
         />
-      </div>
+      </Box>
       {error && <Alert severity="error">{error}</Alert>}
-      <div className="button-row">
+      <Stack direction="row" className="button-row">
         <Button type="submit" size="small" variant="contained" disabled={busy}>
           {busy ? 'Wird gespeichert …' : editing.index === -1 ? 'Link speichern' : 'Änderung speichern'}
         </Button>
@@ -128,13 +132,13 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
         >
           Abbrechen
         </Button>
-      </div>
+      </Stack>
     </form>
   );
 
   return (
     <section className="panel entry-links" aria-labelledby="title-links">
-      <div className="panel-head">
+      <Stack direction="row" className="panel-head">
         <h2 id="title-links">Links</h2>
         {canAdd && !editing && (
           <button type="button" className="btn btn-secondary btn-small" onClick={startNew}>
@@ -142,19 +146,19 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
             Link hinzufügen
           </button>
         )}
-      </div>
+      </Stack>
 
       {links.length === 0 && !editing && (
         <p className="links-empty">Noch keine Links – z. B. die Webseite eines Herstellers oder ein Online-Formular.</p>
       )}
 
       {links.length > 0 && (
-        <ul className="link-list">
+        <List className="link-list">
           {links.map((l, i) =>
             editing?.index === i ? (
-              <li key={i}>{form}</li>
+              <ListItem key={i}>{form}</ListItem>
             ) : (
-              <li key={i} className="link-item">
+              <ListItem key={i} className="link-item">
                 <span className="link-icon" aria-hidden="true">
                   <Globe size={18} />
                 </span>
@@ -197,10 +201,10 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
                     </button>
                   </span>
                 )}
-              </li>
+              </ListItem>
             ),
           )}
-        </ul>
+        </List>
       )}
 
       {editing?.index === -1 && form}

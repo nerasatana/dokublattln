@@ -3,6 +3,9 @@ import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import { MAX_LINK_LABEL_LENGTH, MAX_LINKS, MAX_URL_LENGTH, normalizeUrl } from '../../../shared/links.js';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 
 let nextKey = 0;
 const withKey = (l) => ({ key: `link-${nextKey++}`, url: l.url ?? '', label: l.label ?? '' });
@@ -58,10 +61,10 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
       </p>
 
       {links.length > 0 && (
-        <ul className="links-field-list">
+        <List className="links-field-list">
           {links.map((l, i) => (
-            <li key={l.key} className="links-field-row">
-              <div className="links-field-inputs">
+            <ListItem key={l.key} className="links-field-row">
+              <Box className="links-field-inputs">
                 <TextField
                   id={`${l.key}-url`}
                   size="small"
@@ -104,14 +107,14 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
                 >
                   <Trash2 size={16} aria-hidden="true" />
                 </IconButton>
-              </div>
-            </li>
+              </Box>
+            </ListItem>
           ))}
-        </ul>
+        </List>
       )}
 
       {links.length < MAX_LINKS ? (
-        <div>
+        <Box>
           <Button
             size="small"
             variant="outlined"
@@ -122,7 +125,7 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
           >
             Link hinzufügen
           </Button>
-        </div>
+        </Box>
       ) : (
         <p className="field-help">Die Höchstzahl von {MAX_LINKS} Links ist erreicht.</p>
       )}

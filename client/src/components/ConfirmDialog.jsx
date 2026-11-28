@@ -1,6 +1,8 @@
 import { useId, useRef } from 'react';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
 
 // Confirmation dialog (instead of window.confirm), built on MUI's Dialog. Focus deliberately starts on
 // "Abbrechen" (configurable via initialFocus) so an accidental Enter deletes nothing.
@@ -34,29 +36,29 @@ export default function ConfirmDialog({
       disableAutoFocus
       slotProps={{ transition: { onEntered: () => (initialFocus ?? cancelRef).current?.focus() } }}
     >
-      <div className="confirm-body">
-        <div className="confirm-head">
+      <Box className="confirm-body">
+        <Stack direction="row" className="confirm-head">
           {Icon && (
             <span className="confirm-icon" aria-hidden="true">
               <Icon size={22} />
             </span>
           )}
           <h2 id={`${id}-title`}>{title}</h2>
-        </div>
+        </Stack>
 
-        <div id={`${id}-text`} className="confirm-text">
+        <Box id={`${id}-text`} className="confirm-text">
           {children}
-        </div>
+        </Box>
 
-        <div className="button-row confirm-buttons">
+        <Stack direction="row" className="button-row confirm-buttons">
           <Button ref={cancelRef} variant="outlined" color="inherit" onClick={onCancel} disabled={busy}>
             Abbrechen
           </Button>
           <Button variant="contained" color={tone === 'danger' ? 'error' : 'primary'} onClick={onConfirm} disabled={busy}>
             {busy ? 'Wird ausgeführt …' : confirmText}
           </Button>
-        </div>
-      </div>
+        </Stack>
+      </Box>
     </Dialog>
   );
 }

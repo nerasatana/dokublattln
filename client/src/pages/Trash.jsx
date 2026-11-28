@@ -15,6 +15,10 @@ import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import TrashPreview from '../components/TrashPreview.jsx';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
 
 export default function Trash() {
   usePageTitle('Papierkorb');
@@ -80,12 +84,12 @@ export default function Trash() {
       </Link>
 
       <header className="detail-head">
-        <div className="detail-title-block">
+        <Box className="detail-title-block">
           <h1>Papierkorb</h1>
           <p className="detail-date">
             Gelöschte Einträge bleiben hier, bis du sie wiederherstellst oder endgültig löschst.
           </p>
-        </div>
+        </Box>
         {content && !isEmpty && (
           <button type="button" className="btn btn-danger" onClick={() => setQuestion({ kind: 'empty' })}>
             <Trash2 aria-hidden="true" size={16} />
@@ -109,19 +113,19 @@ export default function Trash() {
       {!content && !error && <Loading>Papierkorb wird geladen …</Loading>}
 
       {isEmpty && (
-        <div className="empty-state">
+        <Box className="empty-state">
           <Trash2 className="empty-icon" aria-hidden="true" size={40} />
           <p className="empty-title">Der Papierkorb ist leer.</p>
-        </div>
+        </Box>
       )}
 
       {content?.entries.length > 0 && (
         <>
           <h2 className="section-title">Gelöschte Einträge ({content.entries.length})</h2>
-          <ul className="trash-list">
+          <List className="trash-list">
             {content.entries.map((e) => (
-              <li key={e.id} className="trash-item">
-                <div className="trash-info">
+              <ListItem key={e.id} className="trash-item">
+                <Box className="trash-info">
                   {e.category && <CategoryLabel name={e.category} />}
                   <button type="button" className="trash-title trash-title-button" onClick={() => setPreview(e)}>
                     {e.title}
@@ -141,8 +145,8 @@ export default function Trash() {
                       </span>
                     )}
                   </span>
-                </div>
-                <div className="button-row">
+                </Box>
+                <Stack direction="row" className="button-row">
                   <button type="button" className="btn btn-secondary btn-small" onClick={() => setPreview(e)} disabled={busy}>
                     <Eye aria-hidden="true" size={16} />
                     Ansehen<span className="sr-only"> {e.title}</span>
@@ -160,10 +164,10 @@ export default function Trash() {
                     <Trash2 aria-hidden="true" size={16} />
                     Endgültig löschen<span className="sr-only"> {e.title}</span>
                   </button>
-                </div>
-              </li>
+                </Stack>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </>
       )}
 
@@ -173,10 +177,10 @@ export default function Trash() {
           <p className="hint trash-explanation">
             Diese Dateien wurden beim Bearbeiten aus einem Eintrag entfernt. Der Eintrag selbst existiert noch.
           </p>
-          <ul className="trash-list">
+          <List className="trash-list">
             {content.orphanFiles.map((p) => (
-              <li key={p.file} className="trash-item">
-                <div className="trash-info">
+              <ListItem key={p.file} className="trash-item">
+                <Box className="trash-info">
                   <a href={trashFileUrl(p.file)} target="_blank" rel="noreferrer" className="trash-title trash-file">
                     {p.kind === 'photo' ? (
                       <Image aria-hidden="true" size={16} />
@@ -188,7 +192,7 @@ export default function Trash() {
                   <span className="trash-meta">
                     {formatSize(p.size)} · entfernt {formatDate(p.deletedAt)}
                   </span>
-                </div>
+                </Box>
                 <button
                   type="button"
                   className="btn btn-danger btn-small"
@@ -198,9 +202,9 @@ export default function Trash() {
                   <Trash2 aria-hidden="true" size={16} />
                   Endgültig löschen<span className="sr-only"> {p.file}</span>
                 </button>
-              </li>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </>
       )}
 

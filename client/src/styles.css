@@ -126,7 +126,8 @@ a {
   text-underline-offset: 2px;
 }
 
-:focus-visible {
+/* MUI buttons get the same ring from the MUI theme, but keep their own corner radius */
+:focus-visible:not(.MuiButtonBase-root) {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
   border-radius: 4px;
@@ -1161,7 +1162,7 @@ button.photo-tile-image:disabled {
   gap: 0.6rem;
   min-width: 0;
 }
-.attachments-field legend {
+.attachments-field > legend { /* ">": not the hidden legend inside MUI's outlined fields */
   font-weight: 600;
   font-size: 0.95rem;
   padding: 0;

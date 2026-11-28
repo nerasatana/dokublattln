@@ -5,6 +5,9 @@ import { imageFileError } from '../helpers.js';
 import { MAX_PHOTOS, MAX_PHOTO_BYTES } from '../../../shared/limits.js';
 import DropZone from './DropZone.jsx';
 import PhotoViewer from './PhotoViewer.jsx';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
 
 let nextKey = 1;
 
@@ -77,9 +80,9 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
       </p>
 
       {photos.length > 0 && (
-        <ul className="photo-grid" aria-live="polite">
+        <List className="photo-grid" aria-live="polite">
           {photos.map((p, i) => (
-            <li key={p.key} className={p.status === 'error' ? 'photo-tile photo-tile-error' : 'photo-tile'}>
+            <ListItem key={p.key} className={p.status === 'error' ? 'photo-tile photo-tile-error' : 'photo-tile'}>
               {p.status === 'error' ? (
                 <span className="photo-tile-message">
                   <TriangleAlert aria-hidden="true" size={18} />
@@ -105,7 +108,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
                   {i === 0 && <span className="photo-tile-badge">Titelbild</span>}
                 </button>
               )}
-              <div className="photo-tile-actions">
+              <Stack direction="row" className="photo-tile-actions">
                 {p.status !== 'error' && (
                   <>
                     <button
@@ -140,10 +143,10 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
                 >
                   <X aria-hidden="true" size={16} />
                 </button>
-              </div>
-            </li>
+              </Stack>
+            </ListItem>
           ))}
-        </ul>
+        </List>
       )}
 
       <DropZone

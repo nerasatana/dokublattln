@@ -4,6 +4,8 @@ import { uploadAttachment, attachmentUrl } from '../api.js';
 import DropZone from './DropZone.jsx';
 import { formatSize } from '../helpers.js';
 import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '../../../shared/limits.js';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 
 let nextKey = 1;
 
@@ -70,9 +72,9 @@ export default function AttachmentsField({ attachments, setAttachments, locked }
       </p>
 
       {attachments.length > 0 && (
-        <ul className="attachment-list" aria-live="polite">
+        <List className="attachment-list" aria-live="polite">
           {attachments.map((a) => (
-            <li key={a.key} className={a.status === 'error' ? 'attachment attachment-error' : 'attachment'}>
+            <ListItem key={a.key} className={a.status === 'error' ? 'attachment attachment-error' : 'attachment'}>
               <span className="attachment-icon" aria-hidden="true">
                 {a.status === 'loading' ? (
                   <LoaderCircle className="spinning" size={20} />
@@ -106,9 +108,9 @@ export default function AttachmentsField({ attachments, setAttachments, locked }
               >
                 <X aria-hidden="true" size={18} />
               </button>
-            </li>
+            </ListItem>
           ))}
-        </ul>
+        </List>
       )}
 
       <DropZone
