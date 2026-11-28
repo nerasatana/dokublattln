@@ -79,5 +79,5 @@ export default function App() {
 
 function NotFound() {
   usePageTitle('Seite nicht gefunden');
-  return <Typography variant="body1">Diese Seite gibt es nicht.</Typography>;
+  return <Typography>Diese Seite gibt es nicht.</Typography>;
 }

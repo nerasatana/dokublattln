@@ -133,7 +133,7 @@ export default function EntryForm({
 
   return (
     <form className="entry-form" onSubmit={submit} noValidate>
-      <Typography variant="body1" className="field-help">Mit * markierte Felder sind Pflichtfelder.</Typography>
+      <Typography className="field-help">Mit * markierte Felder sind Pflichtfelder.</Typography>
 
       <TextField {...requiredProps('title', 'Titel')} inputRef={refs.title} slotProps={{ htmlInput: { maxLength: 200 } }} />
 
@@ -193,7 +193,7 @@ export default function EntryForm({
           </Stack>
         </Stack>
         {ocrHelp && (
-          <Typography variant="body1" id="ocr-help" className="field-help field-help-top">
+          <Typography id="ocr-help" className="field-help field-help-top">
             {ocrHelp}
           </Typography>
         )}
@@ -251,7 +251,7 @@ export default function EntryForm({
               </tr>
             </tbody>
           </table>
-          <Typography variant="body1">Zeilenumbrüche bleiben wie geschrieben erhalten.</Typography>
+          <Typography>Zeilenumbrüche bleiben wie geschrieben erhalten.</Typography>
         </details>
       </Box>
 

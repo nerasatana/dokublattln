@@ -58,13 +58,13 @@ export default function ResultCard({ entry, searchText = '', activeTags = [], li
           </Stack>
           <Typography variant="h3" className="card-title">{entry.title}</Typography>
           {entry.fromPdf && (
-            <Typography variant="body1" className="card-source">
+            <Typography className="card-source">
               <FileText aria-hidden="true" size={14} />
               <span>Gefunden in: {entry.fromPdf}</span>
             </Typography>
           )}
           {entry.snippet && (
-            <Typography variant="body1" className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />
+            <Typography className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />
           )}
           {entry.tags.length > 0 && (
             <List className="card-tags" aria-label="Tags">

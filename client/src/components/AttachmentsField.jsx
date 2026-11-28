@@ -67,7 +67,7 @@ export default function AttachmentsField({ attachments, setAttachments, locked }
   return (
     <fieldset className="attachments-field">
       <legend>PDF-Anhänge</legend>
-      <Typography variant="body1" id="attachments-help" className="field-help">
+      <Typography id="attachments-help" className="field-help">
         Z. B. Bedienungsanleitung oder Prüfbericht. Bis zu {MAX_ATTACHMENTS} PDFs, je max. {MAX_PDF_BYTES / 1024 / 1024}{' '}
         MB. Der Text in den PDFs wird durchsuchbar.
       </Typography>
@@ -126,7 +126,7 @@ export default function AttachmentsField({ attachments, setAttachments, locked }
         disabled={locked || fullEntry}
         aria-describedby="attachments-help"
       />
-      {fullEntry && <Typography variant="body1" className="field-help">Die Höchstzahl von {MAX_ATTACHMENTS} PDFs ist erreicht.</Typography>}
+      {fullEntry && <Typography className="field-help">Die Höchstzahl von {MAX_ATTACHMENTS} PDFs ist erreicht.</Typography>}
     </fieldset>
   );
 }

@@ -56,7 +56,7 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
             <Box className="preview-title-block">
               {entry.category && <CategoryLabel name={entry.category} />}
               <Typography variant="h2" id="preview-title">{entry.title}</Typography>
-              <Typography variant="body1" className="detail-date">
+              <Typography className="detail-date">
                 Im Papierkorb
                 {entry.deletedAt && <> · gelöscht {formatDate(entry.deletedAt)}</>}
                 {fullEntry?.created && <> · erstellt {formatDate(fullEntry.created)}</>}
@@ -101,7 +101,7 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                 )}
                 <section className="panel" aria-labelledby="preview-description">
                   <Typography variant="h3" id="preview-description">Beschreibung</Typography>
-                  <Typography variant="body1" className="body-text">{fullEntry.description || '–'}</Typography>
+                  <Typography className="body-text">{fullEntry.description || '–'}</Typography>
                 </section>
                 {fullEntry.ocrText && (
                   <section className="panel" aria-labelledby="preview-text">

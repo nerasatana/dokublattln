@@ -12,7 +12,7 @@ export default function Message({ kind = 'error', children }) {
 
   if (!children) return null;
   return (
-    <Typography variant="body1"
+    <Typography
       ref={ref}
       className={kind === 'error' ? 'error' : 'success'}
       role={kind === 'error' ? 'alert' : 'status'}

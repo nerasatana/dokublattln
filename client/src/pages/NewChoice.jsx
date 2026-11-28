@@ -36,7 +36,7 @@ export default function NewChoice() {
   return (
     <section>
       <Typography variant="h1">Neuer Eintrag</Typography>
-      <Typography variant="body1" className="subtitle">Wie möchtest du den Eintrag anlegen?</Typography>
+      <Typography className="subtitle">Wie möchtest du den Eintrag anlegen?</Typography>
 
       <List className="options">
         {OPTIONS.map(({ filePath, Icon, tone, title, text }) => (

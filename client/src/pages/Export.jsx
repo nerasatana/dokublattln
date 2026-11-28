@@ -197,13 +197,13 @@ export default function Export() {
       <header className="detail-head">
         <Box className="detail-title-block">
           <Typography variant="h1">Alle Einträge als PDF</Typography>
-          <Typography variant="body1" className="detail-date">
+          <Typography className="detail-date">
             Erstellt ein einziges PDF mit allen Einträgen – zum Archivieren, Weitergeben oder Ausdrucken.
           </Typography>
         </Box>
       </header>
 
-      <Typography variant="body1" className="sr-only" role="status" aria-live="polite">
+      <Typography className="sr-only" role="status" aria-live="polite">
         {announcement}
       </Typography>
       <Message>{error}</Message>
@@ -224,7 +224,7 @@ export default function Export() {
       )}
 
       {info && info.entries === 0 && (
-        <Typography variant="body1" className="hint">Es gibt noch keine Einträge, die exportiert werden könnten.</Typography>
+        <Typography className="hint">Es gibt noch keine Einträge, die exportiert werden könnten.</Typography>
       )}
 
       {info && info.entries > 0 && !job && (
@@ -247,7 +247,7 @@ export default function Export() {
               <span>Lesezeichen je Kategorie und Eintrag für die Seitenleiste des PDF-Programms.</span>
             </ListItem>
           </List>
-          <Typography variant="body1" className="hint export-note">
+          <Typography className="hint export-note">
             Einträge im Papierkorb sind nicht enthalten. Angehängte PDFs werden nur mit ihrem Namen aufgeführt.
           </Typography>
           <Stack direction="row" className="button-row form-actions">
@@ -269,7 +269,7 @@ export default function Export() {
           <Typography variant="h2" ref={resultHeading} tabIndex={-1}>
             Das PDF ist fertig
           </Typography>
-          <Typography variant="body1">
+          <Typography>
             {plural(job.entriesTotal, 'Eintrag', 'Einträge')} auf {plural(job.pages, 'Seite', 'Seiten')},{' '}
             {formatSize(job.bytes)}, erstellt in {durationText(job.elapsedMs)}. Der Download sollte bereits begonnen haben –
             sonst hier herunterladen:
@@ -284,7 +284,7 @@ export default function Export() {
               Neu erstellen
             </button>
           </Stack>
-          <Typography variant="body1" className="hint export-note">Die Datei liegt 30 Minuten zum Herunterladen bereit.</Typography>
+          <Typography className="hint export-note">Die Datei liegt 30 Minuten zum Herunterladen bereit.</Typography>
         </Box>
       )}
 
@@ -335,7 +335,7 @@ function ExportProgress({ job, onCancel }) {
       </Box>
 
       <Typography variant="h2">PDF wird erstellt …</Typography>
-      <Typography variant="body1" className="export-step">{stepText(job)}</Typography>
+      <Typography className="export-step">{stepText(job)}</Typography>
 
       <Box
         className="export-bar"
@@ -355,7 +355,7 @@ function ExportProgress({ job, onCancel }) {
         <span className="export-elapsed">Bisher {durationText(job.elapsedMs)}</span>
       </Stack>
 
-      <Typography variant="body1" className="hint export-note">
+      <Typography className="hint export-note">
         Du kannst die Seite offen lassen oder kurz woanders hinschauen – der Export läuft am Server weiter.
       </Typography>
       <Stack direction="row" className="button-row form-actions">

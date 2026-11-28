@@ -87,7 +87,7 @@ export default function Trash() {
       <header className="detail-head">
         <Box className="detail-title-block">
           <Typography variant="h1">Papierkorb</Typography>
-          <Typography variant="body1" className="detail-date">
+          <Typography className="detail-date">
             Gelöschte Einträge bleiben hier, bis du sie wiederherstellst oder endgültig löschst.
           </Typography>
         </Box>
@@ -116,7 +116,7 @@ export default function Trash() {
       {isEmpty && (
         <Box className="empty-state">
           <Trash2 className="empty-icon" aria-hidden="true" size={40} />
-          <Typography variant="body1" className="empty-title">Der Papierkorb ist leer.</Typography>
+          <Typography className="empty-title">Der Papierkorb ist leer.</Typography>
         </Box>
       )}
 
@@ -175,7 +175,7 @@ export default function Trash() {
       {content?.orphanFiles.length > 0 && (
         <>
           <Typography variant="h2" className="section-title">Entfernte Fotos und PDF-Anhänge ({content.orphanFiles.length})</Typography>
-          <Typography variant="body1" className="hint trash-explanation">
+          <Typography className="hint trash-explanation">
             Diese Dateien wurden beim Bearbeiten aus einem Eintrag entfernt. Der Eintrag selbst existiert noch.
           </Typography>
           <List className="trash-list">
@@ -240,7 +240,7 @@ export default function Trash() {
         onCancel={() => setQuestion(null)}
       >
         {question?.kind === 'empty' && content && (
-          <Typography variant="body1">
+          <Typography>
             Der Papierkorb enthält{' '}
             {[
               content.entries.length > 0 &&
@@ -254,7 +254,7 @@ export default function Trash() {
           </Typography>
         )}
         {question?.kind === 'entry' && (
-          <Typography variant="body1">
+          <Typography>
             Der Eintrag wird mit allen Texten
             {question.target.photoCount === 1 && ', dem Foto'}
             {question.target.photoCount > 1 && `, ${question.target.photoCount} Fotos`}
@@ -263,8 +263,8 @@ export default function Trash() {
             gelöscht.
           </Typography>
         )}
-        {question?.kind === 'file' && <Typography variant="body1">Die Datei „{question.target.file}“ wird von der Festplatte gelöscht.</Typography>}
-        <Typography variant="body1" className="warning-text">
+        {question?.kind === 'file' && <Typography>Die Datei „{question.target.file}“ wird von der Festplatte gelöscht.</Typography>}
+        <Typography className="warning-text">
           <strong>Das kann nicht rückgängig gemacht werden.</strong>
         </Typography>
       </ConfirmDialog>

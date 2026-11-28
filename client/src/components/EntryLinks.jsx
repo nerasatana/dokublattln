@@ -150,7 +150,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
       </Stack>
 
       {links.length === 0 && !editing && (
-        <Typography variant="body1" className="links-empty">Noch keine Links – z. B. die Webseite eines Herstellers oder ein Online-Formular.</Typography>
+        <Typography className="links-empty">Noch keine Links – z. B. die Webseite eines Herstellers oder ein Online-Formular.</Typography>
       )}
 
       {links.length > 0 && (
@@ -220,7 +220,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
         onCancel={() => setToRemove(null)}
       >
         {toRemove != null && links[toRemove] && (
-          <Typography variant="body1">
+          <Typography>
             Der Link <strong>„{links[toRemove].label || shortUrl(links[toRemove].url)}“</strong> wird aus diesem Eintrag
             entfernt. Die Webseite selbst bleibt natürlich bestehen.
           </Typography>

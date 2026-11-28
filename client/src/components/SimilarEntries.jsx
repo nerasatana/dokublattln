@@ -31,17 +31,17 @@ export default function SimilarEntries({ title, tags, text }) {
   return (
     <>
       {/* Always present so screen readers reliably announce new results */}
-      <Typography variant="body1" className="sr-only" role="status">
+      <Typography className="sr-only" role="status">
         {results.length > 0 ? `${heading}. Hinweis vor dem Speichern-Knopf.` : ''}
       </Typography>
 
       {results.length > 0 && (
         <section className="similar" aria-labelledby="similar-title">
-          <Typography variant="body1" id="similar-title" className="similar-title">
+          <Typography id="similar-title" className="similar-title">
             <Files aria-hidden="true" size={18} />
             {heading}
           </Typography>
-          <Typography variant="body1" className="similar-help">Bitte kurz prüfen, ob es den Eintrag schon gibt. Speichern ist trotzdem möglich.</Typography>
+          <Typography className="similar-help">Bitte kurz prüfen, ob es den Eintrag schon gibt. Speichern ist trotzdem möglich.</Typography>
           <List className="similar-list">
             {results.map((e) => (
               <ListItem key={e.id}>

@@ -180,7 +180,7 @@ export default function Detail() {
           <Typography variant="h1">
             <Highlighted text={entry.title} terms={terms} anywhere />
           </Typography>
-          <Typography variant="body1" className="detail-date">
+          <Typography className="detail-date">
             Erstellt {formatDate(entry.created)}
             {entry.updated !== entry.created && <> · geändert {formatDate(entry.updated)}</>}
             {entry.lastReviewed && <> · zuletzt kontrolliert {formatDate(entry.lastReviewed)}</>}
@@ -237,7 +237,7 @@ export default function Detail() {
                 <span className="review-date">seit {formatDate(entry.review.flaggedAt)}</span>
               )}
             </Typography>
-            <Typography variant="body1" className="review-text">
+            <Typography className="review-text">
               {entry.review.note || 'Bitte prüfen, ob die Angaben in diesem Eintrag noch stimmen.'}
             </Typography>
           </Box>
@@ -293,7 +293,7 @@ export default function Detail() {
 
           <section className="panel" aria-labelledby="title-description">
             <Typography variant="h2" id="title-description">Beschreibung</Typography>
-            <Typography variant="body1" className="body-text">
+            <Typography className="body-text">
               {entry.description ? <Highlighted text={entry.description} terms={terms} /> : '–'}
             </Typography>
           </section>
@@ -317,7 +317,7 @@ export default function Detail() {
         </Box>
       </Box>
 
-      <Typography variant="body1" ref={printInfoRef} className="print-only print-info" />
+      <Typography ref={printInfoRef} className="print-only print-info" />
 
       <PagerBottom info={pager} />
 
@@ -332,7 +332,7 @@ export default function Detail() {
         onConfirm={handleFlag}
         onCancel={() => setFlagDialogOpen(false)}
       >
-        <Typography variant="body1">
+        <Typography>
           Der Eintrag wird für alle sichtbar als <strong>„Zu kontrollieren“</strong> gekennzeichnet und lässt sich
           auf der Startseite herausfiltern. Wer ihn geprüft hat, klickt auf „Kontrolle erledigt“.
         </Typography>
@@ -360,7 +360,7 @@ export default function Detail() {
         onConfirm={handleDelete}
         onCancel={() => setConfirmDelete(false)}
       >
-        <Typography variant="body1">Folgendes wird in den Papierkorb verschoben:</Typography>
+        <Typography>Folgendes wird in den Papierkorb verschoben:</Typography>
         <List className="confirm-list">
           <ListItem>der Eintrag mit Titel, Tags, Beschreibung und Text</ListItem>
           {photoCount > 0 && <ListItem>{photoCount === 1 ? 'das Foto' : `die ${photoCount} Fotos`}</ListItem>}
@@ -371,7 +371,7 @@ export default function Detail() {
             </ListItem>
           )}
         </List>
-        <Typography variant="body1">
+        <Typography>
           Der Eintrag ist danach nicht mehr in der Suche zu finden. Die Dateien werden aber{' '}
           <strong>nicht endgültig gelöscht</strong>: Sie liegen im Ordner <code>data/trash</code> und lassen
           sich bei Bedarf wiederherstellen.

@@ -148,7 +148,7 @@ export default function TagFilter({ selected, onChange }) {
               </Stack>
 
               {visibleGroups.length === 0 ? (
-                <Typography variant="body1" className="tag-empty">Kein Tag passt zu „{query.trim()}“.</Typography>
+                <Typography className="tag-empty">Kein Tag passt zu „{query.trim()}“.</Typography>
               ) : (
                 <List className="tag-groups">
                   {visibleGroups.map((g, i) => {

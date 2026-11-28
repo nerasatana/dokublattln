@@ -175,13 +175,13 @@ export default function NewEntry() {
 
           <Box className="form-column">
             {result.noOcr ? (
-              <Typography variant="body1" className="info-line">
+              <Typography className="info-line">
                 <ImagePlus aria-hidden="true" size={18} />
                 {several ? `${result.total} Fotos übernommen.` : 'Foto übernommen.'} Titel und Stichworte bitte selbst
                 eintragen.
               </Typography>
             ) : anyReadable ? (
-              <Typography variant="body1" className="info-line">
+              <Typography className="info-line">
                 <ScanText aria-hidden="true" size={18} />
                 {result.readableCount < result.total
                   ? `Text auf ${result.readableCount} von ${result.total} Fotos erkannt (${result.seconds} s). Bitte prüfen und die Inhalte der übrigen Fotos selbst ergänzen.`
@@ -218,7 +218,7 @@ export default function NewEntry() {
     <section>
       {otherOption}
       <Typography variant="h1">{modeConfig.title}</Typography>
-      <Typography variant="body1" className="subtitle">{modeConfig.subtitle}</Typography>
+      <Typography className="subtitle">{modeConfig.subtitle}</Typography>
 
       <form onSubmit={upload} className="upload-form">
         <DropZone
@@ -300,11 +300,11 @@ export default function NewEntry() {
 function HandwritingNotice({ rawText, several }) {
   return (
     <Box className="warning" role="status">
-      <Typography variant="body1" className="warning-title">
+      <Typography className="warning-title">
         <TriangleAlert aria-hidden="true" size={18} />
         <strong>{several ? 'Der Text auf diesen Fotos' : 'Der Text auf diesem Foto'} konnte nicht erkannt werden.</strong>
       </Typography>
-      <Typography variant="body1">
+      <Typography>
         Handgeschriebener Text wird nicht erkannt – auch unscharfe oder schräge Fotos können die Ursache sein. Bitte
         trag Titel, Stichworte und die wichtigsten Inhalte selbst ein, damit der Eintrag über die Suche gefunden wird.
       </Typography>

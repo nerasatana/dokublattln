@@ -180,16 +180,16 @@ function SearchResults({ q, category, tags, reviewOnly }) {
   };
   return (
     <Box className={isLoading ? 'results loading' : 'results'} aria-busy={isLoading}>
-      <Typography variant="body1" className="result-count" role="status">
+      <Typography className="result-count" role="status">
         {resultsText(results.length, truncated, q, category, tags, reviewOnly)}
       </Typography>
 
       {results.length === 0 ? (
         <Box className="empty-state">
           <Search className="empty-icon" aria-hidden="true" size={40} />
-          <Typography variant="body1" className="empty-title">Dazu gibt es noch keinen Eintrag.</Typography>
+          <Typography className="empty-title">Dazu gibt es noch keinen Eintrag.</Typography>
           {q && (
-            <Typography variant="body1" className="hint">
+            <Typography className="hint">
               Tipp: Kürzere Suchwörter finden mehr – „steril“ findet auch „Sterilisator“. Die Suche findet aber nur
               Wortanfänge: „wartung“ findet nicht „Gerätewartung“.
             </Typography>
@@ -206,7 +206,7 @@ function SearchResults({ q, category, tags, reviewOnly }) {
           ))}
         </List>
       )}
-      {truncated && <Typography variant="body1" className="hint">Es werden die 50 besten Treffer angezeigt. Ein genaueres Suchwort hilft.</Typography>}
+      {truncated && <Typography className="hint">Es werden die 50 besten Treffer angezeigt. Ein genaueres Suchwort hilft.</Typography>}
     </Box>
   );
 }
@@ -279,8 +279,8 @@ function HomeContent() {
   if (data.total === 0) {
     return (
       <Box className="empty-state">
-        <Typography variant="body1" className="empty-title">Noch keine Einträge vorhanden.</Typography>
-        <Typography variant="body1" className="hint">Fotografiere einen Aushang, ein Typenschild oder eine Anleitung.</Typography>
+        <Typography className="empty-title">Noch keine Einträge vorhanden.</Typography>
+        <Typography className="hint">Fotografiere einen Aushang, ein Typenschild oder eine Anleitung.</Typography>
         <Link to="/new" className="btn">
           <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
           Ersten Eintrag anlegen

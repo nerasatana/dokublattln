@@ -32,7 +32,6 @@ export default function ConfirmDialog({
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-text`}
       fullWidth
-      maxWidth="sm"
       // Focus the chosen element once the dialog is visible (MUI would otherwise focus the dialog itself)
       disableAutoFocus
       slotProps={{ transition: { onEntered: () => (initialFocus ?? cancelRef).current?.focus() } }}

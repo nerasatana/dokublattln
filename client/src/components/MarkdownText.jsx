@@ -59,6 +59,6 @@ export default function MarkdownText({ text, terms, className = '' }) {
   const termKey = terms?.join('|') ?? '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const html = useMemo(() => markdownToHtml(text, terms), [text, termKey]);
-  if (!text?.trim()) return <Typography variant="body1" className="body-text">–</Typography>;
+  if (!text?.trim()) return <Typography className="body-text">–</Typography>;
   return <Box className={`markdown-body ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />;
 }
