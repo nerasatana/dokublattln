@@ -2323,7 +2323,8 @@ button.photo-tile-image:disabled {
   article > .success,
   article > .error,
   article > .message,
-  dialog {
+  dialog,
+  .MuiDialog-root {
     display: none !important;
   }
 
