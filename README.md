@@ -154,6 +154,7 @@ Errors are always returned as `{ "error": "<German message>" }`.
 | POST               | `/api/entries`                                        | Create an entry                                                                                          |
 | GET / PUT / DELETE | `/api/entries/:id`                                    | Read / update / move to trash. `photos`, `attachments` = target list: `{ file }` keep, `{ inboxId }` new |
 | GET                | `/api/entries/:id/neighbors?sort=…`                   | Previous / next entry                                                                                    |
+| PUT                | `/api/entries/:id/tasks/:index`                       | Tick / untick checkbox no. `index` in the text field (`{ checked }`)                                     |
 | PUT                | `/api/entries/:id/links`                              | Replace links (`{ links: [{ url, label }] }`)                                                            |
 | PUT / DELETE       | `/api/entries/:id/review`                             | Flag for review (`{ note }`) / remove the flag                                                           |
 | POST               | `/api/entries/:id/review/done`                        | Review done (sets `lastReviewed`)                                                                        |

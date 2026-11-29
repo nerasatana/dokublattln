@@ -30,7 +30,7 @@ function highlight(root, terms) {
   }
 }
 
-export function markdownToHtml(text, terms) {
+export function markdownToHtml(text, terms, { tasksClickable = false } = {}) {
   const clean = DOMPurify.sanitize(markdown.parse(text ?? ''), { USE_PROFILES: { html: true } });
   const root = document.createElement('div');
   root.innerHTML = clean;
@@ -48,14 +48,38 @@ export function markdownToHtml(text, terms) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
   }
+  for (const box of root.querySelectorAll('input[type="checkbox"]')) {
+    box.closest('li')?.classList.add('task-item');
+    if (!tasksClickable) continue;
+    box.removeAttribute('disabled');
+    box.setAttribute('aria-label', box.parentElement.textContent.trim().slice(0, 120) || 'Aufgabe');
+  }
   highlight(root, terms);
   return root.innerHTML;
 }
 
-export default function MarkdownText({ text, terms, className = '' }) {
+export default function MarkdownText({ text, terms, className = '', onToggleTask }) {
   const termKey = terms?.join('|') ?? '';
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const html = useMemo(() => markdownToHtml(text, terms), [text, termKey]);
+  const tasksClickable = Boolean(onToggleTask);
+  const html = useMemo(
+    () => markdownToHtml(text, terms, { tasksClickable }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [text, termKey, tasksClickable],
+  );
   if (!text?.trim()) return <Typography className="body-text">–</Typography>;
-  return <Box className={`markdown-body ${className}`.trim()} dangerouslySetInnerHTML={{ __html: html }} />;
+
+  function handleClick(event) {
+    const box = event.target;
+    if (!onToggleTask || !box.matches?.('input[type="checkbox"]')) return;
+    const boxes = [...event.currentTarget.querySelectorAll('input[type="checkbox"]')];
+    onToggleTask(boxes.indexOf(box), box.checked);
+  }
+
+  return (
+    <Box
+      className={`markdown-body ${className}`.trim()}
+      onClick={handleClick}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }

@@ -6,7 +6,7 @@ import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { CATEGORIES } from '../../../shared/categories.js';
-import { TABLE_TEMPLATE } from '../../../shared/markdown.js';
+import { setTask, TABLE_TEMPLATE } from '../../../shared/markdown.js';
 import AttachmentsField, { attachmentsForServer } from './AttachmentsField.jsx';
 import LinksField, { linkErrors, linksForForm, linksForServer } from './LinksField.jsx';
 import SimilarEntries from './SimilarEntries.jsx';
@@ -213,7 +213,12 @@ export default function EntryForm({
         <MarkdownHelp />
         {textPreview ? (
           <Box className="md-preview" aria-labelledby="ocr-label" role="region">
-            <MarkdownText text={values.ocrText} />
+            <MarkdownText
+              text={values.ocrText}
+              onToggleTask={(index, checked) =>
+                setValues((prev) => ({ ...prev, ocrText: setTask(prev.ocrText, index, checked) ?? prev.ocrText }))
+              }
+            />
           </Box>
         ) : (
           <TextField

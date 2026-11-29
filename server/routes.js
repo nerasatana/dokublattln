@@ -18,6 +18,7 @@ import {
   deleteEntry,
   flagForReview,
   setLinks,
+  setTaskChecked,
   completeReview,
   clearReview,
   ATTACHMENT_PATTERN,
@@ -146,6 +147,10 @@ router.post('/entries', async (req, res) => {
 
 router.put('/entries/:id/links', async (req, res) => {
   res.json(await setLinks(req.params.id, req.body?.links));
+});
+
+router.put('/entries/:id/tasks/:index', async (req, res) => {
+  res.json(await setTaskChecked(req.params.id, Number(req.params.index), req.body?.checked));
 });
 
 router.put('/entries/:id/review', async (req, res) => {
