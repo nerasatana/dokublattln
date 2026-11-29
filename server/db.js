@@ -98,8 +98,18 @@ function insert(e, pdfTexts = []) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
-      e.id, e.title, e.category, tags, e.description, e.ocrText, e.photos[0] ?? null, e.photos.length, e.attachments.length,
-      e.review ? 1 : 0, e.created, e.updated,
+      e.id,
+      e.title,
+      e.category,
+      tags,
+      e.description,
+      e.ocrText,
+      e.photos[0] ?? null,
+      e.photos.length,
+      e.attachments.length,
+      e.review ? 1 : 0,
+      e.created,
+      e.updated,
     );
   db()
     .prepare('INSERT INTO entries_fts (id, title, tags, description, ocr_text, pdf_text) VALUES (?, ?, ?, ?, ?, ?)')
@@ -317,11 +327,8 @@ const SNIPPET_FALLBACK = "substr(CASE WHEN e.description <> '' THEN e.descriptio
 function titleMatchIds(q, filter) {
   const words = (buildFtsQuery(q).match(/"[^"]+"/g) ?? []).map((w) => normalizeWord(w.slice(1, -1)));
   if (!words.length) return new Map();
-  const rows = db()
-    .prepare(`SELECT e.id, e.title FROM entries e WHERE 1 = 1 ${filter.sql}`)
-    .all(filter.values);
-  const hits = (title, w) =>
-    w.length >= 3 ? title.includes(w) : wordsIn(title).some((t) => t.startsWith(w));
+  const rows = db().prepare(`SELECT e.id, e.title FROM entries e WHERE 1 = 1 ${filter.sql}`).all(filter.values);
+  const hits = (title, w) => (w.length >= 3 ? title.includes(w) : wordsIn(title).some((t) => t.startsWith(w)));
   // id → how many search words are a whole title word ("m" in "Karteikarte M"), for sorting
   const result = new Map();
   for (const z of rows) {

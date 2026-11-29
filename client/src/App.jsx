@@ -29,7 +29,11 @@ export default function App() {
       {/* Look and stickiness from .site-header / .site-header-inner in styles.css */}
       <AppBar component="header" position="sticky" color="inherit" elevation={0} className="site-header">
         {/* width: in the AppBar's flex column the auto margins of .site-header-inner would shrink it */}
-        <Toolbar disableGutters className="site-header-inner" sx={{ width: '100%', minHeight: { xs: 'auto', sm: 'auto' } }}>
+        <Toolbar
+          disableGutters
+          className="site-header-inner"
+          sx={{ width: '100%', minHeight: { xs: 'auto', sm: 'auto' } }}
+        >
           <Link to="/" className="brand">
             <span className="brand-icon" aria-hidden="true">
               <Logo />
@@ -58,7 +62,14 @@ export default function App() {
             </IconButton>
             {/* Main action last: the rightmost, most prominent spot. Icon and text as children with a gap:
                 on narrow screens the text is hidden and the icon stays centred */}
-            <Button component={Link} to="/new" variant="contained" size="small" className="nav-action" sx={{ gap: '0.45rem' }}>
+            <Button
+              component={Link}
+              to="/new"
+              variant="contained"
+              size="small"
+              className="nav-action"
+              sx={{ gap: '0.45rem' }}
+            >
               <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
               <span className="nav-text">Neuer Eintrag</span>
             </Button>

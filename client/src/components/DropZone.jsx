@@ -5,7 +5,12 @@ import { useState } from 'react';
 export default function DropZone({ id, Icon, title, note, compact = false, disabled = false, ...inputProps }) {
   const [dragging, setDragging] = useState(false);
 
-  const classes = ['drop-zone', compact && 'drop-zone-compact', dragging && 'drop-zone-active', disabled && 'drop-zone-disabled']
+  const classes = [
+    'drop-zone',
+    compact && 'drop-zone-compact',
+    dragging && 'drop-zone-active',
+    disabled && 'drop-zone-disabled',
+  ]
     .filter(Boolean)
     .join(' ');
 

@@ -110,7 +110,12 @@ function build(mode) {
       MuiList: {
         styleOverrides: {
           root: {
-            '&:where(:not(.MuiMenu-list))': { margin: 'revert', padding: 'revert', listStyle: 'revert', position: 'revert' },
+            '&:where(:not(.MuiMenu-list))': {
+              margin: 'revert',
+              padding: 'revert',
+              listStyle: 'revert',
+              position: 'revert',
+            },
           },
         },
       },
@@ -148,9 +153,18 @@ function build(mode) {
           },
           {
             props: { variant: 'h2' },
-            style: { ...INHERIT_FONT, fontSize: '1.05rem', fontWeight: 700, letterSpacing: '-0.01em', margin: '0 0 0.6rem' },
+            style: {
+              ...INHERIT_FONT,
+              fontSize: '1.05rem',
+              fontWeight: 700,
+              letterSpacing: '-0.01em',
+              margin: '0 0 0.6rem',
+            },
           },
-          { props: { variant: 'h3' }, style: { ...INHERIT_FONT, fontSize: '1.17em', fontWeight: 700, margin: '1em 0' } },
+          {
+            props: { variant: 'h3' },
+            style: { ...INHERIT_FONT, fontSize: '1.17em', fontWeight: 700, margin: '1em 0' },
+          },
           { props: { variant: 'body1' }, style: { ...INHERIT_FONT, margin: '1em 0' } },
         ],
       },
@@ -242,7 +256,9 @@ function build(mode) {
       MuiBackdrop: {
         // Only the visible backdrop of dialogs – menus (e.g. the category list) use an invisible one
         styleOverrides: {
-          root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgb(2 6 23 / 0.55)', backdropFilter: 'blur(2px)' } },
+          root: {
+            '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgb(2 6 23 / 0.55)', backdropFilter: 'blur(2px)' },
+          },
         },
       },
       // Messages and notices: look of the former .error / .success / .warning / .info-line boxes

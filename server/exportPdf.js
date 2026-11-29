@@ -29,10 +29,34 @@ const FONTS = {
 // Noto Sans has no arrows and math signs (≥ → ≈ …). They would print as empty boxes, so they are
 // replaced by readable stand-ins. Anything else without a glyph stays (rare).
 const REPLACEMENTS = {
-  '≥': '>=', '≤': '<=', '≠': '!=', '≈': '~', '∞': 'unendlich', '√': 'Wurzel ', '∑': 'Summe ',
-  '→': '->', '←': '<-', '↔': '<->', '⇒': '=>', '⇐': '<=', '⇔': '<=>', '↑': '^', '↓': 'v',
-  '✓': '(ok)', '✔': '(ok)', '✗': '(x)', '✘': '(x)', '☐': '[ ]', '☑': '[x]', '☒': '[x]',
-  '●': '•', '▪': '•', '■': '•', '◦': '•', '►': '>', '▶': '>',
+  '≥': '>=',
+  '≤': '<=',
+  '≠': '!=',
+  '≈': '~',
+  '∞': 'unendlich',
+  '√': 'Wurzel ',
+  '∑': 'Summe ',
+  '→': '->',
+  '←': '<-',
+  '↔': '<->',
+  '⇒': '=>',
+  '⇐': '<=',
+  '⇔': '<=>',
+  '↑': '^',
+  '↓': 'v',
+  '✓': '(ok)',
+  '✔': '(ok)',
+  '✗': '(x)',
+  '✘': '(x)',
+  '☐': '[ ]',
+  '☑': '[x]',
+  '☒': '[x]',
+  '●': '•',
+  '▪': '•',
+  '■': '•',
+  '◦': '•',
+  '►': '>',
+  '▶': '>',
 };
 const glyphFont = fontkit.openSync(FONTS.regular);
 const glyphCache = new Map();
@@ -42,6 +66,8 @@ const hasGlyph = (char) => {
 };
 /** Text as it can be printed with Noto Sans. */
 export function printable(text) {
+  // The range starts at U+0000 on purpose: everything up to Latin Extended-B passes unchanged
+  // eslint-disable-next-line no-control-regex
   return String(text).replace(/[^\u0000-\u024F]/gu, (c) => (hasGlyph(c) ? c : (REPLACEMENTS[c] ?? c)));
 }
 
@@ -94,7 +120,9 @@ async function photoBytes(entries) {
 
 const dateText = (iso) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '–' : d.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return Number.isNaN(d.getTime())
+    ? '–'
+    : d.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 };
 
 function newDocument() {
@@ -141,13 +169,30 @@ function layoutToc(doc, entries, { draw, startPages = [], totalPages = 0, export
 
   // Head (first page only)
   if (draw) {
-    doc.font('bold').fontSize(9).fillColor(COLOR.primary)
+    doc
+      .font('bold')
+      .fontSize(9)
+      .fillColor(COLOR.primary)
       .text('DOKUBLATTLN', left, y, { characterSpacing: 1, lineBreak: false });
-    doc.font('bold').fontSize(22).fillColor(COLOR.text).text('Alle Einträge', left, y + 16, { lineBreak: false });
-    const meta = `Inhaltsverzeichnis · exportiert am ${dateText(exportedAt)} · ${entries.length} ` +
+    doc
+      .font('bold')
+      .fontSize(22)
+      .fillColor(COLOR.text)
+      .text('Alle Einträge', left, y + 16, { lineBreak: false });
+    const meta =
+      `Inhaltsverzeichnis · exportiert am ${dateText(exportedAt)} · ${entries.length} ` +
       `${entries.length === 1 ? 'Eintrag' : 'Einträge'} · ${totalPages} Seiten`;
-    doc.font('regular').fontSize(9.5).fillColor(COLOR.muted).text(meta, left, y + 50, { lineBreak: false });
-    doc.moveTo(left, y + 72).lineTo(left + CONTENT_WIDTH, y + 72).lineWidth(0.75).strokeColor(COLOR.border).stroke();
+    doc
+      .font('regular')
+      .fontSize(9.5)
+      .fillColor(COLOR.muted)
+      .text(meta, left, y + 50, { lineBreak: false });
+    doc
+      .moveTo(left, y + 72)
+      .lineTo(left + CONTENT_WIDTH, y + 72)
+      .lineWidth(0.75)
+      .strokeColor(COLOR.border)
+      .stroke();
   }
   let columnTop = y + 86;
   y = columnTop;
@@ -184,7 +229,10 @@ function layoutToc(doc, entries, { draw, startPages = [], totalPages = 0, export
       category = entry.category;
       if (y > columnTop) y += 10;
       if (draw) {
-        doc.font('bold').fontSize(8.5).fillColor(COLOR.primary)
+        doc
+          .font('bold')
+          .fontSize(8.5)
+          .fillColor(COLOR.primary)
           .text(`${category.toUpperCase()}${continued ? ' (FORTSETZUNG)' : ''}`, x, y, {
             characterSpacing: 0.8,
             lineBreak: false,
@@ -194,7 +242,10 @@ function layoutToc(doc, entries, { draw, startPages = [], totalPages = 0, export
     }
 
     if (draw) {
-      doc.font('regular').fontSize(TOC_FONT_SIZE).fillColor(COLOR.text)
+      doc
+        .font('regular')
+        .fontSize(TOC_FONT_SIZE)
+        .fillColor(COLOR.text)
         .text(entry.title, x, y, { width: titleWidth, lineGap: 0.5 });
       doc.fillColor(COLOR.muted).text(String(startPages[i] + 1), x + TOC_COLUMN_WIDTH - TOC_NUMBER_WIDTH, y, {
         width: TOC_NUMBER_WIDTH,
@@ -203,7 +254,12 @@ function layoutToc(doc, entries, { draw, startPages = [], totalPages = 0, export
       });
       doc.goTo(x, y - 2, TOC_COLUMN_WIDTH, rowHeight, `entry-${i}`); // the whole row is clickable
       const lineY = y + rowHeight - 3;
-      doc.moveTo(x, lineY).lineTo(x + TOC_COLUMN_WIDTH, lineY).lineWidth(0.4).strokeColor(COLOR.border).stroke();
+      doc
+        .moveTo(x, lineY)
+        .lineTo(x + TOC_COLUMN_WIDTH, lineY)
+        .lineWidth(0.4)
+        .strokeColor(COLOR.border)
+        .stroke();
     }
     y += rowHeight;
   });
@@ -220,35 +276,54 @@ function ensureSpace(doc, needed) {
 function sectionHeading(doc, text) {
   ensureSpace(doc, 60);
   doc.moveDown(0.9);
-  doc.font('bold').fontSize(11.5).fillColor(COLOR.primary).text(text, PAGE.margins.left, doc.y, { width: CONTENT_WIDTH });
+  doc
+    .font('bold')
+    .fontSize(11.5)
+    .fillColor(COLOR.primary)
+    .text(text, PAGE.margins.left, doc.y, { width: CONTENT_WIDTH });
   doc.moveDown(0.25);
 }
 
 function bodyText(doc, text) {
-  doc.font('regular').fontSize(10.5).fillColor(COLOR.text)
+  doc
+    .font('regular')
+    .fontSize(10.5)
+    .fillColor(COLOR.text)
     .text(text || '–', PAGE.margins.left, doc.y, { width: CONTENT_WIDTH, lineGap: 2.5 });
 }
 
 async function renderEntry(doc, entry, { withImages, onPhoto }) {
   const x = PAGE.margins.left;
-  doc.font('bold').fontSize(9).fillColor(COLOR.primary)
+  doc
+    .font('bold')
+    .fontSize(9)
+    .fillColor(COLOR.primary)
     .text(entry.category.toUpperCase(), x, PAGE.margins.top, { characterSpacing: 0.8 });
   doc.moveDown(0.3);
   doc.font('bold').fontSize(18).fillColor(COLOR.text).text(entry.title, { width: CONTENT_WIDTH, lineGap: 1 });
   doc.moveDown(0.3);
-  const dates = `Angelegt am ${dateText(entry.created)}` +
+  const dates =
+    `Angelegt am ${dateText(entry.created)}` +
     (entry.updated && entry.updated !== entry.created ? ` · zuletzt geändert am ${dateText(entry.updated)}` : '');
   doc.font('regular').fontSize(9.5).fillColor(COLOR.muted).text(dates, { width: CONTENT_WIDTH });
   if (entry.tags?.length) doc.text(`Tags: ${entry.tags.join(', ')}`, { width: CONTENT_WIDTH });
 
   if (entry.review) {
     doc.moveDown(0.5);
-    doc.font('bold').fontSize(10).fillColor(COLOR.warning)
+    doc
+      .font('bold')
+      .fontSize(10)
+      .fillColor(COLOR.warning)
       .text(`Zu kontrollieren${entry.review.note ? `: ${entry.review.note}` : ''}`, { width: CONTENT_WIDTH });
   }
 
   doc.moveDown(0.6);
-  doc.moveTo(x, doc.y).lineTo(x + CONTENT_WIDTH, doc.y).lineWidth(0.75).strokeColor(COLOR.border).stroke();
+  doc
+    .moveTo(x, doc.y)
+    .lineTo(x + CONTENT_WIDTH, doc.y)
+    .lineWidth(0.75)
+    .strokeColor(COLOR.border)
+    .stroke();
 
   sectionHeading(doc, 'Beschreibung');
   bodyText(doc, entry.description);
@@ -267,10 +342,16 @@ async function renderEntry(doc, entry, { withImages, onPhoto }) {
     sectionHeading(doc, 'Links');
     for (const link of entry.links) {
       ensureSpace(doc, 30);
-      doc.font('regular').fontSize(10.5).fillColor(COLOR.text)
+      doc
+        .font('regular')
+        .fontSize(10.5)
+        .fillColor(COLOR.text)
         .text(link.label || link.url, x, doc.y, { width: CONTENT_WIDTH, link: link.url });
       if (link.label) {
-        doc.fontSize(9).fillColor(COLOR.primary).text(link.url, { width: CONTENT_WIDTH, link: link.url, underline: true });
+        doc
+          .fontSize(9)
+          .fillColor(COLOR.primary)
+          .text(link.url, { width: CONTENT_WIDTH, link: link.url, underline: true });
       }
       doc.moveDown(0.35);
     }
@@ -280,8 +361,13 @@ async function renderEntry(doc, entry, { withImages, onPhoto }) {
     sectionHeading(doc, 'PDF-Anhänge');
     doc.font('regular').fontSize(10.5).fillColor(COLOR.text);
     for (const a of entry.attachments) doc.text(`• ${a.name}`, x, doc.y, { width: CONTENT_WIDTH });
-    doc.font('regular').fontSize(9).fillColor(COLOR.muted)
-      .text('Der Inhalt der Anhänge ist nicht eingebettet; sie sind in Dokublattln abrufbar.', { width: CONTENT_WIDTH });
+    doc
+      .font('regular')
+      .fontSize(9)
+      .fillColor(COLOR.muted)
+      .text('Der Inhalt der Anhänge ist nicht eingebettet; sie sind in Dokublattln abrufbar.', {
+        width: CONTENT_WIDTH,
+      });
   }
 
   if (photos.length) {
@@ -308,7 +394,10 @@ async function renderPhoto(doc, file, { index, count, withImages }) {
   if (!data) {
     ensureSpace(doc, 30);
     const reason = EMBEDDABLE.test(file) ? 'Datei fehlt' : 'Format kann im PDF nicht dargestellt werden';
-    doc.font('regular').fontSize(9.5).fillColor(COLOR.muted)
+    doc
+      .font('regular')
+      .fontSize(9.5)
+      .fillColor(COLOR.muted)
       .text(`${caption || 'Foto'}: ${reason} – bitte in Dokublattln ansehen.`, x, doc.y, { width: CONTENT_WIDTH });
     doc.moveDown(0.5);
     return;
@@ -333,7 +422,11 @@ async function renderPhoto(doc, file, { index, count, withImages }) {
   }
   doc.y = y + h + 4;
   if (caption) {
-    doc.font('regular').fontSize(9).fillColor(COLOR.muted).text(caption, x, doc.y, { width: CONTENT_WIDTH, align: 'center' });
+    doc
+      .font('regular')
+      .fontSize(9)
+      .fillColor(COLOR.muted)
+      .text(caption, x, doc.y, { width: CONTENT_WIDTH, align: 'center' });
   }
   doc.moveDown(0.8);
 }
@@ -416,12 +509,15 @@ let job = null;
 const FILE_PREFIX = 'dokublattln-export-';
 
 // Files from a previous server run (jobs only live in memory) are no longer reachable → delete
-fsp.readdir(os.tmpdir())
-  .then((names) => Promise.all(
-    names
-      .filter((n) => n.startsWith(FILE_PREFIX) && n.endsWith('.pdf'))
-      .map((n) => fsp.rm(path.join(os.tmpdir(), n), { force: true }).catch(() => {})),
-  ))
+fsp
+  .readdir(os.tmpdir())
+  .then((names) =>
+    Promise.all(
+      names
+        .filter((n) => n.startsWith(FILE_PREFIX) && n.endsWith('.pdf'))
+        .map((n) => fsp.rm(path.join(os.tmpdir(), n), { force: true }).catch(() => {})),
+    ),
+  )
   .catch(() => {});
 
 function publicJob(j) {
@@ -480,7 +576,14 @@ async function runExport(j) {
     // Progress units: photo bytes dominate the work; each entry counts at least a little.
     const sizes = new Map();
     for (const e of entries) {
-      for (const f of e.photos ?? []) sizes.set(f, await fsp.stat(photoPath(f)).then((s) => s.size, () => 0));
+      for (const f of e.photos ?? [])
+        sizes.set(
+          f,
+          await fsp.stat(photoPath(f)).then(
+            (s) => s.size,
+            () => 0,
+          ),
+        );
     }
     const ENTRY_UNITS = 200_000;
     const photoUnits = [...sizes.values()].reduce((a, b) => a + b, 0);

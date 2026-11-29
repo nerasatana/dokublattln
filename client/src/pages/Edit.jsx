@@ -85,7 +85,11 @@ export default function Edit() {
         </Box>
         <Box className="form-column">
           <EntryForm
-            initialValues={{ ...entry, tags: entry.tags.join(', '), attachments: attachmentsForForm(entry.attachments) }}
+            initialValues={{
+              ...entry,
+              tags: entry.tags.join(', '),
+              attachments: attachmentsForForm(entry.attachments),
+            }}
             onSave={save}
             onCancel={() => navigate(returnTo, { state: origin })}
             saving={saving}

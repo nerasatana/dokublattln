@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronLeft, ChevronRight, Flag, LayoutGrid, Plus, Search } from 'lucide-react';
+import {
+  ArrowDownWideNarrow,
+  ArrowUpNarrowWide,
+  ChevronLeft,
+  ChevronRight,
+  Flag,
+  LayoutGrid,
+  Plus,
+  Search,
+} from 'lucide-react';
 import { loadReviewCount, loadEntryPage, search } from '../api.js';
 import { categoryStyle } from '../categoryStyle.jsx';
 import { useFlashMessage, usePageTitle } from '../helpers.js';
@@ -96,7 +105,9 @@ export default function Home() {
 
   return (
     <section>
-      <Typography variant="h1" className="sr-only">Dokublattln – Suche</Typography>
+      <Typography variant="h1" className="sr-only">
+        Dokublattln – Suche
+      </Typography>
       <Message kind="success">{message}</Message>
 
       <form className="search-area" role="search" onSubmit={searchNow}>
@@ -155,7 +166,11 @@ export default function Home() {
         <TagFilter selected={tags} onChange={(tags) => updateUrl({ tag: tags })} />
       </form>
 
-      {searchActive ? <SearchResults q={q.trim()} category={category} tags={tags} reviewOnly={reviewOnly} /> : <HomeContent />}
+      {searchActive ? (
+        <SearchResults q={q.trim()} category={category} tags={tags} reviewOnly={reviewOnly} />
+      ) : (
+        <HomeContent />
+      )}
     </section>
   );
 }
@@ -180,6 +195,8 @@ function SearchResults({ q, category, tags, reviewOnly }) {
     return () => {
       stale = true;
     };
+    // tagKey stands for tags (a new array on every render would restart the search endlessly)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, category, tagKey, reviewOnly]);
 
   if (error) return <Message>{error}</Message>;
@@ -225,7 +242,11 @@ function SearchResults({ q, category, tags, reviewOnly }) {
           ))}
         </List>
       )}
-      {truncated && <Typography className="hint">Es werden die 50 besten Treffer angezeigt. Ein genaueres Suchwort hilft.</Typography>}
+      {truncated && (
+        <Typography className="hint">
+          Es werden die 50 besten Treffer angezeigt. Ein genaueres Suchwort hilft.
+        </Typography>
+      )}
     </Box>
   );
 }
@@ -317,7 +338,9 @@ function HomeContent() {
     <>
       <Stack direction="row" className="list-head" ref={listTop}>
         <Stack direction="row" className="list-head-text">
-          <Typography variant="h2" className="section-title">Alle Einträge</Typography>
+          <Typography variant="h2" className="section-title">
+            Alle Einträge
+          </Typography>
           <span className="list-range" role="status">
             {rangeText(data)}
           </span>
@@ -371,7 +394,11 @@ const PAGE_NAV_SX = {
     color: 'var(--on-primary)',
   },
   // Previous / next: framed like the secondary buttons
-  '& .MuiPaginationItem-previousNext': { borderColor: 'var(--border-strong)', borderRadius: '10px', boxShadow: 'var(--shadow-1)' },
+  '& .MuiPaginationItem-previousNext': {
+    borderColor: 'var(--border-strong)',
+    borderRadius: '10px',
+    boxShadow: 'var(--shadow-1)',
+  },
   '& li:first-of-type .MuiPaginationItem-previousNext': { mr: '0.25rem' },
   '& li:last-of-type .MuiPaginationItem-previousNext': { ml: '0.25rem' },
   '& .MuiPaginationItem-root.Mui-disabled': { opacity: 0.45 },

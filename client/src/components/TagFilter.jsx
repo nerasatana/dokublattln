@@ -142,7 +142,11 @@ export default function TagFilter({ selected, onChange }) {
             onClick={togglePanel}
             startIcon={<Tags aria-hidden="true" size={16} />}
             endIcon={<ChevronDown aria-hidden="true" size={16} className={isOpen ? 'chevron open' : 'chevron'} />}
-            sx={{ ...textButton, color: 'var(--text-muted)', '&:hover': { color: 'var(--primary-text)', background: 'none' } }}
+            sx={{
+              ...textButton,
+              color: 'var(--text-muted)',
+              '&:hover': { color: 'var(--primary-text)', background: 'none' },
+            }}
           >
             Nach Tags filtern
             <Box component="span" sx={{ fontWeight: 400, ml: '0.4rem' }}>
@@ -184,7 +188,11 @@ export default function TagFilter({ selected, onChange }) {
                     size="small"
                     onClick={() => setOpenGroups(allOpen ? new Set() : new Set(groups.map((g) => g.name)))}
                     startIcon={
-                      allOpen ? <ChevronsDownUp aria-hidden="true" size={16} /> : <ChevronsUpDown aria-hidden="true" size={16} />
+                      allOpen ? (
+                        <ChevronsDownUp aria-hidden="true" size={16} />
+                      ) : (
+                        <ChevronsUpDown aria-hidden="true" size={16} />
+                      )
                     }
                     sx={{ ...textButton, fontSize: '0.88rem', color: 'var(--primary-text)' }}
                   >

@@ -81,7 +81,14 @@ export default function HitNavigator({ containerRef, searchText }) {
         <Typography
           component="span"
           role="status"
-          sx={{ m: 0, px: '0.35rem', fontSize: '0.92rem', fontWeight: 600, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+          sx={{
+            m: 0,
+            px: '0.35rem',
+            fontSize: '0.92rem',
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+            fontVariantNumeric: 'tabular-nums',
+          }}
           title={`Gesucht: „${searchText}“`}
         >
           {current < 0 ? `${count} Treffer` : `Treffer ${current + 1} von ${count}`}

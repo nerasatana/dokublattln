@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArchiveRestore, ArrowLeft, Camera, Eye, FileText, Image, Paperclip, Trash2, TriangleAlert } from 'lucide-react';
 import {
-  purgeTrashEntry,
-  loadTrash,
-  emptyTrash,
-  purgeTrashFile,
-  restoreFromTrash,
-  trashFileUrl,
-} from '../api.js';
+  ArchiveRestore,
+  ArrowLeft,
+  Camera,
+  Eye,
+  FileText,
+  Image,
+  Paperclip,
+  Trash2,
+  TriangleAlert,
+} from 'lucide-react';
+import { purgeTrashEntry, loadTrash, emptyTrash, purgeTrashFile, restoreFromTrash, trashFileUrl } from '../api.js';
 import { formatDate, formatSize, usePageTitle } from '../helpers.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
 import Loading from '../components/Loading.jsx';
@@ -68,7 +71,9 @@ export default function Trash() {
 
   function confirmed() {
     if (question.kind === 'entry') {
-      perform(() => purgeTrashEntry(question.target.id), { text: `„${question.target.title}“ wurde endgültig gelöscht.` });
+      perform(() => purgeTrashEntry(question.target.id), {
+        text: `„${question.target.title}“ wurde endgültig gelöscht.`,
+      });
     } else if (question.kind === 'file') {
       const what = question.target.kind === 'photo' ? 'Das Foto' : 'Das PDF';
       perform(() => purgeTrashFile(question.target.file), { text: `${what} wurde endgültig gelöscht.` });
@@ -94,7 +99,10 @@ export default function Trash() {
           </Typography>
         </Box>
         {content && !isEmpty && (
-          <DangerButton startIcon={<Trash2 aria-hidden="true" size={16} />} onClick={() => setQuestion({ kind: 'empty' })}>
+          <DangerButton
+            startIcon={<Trash2 aria-hidden="true" size={16} />}
+            onClick={() => setQuestion({ kind: 'empty' })}
+          >
             Papierkorb leeren
           </DangerButton>
         )}
@@ -123,7 +131,9 @@ export default function Trash() {
 
       {content?.entries.length > 0 && (
         <>
-          <Typography variant="h2" className="section-title">Gelöschte Einträge ({content.entries.length})</Typography>
+          <Typography variant="h2" className="section-title">
+            Gelöschte Einträge ({content.entries.length})
+          </Typography>
           <List className="trash-list">
             {content.entries.map((e) => (
               <ListItem key={e.id} className="trash-item">
@@ -136,8 +146,7 @@ export default function Trash() {
                     {e.deletedAt && <>Gelöscht {formatDate(e.deletedAt)}</>}
                     {e.photoCount > 0 && (
                       <span className="trash-symbol">
-                        <Camera aria-hidden="true" size={14} />{' '}
-                        {e.photoCount === 1 ? 'Foto' : `${e.photoCount} Fotos`}
+                        <Camera aria-hidden="true" size={14} /> {e.photoCount === 1 ? 'Foto' : `${e.photoCount} Fotos`}
                       </span>
                     )}
                     {e.attachmentCount > 0 && (
@@ -149,10 +158,20 @@ export default function Trash() {
                   </span>
                 </Box>
                 <ButtonRow>
-                  <SecondaryButton size="small" startIcon={<Eye aria-hidden="true" size={16} />} onClick={() => setPreview(e)} disabled={busy}>
+                  <SecondaryButton
+                    size="small"
+                    startIcon={<Eye aria-hidden="true" size={16} />}
+                    onClick={() => setPreview(e)}
+                    disabled={busy}
+                  >
                     Ansehen<span className="sr-only"> {e.title}</span>
                   </SecondaryButton>
-                  <SecondaryButton size="small" startIcon={<ArchiveRestore aria-hidden="true" size={16} />} onClick={() => restore(e)} disabled={busy}>
+                  <SecondaryButton
+                    size="small"
+                    startIcon={<ArchiveRestore aria-hidden="true" size={16} />}
+                    onClick={() => restore(e)}
+                    disabled={busy}
+                  >
                     Wiederherstellen<span className="sr-only"> {e.title}</span>
                   </SecondaryButton>
                   <DangerButton
@@ -172,7 +191,9 @@ export default function Trash() {
 
       {content?.orphanFiles.length > 0 && (
         <>
-          <Typography variant="h2" className="section-title">Entfernte Fotos und PDF-Anhänge ({content.orphanFiles.length})</Typography>
+          <Typography variant="h2" className="section-title">
+            Entfernte Fotos und PDF-Anhänge ({content.orphanFiles.length})
+          </Typography>
           <Typography className="hint trash-explanation">
             Diese Dateien wurden beim Bearbeiten aus einem Eintrag entfernt. Der Eintrag selbst existiert noch.
           </Typography>
@@ -256,11 +277,13 @@ export default function Trash() {
             {question.target.photoCount === 1 && ', dem Foto'}
             {question.target.photoCount > 1 && `, ${question.target.photoCount} Fotos`}
             {question.target.attachmentCount === 1 && ' und dem PDF-Anhang'}
-            {question.target.attachmentCount > 1 && ` und ${question.target.attachmentCount} PDF-Anhängen`} von der Festplatte
-            gelöscht.
+            {question.target.attachmentCount > 1 && ` und ${question.target.attachmentCount} PDF-Anhängen`} von der
+            Festplatte gelöscht.
           </Typography>
         )}
-        {question?.kind === 'file' && <Typography>Die Datei „{question.target.file}“ wird von der Festplatte gelöscht.</Typography>}
+        {question?.kind === 'file' && (
+          <Typography>Die Datei „{question.target.file}“ wird von der Festplatte gelöscht.</Typography>
+        )}
         <Typography className="warning-text">
           <strong>Das kann nicht rückgängig gemacht werden.</strong>
         </Typography>

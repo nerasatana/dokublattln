@@ -104,7 +104,12 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
 
       {links.length < MAX_LINKS ? (
         <Box>
-          <SecondaryButton size="small" startIcon={<Plus aria-hidden="true" size={16} />} onClick={add} disabled={locked}>
+          <SecondaryButton
+            size="small"
+            startIcon={<Plus aria-hidden="true" size={16} />}
+            onClick={add}
+            disabled={locked}
+          >
             Link hinzufügen
           </SecondaryButton>
         </Box>

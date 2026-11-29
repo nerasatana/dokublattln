@@ -21,6 +21,10 @@ export function UrlField({ ariaLabel, ...rest }) {
 /** Optional label shown instead of the address. */
 export function LinkLabelField({ ariaLabel, ...rest }) {
   return (
-    <TextField size="small" slotProps={{ htmlInput: { maxLength: MAX_LINK_LABEL_LENGTH, 'aria-label': ariaLabel } }} {...rest} />
+    <TextField
+      size="small"
+      slotProps={{ htmlInput: { maxLength: MAX_LINK_LABEL_LENGTH, 'aria-label': ariaLabel } }}
+      {...rest}
+    />
   );
 }

@@ -107,12 +107,9 @@ export function search(q, category, tags = [], reviewOnly = false) {
 export const loadTrash = () => request('/api/trash');
 export const loadTrashEntry = (id) => request(`/api/trash/${encodeURIComponent(id)}`);
 export const trashFileUrl = (file) => `/api/trash/file/${encodeURIComponent(file)}`;
-export const restoreFromTrash = (id) =>
-  request(`/api/trash/${encodeURIComponent(id)}/restore`, { method: 'POST' });
-export const purgeTrashEntry = (id) =>
-  request(`/api/trash/${encodeURIComponent(id)}`, { method: 'DELETE' });
-export const purgeTrashFile = (file) =>
-  request(`/api/trash/file/${encodeURIComponent(file)}`, { method: 'DELETE' });
+export const restoreFromTrash = (id) => request(`/api/trash/${encodeURIComponent(id)}/restore`, { method: 'POST' });
+export const purgeTrashEntry = (id) => request(`/api/trash/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const purgeTrashFile = (file) => request(`/api/trash/file/${encodeURIComponent(file)}`, { method: 'DELETE' });
 export const emptyTrash = () => request('/api/trash', { method: 'DELETE' });
 
 export const searchSimilar = (data) => request('/api/similar', asJson('POST', data));
@@ -120,7 +117,6 @@ export const searchSimilar = (data) => request('/api/similar', asJson('POST', da
 export const loadTags = () => request('/api/tags');
 /** [{ name, icon, tags: [{ tag, count }] }] – tags by parent group, see data/tag-groups.yaml */
 export const loadTagGroups = () => request('/api/tag-groups');
-
 
 export const photoUrl = (file) => `/api/photos/${encodeURIComponent(file)}`;
 /** Smaller copy for printing / "Als PDF speichern" */

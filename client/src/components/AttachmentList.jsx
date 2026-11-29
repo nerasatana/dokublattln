@@ -30,7 +30,12 @@ export default function AttachmentList({ attachments, terms, urlFor = attachment
               Öffnen<span className="sr-only"> {a.name} (neuer Tab)</span>
             </SecondaryButton>
             {/* download attribute: the browser saves the file under its original name */}
-            <SecondaryButton size="small" href={urlFor(a.file)} download={a.name} startIcon={<Download aria-hidden="true" size={16} />}>
+            <SecondaryButton
+              size="small"
+              href={urlFor(a.file)}
+              download={a.name}
+              startIcon={<Download aria-hidden="true" size={16} />}
+            >
               Herunterladen<span className="sr-only"> {a.name}</span>
             </SecondaryButton>
           </span>

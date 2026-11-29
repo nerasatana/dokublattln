@@ -32,7 +32,9 @@ export function useFlashMessage() {
       const { message: _, ...rest } = location.state;
       navigate(location.pathname + location.search, { replace: true, state: Object.keys(rest).length ? rest : null });
     }
-  }, []); // only on first render
+    // Only on first render: the message is read once, later navigation must not trigger it again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return message;
 }

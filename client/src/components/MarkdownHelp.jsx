@@ -48,23 +48,35 @@ export default function MarkdownHelp() {
           </thead>
           <tbody>
             <tr>
-              <td><code>**fett**</code>, <code>*kursiv*</code></td>
-              <td><strong>fett</strong>, <em>kursiv</em></td>
+              <td>
+                <code>**fett**</code>, <code>*kursiv*</code>
+              </td>
+              <td>
+                <strong>fett</strong>, <em>kursiv</em>
+              </td>
             </tr>
             <tr>
-              <td><code>## Überschrift</code></td>
+              <td>
+                <code>## Überschrift</code>
+              </td>
               <td>Zwischenüberschrift</td>
             </tr>
             <tr>
-              <td><code>- Punkt</code> oder <code>1. Punkt</code></td>
+              <td>
+                <code>- Punkt</code> oder <code>1. Punkt</code>
+              </td>
               <td>Aufzählung bzw. nummerierte Liste</td>
             </tr>
             <tr>
-              <td><code>| A | B |</code>, darunter <code>| --- | --- |</code></td>
+              <td>
+                <code>| A | B |</code>, darunter <code>| --- | --- |</code>
+              </td>
               <td>Tabelle (Knopf „Tabelle einfügen“)</td>
             </tr>
             <tr>
-              <td><code>[Text](https://…)</code></td>
+              <td>
+                <code>[Text](https://…)</code>
+              </td>
               <td>Link</td>
             </tr>
           </tbody>

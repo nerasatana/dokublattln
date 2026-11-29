@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CheckCheck, FileDown, Flag, FlagOff, Pencil, Trash2 } from 'lucide-react';
-import { isNotFoundError, loadEntry, deleteEntry, photoUrl, printPhotoUrl, clearReview, completeReview, flagForReview } from '../api.js';
+import {
+  isNotFoundError,
+  loadEntry,
+  deleteEntry,
+  photoUrl,
+  printPhotoUrl,
+  clearReview,
+  completeReview,
+  flagForReview,
+} from '../api.js';
 import { formatDate, pdfFileName, useFlashMessage, usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
@@ -234,7 +243,11 @@ export default function Detail() {
             Zur Kontrolle markieren
           </SecondaryButton>
         )}
-        <DangerButton className="detail-actions-end" onClick={() => setConfirmDelete(true)} startIcon={<Trash2 aria-hidden="true" size={16} />}>
+        <DangerButton
+          className="detail-actions-end"
+          onClick={() => setConfirmDelete(true)}
+          startIcon={<Trash2 aria-hidden="true" size={16} />}
+        >
           Löschen
         </DangerButton>
       </Stack>
@@ -245,9 +258,7 @@ export default function Detail() {
             <Typography variant="h2" id="review-title" className="review-title">
               <Flag aria-hidden="true" size={18} />
               Zur Kontrolle markiert
-              {entry.review.flaggedAt && (
-                <span className="review-date">seit {formatDate(entry.review.flaggedAt)}</span>
-              )}
+              {entry.review.flaggedAt && <span className="review-date">seit {formatDate(entry.review.flaggedAt)}</span>}
             </Typography>
             <Typography className="review-text">
               {entry.review.note || 'Bitte prüfen, ob die Angaben in diesem Eintrag noch stimmen.'}
@@ -263,7 +274,12 @@ export default function Detail() {
             >
               {reviewBusy ? 'Wird gespeichert …' : 'Kontrolle erledigt'}
             </Button>
-            <SecondaryButton size="small" startIcon={<Pencil aria-hidden="true" size={14} />} onClick={openFlagDialog} disabled={reviewBusy}>
+            <SecondaryButton
+              size="small"
+              startIcon={<Pencil aria-hidden="true" size={14} />}
+              onClick={openFlagDialog}
+              disabled={reviewBusy}
+            >
               Hinweis ändern
             </SecondaryButton>
             <SecondaryButton
@@ -287,7 +303,8 @@ export default function Detail() {
               photos={entry.photos.map((file, i) => ({
                 src: photoUrl(file),
                 printSrc: printPhotoUrl(file),
-                alt: photoCount > 1 ? `Foto ${i + 1} von ${photoCount} zu „${entry.title}“` : `Foto zu „${entry.title}“`,
+                alt:
+                  photoCount > 1 ? `Foto ${i + 1} von ${photoCount} zu „${entry.title}“` : `Foto zu „${entry.title}“`,
               }))}
             />
           </figure>
@@ -296,13 +313,17 @@ export default function Detail() {
         <Box className="form-column">
           {entry.attachments.length > 0 && (
             <section className="panel" aria-labelledby="title-attachments">
-              <Typography variant="h2" id="title-attachments">PDF-Anhänge</Typography>
+              <Typography variant="h2" id="title-attachments">
+                PDF-Anhänge
+              </Typography>
               <AttachmentList attachments={entry.attachments} terms={terms} />
             </section>
           )}
 
           <section className="panel" aria-labelledby="title-description">
-            <Typography variant="h2" id="title-description">Beschreibung</Typography>
+            <Typography variant="h2" id="title-description">
+              Beschreibung
+            </Typography>
             <Typography className="body-text">
               {entry.description ? <Highlighted text={entry.description} terms={terms} /> : '–'}
             </Typography>
@@ -346,8 +367,8 @@ export default function Detail() {
         onCancel={() => setFlagDialogOpen(false)}
       >
         <Typography>
-          Der Eintrag wird für alle sichtbar als <strong>„Zu kontrollieren“</strong> gekennzeichnet und lässt sich
-          auf der Startseite herausfiltern. Wer ihn geprüft hat, klickt auf „Kontrolle erledigt“.
+          Der Eintrag wird für alle sichtbar als <strong>„Zu kontrollieren“</strong> gekennzeichnet und lässt sich auf
+          der Startseite herausfiltern. Wer ihn geprüft hat, klickt auf „Kontrolle erledigt“.
         </Typography>
         <TextField
           id="review-notice"
@@ -386,8 +407,8 @@ export default function Detail() {
         </List>
         <Typography>
           Der Eintrag ist danach nicht mehr in der Suche zu finden. Die Dateien werden aber{' '}
-          <strong>nicht endgültig gelöscht</strong>: Sie liegen im Ordner <code>data/trash</code> und lassen
-          sich bei Bedarf wiederherstellen.
+          <strong>nicht endgültig gelöscht</strong>: Sie liegen im Ordner <code>data/trash</code> und lassen sich bei
+          Bedarf wiederherstellen.
         </Typography>
       </ConfirmDialog>
     </article>

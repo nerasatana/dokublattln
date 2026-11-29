@@ -12,7 +12,15 @@ import { writeToIndex, removeFromIndex } from './db.js';
 import { CATEGORIES, DEFAULT_CATEGORY } from '../shared/categories.js';
 import { MAX_LINKS, MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH, normalizeUrl } from '../shared/links.js';
 
-const LIMITS = { title: 200, tag: 50, tags: 30, description: 20_000, ocrText: 100_000, attachmentName: 150, reviewNote: 500 };
+const LIMITS = {
+  title: 200,
+  tag: 50,
+  tags: 30,
+  description: 20_000,
+  ocrText: 100_000,
+  attachmentName: 150,
+  reviewNote: 500,
+};
 
 // Stored PDF attachment: <entry-id>-<6 chars>.pdf
 export const ATTACHMENT_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}-[a-z0-9]{6}\.pdf$/;
@@ -86,7 +94,8 @@ export function validateLinks(raw) {
     const input = textField(l.url, 'Adresse', MAX_URL_LENGTH).replace(/\s+/g, '');
     if (!input) throw new UserError('Bitte eine Adresse (URL) eingeben.');
     const url = normalizeUrl(input);
-    if (!url) throw new UserError(`„${input.slice(0, 60)}“ ist keine gültige Webadresse (z. B. https://www.beispiel.at).`);
+    if (!url)
+      throw new UserError(`„${input.slice(0, 60)}“ ist keine gültige Webadresse (z. B. https://www.beispiel.at).`);
     const label = textField(l.label, 'Bezeichnung', MAX_LINK_LABEL_LENGTH).replace(/\s+/g, ' ');
     return { url, label };
   });
@@ -411,7 +420,15 @@ export async function getTrashContents() {
       });
     } catch {
       // Broken file: still list it so it can be purged
-      entries.push({ id: name.slice(0, -3), title: `(unlesbar: ${name})`, category: '', tags: [], photoCount: 0, attachmentCount: 0, deletedAt: null });
+      entries.push({
+        id: name.slice(0, -3),
+        title: `(unlesbar: ${name})`,
+        category: '',
+        tags: [],
+        photoCount: 0,
+        attachmentCount: 0,
+        deletedAt: null,
+      });
     }
   }
   entries.sort((a, b) => (b.deletedAt ?? '').localeCompare(a.deletedAt ?? ''));

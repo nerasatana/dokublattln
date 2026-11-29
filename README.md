@@ -16,14 +16,16 @@ npm run seed     # optional: 5 sample entries
 npm run dev      # → http://localhost:5173
 ```
 
-| Script | Purpose |
-|---|---|
-| `npm run dev` | API (port 3001) + Vite (port 5173) with hot reload |
-| `npm run build` | Build the frontend into `dist/` |
-| `npm start` | Server only; serves `dist/` at http://127.0.0.1:3001 |
-| `npm run reindex` | Rebuild the search index from the Markdown files (also happens on every start) |
-| `npm run seed` | Copy the sample entries from `sample-data/` (only into an empty data folder) |
-| `npm run import -- <folder>` | Import existing entries, e.g. from a backup, into the data folder |
+| Script                       | Purpose                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`                | API (port 3001) + Vite (port 5173) with hot reload                             |
+| `npm run build`              | Build the frontend into `dist/`                                                |
+| `npm start`                  | Server only; serves `dist/` at http://127.0.0.1:3001                           |
+| `npm run reindex`            | Rebuild the search index from the Markdown files (also happens on every start) |
+| `npm run seed`               | Copy missing sample entries from `sample-data/` (not if you have own entries)  |
+| `npm run import -- <folder>` | Import existing entries, e.g. from a backup, into the data folder              |
+| `npm run lint`               | Check the code with ESLint (`lint:fix` fixes what it can)                      |
+| `npm run format`             | Format all files with Prettier (`format:check` only checks)                    |
 
 ## Stack
 
@@ -35,10 +37,10 @@ PDF text with `unpdf` · images with `sharp` · PDF export with `pdfkit` · Mark
 
 Precedence: environment variable → `doku.config.json` → default. Relative paths are resolved from the project folder.
 
-| Variable | `doku.config.json` | Default |
-|---|---|---|
-| `DOKU_DATA` | `dataPath` | `./data` |
-| `DOKU_PORT` | `port` | `3001` |
+| Variable       | `doku.config.json` | Default                                                             |
+| -------------- | ------------------ | ------------------------------------------------------------------- |
+| `DOKU_DATA`    | `dataPath`         | `./data`                                                            |
+| `DOKU_PORT`    | `port`             | `3001`                                                              |
 | `DOKU_OCR_MIN` | `ocrMinConfidence` | `50` (OCR confidence 0–100; below it the text counts as unreadable) |
 
 Template: `doku.config.example.json`. The server only listens on `127.0.0.1`.
@@ -74,18 +76,18 @@ or via `npm run reindex`; invalid files are skipped and logged.
 id: 20261121-143005-k7p2
 title: Kaffeemaschine – Bedienung & Störungen
 category: Gerät
-tags: [ Küche, Wartung ]
+tags: [Küche, Wartung]
 created: 2026-11-21T13:30:05.000Z
 updated: 2026-11-21T13:30:05.000Z
-photos:                       # optional; order = display order, the first one is the cover image
+photos: # optional; order = display order, the first one is the cover image
   - 20261121-143005-k7p2.jpg
-attachments:                  # optional; file = name on disk, name = original file name
+attachments: # optional; file = name on disk, name = original file name
   - file: 20261121-143005-k7p2-q81mzt.pdf
     name: Bedienungsanleitung.pdf
-links:                        # optional, label optional
+links: # optional, label optional
   - url: https://www.example.com/service
     label: Service page
-review:                       # only while flagged "Zu kontrollieren" (to be reviewed)
+review: # only while flagged "Zu kontrollieren" (to be reviewed)
   flaggedAt: 2026-11-22T08:00:00.000Z
   note: Wartungsintervall noch aktuell?
 lastReviewed: 2026-10-01T09:15:00.000Z
@@ -142,36 +144,37 @@ sample-data/      sample entries
 
 Errors are always returned as `{ "error": "<German message>" }`.
 
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/api/analyze` | Upload a photo and run OCR (`?ocr=no`: upload only) |
-| POST | `/api/attachments` | Upload a PDF, extract its text |
-| GET | `/api/attachments/:file` | Serve a PDF |
-| GET | `/api/entries?page=1&pageSize=12&sort=newest\|oldest` | Entries, paginated (`?latest=10`: the newest) |
-| POST | `/api/entries` | Create an entry |
-| GET / PUT / DELETE | `/api/entries/:id` | Read / update / move to trash. `photos`, `attachments` = target list: `{ file }` keep, `{ inboxId }` new |
-| GET | `/api/entries/:id/neighbors?sort=…` | Previous / next entry |
-| PUT | `/api/entries/:id/links` | Replace links (`{ links: [{ url, label }] }`) |
-| PUT / DELETE | `/api/entries/:id/review` | Flag for review (`{ note }`) / remove the flag |
-| POST | `/api/entries/:id/review/done` | Review done (sets `lastReviewed`) |
-| GET | `/api/review-count` | Number of flagged entries |
-| GET | `/api/search?q=&category=&tag=&tag=&review=1` | Full-text search, all parameters optional |
-| POST | `/api/similar` | Similar entries for `{ title, tags, text }` |
-| GET | `/api/tags` · `/api/tag-groups` · `/api/categories` | Tags, parent groups, categories, each with counts |
-| POST | `/api/reindex` | Rebuild the index |
-| GET | `/api/photos/:file` · `/api/photos/:file/print` | Original photo · downscaled print version |
-| GET / DELETE | `/api/trash` | List trash / empty it permanently |
-| GET / DELETE | `/api/trash/:id` | Read a deleted entry / delete it permanently |
-| POST | `/api/trash/:id/restore` | Restore |
-| GET / DELETE | `/api/trash/file/:file` | Serve / permanently delete a single removed photo or PDF |
-| GET | `/api/export/info` | Size of the full PDF (entries, pages, estimated size) |
-| POST | `/api/export` | Create the full PDF in the background |
-| GET / DELETE | `/api/export/:id` | Progress / cancel |
-| GET | `/api/export/:id/file` | Download the finished PDF |
+| Method             | Path                                                  | Purpose                                                                                                  |
+| ------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| POST               | `/api/analyze`                                        | Upload a photo and run OCR (`?ocr=no`: upload only)                                                      |
+| POST               | `/api/attachments`                                    | Upload a PDF, extract its text                                                                           |
+| GET                | `/api/attachments/:file`                              | Serve a PDF                                                                                              |
+| GET                | `/api/entries?page=1&pageSize=12&sort=newest\|oldest` | Entries, paginated (`?latest=10`: the newest)                                                            |
+| POST               | `/api/entries`                                        | Create an entry                                                                                          |
+| GET / PUT / DELETE | `/api/entries/:id`                                    | Read / update / move to trash. `photos`, `attachments` = target list: `{ file }` keep, `{ inboxId }` new |
+| GET                | `/api/entries/:id/neighbors?sort=…`                   | Previous / next entry                                                                                    |
+| PUT                | `/api/entries/:id/links`                              | Replace links (`{ links: [{ url, label }] }`)                                                            |
+| PUT / DELETE       | `/api/entries/:id/review`                             | Flag for review (`{ note }`) / remove the flag                                                           |
+| POST               | `/api/entries/:id/review/done`                        | Review done (sets `lastReviewed`)                                                                        |
+| GET                | `/api/review-count`                                   | Number of flagged entries                                                                                |
+| GET                | `/api/search?q=&category=&tag=&tag=&review=1`         | Full-text search, all parameters optional                                                                |
+| POST               | `/api/similar`                                        | Similar entries for `{ title, tags, text }`                                                              |
+| GET                | `/api/tags` · `/api/tag-groups` · `/api/categories`   | Tags, parent groups, categories, each with counts                                                        |
+| POST               | `/api/reindex`                                        | Rebuild the index                                                                                        |
+| GET                | `/api/photos/:file` · `/api/photos/:file/print`       | Original photo · downscaled print version                                                                |
+| GET / DELETE       | `/api/trash`                                          | List trash / empty it permanently                                                                        |
+| GET / DELETE       | `/api/trash/:id`                                      | Read a deleted entry / delete it permanently                                                             |
+| POST               | `/api/trash/:id/restore`                              | Restore                                                                                                  |
+| GET / DELETE       | `/api/trash/file/:file`                               | Serve / permanently delete a single removed photo or PDF                                                 |
+| GET                | `/api/export/info`                                    | Size of the full PDF (entries, pages, estimated size)                                                    |
+| POST               | `/api/export`                                         | Create the full PDF in the background                                                                    |
+| GET / DELETE       | `/api/export/:id`                                     | Progress / cancel                                                                                        |
+| GET                | `/api/export/:id/file`                                | Download the finished PDF                                                                                |
 
 ## How it works
 
 **Search**: SQLite FTS5 (`unicode61 remove_diacritics 2`):
+
 - Every word is a prefix ("steril" → "Sterilisator"); all words must match. Case and accents are ignored.
 - In the title, words also match inside other words ("material" → "Büromaterial"); such hits are ranked first.
 - Weighting (bm25): title 10 › tags 5 › description 2 › text 1 = PDF text 1. At most 50 results.
@@ -187,6 +190,7 @@ words, simple stemming) are compared. A match requires a shared longer title wor
 terms with at least one from title/tags.
 
 **PDF export**
+
 - Single entry: the browser's print dialog with print CSS and downscaled photos (`/print`).
 - All entries: server-side with pdfkit, one export at a time, file kept in the system temp folder for 30 min.
   Photos max. 2000 px, JPEG quality 80 (≈ 1/7 of the original size), pre-computed in the background.

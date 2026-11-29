@@ -151,7 +151,6 @@ export default function Export() {
       clearTimeout(timer);
     };
     // Only (re)start when a new job begins running – not on every progress update
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, job?.id]);
 
   // Screen readers: announce steps of 25 %, not every update
@@ -232,14 +231,23 @@ export default function Export() {
 
       {info && (
         <Box className="export-stats" aria-label="Umfang des PDFs">
-          <Stat Icon={FileStack} value={info.entries.toLocaleString('de-DE')} label={info.entries === 1 ? 'Eintrag' : 'Einträge'} />
+          <Stat
+            Icon={FileStack}
+            value={info.entries.toLocaleString('de-DE')}
+            label={info.entries === 1 ? 'Eintrag' : 'Einträge'}
+          />
           <Stat
             Icon={FileText}
             value={info.pages.toLocaleString('de-DE')}
             label="Seiten"
             note={`davon ${plural(info.tocPages, 'Seite', 'Seiten')} Inhaltsverzeichnis`}
           />
-          <Stat Icon={HardDrive} value={`ca. ${formatSize(info.estimatedBytes)}`} label="Dateigröße" note="Fotos verkleinert, gut lesbar" />
+          <Stat
+            Icon={HardDrive}
+            value={`ca. ${formatSize(info.estimatedBytes)}`}
+            label="Dateigröße"
+            note="Fotos verkleinert, gut lesbar"
+          />
         </Box>
       )}
 
@@ -254,13 +262,16 @@ export default function Export() {
             <ListItem>
               <ListOrdered aria-hidden="true" size={18} />
               <span>
-                <strong>Inhaltsverzeichnis auf der ersten Seite</strong>, nach Kategorien geordnet, mit Seitenzahlen. Ein
-                Klick auf einen Titel springt zum Eintrag.
+                <strong>Inhaltsverzeichnis auf der ersten Seite</strong>, nach Kategorien geordnet, mit Seitenzahlen.
+                Ein Klick auf einen Titel springt zum Eintrag.
               </span>
             </ListItem>
             <ListItem>
               <FileText aria-hidden="true" size={18} />
-              <span>Jeder Eintrag beginnt auf einer neuen Seite: Beschreibung, Text, Links, Namen der Anhänge und alle Fotos.</span>
+              <span>
+                Jeder Eintrag beginnt auf einer neuen Seite: Beschreibung, Text, Links, Namen der Anhänge und alle
+                Fotos.
+              </span>
             </ListItem>
             <ListItem>
               <Bookmark aria-hidden="true" size={18} />
@@ -295,8 +306,8 @@ export default function Export() {
           </Typography>
           <Typography>
             {plural(job.entriesTotal, 'Eintrag', 'Einträge')} auf {plural(job.pages, 'Seite', 'Seiten')},{' '}
-            {formatSize(job.bytes)}, erstellt in {durationText(job.elapsedMs)}. Der Download sollte bereits begonnen haben –
-            sonst hier herunterladen:
+            {formatSize(job.bytes)}, erstellt in {durationText(job.elapsedMs)}. Der Download sollte bereits begonnen
+            haben – sonst hier herunterladen:
           </Typography>
           <ButtonRow>
             <Button

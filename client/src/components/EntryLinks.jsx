@@ -95,7 +95,11 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
   };
 
   const form = editing && (
-    <form className="link-form" onSubmit={handleSubmit} aria-label={editing.index === -1 ? 'Link hinzufügen' : 'Link ändern'}>
+    <form
+      className="link-form"
+      onSubmit={handleSubmit}
+      aria-label={editing.index === -1 ? 'Link hinzufügen' : 'Link ändern'}
+    >
       <Box className="link-form-fields">
         <UrlField
           id={`${formId}-url`}
@@ -136,7 +140,9 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
   return (
     <section className="panel entry-links" aria-labelledby="title-links">
       <Stack direction="row" className="panel-head">
-        <Typography variant="h2" id="title-links">Links</Typography>
+        <Typography variant="h2" id="title-links">
+          Links
+        </Typography>
         {canAdd && !editing && (
           <SecondaryButton size="small" startIcon={<Plus aria-hidden="true" size={16} />} onClick={startNew}>
             Link hinzufügen
@@ -145,7 +151,9 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
       </Stack>
 
       {links.length === 0 && !editing && (
-        <Typography className="links-empty">Noch keine Links – z. B. die Webseite eines Herstellers oder ein Online-Formular.</Typography>
+        <Typography className="links-empty">
+          Noch keine Links – z. B. die Webseite eines Herstellers oder ein Online-Formular.
+        </Typography>
       )}
 
       {links.length > 0 && (
