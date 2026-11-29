@@ -979,6 +979,10 @@ textarea {
     max-width: none;
   }
 }
+/* Detail page without photo: the texts use the full width (forms stay at 48rem, see .split-layout.no-photo) */
+.detail-split.no-photo {
+  grid-template-columns: minmax(0, 1fr);
+}
 .photo-column {
   margin: 0;
   display: grid;
