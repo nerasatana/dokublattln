@@ -81,11 +81,7 @@ export default function NotFound() {
         Dieses Blattl gibt es nicht
       </Typography>
       <Typography sx={{ m: '0 auto 1.5rem', maxWidth: '28rem', color: 'var(--text-muted)' }}>
-        Die Seite{' '}
-        <Box component="code" sx={{ overflowWrap: 'anywhere', color: 'var(--text)' }}>
-          {location.pathname}
-        </Box>{' '}
-        wurde nicht gefunden. Vielleicht ist der Link veraltet oder die Adresse hat einen Tippfehler.
+        Vielleicht ist der Link veraltet oder die Adresse hat einen Tippfehler.
       </Typography>
 
       <Box component="form" role="search" onSubmit={handleSearch} sx={{ maxWidth: '26rem', mx: 'auto', mb: '1.25rem' }}>
