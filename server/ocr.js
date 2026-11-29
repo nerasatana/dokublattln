@@ -46,7 +46,7 @@ export async function stopOcr() {
   if (workerPromise) await (await workerPromise).terminate();
 }
 
-export function cleanText(text) {
+function cleanText(text) {
   return text
     .split('\n')
     .map((line) => line.replace(/\s+$/, ''))

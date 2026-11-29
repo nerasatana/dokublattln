@@ -6,6 +6,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { config } from './config.js';
 import { sortAlphabetically } from '../shared/categories.js';
+import { escapeHtml } from '../shared/html.js';
 import { STOPWORDS } from './stopwords.js';
 
 const SCHEMA = `
@@ -122,7 +123,7 @@ function insert(e, pdfTexts = []) {
   for (const t of e.tags) insertTag.run(e.id, t, normalizeTag(t));
 }
 
-export function normalizeTag(tag) {
+function normalizeTag(tag) {
   return String(tag).trim().toLocaleLowerCase('de');
 }
 
@@ -267,10 +268,6 @@ export function buildFtsQuery(inputText) {
     .slice(0, 10)
     .map((w) => `"${w}"*`)
     .join(' ');
-}
-
-function escapeHtml(text) {
-  return text.replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[z]);
 }
 
 /** Escape first, then insert only our <mark> tags. */

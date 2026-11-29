@@ -85,7 +85,6 @@ export const saveLinks = (id, links) => request(`${entryUrl(id)}/links`, asJson(
 export const clearReview = (id) => request(`${entryUrl(id)}/review`, { method: 'DELETE' });
 export const completeReview = (id) => request(`${entryUrl(id)}/review/done`, { method: 'POST' });
 export const loadReviewCount = () => request('/api/review-count');
-export const loadLatest = (count = 10) => request(`/api/entries?latest=${count}`);
 /** { entries, total, page, pageSize, pageCount, sort } – all entries; sort 'newest' or 'oldest' */
 export const loadEntryPage = (page, pageSize, sort = 'newest') =>
   request(`/api/entries?page=${page}&pageSize=${pageSize}&sort=${sort}`);
@@ -114,7 +113,6 @@ export const emptyTrash = () => request('/api/trash', { method: 'DELETE' });
 
 export const searchSimilar = (data) => request('/api/similar', asJson('POST', data));
 
-export const loadTags = () => request('/api/tags');
 /** [{ name, icon, tags: [{ tag, count }] }] – tags by parent group, see data/tag-groups.yaml */
 export const loadTagGroups = () => request('/api/tag-groups');
 

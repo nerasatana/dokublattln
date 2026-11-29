@@ -4,9 +4,7 @@
 //   (important for recognized text, which was plain text with line breaks before Markdown support).
 
 import { Marked } from 'marked';
-
-const escapeHtml = (text) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+import { escapeHtml } from './html.js';
 
 export const markdown = new Marked({
   gfm: true,

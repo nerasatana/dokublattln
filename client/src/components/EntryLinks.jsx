@@ -17,7 +17,7 @@ import Typography from '@mui/material/Typography';
 import IconAction from './IconAction.jsx';
 
 /** "https://www.beispiel.at/service/" → "beispiel.at/service" – short form for display */
-export function shortUrl(url) {
+function shortUrl(url) {
   try {
     const u = new URL(url);
     const rest = (u.pathname + u.search).replace(/\/$/, '');

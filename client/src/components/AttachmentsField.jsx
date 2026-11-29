@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { FileText, FileUp, LoaderCircle, TriangleAlert, X } from 'lucide-react';
 import { uploadAttachment, attachmentUrl } from '../api.js';
 import DropZone from './DropZone.jsx';
@@ -8,62 +7,27 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
+import { newKey, useUploadList } from './useUploadList.js';
 
-let nextKey = 1;
+function pdfFileError(file) {
+  if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return 'Keine PDF-Datei.';
+  if (file.size > MAX_PDF_BYTES) return `Zu groß (maximal ${MAX_PDF_BYTES / 1024 / 1024} MB).`;
+  return '';
+}
 
-// Items: { file } = saved, { inboxId } = newly uploaded, status 'loading' | 'error'.
-// setAttachments takes an updater function so parallel uploads don't overwrite each other.
+// Items: { file } = saved, { inboxId } = newly uploaded, status 'loading' | 'error' (see useUploadList).
 export default function AttachmentsField({ attachments, setAttachments, locked, hideLegend = false }) {
-  const inputRef = useRef(null);
-  const valid = attachments.filter((a) => a.status !== 'error');
-  const fullEntry = valid.length >= MAX_ATTACHMENTS;
-
-  const updateItem = (key, changes) =>
-    setAttachments((prev) => prev.map((a) => (a.key === key ? { ...a, ...changes } : a)));
-
-  async function upload(file, key) {
-    try {
-      const response = await uploadAttachment(file);
-      updateItem(key, {
-        status: undefined,
-        inboxId: response.inboxId,
-        name: response.name,
-        size: response.size,
-        note: response.note,
-      });
-    } catch (err) {
-      updateItem(key, { status: 'error', error: err.message });
-    }
-  }
-
-  function handleFilesSelected(event) {
-    const fileList = [...(event.target.files ?? [])];
-    event.target.value = ''; // allow picking the same file again
-    let remaining = MAX_ATTACHMENTS - valid.length;
-
-    const added = fileList.map((file) => {
-      const entry = { key: nextKey++, name: file.name, size: file.size };
-      if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
-        return { ...entry, status: 'error', error: 'Keine PDF-Datei.' };
-      }
-      if (file.size > MAX_PDF_BYTES) {
-        return { ...entry, status: 'error', error: `Zu groß (maximal ${MAX_PDF_BYTES / 1024 / 1024} MB).` };
-      }
-      if (remaining <= 0) {
-        return { ...entry, status: 'error', error: `Höchstens ${MAX_ATTACHMENTS} PDFs pro Eintrag.` };
-      }
-      remaining--;
-      return { ...entry, status: 'loading', file };
-    });
-
-    setAttachments((prev) => [...prev, ...added.map(({ file, ...rest }) => rest)]);
-    for (const n of added) if (n.status === 'loading') upload(n.file, n.key);
-  }
-
-  function remove(key) {
-    setAttachments((prev) => prev.filter((a) => a.key !== key));
-    inputRef.current?.focus(); // don't lose focus into nowhere
-  }
+  const { inputRef, full, handleFilesSelected, remove } = useUploadList({
+    items: attachments,
+    setItems: setAttachments,
+    max: MAX_ATTACHMENTS,
+    tooMany: `Höchstens ${MAX_ATTACHMENTS} PDFs pro Eintrag.`,
+    check: pdfFileError,
+    upload: async (file) => {
+      const { inboxId, name, size, note } = await uploadAttachment(file);
+      return { inboxId, name, size, note };
+    },
+  });
 
   return (
     <fieldset className="attachments-field">
@@ -124,10 +88,10 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
         accept="application/pdf,.pdf"
         multiple
         onChange={handleFilesSelected}
-        disabled={locked || fullEntry}
+        disabled={locked || full}
         aria-describedby="attachments-help"
       />
-      {fullEntry && <LimitHint max={MAX_ATTACHMENTS} what="PDFs" />}
+      {full && <LimitHint max={MAX_ATTACHMENTS} what="PDFs" />}
     </fieldset>
   );
 }
@@ -139,5 +103,5 @@ export function attachmentsForServer(attachments) {
 }
 
 export function attachmentsForForm(attachments = []) {
-  return attachments.map((a) => ({ ...a, key: nextKey++ }));
+  return attachments.map((a) => ({ ...a, key: newKey() }));
 }

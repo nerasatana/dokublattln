@@ -10,55 +10,31 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
+import { newKey, useUploadList } from './useUploadList.js';
 
-let nextKey = 1;
-
-// Items: { file } = saved, { inboxId } = newly uploaded, status 'loading' | 'error'; src = image URL.
-// Like AttachmentsField, setPhotos takes an updater function. The first photo is the card image.
+// Items: { file } = saved, { inboxId } = newly uploaded, status 'loading' | 'error' (see useUploadList);
+// src = image URL. The first photo is the card image.
 export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
-  const inputRef = useRef(null);
   const objectUrls = useRef([]);
   const [viewerIndex, setViewerIndex] = useState(null);
-  const valid = photos.filter((p) => p.status !== 'error');
-  const full = valid.length >= MAX_PHOTOS;
   const shown = photos.filter((p) => !p.status);
 
   useEffect(() => () => objectUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
-  const updateItem = (key, changes) => setPhotos((prev) => prev.map((p) => (p.key === key ? { ...p, ...changes } : p)));
-
-  async function upload(file, key) {
-    try {
-      const { inboxId } = await uploadPhotoOnly(file);
-      updateItem(key, { status: undefined, inboxId });
-    } catch (err) {
-      updateItem(key, { status: 'error', error: err.message });
-    }
-  }
-
-  function handleFilesSelected(event) {
-    const fileList = [...(event.target.files ?? [])];
-    event.target.value = ''; // allow picking the same file again
-    let remaining = MAX_PHOTOS - valid.length;
-
-    const added = fileList.map((file) => {
-      const item = { key: nextKey++, name: file.name };
-      const error = imageFileError(file) || (remaining <= 0 && `Höchstens ${MAX_PHOTOS} Fotos pro Eintrag.`);
-      if (error) return { ...item, status: 'error', error };
-      remaining--;
+  const { inputRef, valid, full, handleFilesSelected, remove } = useUploadList({
+    items: photos,
+    setItems: setPhotos,
+    max: MAX_PHOTOS,
+    tooMany: `Höchstens ${MAX_PHOTOS} Fotos pro Eintrag.`,
+    check: imageFileError,
+    // Preview right away, from the local file
+    prepare: (file) => {
       const src = URL.createObjectURL(file);
       objectUrls.current.push(src);
-      return { ...item, status: 'loading', src, file };
-    });
-
-    setPhotos((prev) => [...prev, ...added.map(({ file, ...rest }) => rest)]);
-    for (const p of added) if (p.status === 'loading') upload(p.file, p.key);
-  }
-
-  function remove(key) {
-    setPhotos((prev) => prev.filter((p) => p.key !== key));
-    inputRef.current?.focus(); // don't lose focus into nowhere
-  }
+      return { src };
+    },
+    upload: async (file) => ({ inboxId: (await uploadPhotoOnly(file)).inboxId }),
+  });
 
   function move(key, delta) {
     setPhotos((prev) => {
@@ -175,10 +151,10 @@ export function photosForServer(photos) {
 }
 
 export function photosForForm(files = []) {
-  return files.map((file) => ({ key: nextKey++, file, src: photoUrl(file) }));
+  return files.map((file) => ({ key: newKey(), file, src: photoUrl(file) }));
 }
 
 /** For photos uploaded elsewhere (new-entry page): { inboxId, src } */
 export function uploadedPhotosForForm(uploads) {
-  return uploads.map(({ inboxId, src }) => ({ key: nextKey++, inboxId, src }));
+  return uploads.map(({ inboxId, src }) => ({ key: newKey(), inboxId, src }));
 }
