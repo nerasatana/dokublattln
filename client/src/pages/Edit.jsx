@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { updateEntry, loadEntry } from '../api.js';
+import { isNotFoundError, updateEntry, loadEntry } from '../api.js';
 import { usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
+import NotFound from './NotFound.jsx';
 import EntryForm from '../components/EntryForm.jsx';
 import { attachmentsForForm } from '../components/AttachmentsField.jsx';
 import PhotosField, { photosForForm, photosForServer } from '../components/PhotosField.jsx';
@@ -18,20 +19,27 @@ export default function Edit() {
   const { state: origin, search } = useLocation();
   const returnTo = `/entry/${id}${search}`; // keep ?q=… (highlighting, paging)
   const [entry, setEntry] = useState(null);
-  usePageTitle(entry ? `Bearbeiten: ${entry.title}` : 'Eintrag bearbeiten');
+  const [missing, setMissing] = useState(false); // entry not found → 404 page
+  usePageTitle(entry ? `Bearbeiten: ${entry.title}` : missing ? 'Seite nicht gefunden' : 'Eintrag bearbeiten');
   const [photos, setPhotos] = useState([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    setMissing(false);
+    setError('');
     loadEntry(id)
       .then((e) => {
         if (cancelled) return;
         setEntry(e);
         setPhotos(photosForForm(e.photos));
       })
-      .catch((err) => !cancelled && setError(err.message));
+      .catch((err) => {
+        if (cancelled) return;
+        if (isNotFoundError(err)) setMissing(true);
+        else setError(err.message);
+      });
     return () => {
       cancelled = true;
     };
@@ -49,6 +57,7 @@ export default function Edit() {
     }
   }
 
+  if (missing && !entry) return <NotFound />;
   if (error && !entry) {
     return (
       <section>
