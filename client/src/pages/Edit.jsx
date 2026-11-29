@@ -51,6 +51,7 @@ export default function Edit() {
     try {
       await updateEntry(id, { ...values, photos: photosForServer(photos) });
       navigate(returnTo, { state: { ...origin, message: 'Änderungen gespeichert.' } });
+      return true;
     } catch (err) {
       setError(err.message);
       setSaving(false);
@@ -69,6 +70,10 @@ export default function Edit() {
   if (!entry) return <Loading>Eintrag wird geladen …</Loading>;
 
   const hasPhotos = entry.photos.length > 0;
+  // Photos added, removed, reordered or still uploading → unsaved changes next to the form
+  const photosChanged =
+    photos.some((p) => p.status === 'loading') ||
+    JSON.stringify(photosForServer(photos)) !== JSON.stringify(entry.photos.map((file) => ({ file })));
 
   return (
     <section>
@@ -92,6 +97,9 @@ export default function Edit() {
             }}
             onSave={save}
             onCancel={() => navigate(returnTo, { state: origin })}
+            changedOutside={photosChanged}
+            draftKey={`edit:${id}`}
+            draftBase={entry.updated}
             saving={saving}
             waitingFor={photos.some((p) => p.status === 'loading') ? 'Foto wird noch hochgeladen …' : ''}
             buttonText="Änderungen speichern"
