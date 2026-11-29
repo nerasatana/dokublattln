@@ -16,16 +16,17 @@ npm run seed     # optional: 5 sample entries
 npm run dev      # → http://localhost:5173
 ```
 
-| Script                       | Purpose                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`                | API (port 3001) + Vite (port 5173) with hot reload                             |
-| `npm run build`              | Build the frontend into `dist/`                                                |
-| `npm start`                  | Server only; serves `dist/` at http://127.0.0.1:3001                           |
-| `npm run reindex`            | Rebuild the search index from the Markdown files (also happens on every start) |
-| `npm run seed`               | Copy missing sample entries from `sample-data/` (not if you have own entries)  |
-| `npm run import -- <folder>` | Import existing entries, e.g. from a backup, into the data folder              |
-| `npm run lint`               | Check the code with ESLint (`lint:fix` fixes what it can)                      |
-| `npm run format`             | Format all files with Prettier (`format:check` only checks)                    |
+| Script                       | Purpose                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| `npm run dev`                | API (port 3001) + Vite (port 5173) with hot reload                                   |
+| `npm run build`              | Build the frontend into `dist/`                                                      |
+| `npm start`                  | Server only; serves `dist/` at http://127.0.0.1:3001                                 |
+| `npm run reindex`            | Rebuild the search index from the Markdown files (also happens on every start)       |
+| `npm run seed`               | Copy missing sample entries from `sample-data/` (not if you have own entries)        |
+| `npm run import -- <folder>` | Import existing entries, e.g. from a backup, into the data folder                    |
+| `npm run lint`               | Check the code with ESLint (`lint:fix` fixes what it can)                            |
+| `npm run format`             | Format all files with Prettier (`format:check` only checks)                          |
+| `npm test`                   | Run all tests (`test:watch`, `test:coverage`) – see [test/README.md](test/README.md) |
 
 ## Stack
 
