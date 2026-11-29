@@ -9,7 +9,8 @@ import { createTheme } from '@mui/material/styles';
 const PALETTES = {
   light: {
     mode: 'light',
-    primary: { main: '#3b6b29', dark: '#2e5520', contrastText: '#ffffff' },
+    // light: MUI's own lightening of main, written out because --highlight in styles.css uses it
+    primary: { main: '#3b6b29', light: '#628853', dark: '#2e5520', contrastText: '#ffffff' },
     error: { main: '#a51f15', contrastText: '#ffffff' },
     background: { default: '#f5f2e9', paper: '#fffdf8' },
     text: { primary: '#1f2a1c', secondary: '#585c4c' },
@@ -17,7 +18,7 @@ const PALETTES = {
   },
   dark: {
     mode: 'dark',
-    primary: { main: '#9fcf6a', dark: '#b8de8d', contrastText: '#142010' },
+    primary: { main: '#9fcf6a', light: '#b2d888', dark: '#b8de8d', contrastText: '#142010' },
     error: { main: '#fd8a80', contrastText: '#1a0605' },
     background: { default: '#1e2022', paper: '#26282b' },
     text: { primary: '#eceeea', secondary: '#b8bcb6' },
