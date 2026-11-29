@@ -78,6 +78,7 @@ export const deleteEntry = (id) => request(entryUrl(id), { method: 'DELETE' });
 
 export const flagForReview = (id, note) => request(`${entryUrl(id)}/review`, asJson('PUT', { note }));
 export const saveLinks = (id, links) => request(`${entryUrl(id)}/links`, asJson('PUT', { links }));
+export const saveTask = (id, index, checked) => request(`${entryUrl(id)}/tasks/${index}`, asJson('PUT', { checked }));
 export const clearReview = (id) => request(`${entryUrl(id)}/review`, { method: 'DELETE' });
 export const completeReview = (id) => request(`${entryUrl(id)}/review/done`, { method: 'POST' });
 export const loadReviewCount = () => request('/api/review-count');

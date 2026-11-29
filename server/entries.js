@@ -12,6 +12,7 @@ import { readPdfText } from './pdf.js';
 import { writeToIndex, removeFromIndex } from './db.js';
 import { CATEGORIES, DEFAULT_CATEGORY } from '../shared/categories.js';
 import { MAX_LINKS, MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH, normalizeUrl } from '../shared/links.js';
+import { setTask } from '../shared/markdown.js';
 
 const LIMITS = {
   title: 200,
@@ -304,6 +305,19 @@ export async function updateEntry(id, raw = {}) {
   await writeFileSafely(mdPath(id), entryToMarkdown(entry));
   await moveAttachmentsToTrash(removed);
   await movePhotosToTrash(removedPhotos);
+  writeToIndex(entry, await readAttachmentTexts(entry));
+  return entry;
+}
+
+/** Ticks or unticks one checkbox ("- [ ] …") in the text field; index in display order. */
+export async function setTaskChecked(id, index, checked) {
+  if (!Number.isInteger(index) || index < 0) throw new UserError('Ungültige Checkbox.');
+  if (typeof checked !== 'boolean') throw new UserError('„checked“ muss true oder false sein.');
+  const prev = await readEntry(id);
+  const ocrText = setTask(prev.ocrText, index, checked);
+  if (ocrText === null) throw new UserError('Diese Checkbox gibt es nicht mehr. Bitte lade die Seite neu.', 409);
+  const entry = { ...prev, ocrText, updated: new Date().toISOString() };
+  await writeFileSafely(mdPath(id), entryToMarkdown(entry));
   writeToIndex(entry, await readAttachmentTexts(entry));
   return entry;
 }

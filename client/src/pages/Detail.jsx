@@ -10,6 +10,7 @@ import {
   clearReview,
   completeReview,
   flagForReview,
+  saveTask,
 } from '../api.js';
 import { formatDate, pdfFileName, useFlashMessage, usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
@@ -19,6 +20,7 @@ import Highlighted, { searchTerms } from '../components/Highlighted.jsx';
 import AttachmentList from '../components/AttachmentList.jsx';
 import EntryLinks from '../components/EntryLinks.jsx';
 import MarkdownText from '../components/MarkdownText.jsx';
+import { setTask } from '../../../shared/markdown.js';
 import NotFound from './NotFound.jsx';
 import HitNavigator from '../components/HitNavigator.jsx';
 import TextField from '@mui/material/TextField';
@@ -57,6 +59,8 @@ export default function Detail() {
   const [reviewBusy, setReviewBusy] = useState(false);
   const [success, setSuccess] = useState('');
   const [missing, setMissing] = useState(false);
+  const [taskError, setTaskError] = useState('');
+  const taskSaves = useRef(Promise.resolve());
   const noteRef = useRef(null);
   const printInfoRef = useRef(null);
   const articleRef = useRef(null);
@@ -112,6 +116,24 @@ export default function Detail() {
       cancelled = true;
     };
   }, [id]);
+
+  // Shows the tick at once; saves run one after another so fast clicks don't overwrite each other.
+  function toggleTask(index, checked) {
+    const id = entry.id;
+    const apply = (value) => (e) =>
+      e?.id === id ? { ...e, ocrText: setTask(e.ocrText, index, value) ?? e.ocrText } : e;
+    setTaskError('');
+    setEntry(apply(checked));
+    taskSaves.current = taskSaves.current
+      .then(() => saveTask(id, index, checked))
+      .then(
+        (saved) => setEntry((e) => (e?.id === id ? { ...e, updated: saved.updated } : e)),
+        (err) => {
+          setEntry(apply(!checked));
+          setTaskError(err.message);
+        },
+      );
+  }
 
   async function handleDelete() {
     setDeleting(true);
@@ -330,7 +352,8 @@ export default function Detail() {
             <Typography variant="h2" id="title-text">
               {photoCount > 1 ? 'Text von den Fotos' : photoCount ? 'Text vom Foto' : 'Weitere Inhalte'}
             </Typography>
-            <MarkdownText text={entry.ocrText} terms={terms} />
+            <MarkdownText text={entry.ocrText} terms={terms} onToggleTask={toggleTask} />
+            <Message>{taskError}</Message>
           </section>
 
           <EntryLinks
