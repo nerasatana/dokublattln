@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CheckCheck, FileDown, Flag, FlagOff, Pencil, Trash2 } from 'lucide-react';
-import { loadEntry, deleteEntry, photoUrl, printPhotoUrl, clearReview, completeReview, flagForReview } from '../api.js';
+import { isNotFoundError, loadEntry, deleteEntry, photoUrl, printPhotoUrl, clearReview, completeReview, flagForReview } from '../api.js';
 import { formatDate, pdfFileName, useFlashMessage, usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
@@ -10,7 +10,7 @@ import Highlighted, { searchTerms } from '../components/Highlighted.jsx';
 import AttachmentList from '../components/AttachmentList.jsx';
 import EntryLinks from '../components/EntryLinks.jsx';
 import MarkdownText from '../components/MarkdownText.jsx';
-import MissingEntry, { isMissingEntryError } from '../components/MissingEntry.jsx';
+import NotFound from './NotFound.jsx';
 import HitNavigator from '../components/HitNavigator.jsx';
 import TextField from '@mui/material/TextField';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
@@ -48,8 +48,7 @@ export default function Detail() {
   const [note, setNote] = useState('');
   const [reviewBusy, setReviewBusy] = useState(false);
   const [success, setSuccess] = useState('');
-  const [missing, setMissing] = useState(false);
-  const [reloadCount, setReloadCount] = useState(0); // +1 after restoring from the trash → load again
+  const [missing, setMissing] = useState(false); // entry not found → 404 page
   const noteRef = useRef(null);
   const printInfoRef = useRef(null);
   const articleRef = useRef(null);
@@ -81,7 +80,7 @@ export default function Detail() {
       window.removeEventListener('afterprint', afterPrint);
     };
   }, [entry]);
-  usePageTitle(entry?.title ?? (missing ? 'Eintrag nicht gefunden' : undefined));
+  usePageTitle(entry?.title ?? (missing ? 'Seite nicht gefunden' : undefined));
 
   // While paging, the previous entry stays visible until the next one has loaded – otherwise the page jumps.
   useEffect(() => {
@@ -98,13 +97,13 @@ export default function Detail() {
       .catch((err) => {
         if (cancelled) return;
         setEntry(null);
-        if (isMissingEntryError(err)) setMissing(true);
+        if (isNotFoundError(err)) setMissing(true);
         else setError(err.message);
       });
     return () => {
       cancelled = true;
     };
-  }, [id, reloadCount]);
+  }, [id]);
 
   async function handleDelete() {
     setDeleting(true);
@@ -162,7 +161,7 @@ export default function Detail() {
     </Link>
   );
 
-  if (missing && !entry) return <MissingEntry id={id} onRestored={() => setReloadCount((n) => n + 1)} />;
+  if (missing && !entry) return <NotFound />;
   if (error && !entry) {
     return (
       <section>

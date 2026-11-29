@@ -20,6 +20,9 @@ async function fetchWithRetry(url, options) {
   }
 }
 
+/** The requested thing isn't there (404) or the ID is invalid (400) – pages then show the 404 page */
+export const isNotFoundError = (err) => err?.status === 404 || err?.status === 400;
+
 async function request(url, options = {}) {
   let response;
   try {
