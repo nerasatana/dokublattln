@@ -10,6 +10,7 @@ import Highlighted, { searchTerms } from '../components/Highlighted.jsx';
 import AttachmentList from '../components/AttachmentList.jsx';
 import EntryLinks from '../components/EntryLinks.jsx';
 import MarkdownText from '../components/MarkdownText.jsx';
+import HitNavigator from '../components/HitNavigator.jsx';
 import TextField from '@mui/material/TextField';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { PagerBar, PagerBottom, usePager } from '../components/Pager.jsx';
@@ -48,6 +49,7 @@ export default function Detail() {
   const [success, setSuccess] = useState('');
   const noteRef = useRef(null);
   const printInfoRef = useRef(null);
+  const articleRef = useRef(null);
 
   // PDF export via the print dialog (also Ctrl+P): while printing, the page title equals the PDF file name
   // (browsers suggest it as the name); printing always uses the light theme.
@@ -168,7 +170,7 @@ export default function Detail() {
   const photoCount = entry.photos.length;
 
   return (
-    <article className={switching ? 'switching' : undefined} aria-busy={switching}>
+    <article ref={articleRef} className={switching ? 'switching' : undefined} aria-busy={switching}>
       <Stack direction="row" className="detail-bar">
         {backLink}
         <PagerBar info={pager} />
@@ -323,6 +325,9 @@ export default function Detail() {
       <Typography ref={printInfoRef} className="print-only print-info" />
 
       <PagerBottom info={pager} />
+
+      {/* Coming from a search: jump from hit to hit (new search text → fresh bar) */}
+      {terms.length > 0 && <HitNavigator key={searchText} containerRef={articleRef} searchText={searchText} />}
 
       <ConfirmDialog
         isOpen={flagDialogOpen}

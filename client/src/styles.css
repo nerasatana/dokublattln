@@ -159,6 +159,11 @@ mark {
   border-radius: 3px;
   padding: 0 0.15em;
 }
+/* The hit selected in the detail page's hit bar (HitNavigator): framed in the text colour */
+mark.mark-current {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
 
 .sr-only {
   position: absolute;
