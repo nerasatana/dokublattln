@@ -1,4 +1,4 @@
-// MUI theme for the migrated parts (forms and dialogs). styles.css stays the source of the design:
+// MUI theme of the app. styles.css stays the source of the design:
 // colours and radii come from its CSS variables wherever MUI accepts them. MUI's palette needs real
 // colour values (it computes hover and focus shades from them), so those few are mirrored here –
 // keep them in sync with :root and :root[data-theme="dark"] in styles.css.
@@ -62,19 +62,19 @@ function build(mode) {
     components: {
       MuiButton: {
         defaultProps: { disableElevation: true },
-        // Sizes, shadow and colours as .btn / .btn-small / .btn-secondary / .btn-danger in styles.css
+        // Sizes, shadow and colours of the app's buttons (primary, SecondaryButton, DangerButton)
         styleOverrides: {
           root: {
-            minWidth: 0, // .btn had no minimum width (icon-only buttons in the header stay square)
+            minWidth: 0, // no minimum width: icon-only buttons in the header stay square
             borderRadius: 10,
             lineHeight: 1.2,
             padding: '0.65rem 1.1rem',
             '&, &:hover, &:active': { boxShadow: 'var(--shadow-1)' },
           },
           sizeSmall: { padding: '0.45rem 0.8rem', fontSize: '0.92rem' },
-          // .btn has a transparent 1px border, so filled and outlined buttons are equally tall
+          // A transparent 1px border, so filled and outlined buttons are equally tall
           contained: { border: '1px solid transparent' },
-          // .btn: icon and text 0.45rem apart, no negative margin
+          // Icon and text 0.45rem apart, no negative margin
           startIcon: { marginLeft: 0, marginRight: '0.45rem' },
         },
         variants: [
@@ -106,7 +106,7 @@ function build(mode) {
       },
       // Lists and list items only provide the semantics here; their look comes from styles.css.
       // "revert" falls back to the browser's normal <ul>/<li> styles, so lists without a class look
-      // as before. The select menu (also a List) keeps MUI's layout. :where() keeps specificity low.
+      // like plain lists. The select menu (also a List) keeps MUI's layout. :where() keeps specificity low.
       MuiList: {
         styleOverrides: {
           root: {
@@ -134,10 +134,10 @@ function build(mode) {
           },
         },
       },
-      // Typography only provides the semantics; the text looks as it did with plain <h1>/<h2>/<h3>/<p>.
+      // Typography only provides the semantics; the text looks like plain <h1>/<h2>/<h3>/<p>.
       // Values: h1 and h2 as in styles.css, h3 and p as the browser draws them (styles.css sets nothing
       // for them). Only for the Typography component – MUI's fields and menus keep their own fonts.
-      // Classes in styles.css (e.g. ".panel-head h2") still win, as before.
+      // Classes in styles.css (e.g. ".panel-head h2") still win.
       MuiTypography: {
         variants: [
           {
@@ -173,7 +173,7 @@ function build(mode) {
         styleOverrides: { root: { font: 'inherit' } },
       },
       MuiIconButton: {
-        // As .icon-button in styles.css: 2.1rem square, muted, light background on hover
+        // 2.1rem square, muted, light background on hover
         styleOverrides: {
           root: {
             width: '2.1rem',
@@ -207,7 +207,7 @@ function build(mode) {
       MuiFormHelperText: {
         styleOverrides: { root: { marginLeft: 2, fontSize: '0.88rem' } },
       },
-      // Segmented switches (sort order, write/preview): a pill with round options, as .sort-switch / .md-switch
+      // Segmented switches (sort order, write/preview): a pill with round options
       MuiToggleButtonGroup: {
         styleOverrides: {
           root: {
@@ -261,10 +261,10 @@ function build(mode) {
           },
         },
       },
-      // Messages and notices: look of the former .error / .success / .warning / .info-line boxes
+      // Messages and notices: framed boxes in the colour of their severity
       MuiAlert: {
         defaultProps: {
-          // The app's icons (lucide) instead of MUI's – same as before in the messages
+          // The app's icons (lucide) instead of MUI's
           iconMapping: {
             error: createElement(CircleAlert, { size: 20 }),
             success: createElement(CircleCheck, { size: 20 }),
@@ -306,7 +306,7 @@ function build(mode) {
             },
           },
           {
-            // Short status line (former .info-line): no frame, icon centred next to the text
+            // Short status line: no frame, icon centred next to the text
             props: { severity: 'info' },
             style: {
               alignItems: 'center',

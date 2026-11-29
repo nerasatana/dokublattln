@@ -63,7 +63,7 @@ const textButton = {
   '& .MuiButton-endIcon': { ml: '0.4rem', mr: 0 },
 };
 
-// One parent group as an accordion row (layout of the former .tag-group / .tag-group-head / .tag-group-body)
+// One parent group as an accordion row
 const groupSx = {
   background: 'none',
   color: 'var(--text)',
