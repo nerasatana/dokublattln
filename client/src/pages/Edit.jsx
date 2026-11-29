@@ -5,6 +5,7 @@ import { updateEntry, loadEntry } from '../api.js';
 import { usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
+import MissingEntry, { isMissingEntryError } from '../components/MissingEntry.jsx';
 import EntryForm from '../components/EntryForm.jsx';
 import { attachmentsForForm } from '../components/AttachmentsField.jsx';
 import PhotosField, { photosForForm, photosForServer } from '../components/PhotosField.jsx';
@@ -18,24 +19,32 @@ export default function Edit() {
   const { state: origin, search } = useLocation();
   const returnTo = `/entry/${id}${search}`; // keep ?q=… (highlighting, paging)
   const [entry, setEntry] = useState(null);
-  usePageTitle(entry ? `Bearbeiten: ${entry.title}` : 'Eintrag bearbeiten');
+  const [missing, setMissing] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0); // +1 after restoring from the trash → load again
+  usePageTitle(entry ? `Bearbeiten: ${entry.title}` : missing ? 'Eintrag nicht gefunden' : 'Eintrag bearbeiten');
   const [photos, setPhotos] = useState([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    setMissing(false);
+    setError('');
     loadEntry(id)
       .then((e) => {
         if (cancelled) return;
         setEntry(e);
         setPhotos(photosForForm(e.photos));
       })
-      .catch((err) => !cancelled && setError(err.message));
+      .catch((err) => {
+        if (cancelled) return;
+        if (isMissingEntryError(err)) setMissing(true);
+        else setError(err.message);
+      });
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, reloadCount]);
 
   async function save(values) {
     setError('');
@@ -49,6 +58,7 @@ export default function Edit() {
     }
   }
 
+  if (missing && !entry) return <MissingEntry id={id} onRestored={() => setReloadCount((n) => n + 1)} />;
   if (error && !entry) {
     return (
       <section>

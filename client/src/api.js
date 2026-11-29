@@ -35,7 +35,10 @@ async function request(url, options = {}) {
     if (!data?.error && GATEWAY_ERRORS.has(response.status)) {
       throw new Error('Der Server antwortet gerade nicht. Bitte kurz warten und die Seite neu laden.');
     }
-    throw new Error(data?.error ?? `Unerwarteter Fehler (Status ${response.status}).`);
+    // status lets pages react to specific cases (e.g. 404 → "entry not found" page)
+    throw Object.assign(new Error(data?.error ?? `Unerwarteter Fehler (Status ${response.status}).`), {
+      status: response.status,
+    });
   }
   return data;
 }

@@ -10,6 +10,7 @@ import Highlighted, { searchTerms } from '../components/Highlighted.jsx';
 import AttachmentList from '../components/AttachmentList.jsx';
 import EntryLinks from '../components/EntryLinks.jsx';
 import MarkdownText from '../components/MarkdownText.jsx';
+import MissingEntry, { isMissingEntryError } from '../components/MissingEntry.jsx';
 import HitNavigator from '../components/HitNavigator.jsx';
 import TextField from '@mui/material/TextField';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
@@ -47,6 +48,8 @@ export default function Detail() {
   const [note, setNote] = useState('');
   const [reviewBusy, setReviewBusy] = useState(false);
   const [success, setSuccess] = useState('');
+  const [missing, setMissing] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0); // +1 after restoring from the trash → load again
   const noteRef = useRef(null);
   const printInfoRef = useRef(null);
   const articleRef = useRef(null);
@@ -78,13 +81,14 @@ export default function Detail() {
       window.removeEventListener('afterprint', afterPrint);
     };
   }, [entry]);
-  usePageTitle(entry?.title);
+  usePageTitle(entry?.title ?? (missing ? 'Eintrag nicht gefunden' : undefined));
 
   // While paging, the previous entry stays visible until the next one has loaded – otherwise the page jumps.
   useEffect(() => {
     let cancelled = false;
     setError('');
     setSuccess('');
+    setMissing(false);
     loadEntry(id)
       .then((e) => {
         if (cancelled) return;
@@ -94,12 +98,13 @@ export default function Detail() {
       .catch((err) => {
         if (cancelled) return;
         setEntry(null);
-        setError(err.message);
+        if (isMissingEntryError(err)) setMissing(true);
+        else setError(err.message);
       });
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, reloadCount]);
 
   async function handleDelete() {
     setDeleting(true);
@@ -157,6 +162,7 @@ export default function Detail() {
     </Link>
   );
 
+  if (missing && !entry) return <MissingEntry id={id} onRestored={() => setReloadCount((n) => n + 1)} />;
   if (error && !entry) {
     return (
       <section>
