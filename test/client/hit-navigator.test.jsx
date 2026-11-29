@@ -1,19 +1,15 @@
-// The hit bar on the detail page: counts the <mark> elements and jumps from one to the next.
-
 import { useRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import HitNavigator from '../../client/src/components/HitNavigator.jsx';
 
-// jsdom has no layout, so every element would count as invisible. Simulate it:
-// everything is visible except inside [hidden].
+// jsdom has no layout: simulate that everything is visible except inside [hidden].
 beforeEach(() => {
   vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function () {
     return this.closest('[hidden]') ? [] : [{}];
   });
 });
 
-/** hits: words in <mark>; hiddenHits: more marks inside a hidden element */
 function Page({ hits, hiddenHits = [] }) {
   const ref = useRef(null);
   return (

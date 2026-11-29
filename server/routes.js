@@ -44,7 +44,6 @@ import { CATEGORIES } from '../shared/categories.js';
 
 export const router = Router();
 
-// Uploads go to memory first: check the image type and pick a name before anything is stored.
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: config.maxUploadBytes, files: 2, fields: 0 },
@@ -55,8 +54,8 @@ const pdfUpload = multer({
   limits: { fileSize: config.maxPdfBytes, files: 1, fields: 0 },
 });
 
-// photo = original (stored), ocrImage = optional browser-prepared version used only for OCR.
-// If recognition is too uncertain (handwriting), `text` stays empty; `rawText` holds the uncertain result.
+// ocrImage = optional browser-prepared version used only for OCR. If recognition is too uncertain
+// (handwriting), `text` stays empty and `rawText` holds the uncertain result.
 router.post(
   '/analyze',
   upload.fields([
@@ -104,9 +103,6 @@ router.post(
   },
 );
 
-// ---- PDF attachments ----
-
-/** Stores the PDF in the inbox and extracts its text; the inboxId is sent along in `attachments` on save. */
 router.post('/attachments', pdfUpload.single('pdf'), async (req, res) => {
   const file = req.file;
   if (!file) throw new UserError('Bitte ein PDF auswählen.');
@@ -125,7 +121,6 @@ router.post('/attachments', pdfUpload.single('pdf'), async (req, res) => {
   });
 });
 
-/** Downloading with the original name is handled by the frontend (download attribute). */
 router.get('/attachments/:file', (req, res) => {
   const { file } = req.params;
   if (!ATTACHMENT_PATTERN.test(file)) return res.status(404).json({ error: 'PDF nicht gefunden.' });
@@ -134,8 +129,6 @@ router.get('/attachments/:file', (req, res) => {
     if (err && !res.headersSent) res.status(404).json({ error: 'PDF nicht gefunden.' });
   });
 });
-
-// ---- Entries ----
 
 router.get('/entries', (req, res) => {
   if (req.query.page !== undefined) {
@@ -179,7 +172,6 @@ router.get('/entries/:id', async (req, res) => {
   res.json(await readEntry(req.params.id));
 });
 
-/** attachments = the desired list; missing ones move to the trash. */
 router.put('/entries/:id', async (req, res) => {
   res.json(await updateEntry(req.params.id, req.body));
 });
@@ -192,13 +184,11 @@ router.delete('/entries/:id', async (req, res) => {
 // Only a guard against absurdly long hand-made URLs – the UI has no limit.
 const MAX_FILTER_TAGS = 100;
 
-/** `snippet` is HTML: text escaped, search words in <mark>. */
 router.get('/search', (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 200) : '';
   const category = typeof req.query.category === 'string' ? req.query.category : '';
   if (category && !CATEGORIES.includes(category)) throw new UserError('Unbekannte Kategorie.');
 
-  // ?tag=a&tag=b arrives as a list, ?tag=a as a single string
   const raw = req.query.tag == null ? [] : [].concat(req.query.tag);
   const tags = raw.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim().slice(0, 50));
   if (tags.length > MAX_FILTER_TAGS)
@@ -209,7 +199,6 @@ router.get('/search', (req, res) => {
   res.json(search({ q, category, tags, reviewOnly }));
 });
 
-/** POST instead of GET because the text can be long. */
 router.post('/similar', (req, res) => {
   const text = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
   const { title, tags, text: content } = req.body ?? {};
@@ -226,8 +215,6 @@ router.get('/tags', (req, res) => {
 router.get('/tag-groups', (req, res) => {
   res.json(groupTags(getAllTags()));
 });
-
-// ---- Trash ----
 
 router.get('/trash', async (req, res) => {
   res.json(await getTrashContents());
@@ -280,7 +267,6 @@ router.get('/photos/:file', (req, res) => {
   });
 });
 
-/** Smaller copy for printing / "Als PDF speichern" on the detail page (see pdfPhotos.js). */
 router.get('/photos/:file/print', async (req, res) => {
   const { file } = req.params;
   if (!PHOTO_FILE_PATTERN.test(file)) return res.status(404).json({ error: 'Foto nicht gefunden.' });
@@ -296,8 +282,6 @@ router.get('/photos/:file/print', async (req, res) => {
     if (err && !res.headersSent) res.status(404).json({ error: 'Foto nicht gefunden.' });
   });
 });
-
-// ---- Export of all entries as one PDF ----
 
 router.get('/export/info', async (req, res) => {
   res.json(await exportInfo());
@@ -326,7 +310,6 @@ router.use((req, res) => {
   res.status(404).json({ error: 'Diese Adresse gibt es nicht.' });
 });
 
-/** Errors are always JSON with a German message for the UI. */
 export function apiErrorHandler(err, req, res, _next) {
   if (err instanceof UserError) {
     return res.status(err.status).json({ error: err.message });

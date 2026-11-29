@@ -1,4 +1,3 @@
-// npm run seed: copies missing sample entries – but never mixes them with real entries.
 // The script runs as its own process, like `npm run seed`, on subfolders of the temp data folder.
 
 import { execFile } from 'node:child_process';
@@ -12,7 +11,6 @@ const run = promisify(execFile);
 const samples = (await fs.readdir(path.join(sampleDataPath, 'entries'))).filter((f) => f.endsWith('.md')).sort();
 
 let folderCount = 0;
-/** A fresh data folder; files: { 'entries/x.md': 'content' } */
 async function dataFolder(files = {}) {
   const dir = path.join(dataPath(), `seed-${++folderCount}`);
   for (const [name, content] of Object.entries(files)) {
@@ -45,7 +43,6 @@ describe('npm run seed', () => {
     await seed(dir);
 
     expect(await entriesIn(dir)).toEqual(samples);
-    // never overwrites
     expect(await fs.readFile(path.join(dir, 'entries', existing), 'utf8')).toBe('unchanged');
   });
 

@@ -1,5 +1,4 @@
-// createApp: with a built frontend (npm start) every non-API address gets index.html,
-// so React Router can show the page – or its 404 page.
+// With a built frontend every non-API address gets index.html, so React Router can show the page.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';

@@ -1,10 +1,9 @@
-// Highlighting of search words in the browser – must follow the same rules as the server search.
+// Highlighting of search words – must follow the same rules as the server search.
 
 import { describe, expect, it } from 'vitest';
 import { highlightRanges, searchTerms } from '../../client/src/components/Highlighted.jsx';
 import { SEARCH_CASES } from '../fixtures/searchCases.js';
 
-/** The highlighted parts of a text, e.g. ['Sterilisator'] */
 const marked = (text, query, anywhere) =>
   highlightRanges(text, searchTerms(query), anywhere).map(([start, end]) => text.slice(start, end));
 

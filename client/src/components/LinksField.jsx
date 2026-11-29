@@ -11,16 +11,13 @@ import IconAction from './IconAction.jsx';
 let nextKey = 0;
 const withKey = (l) => ({ key: `link-${nextKey++}`, url: l.url ?? '', label: l.label ?? '' });
 
-/** Entry links → form rows (each with a stable key) */
 export const linksForForm = (links = []) => links.map(withKey);
 
 const isEmpty = (l) => !l.url.trim() && !l.label.trim();
 
-/** Form rows → server; completely empty rows are dropped. */
 export const linksForServer = (rows) =>
   rows.filter((l) => !isEmpty(l)).map((l) => ({ url: l.url.trim(), label: l.label.trim() }));
 
-/** { [key]: message } for rows with a missing or invalid address – checked before saving. */
 export function linkErrors(rows) {
   const errors = {};
   for (const l of rows) {
@@ -31,10 +28,8 @@ export function linkErrors(rows) {
   return errors;
 }
 
-// Phones: label below the address, delete button to the right of both (grid of .links-field-inputs)
 const PHONE = '@media (max-width: 560px)';
 
-/** Links in the entry form (new entry and "Bearbeiten"); saved together with the entry. */
 export default function LinksField({ links, setLinks, errors = {}, onFix, locked = false, hideLegend = false }) {
   const update = (key, field) => (event) => {
     const value = event.target.value;
@@ -45,7 +40,6 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
   function add() {
     const row = withKey({});
     setLinks((prev) => [...prev, row]);
-    // Focus the new address field once it exists
     requestAnimationFrame(() => document.getElementById(`${row.key}-url`)?.focus());
   }
 
@@ -56,7 +50,6 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
 
   return (
     <fieldset className="attachments-field links-field">
-      {/* hideLegend: the surrounding form section shows the title; screen readers still get it */}
       <legend className={hideLegend ? 'sr-only' : undefined}>Links</legend>
       <HelpText id="links-help">
         Webseiten zum Thema, z. B. Hersteller, Online-Formular oder Ansprechpartner. Die Bezeichnung ist optional.

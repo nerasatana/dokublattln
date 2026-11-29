@@ -1,9 +1,5 @@
-// Brings existing entries into the data folder, e.g. from a backup or an older installation.
-// Usage: npm run import -- <folder>
-//   <folder> = a data folder or a backup of one (with entries/, photos/, attachments/, trash/).
-//   Folders with the old German names (eintraege/, originale/, anhaenge/, papierkorb/) work too.
-// Files that already exist are never overwritten. A tag-groups.yaml from the source replaces the
-// current one; the current one is kept as tag-groups.yaml.bak.
+// Usage: npm run import -- <folder> (a data folder or a backup; old German folder names work too).
+// Existing files are never overwritten; a source tag-groups.yaml replaces the current one (kept as .bak).
 
 import fs from 'node:fs/promises';
 import path from 'node:path';

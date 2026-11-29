@@ -32,7 +32,6 @@ export default function Trash() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(null);
   const [busy, setBusy] = useState(false);
-  // Which confirmation is open: { kind: 'entry' | 'file' | 'empty', target }
   const [question, setQuestion] = useState(null);
   const [preview, setPreview] = useState(null);
 
@@ -236,7 +235,6 @@ export default function Trash() {
           restore(e);
         }}
         onDelete={(e) => {
-          // Close the preview, then ask for confirmation as usual
           setPreview(null);
           setQuestion({ kind: 'entry', target: e });
         }}

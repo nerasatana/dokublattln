@@ -1,5 +1,3 @@
-// useUploadList: the shared logic of the photo and PDF lists in the entry form.
-
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -8,7 +6,6 @@ import { useUploadList } from '../../client/src/components/useUploadList.js';
 const file = (name, size = 100) => ({ name, size });
 const pick = (files) => ({ target: { files, value: 'C:\\fakepath\\x' } });
 
-/** The hook with real list state; upload/check/prepare can be replaced per test */
 function setup({
   initial = [],
   max = 3,

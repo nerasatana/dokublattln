@@ -11,7 +11,6 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // In dev mode Vite forwards all /api calls to the Express server.
     proxy: {
       '/api': `http://${config.host}:${config.port}`,
     },

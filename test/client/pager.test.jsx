@@ -1,12 +1,10 @@
-// Detail page: ← / → change to the neighbouring entry – but not while a dialog is open
-// (the photo view uses the arrow keys itself). That bug existed once; this test keeps it away.
+// ← / → change to the neighbouring entry – but not while a dialog is open (that bug existed once).
 
 import { describe, expect, it } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
 import { usePager } from '../../client/src/components/Pager.jsx';
 
-// A search result list passed along like Home.jsx does – so no server is needed
 const pager = { list: ['a', 'b', 'c'].map((id) => ({ id, title: `Eintrag ${id}` })), returnTo: '/?q=x' };
 
 function Probe() {

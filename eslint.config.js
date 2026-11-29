@@ -1,4 +1,3 @@
-// ESLint (flat config): JavaScript recommendations, the classic React hook rules, Prettier handles formatting.
 import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -16,8 +15,7 @@ export default [
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     rules: {
-      // Allowed: unused arguments before a used one (e.g. (_, value) => …) and fields left out on purpose
-      // with a rest copy (const { file, ...rest } = item)
+      // Allowed: unused arguments before a used one ((_, value) => …) and fields left out via rest copy
       'no-unused-vars': [
         'error',
         { args: 'after-used', argsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true },
@@ -25,7 +23,6 @@ export default [
     },
   },
 
-  // Frontend (browser)
   {
     files: ['client/**/*.{js,jsx}'],
     languageOptions: { globals: globals.browser },
@@ -36,18 +33,16 @@ export default [
     },
   },
 
-  // Server, scripts and tooling (Node)
   {
     files: ['server/**/*.js', 'scripts/**/*.js', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
 
-  // Shared code runs in both; so do the tests (Node, and a simulated browser for the frontend)
   {
     files: ['shared/**/*.js', 'test/**/*.{js,jsx}'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
 
-  // Last: switch off rules that would fight with Prettier's formatting
+  // Last: switch off rules that would fight with Prettier
   prettier,
 ];

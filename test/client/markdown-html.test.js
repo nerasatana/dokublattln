@@ -1,10 +1,8 @@
-// Rendering the entry text: Markdown → HTML. Entry text can come from anywhere (OCR, copied text),
-// so nothing executable may get through.
+// Entry text can come from anywhere (OCR, copied text), so nothing executable may get through.
 
 import { describe, expect, it } from 'vitest';
 import { markdownToHtml } from '../../client/src/components/MarkdownText.jsx';
 
-/** Renders into a detached element for checking with DOM methods */
 function render(text, terms) {
   const root = document.createElement('div');
   root.innerHTML = markdownToHtml(text, terms);

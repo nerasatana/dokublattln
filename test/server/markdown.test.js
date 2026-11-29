@@ -1,5 +1,3 @@
-// Entry ↔ Markdown file: the files are the source of truth, so nothing may get lost on the way.
-
 import { describe, expect, it } from 'vitest';
 import { entryToMarkdown, markdownToEntry, splitFrontMatter, tagsAsList } from '../../server/markdown.js';
 import { storedEntry } from '../helpers/factories.js';

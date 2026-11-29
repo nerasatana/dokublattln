@@ -7,19 +7,14 @@ import AppDialog from './AppDialog.jsx';
 import IconAction from './IconAction.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 
-/**
- * Large view of one photo (AppDialog; Esc or a click next to the photo closes it). index = null → closed;
- * ← / → switch between photos.
- * The photo can be rotated in 90° steps (view only, the file stays unchanged); R / Shift+R rotate.
- */
+// index = null → closed. ← / → switch photos; R / Shift+R rotate the view (the file stays unchanged).
 export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
   const closeRef = useRef(null);
   const photo = index == null ? null : photos[index];
   const count = photos.length;
-  const [rotations, setRotations] = useState({}); // src → degrees (0/90/180/270), only while open
+  const [rotations, setRotations] = useState({});
   const rotation = photo ? (rotations[photo.src] ?? 0) : 0;
 
-  // Rotations only last while the viewer is open
   function close() {
     setRotations({});
     onClose();
@@ -42,11 +37,9 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
     <AppDialog
       open={photo}
       onClose={close}
-      // Focus on "Schließen" – otherwise it would land on the first button
       initialFocusRef={closeRef}
       onKeyDown={handleKey}
       maxWidth={false}
-      // .photo-dialog in styles.css sizes the box and the image (up to 96 % of the window)
       paperProps={{ className: 'photo-dialog', 'aria-label': photo?.alt }}
       paperSx={{ m: 0, border: 'none', boxShadow: 'none' }}
       backdropSx={{
@@ -107,18 +100,15 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
   );
 }
 
-/** Space the dialog leaves for the image; same limits as `.photo-dialog img` in styles.css. */
 function availableSpace() {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   return { w: window.innerWidth * 0.96 - 1.5 * rem, h: window.innerHeight * 0.96 - 5 * rem };
 }
 
-/**
- * Unrotated, the image is sized by CSS. Rotated by 90°/270°, a CSS transform alone keeps the
- * unrotated layout box, so the box is computed here to make the turned image fit the dialog.
- */
+// Rotated by 90°/270°, a CSS transform keeps the unrotated layout box,
+// so the box is computed here to make the turned image fit the dialog.
 function RotatedImage({ photo, rotation }) {
-  const [natural, setNatural] = useState(null); // { src, w, h } of the loaded image
+  const [natural, setNatural] = useState(null);
   const [space, setSpace] = useState(availableSpace);
 
   useEffect(() => {

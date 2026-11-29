@@ -1,9 +1,5 @@
-// Search rules that the server search AND the highlighting in the browser must follow alike.
-// Both test/server/search.test.js and test/client/highlight.test.js run every row –
-// add a row here and both sides are checked.
-//
-// One search word per row: with several words the server needs ALL of them, the highlighting marks
-// each one – that difference is intended and tested separately.
+// Rules the server search AND the browser highlighting must follow alike – both test files run every
+// row. One word per row: with several words the server needs ALL of them, the highlighting marks each.
 
 export const SEARCH_CASES = [
   { rule: 'finds word starts', query: 'steril', text: 'Der Sterilisator steht im Lager.', found: true },

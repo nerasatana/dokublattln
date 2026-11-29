@@ -1,17 +1,12 @@
 import Chip from '@mui/material/Chip';
 
-// Colours of a pressed chip: the normal filters in the main colour, "Zu kontrollieren" in the warning colour.
 const PRESSED = {
   primary: { background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--on-primary)' },
   warning: { background: 'var(--warning)', borderColor: 'var(--warning)', color: 'var(--bg)' },
 };
 
-/**
- * Round toggle button for filters (category, "Zu kontrollieren", tags) – an MUI Chip rendered as <button>.
- * pressed: on/off (aria-pressed); icon: optional lucide icon before the text; count: small number at the end;
- * tone: 'primary' | 'warning' (colour when pressed); size: 'medium' | 'small' (compact, e.g. the tags in the tag filter);
- * remove: a selected filter that is removed on click (soft colour, endIcon e.g. an X).
- */
+// Round toggle button for filters – an MUI Chip rendered as <button>.
+// remove: a selected filter that is removed on click (soft colour, endIcon e.g. an X).
 export default function FilterChip({
   label,
   icon,

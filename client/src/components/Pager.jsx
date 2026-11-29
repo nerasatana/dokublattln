@@ -4,16 +4,16 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { loadNeighbors } from '../api.js';
 import SecondaryButton from './SecondaryButton.jsx';
 
-// From a search: through the passed result list (location.state.pager, see Home.jsx).
-// Otherwise through all entries in the start page's order (neighbors from the server). Arrow keys ← / → too.
+// From a search: through the passed result list (location.state.pager); otherwise through all
+// entries in the start page's order. Arrow keys ← / → too.
 
 export function usePager(id, searchText) {
   const location = useLocation();
   const navigate = useNavigate();
-  const pager = location.state?.pager; // { list: [{id, title}], returnTo }
+  const pager = location.state?.pager;
   const index = pager?.list?.findIndex((e) => e.id === id) ?? -1;
   const [fromServer, setFromServer] = useState(null);
-  const homePage = location.state?.homePage; // start-page list this entry was opened from (keeps its order)
+  const homePage = location.state?.homePage;
   const sort = new URLSearchParams(homePage?.split('?')[1] ?? '').get('sort') === 'oldest' ? 'oldest' : 'newest';
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function usePager(id, searchText) {
     setFromServer(null);
     loadNeighbors(id, sort)
       .then((n) => !cancelled && setFromServer(n))
-      .catch(() => {}); // paging is only an extra – an error must not break the page
+      .catch(() => {}); // paging is only an extra
     return () => {
       cancelled = true;
     };
@@ -55,7 +55,7 @@ export function usePager(id, searchText) {
       const neighbor = event.key === 'ArrowLeft' ? info.previous : event.key === 'ArrowRight' ? info.next : null;
       if (!neighbor) return;
       if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-      // Not while a dialog is open (the photo view uses ← / → itself) or the key was already handled
+      // Not while a dialog is open (the photo view uses ← / → itself)
       if (event.defaultPrevented || document.querySelector('dialog[open], .MuiDialog-root')) return;
       event.preventDefault();
       navigate(target(neighbor), { state });
@@ -81,7 +81,6 @@ export function PagerBar({ info }) {
   );
 }
 
-/** Neighbor titles at the bottom so you don't have to scroll up after reading */
 export function PagerBottom({ info }) {
   if (!info || (!info.previous && !info.next)) return null;
   return (
@@ -122,7 +121,6 @@ function NeighborLink({ info, entry, direction }) {
     </>
   );
 
-  // Icon and text as children with a gap: on phones the text is hidden and the icon stays centred
   const sx = {
     gap: '0.45rem',
     '&.Mui-disabled': { opacity: 0.45, color: 'var(--text)', borderColor: 'var(--border-strong)' },

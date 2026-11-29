@@ -4,7 +4,6 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import SecondaryButton from './SecondaryButton.jsx';
 
-/** Tools for a Markdown text field: insert a table, switch between writing and the formatted preview. */
 export default function MarkdownToolbar({ preview, onPreviewChange, onInsertTable, disabled = false }) {
   return (
     <Stack direction="row" className="md-toolbar" role="group" aria-label="Textfeld">

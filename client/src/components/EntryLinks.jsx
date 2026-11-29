@@ -16,7 +16,6 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import IconAction from './IconAction.jsx';
 
-/** "https://www.beispiel.at/service/" → "beispiel.at/service" – short form for display */
 function shortUrl(url) {
   try {
     const u = new URL(url);
@@ -27,20 +26,15 @@ function shortUrl(url) {
   }
 }
 
-/**
- * Web links of an entry on the detail page: open, add, edit, remove.
- * Saved immediately (PUT /entries/:id/links); onSaved gets the updated entry.
- */
 export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
   const links = entry.links ?? [];
   const [editing, setEditing] = useState(null); // null | { index: -1 (new) | n, url, label }
-  const [toRemove, setToRemove] = useState(null); // index
+  const [toRemove, setToRemove] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const urlRef = useRef(null);
   const formId = useId();
 
-  // Switching to another entry (paging) closes an open form
   useEffect(() => {
     setEditing(null);
     setError('');
@@ -85,7 +79,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
       links.filter((_, i) => i !== index),
       'Link entfernt.',
     );
-    setToRemove(null); // on an error the message appears in the section
+    setToRemove(null);
   }
 
   const canAdd = links.length < MAX_LINKS;
@@ -172,7 +166,6 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
                     <ExternalLink aria-hidden="true" size={14} className="link-external" />
                     <span className="sr-only"> (öffnet in neuem Tab)</span>
                   </a>
-                  {/* Address under the label (shortened); the printout shows it in full */}
                   {l.label && (
                     <span className="link-url" title={l.url}>
                       {shortUrl(l.url)}

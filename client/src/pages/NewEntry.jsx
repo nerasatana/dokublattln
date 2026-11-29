@@ -21,7 +21,6 @@ import ButtonRow from '../components/ButtonRow.jsx';
 import Button from '@mui/material/Button';
 import IconAction from '../components/IconAction.jsx';
 
-// The three paths from the choice page; the path is in the URL: /new/<mode>
 const MODES = {
   photo: {
     title: 'Fotos hochladen',
@@ -40,14 +39,13 @@ const MODES = {
 
 let nextKey = 1;
 
-// With photos: pick → upload one by one (with/without OCR) → review view → save. Without photo: just the form.
 export default function NewEntry() {
   const { mode } = useParams();
   const modeConfig = MODES[mode];
   usePageTitle(modeConfig?.title ?? 'Neuer Eintrag');
   const navigate = useNavigate();
 
-  const [picked, setPicked] = useState([]); // [{ key, file, src }]
+  const [picked, setPicked] = useState([]);
   const [rejected, setRejected] = useState([]);
   const [progress, setProgress] = useState('');
   const [saving, setSaving] = useState(false);
@@ -56,7 +54,6 @@ export default function NewEntry() {
   const [photos, setPhotos] = useState([]);
   const objectUrls = useRef([]);
 
-  // Release the preview URLs when leaving the page
   useEffect(() => () => objectUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
   if (!modeConfig) return <Navigate to="/new" replace />;
@@ -67,7 +64,7 @@ export default function NewEntry() {
 
   function handleFilesSelected(event) {
     const fileList = [...(event.target.files ?? [])];
-    event.target.value = ''; // allow picking the same file again
+    event.target.value = '';
     setError('');
     let remaining = MAX_PHOTOS - picked.length;
     const accepted = [];
@@ -145,7 +142,6 @@ export default function NewEntry() {
     </Link>
   );
 
-  // ---- Without photo ----
   if (mode === 'no-photo') {
     return (
       <section className="no-photo">
@@ -165,7 +161,6 @@ export default function NewEntry() {
     );
   }
 
-  // ---- Review view: photos + form ----
   if (result) {
     const anyReadable = result.readableCount > 0;
     const several = result.total > 1;
@@ -202,7 +197,7 @@ export default function NewEntry() {
               onCancel={() => navigate('/')}
               saving={saving}
               waitingFor={photosUploading ? 'Foto wird noch hochgeladen …' : ''}
-              changedOutside // the photos are uploaded, but the entry is not saved yet
+              changedOutside
               buttonText="Eintrag speichern"
               checkSimilar
               ocrLabel={anyReadable ? 'Erkannter Text' : several ? 'Text von den Fotos' : 'Text vom Foto'}
@@ -219,7 +214,6 @@ export default function NewEntry() {
     );
   }
 
-  // ---- Pick and upload photos ----
   return (
     <section>
       {otherOption}

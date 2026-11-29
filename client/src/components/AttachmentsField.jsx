@@ -15,7 +15,6 @@ function pdfFileError(file) {
   return '';
 }
 
-// Items: { file } = saved, { inboxId } = newly uploaded, status 'loading' | 'error' (see useUploadList).
 export default function AttachmentsField({ attachments, setAttachments, locked, hideLegend = false }) {
   const { inputRef, full, handleFilesSelected, remove } = useUploadList({
     items: attachments,
@@ -31,7 +30,6 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
 
   return (
     <fieldset className="attachments-field">
-      {/* hideLegend: the surrounding form section shows the title; screen readers still get it */}
       <legend className={hideLegend ? 'sr-only' : undefined}>PDF-Anhänge</legend>
       <HelpText id="attachments-help">
         Z. B. Bedienungsanleitung oder Prüfbericht. Bis zu {MAX_ATTACHMENTS} PDFs, je max. {MAX_PDF_BYTES / 1024 / 1024}{' '}

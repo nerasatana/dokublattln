@@ -1,5 +1,3 @@
-// Entries through the HTTP API, as the browser uses it – against a real server on a temp data folder.
-
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -15,7 +13,6 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-/** Creates an entry and returns it (fails the test if that doesn't work). */
 async function create(overrides) {
   const { status, data } = await api.post('/entries', entryInput(overrides));
   expect(status, JSON.stringify(data)).toBe(201);
@@ -41,7 +38,6 @@ describe('create and read', () => {
     expect(data.error).toMatch(/Titel/);
   });
 
-  // The frontend shows its 404 page for both
   it.each([
     ['an unknown entry', '/entries/20261128-999999-abcd', 404],
     ['an invalid ID', '/entries/gibtsnicht', 400],

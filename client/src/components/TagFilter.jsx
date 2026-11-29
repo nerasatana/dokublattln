@@ -31,7 +31,6 @@ import Typography from '@mui/material/Typography';
 import { loadTagGroups } from '../api.js';
 import FilterChip from './FilterChip.jsx';
 
-// Group icons by name from data/tag-groups.yaml; the tone reuses the category colors.
 const GROUP_ICONS = {
   receipt: { Icon: ReceiptText, tone: 'tone-orange' },
   flask: { Icon: FlaskConical, tone: 'tone-violet' },
@@ -51,7 +50,6 @@ const groupStyle = (icon) => GROUP_ICONS[icon] ?? GROUP_ICONS.tag;
 const lower = (s) => s.toLocaleLowerCase('de');
 const equalsIgnoreCase = (a, b) => lower(a) === lower(b);
 
-// Small text buttons ("Alle aufklappen", "Alle entfernen", the panel toggle): no frame, no shadow
 const textButton = {
   minWidth: 0,
   px: '0.1rem',
@@ -63,7 +61,6 @@ const textButton = {
   '& .MuiButton-endIcon': { ml: '0.4rem', mr: 0 },
 };
 
-// One parent group as an accordion row
 const groupSx = {
   background: 'none',
   color: 'var(--text)',
@@ -90,7 +87,7 @@ export default function TagFilter({ selected, onChange }) {
   useEffect(() => {
     loadTagGroups()
       .then(setGroups)
-      .catch(() => setGroups([])); // the page works without the tag list too
+      .catch(() => setGroups([]));
   }, []);
 
   const allTags = useMemo(() => groups.flatMap((g) => g.tags), [groups]);
@@ -100,7 +97,6 @@ export default function TagFilter({ selected, onChange }) {
   const toggle = (tag) =>
     onChange(isActive(tag) ? selected.filter((a) => !equalsIgnoreCase(a, tag)) : [...selected, tag]);
 
-  // When opening the panel: groups with selected tags start open
   function togglePanel() {
     if (!isOpen) {
       setOpenGroups(
@@ -162,7 +158,6 @@ export default function TagFilter({ selected, onChange }) {
                   size="small"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  // Enter must not submit the surrounding search form
                   onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
                   placeholder="Tags durchsuchen …"
                   autoComplete="off"
@@ -206,7 +201,6 @@ export default function TagFilter({ selected, onChange }) {
               ) : (
                 <Box className="tag-groups">
                   {visibleGroups.map((g, i) => {
-                    // While searching, every group with matches is open (and cannot be closed)
                     const open = Boolean(searchText) || openGroups.has(g.name);
                     const activeCount = g.tags.filter((t) => isActive(t.tag)).length;
                     const { Icon, tone } = groupStyle(g.icon);
@@ -267,7 +261,6 @@ export default function TagFilter({ selected, onChange }) {
         </>
       )}
 
-      {/* Selected tags BELOW the filter so nothing above jumps when clicking */}
       {selected.length > 0 && (
         <Stack direction="row" className="active-tags">
           <span className="active-tags-label">Ausgewählt:</span>

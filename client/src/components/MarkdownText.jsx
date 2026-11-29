@@ -1,4 +1,3 @@
-// Shows the text field of an entry as formatted Markdown (tables, lists, headings, bold …).
 // Safe: HTML in the text is escaped by the parser and everything is cleaned by DOMPurify.
 import { useMemo } from 'react';
 import DOMPurify from 'dompurify';
@@ -36,17 +35,15 @@ export function markdownToHtml(text, terms) {
   const root = document.createElement('div');
   root.innerHTML = clean;
 
-  // Wide tables scroll inside their own box instead of widening the page
   for (const table of root.querySelectorAll('table')) {
     const box = document.createElement('div');
     box.className = 'md-table';
-    box.tabIndex = 0; // scrollable with the keyboard
+    box.tabIndex = 0;
     box.setAttribute('role', 'region');
     box.setAttribute('aria-label', 'Tabelle');
     table.replaceWith(box);
     box.append(table);
   }
-  // Links open in a new tab and pass no data to the target
   for (const link of root.querySelectorAll('a[href]')) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';

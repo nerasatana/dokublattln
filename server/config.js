@@ -1,4 +1,4 @@
-// Paths and port. Precedence: environment variables (DOKU_*) > doku.config.json > defaults.
+// Precedence: environment variables (DOKU_*) > doku.config.json > defaults.
 // No side effects, so vite.config.js can import it.
 
 import fs from 'node:fs';
@@ -21,7 +21,6 @@ function readConfigFile() {
 const configFile = readConfigFile();
 const customDataPath = process.env.DOKU_DATA ?? configFile.dataPath;
 
-// Relative paths are always resolved from the project folder, wherever the server was started.
 const dataPath = path.resolve(projectRoot, customDataPath ?? './data');
 
 export const config = {
@@ -34,7 +33,7 @@ export const config = {
     inbox: path.join(dataPath, 'inbox'),
     photos: path.join(dataPath, 'photos'),
     entries: path.join(dataPath, 'entries'),
-    attachments: path.join(dataPath, 'attachments'), // PDFs plus their extracted text (.txt)
+    attachments: path.join(dataPath, 'attachments'),
     trash: path.join(dataPath, 'trash'),
   },
   dbFile: path.join(dataPath, 'index.db'),
@@ -42,7 +41,6 @@ export const config = {
   maxPdfBytes: MAX_PDF_BYTES,
   maxAttachments: MAX_ATTACHMENTS,
   maxPhotos: MAX_PHOTOS,
-  // Uploads that never became an entry are deleted after this time.
   inboxMaxAgeMs: 24 * 60 * 60 * 1000,
   // Below this OCR confidence (0–100) the text counts as unreadable. Measured: print ~90, handwriting ~25.
   ocrMinConfidence: Number(process.env.DOKU_OCR_MIN ?? configFile.ocrMinConfidence ?? 50),

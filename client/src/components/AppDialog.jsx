@@ -1,11 +1,6 @@
 import Dialog from '@mui/material/Dialog';
 
-/**
- * MUI Dialog with the app's rules: focus starts on initialFocusRef once the dialog is visible
- * (instead of the dialog itself), and while busy it cannot be closed (Esc, backdrop click).
- * paperSx / paperProps: styles and attributes of the dialog box (e.g. className, aria-label);
- * backdropSx: styles of the dark background; all other props go to MUI's Dialog.
- */
+// Focus starts on initialFocusRef once the dialog is visible; while busy it cannot be closed.
 export default function AppDialog({
   open,
   busy = false,

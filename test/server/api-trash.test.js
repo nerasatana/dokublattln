@@ -1,5 +1,3 @@
-// Deleting moves an entry to the trash; it can come back from there – or be removed for good.
-
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -49,7 +47,6 @@ describe('restore', () => {
 
   it('refuses to overwrite an entry with the same ID', async () => {
     const entry = await createAndDelete('Doppelt');
-    // An entry with this ID exists again (e.g. copied back by hand)
     await fs.copyFile(path.join(dataDir('trash'), `${entry.id}.md`), path.join(dataDir('entries'), `${entry.id}.md`));
 
     expect((await api.post(`/trash/${entry.id}/restore`)).status).toBe(409);

@@ -18,7 +18,6 @@ export default function ResultCard({ entry, searchText = '', activeTags = [], li
     <ListItem className="card">
       <Link to={target} state={linkState} className="card-link">
         <Box className="card-image">
-          {/* alt="" because the title is right next to it – otherwise everything would be read twice */}
           {entry.photo ? (
             <img src={photoUrl(entry.photo)} alt="" loading="lazy" decoding="async" />
           ) : (

@@ -1,5 +1,3 @@
-// Copies a folder recursively without overwriting anything. Returns { copied, skipped }.
-
 import fs from 'node:fs/promises';
 import path from 'node:path';
 

@@ -25,7 +25,6 @@ import ButtonRow from '../components/ButtonRow.jsx';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
 
-// Progress bar of the export: thick, round, striped and moving (keyframes export-stripes in styles.css)
 const EXPORT_BAR_SX = {
   height: '0.85rem',
   borderRadius: '999px',
@@ -37,7 +36,7 @@ const EXPORT_BAR_SX = {
     backgroundImage: 'repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.18) 0 10px, transparent 10px 20px)',
     backgroundSize: '28px 28px',
     transition: 'transform 0.4s ease-out',
-    animation: 'export-stripes 0.9s linear infinite', // keyframes in styles.css
+    animation: 'export-stripes 0.9s linear infinite',
   },
 };
 import SecondaryButton from '../components/SecondaryButton.jsx';
@@ -45,7 +44,6 @@ import SecondaryButton from '../components/SecondaryButton.jsx';
 const POLL_MS = 400;
 // Even a very fast export shows the progress briefly, so the change of state stays understandable.
 const MIN_PROGRESS_MS = 900;
-// Survives a page change: coming back shows the running or finished export again.
 const STORAGE_KEY = 'dokublattln-export-job';
 
 const remember = (id) => {
@@ -72,7 +70,6 @@ function durationText(ms) {
   return plural(Math.round(s / 60), 'Minute', 'Minuten');
 }
 
-/** Remaining time from the progress so far; null while there is too little to go on. */
 function remainingText(job) {
   if (job.phase === 'finish') return 'Gleich fertig';
   if (job.progress < 0.03 || job.elapsedMs < 300) return 'Restzeit wird berechnet …';
@@ -106,7 +103,7 @@ export default function Export() {
     if (id) {
       loadExportStatus(id)
         .then((j) => {
-          if (j.status === 'done') downloadedId.current = j.id; // already downloaded before
+          if (j.status === 'done') downloadedId.current = j.id;
           shownSince.current = Date.now() - MIN_PROGRESS_MS;
           setJob(j);
         })
@@ -114,7 +111,6 @@ export default function Export() {
     }
   }, []);
 
-  // Poll while running; hold back "done" until the progress was visible for a moment.
   const running = job?.status === 'running';
   useEffect(() => {
     if (!running) return undefined;
@@ -130,10 +126,9 @@ export default function Export() {
           return;
         }
         if (next.status !== 'done') {
-          setJob(next); // cancelled or failed: show at once
+          setJob(next);
           return;
         }
-        // Finished: let the bar reach 100 % first
         setJob({ ...next, status: 'running', phase: 'finish', progress: 1 });
         const wait = Math.max(MIN_PROGRESS_MS - (Date.now() - shownSince.current), 350);
         timer = setTimeout(() => !stopped && setJob(next), wait);
@@ -150,16 +145,13 @@ export default function Export() {
       stopped = true;
       clearTimeout(timer);
     };
-    // Only (re)start when a new job begins running – not on every progress update
   }, [running, job?.id]);
 
-  // Screen readers: announce steps of 25 %, not every update
   const quarter = running ? Math.floor((job.progress ?? 0) * 4) : -1;
   useEffect(() => {
     if (quarter > 0 && quarter < 4) setAnnouncement(`${quarter * 25} Prozent erstellt.`);
   }, [quarter]);
 
-  // Finished → download once automatically, move focus to the result
   useEffect(() => {
     if (job?.status !== 'done') return;
     resultHeading.current?.focus();

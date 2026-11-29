@@ -40,9 +40,8 @@ export function entryToMarkdown(e) {
   ].join('\n');
 }
 
-/** Splits a file into its YAML front matter (parsed) and body. */
 export function splitFrontMatter(content) {
-  const text = content.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'); // drop a byte order mark, LF line ends
+  const text = content.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!match) throw new Error('front matter (--- … ---) is missing');
   return { meta: YAML.parse(match[1]) ?? {}, body: match[2] };
@@ -73,7 +72,6 @@ export function markdownToEntry(content) {
 export function tagsAsList(value) {
   const raw = Array.isArray(value) ? value : String(value ?? '').split(',');
   const tags = raw.map((t) => String(t).trim()).filter(Boolean);
-  // Drop duplicates ignoring case; the first spelling wins
   const seen = new Set();
   return tags.filter((t) => {
     const key = t.toLocaleLowerCase('de');
@@ -83,7 +81,6 @@ export function tagsAsList(value) {
   });
 }
 
-/** `photos` (list); older files have a single `photo`. */
 function photosAsList(meta) {
   const raw = meta.photos ?? meta.photo;
   const list = (Array.isArray(raw) ? raw : [raw]).filter((f) => f && typeof f !== 'object').map(String);
@@ -97,7 +94,6 @@ function attachmentsAsList(value) {
     .map((a) => ({ file: String(a.file), name: String(a.name ?? a.file) }));
 }
 
-/** [{ url, label }]; a hand-written plain list of addresses works too. Only http(s). */
 function linksAsList(value) {
   if (!Array.isArray(value)) return [];
   return value
@@ -106,7 +102,6 @@ function linksAsList(value) {
     .map((l) => ({ url: String(l.url).trim(), label: String(l.label ?? '').trim() }));
 }
 
-/** { flaggedAt, note } or null; a hand-written "review: true" also counts as flagged. */
 function readReview(value) {
   if (!value) return null;
   if (typeof value !== 'object') return { flaggedAt: '', note: '' };

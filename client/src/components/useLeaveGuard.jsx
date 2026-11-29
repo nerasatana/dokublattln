@@ -4,14 +4,8 @@ import { TriangleAlert } from 'lucide-react';
 import Typography from '@mui/material/Typography';
 import ConfirmDialog from './ConfirmDialog.jsx';
 
-/**
- * Asks before leaving a page with unsaved changes (while `active`):
- * links, the back button and "Abbrechen" inside the app get a dialog; reloading or closing the tab
- * gets the browser's own question. Changes of the search part only (same page) are never stopped.
- *
- * Returns the dialog to render, allowLeave(true) right before a navigation that must go through
- * (after saving) and allowLeave(false) to switch the protection back on.
- */
+// Asks before leaving with unsaved changes: a dialog inside the app, the browser's own question on
+// reload or closing the tab. Call allowLeave(true) right before a navigation that must go through.
 export function useLeaveGuard(active) {
   const activeRef = useRef(active);
   const allowed = useRef(false);
@@ -54,7 +48,6 @@ export function useLeaveGuard(active) {
     </ConfirmDialog>
   );
 
-  // Stable, so it can be used anywhere without re-creating effects
   const allowLeave = useCallback((value) => {
     allowed.current = value;
   }, []);

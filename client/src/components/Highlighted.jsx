@@ -1,5 +1,4 @@
 // Highlights search terms with the same rules as the search (word start, umlauts ignored).
-// Returns React elements, not HTML.
 
 /** Simplify per character so positions match the original exactly. */
 function simplify(text) {
@@ -15,10 +14,9 @@ export function searchTerms(searchText) {
   return (searchText.match(/[\p{L}\p{N}]+/gu) ?? []).map(simplify);
 }
 
-/** [start, end) ranges of all hits in `text` – also used for highlighting inside rendered Markdown. */
 export function highlightRanges(text, terms, anywhere = false) {
   if (!text || !terms?.length) return [];
-  // anywhere: terms with 3+ characters also hit inside a word – titles are searched that way too
+  // anywhere: terms with 3+ characters also hit inside a word (like the title search)
   const wordStart = `(?<![\\p{L}\\p{N}])(?:${terms.join('|')})[\\p{L}\\p{N}]*`;
   const long = anywhere ? terms.filter((t) => t.length >= 3) : [];
   const pattern = new RegExp(long.length ? `(?:${long.join('|')})|${wordStart}` : wordStart, 'gu');

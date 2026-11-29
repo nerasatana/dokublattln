@@ -1,5 +1,3 @@
-// "Das Blattl": a leaf (Blatt) whose veins double as lines of text.
-// Colors come from the theme variables, so it follows light/dark mode.
 // Same shape as public/favicon.svg – change both together.
 export default function Logo({ size = 32 }) {
   return (

@@ -1,5 +1,3 @@
-// Checking form data before anything is written. Every rule: one row in a table.
-
 import { describe, expect, it } from 'vitest';
 import { validateInput, validateLinks } from '../../server/entries.js';
 import { normalizeUrl } from '../../shared/links.js';
@@ -24,7 +22,6 @@ describe('validateInput', () => {
     expect(validateInput(entryInput({ links: [] }))).toHaveProperty('links', []);
   });
 
-  // [what is wrong, override, expected message]
   it.each([
     ['missing title', { title: '' }, /Titel eingeben/],
     ['title only spaces', { title: '   ' }, /Titel eingeben/],

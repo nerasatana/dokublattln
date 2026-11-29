@@ -4,7 +4,6 @@
 :root {
   color-scheme: light;
 
-  /* Theme "Papier & Laub": warm paper, leaf green, green-black ink */
   --bg: #f5f2e9;
   --surface: #fffdf8;
   --surface-2: #faf7ef;
@@ -84,7 +83,6 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* "Papier & Laub" at night: calm neutral charcoal, light leaf green as the only accent */
   --bg: #1e2022;
   --surface: #26282b;
   --surface-2: #2d3033;
@@ -200,7 +198,6 @@ mark {
   border-radius: 3px;
   padding: 0 0.15em;
 }
-/* The hit selected in the detail page's hit bar (HitNavigator): framed in the text colour */
 mark.mark-current {
   outline: 2px solid var(--text);
   outline-offset: 1px;
@@ -274,7 +271,6 @@ mark.mark-current {
   align-items: center;
   gap: 0.25rem;
 }
-/* All header controls share one height, so icons and labels sit on one line */
 .nav-link,
 .theme-toggle,
 .main-nav .nav-action {
@@ -288,7 +284,6 @@ mark.mark-current {
 .nav-action {
   margin-left: 0.5rem;
 }
-/* Separates the pages (left) from the tools and the main action (right) */
 .nav-divider {
   width: 1px;
   height: 1.5rem;
@@ -322,7 +317,7 @@ mark.mark-current {
     padding: 0 0.65rem;
   }
   .nav-divider {
-    display: none; /* icons only: the gap is enough */
+    display: none;
   }
   .nav-action {
     margin-left: 0.25rem;
@@ -355,7 +350,6 @@ mark.mark-current {
   background: var(--surface-2);
   color: var(--text);
 }
-/* Current page */
 .nav-link[aria-current='page'] {
   background: var(--primary-soft);
   color: var(--primary-text);
@@ -369,8 +363,7 @@ mark.mark-current {
   cursor: pointer;
   padding: 0;
 }
-/* Medium screens: the page links show only their icon (tooltip + screen reader keep the name);
-   "Neuer Eintrag" keeps its label longer */
+/* Medium screens: page links show only their icon; "Neuer Eintrag" keeps its label longer */
 @media (max-width: 760px) {
   .nav-text-page {
     position: absolute;
@@ -384,7 +377,6 @@ mark.mark-current {
     padding: 0 0.6rem;
   }
 }
-/* Narrow screens: icon only (the name stays for screen readers) */
 @media (max-width: 480px) {
   .nav-text {
     position: absolute;
@@ -879,15 +871,14 @@ textarea {
   grid-template-columns: minmax(0, 48rem);
 }
 
-/* Detail page: narrower photo column, more room and larger type for the texts */
 .detail-split .photo-column {
-  max-width: 22rem; /* stacked layout (narrow windows): photo not wider than this */
+  max-width: 22rem;
 }
 @media screen {
   .detail-split .photo-button img {
     width: auto;
     max-width: 100%;
-    max-height: 50vh; /* stacked: the text should start soon */
+    max-height: 50vh;
   }
 }
 @media screen and (min-width: 860px) {
@@ -907,7 +898,6 @@ textarea {
     max-width: none;
   }
 }
-/* Detail page without photo: the texts use the full width (forms stay at 48rem, see .split-layout.no-photo) */
 .detail-split.no-photo {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -1225,7 +1215,7 @@ button.photo-tile-image:disabled {
   padding: 0;
   display: grid;
   gap: 0.5rem;
-  grid-template-columns: minmax(0, 1fr); /* rows never wider than the panel */
+  grid-template-columns: minmax(0, 1fr);
 }
 .link-item {
   display: flex;
@@ -1328,7 +1318,6 @@ button.photo-tile-image:disabled {
   color: var(--text-muted);
   margin: 0 0 1rem;
 }
-/* "Keine Treffer für „…“ – gesucht wurde stattdessen …" above the count */
 .correction-note {
   display: block;
   margin-bottom: 0.25rem;
@@ -1531,11 +1520,9 @@ button.photo-tile-image:disabled {
   gap: 1rem 1.5rem;
   margin-bottom: 1.5rem;
 }
-/* Edit/delete at the bottom of the title block – distance from the pager buttons above */
 .detail-head > .button-row {
   align-self: flex-end;
 }
-/* Detail page: title block | action bar | photo and texts – separated by lines and space */
 .detail-head-entry {
   margin-bottom: 0;
   padding-bottom: 1.25rem;
@@ -1618,7 +1605,6 @@ button.photo-tile-image:disabled {
 .chevron.open {
   transform: rotate(180deg);
 }
-/* Panel with parent groups as accordion; each group opens to its tags */
 .tag-panel {
   width: 100%;
   background: var(--surface);
@@ -2004,7 +1990,6 @@ button.photo-tile-image:disabled {
 }
 
 /* ---------- PDF export / printing (detail page) ---------- */
-/* A4; the browser breaks longer content onto further pages. */
 
 .print-only {
   display: none;
@@ -2050,7 +2035,6 @@ button.photo-tile-image:disabled {
     margin-bottom: 1rem;
   }
 
-  /* Photo above the text, at most half a page high */
   .split-layout,
   .split-layout.no-photo {
     display: block;
@@ -2100,7 +2084,6 @@ button.photo-tile-image:disabled {
   .tags li {
     break-inside: avoid;
   }
-  /* Links: full address instead of the short form; no buttons; nothing to print without links */
   .link-url,
   .link-actions,
   .link-external,

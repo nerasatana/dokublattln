@@ -1,6 +1,5 @@
 import { Droplets, Folder, ListChecks, Phone, Siren, Wrench } from 'lucide-react';
 
-// Tone as a CSS class (.tone-blue, …) so light/dark is handled in styles.css.
 const STYLES = {
   Gerät: { Icon: Wrench, tone: 'tone-blue' },
   Ablauf: { Icon: ListChecks, tone: 'tone-violet' },

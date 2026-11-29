@@ -1,5 +1,5 @@
-// Runs before every server test file. The server modules read DOKU_DATA once when they are imported,
-// so the temp data folder must be set here – before any server code is loaded. Real data is never touched.
+// The server modules read DOKU_DATA once on import, so the temp data folder must be set here –
+// before any server code is loaded. Real data is never touched.
 
 import fs from 'node:fs';
 import os from 'node:os';

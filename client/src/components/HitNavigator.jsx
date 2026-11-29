@@ -5,17 +5,15 @@ import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 
-// Floating bar on the detail page when coming from a search: how many hits the entry shows, and ↑ / ↓ to jump
-// from one to the next – helpful in long texts. The current hit gets the class "mark-current" (styles.css).
-// It finds the hits as <mark> elements inside `containerRef`, so it works for every highlighted part
-// (title, tags, description, Markdown text, attachment and link names) without them knowing about it.
+// Floating bar on the detail page: counts the <mark> elements inside `containerRef` and jumps
+// between them, so every highlighted part works without knowing about it.
 
 const BAR_SX = {
   position: 'fixed',
   bottom: '1rem',
   left: '50%',
   transform: 'translateX(-50%)',
-  zIndex: 15, // above the content, below the sticky header's menus
+  zIndex: 15,
   display: 'flex',
   alignItems: 'center',
   gap: '0.25rem',
@@ -40,7 +38,6 @@ export default function HitNavigator({ containerRef, searchText }) {
   const [current, setCurrent] = useState(-1);
   const [closed, setClosed] = useState(false);
 
-  // Collect the hits – again whenever the content changes (other entry while paging, edited links …)
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
@@ -55,7 +52,6 @@ export default function HitNavigator({ containerRef, searchText }) {
     return () => observer.disconnect();
   }, [containerRef]);
 
-  // Other hits (e.g. next entry) → start again before the first one
   useEffect(() => setCurrent(-1), [marks]);
 
   useEffect(() => {
@@ -74,7 +70,6 @@ export default function HitNavigator({ containerRef, searchText }) {
   const count = marks.length;
   return (
     <>
-      {/* Room at the end of the page, so the bar doesn't cover the last lines */}
       <Box aria-hidden="true" sx={{ height: '4rem', '@media print': { display: 'none' } }} />
       <Paper component="nav" aria-label="Suchtreffer in diesem Eintrag" elevation={0} sx={BAR_SX}>
         <Search aria-hidden="true" size={16} style={{ flex: 'none', color: 'var(--text-muted)' }} />
