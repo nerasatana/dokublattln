@@ -1,6 +1,7 @@
 # Generated or not ours
 package-lock.json
 dist/
+coverage/
 
 # Data: entries are written by the app in its own Markdown/YAML format
 data/

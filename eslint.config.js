@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import prettier from 'eslint-config-prettier';
 
 export default [
-  { ignores: ['dist/', 'data/', 'daten/', 'node_modules/'] },
+  { ignores: ['dist/', 'data/', 'daten/', 'node_modules/', 'coverage/'] },
 
   js.configs.recommended,
   {
@@ -42,9 +42,9 @@ export default [
     languageOptions: { globals: globals.node },
   },
 
-  // Shared code runs in both
+  // Shared code runs in both; so do the tests (Node, and a simulated browser for the frontend)
   {
-    files: ['shared/**/*.js'],
+    files: ['shared/**/*.js', 'test/**/*.{js,jsx}'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
 

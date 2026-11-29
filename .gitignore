@@ -28,3 +28,6 @@ desktop.ini
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# Test coverage report (npm run test:coverage)
+coverage/
