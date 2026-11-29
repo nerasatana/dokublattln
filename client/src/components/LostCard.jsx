@@ -41,6 +41,15 @@ export function SwayingLeaf() {
   );
 }
 
+/** "404" whose 0 is the swaying leaf – the illustration of all "not found" pages */
+export function Leaf404() {
+  return (
+    <>
+      4<SwayingLeaf />4
+    </>
+  );
+}
+
 const CARD_SX = {
   maxWidth: '36rem',
   mx: 'auto',

@@ -5,7 +5,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { loadTrash, restoreFromTrash } from '../api.js';
 import { formatDate } from '../helpers.js';
-import LostCard, { Code, SwayingLeaf } from './LostCard.jsx';
+import LostCard, { Code, Leaf404 } from './LostCard.jsx';
 import Loading from './Loading.jsx';
 import Message from './Message.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
@@ -50,7 +50,7 @@ export default function MissingEntry({ id, onRestored }) {
   if (trashed) {
     const card = (
       <LostCard
-        illustration={<SwayingLeaf />}
+        illustration={<Leaf404 />}
         title="Dieser Eintrag liegt im Papierkorb"
         search={false}
         actions={
@@ -86,7 +86,7 @@ export default function MissingEntry({ id, onRestored }) {
   }
 
   return (
-    <LostCard illustration={<SwayingLeaf />} title="Diesen Eintrag gibt es nicht">
+    <LostCard illustration={<Leaf404 />} title="Diesen Eintrag gibt es nicht">
       Unter <Code>{id}</Code> ist kein Eintrag gespeichert. Vielleicht wurde er endgültig gelöscht oder der Link ist
       unvollständig.
     </LostCard>
