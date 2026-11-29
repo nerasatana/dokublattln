@@ -11,12 +11,11 @@ import Detail from './pages/Detail.jsx';
 import Edit from './pages/Edit.jsx';
 import Trash from './pages/Trash.jsx';
 import Export from './pages/Export.jsx';
-import { usePageTitle } from './helpers.js';
+import NotFound from './pages/NotFound.jsx';
 import AppBar from '@mui/material/AppBar';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
 
 export default function App() {
   const { currentTheme, toggle } = useTheme();
@@ -80,9 +79,4 @@ export default function App() {
       </main>
     </ThemeProvider>
   );
-}
-
-function NotFound() {
-  usePageTitle('Seite nicht gefunden');
-  return <Typography>Diese Seite gibt es nicht.</Typography>;
 }
