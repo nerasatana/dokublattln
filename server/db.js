@@ -294,21 +294,12 @@ function pdfSource(entryId, ftsQuery) {
   return z?.name ?? 'PDF-Anhang';
 }
 
-// WHERE parts for category, tags (OR), review and the creation period; values only as parameters.
-// from/to: ISO times (from inclusive, to exclusive) – created is stored the same way, so text order = time order.
+// WHERE parts for category, tags (OR) and review; values only as parameters.
 // tagMatches: SQL expression counting how many selected tags the entry has (for sorting).
-function filterConditions({ category, tags, reviewOnly, from, to }) {
+function filterConditions(category, tags, reviewOnly) {
   const parts = [];
   const values = {};
   if (reviewOnly) parts.push('AND e.needs_review = 1');
-  if (from) {
-    parts.push('AND e.created >= :from');
-    values.from = from;
-  }
-  if (to) {
-    parts.push('AND e.created < :to');
-    values.to = to;
-  }
   if (category) {
     parts.push('AND e.category = :category');
     values.category = category;
@@ -353,8 +344,8 @@ function titleMatchIds(q, filter) {
  * Search with filters. If the text finds nothing because a word is misspelled ("Sterilsator"), the search
  * is repeated with the closest known spelling; then `corrected` holds the search text actually used.
  */
-export function search({ q = '', category = '', tags = [], reviewOnly = false, from = '', to = '' }) {
-  const filter = filterConditions({ category, tags, reviewOnly, from, to });
+export function search({ q = '', category = '', tags = [], reviewOnly = false }) {
+  const filter = filterConditions(category, tags, reviewOnly);
   const result = runSearch(q, filter);
   if (result.results.length > 0 || !q) return result;
 

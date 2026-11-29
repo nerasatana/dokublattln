@@ -93,24 +93,14 @@ export const loadNeighbors = (id, sort = 'newest') =>
   request(`/api/entries/${encodeURIComponent(id)}/neighbors?sort=${sort}`);
 
 /** results[].snippet is HTML escaped by the server, with <mark> */
-/** from/to: local days "YYYY-MM-DD" (both inclusive) – sent as the times where those days start and end */
-export function search({ q = '', category = '', tags = [], reviewOnly = false, from = '', to = '' }) {
+export function search(q, category, tags = [], reviewOnly = false) {
   const searchParams = new URLSearchParams();
   if (q) searchParams.set('q', q);
   if (category) searchParams.set('category', category);
   for (const t of tags) searchParams.append('tag', t);
   if (reviewOnly) searchParams.set('review', '1');
-  if (from) searchParams.set('from', dayStart(from).toISOString());
-  if (to) {
-    const end = dayStart(to);
-    end.setDate(end.getDate() + 1); // up to the start of the next day
-    searchParams.set('to', end.toISOString());
-  }
   return request(`/api/search?${searchParams}`);
 }
-
-/** "2026-11-29" → midnight of that day in local time */
-const dayStart = (day) => new Date(`${day}T00:00`);
 
 // ---- Trash ----
 export const loadTrash = () => request('/api/trash');

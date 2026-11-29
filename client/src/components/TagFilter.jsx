@@ -30,7 +30,6 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { loadTagGroups } from '../api.js';
 import FilterChip from './FilterChip.jsx';
-import FilterToggle from './FilterToggle.jsx';
 
 // Group icons by name from data/tag-groups.yaml; the tone reuses the category colors.
 const GROUP_ICONS = {
@@ -52,7 +51,7 @@ const groupStyle = (icon) => GROUP_ICONS[icon] ?? GROUP_ICONS.tag;
 const lower = (s) => s.toLocaleLowerCase('de');
 const equalsIgnoreCase = (a, b) => lower(a) === lower(b);
 
-// Small text buttons ("Alle aufklappen", "Alle entfernen"): no frame, no shadow
+// Small text buttons ("Alle aufklappen", "Alle entfernen", the panel toggle): no frame, no shadow
 const textButton = {
   minWidth: 0,
   px: '0.1rem',
@@ -136,14 +135,24 @@ export default function TagFilter({ selected, onChange }) {
     <Box className="tag-filter">
       {allTags.length > 0 && (
         <>
-          <FilterToggle
-            Icon={Tags}
-            label="Nach Tags filtern"
-            count={allTags.length}
-            isOpen={isOpen}
-            panelId={`${baseId}-panel`}
+          <Button
+            variant="text"
+            aria-expanded={isOpen}
+            aria-controls={`${baseId}-panel`}
             onClick={togglePanel}
-          />
+            startIcon={<Tags aria-hidden="true" size={16} />}
+            endIcon={<ChevronDown aria-hidden="true" size={16} className={isOpen ? 'chevron open' : 'chevron'} />}
+            sx={{
+              ...textButton,
+              color: 'var(--text-muted)',
+              '&:hover': { color: 'var(--primary-text)', background: 'none' },
+            }}
+          >
+            Nach Tags filtern
+            <Box component="span" sx={{ fontWeight: 400, ml: '0.4rem' }}>
+              ({allTags.length})
+            </Box>
+          </Button>
 
           {isOpen && (
             <Box id={`${baseId}-panel`} className="tag-panel">

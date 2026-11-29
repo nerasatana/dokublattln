@@ -76,24 +76,6 @@ describe('search through the API', () => {
     expect(await search('tag=filter-b')).toEqual([b.id]); // tags ignore case
   });
 
-  it('filters by creation period (from inclusive, to exclusive)', async () => {
-    const { data } = await api.post('/entries', entryInput({ title: 'Zeitraum-Test' }));
-    const created = new Date(data.created);
-    const at = (ms) => encodeURIComponent(new Date(created.getTime() + ms).toISOString());
-    const DAY = 24 * 60 * 60 * 1000;
-
-    expect(await search(`q=Zeitraum&from=${at(-DAY)}&to=${at(DAY)}`)).toContain(data.id);
-    expect(await search(`q=Zeitraum&from=${at(0)}`)).toContain(data.id);
-    expect(await search(`q=Zeitraum&to=${at(0)}`)).not.toContain(data.id);
-    expect(await search(`q=Zeitraum&from=${at(DAY)}`)).not.toContain(data.id);
-    // Without search text the period alone is a filter too
-    expect(await search(`from=${at(0)}&to=${at(1)}`)).toEqual([data.id]);
-  });
-
-  it('rejects an invalid date', async () => {
-    expect((await api.get('/search?from=gestern')).status).toBe(400);
-  });
-
   describe('misspelled words', () => {
     let entry;
     const searchFor = async (q) => (await api.get(`/search?q=${encodeURIComponent(q)}`)).data;
