@@ -7,8 +7,8 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { config } from './config.js';
 
-export const TAG_GROUPS_FILE = path.join(config.dataPath, 'tag-groups.yaml');
-export const OTHER_GROUP = 'Weitere Tags';
+const TAG_GROUPS_FILE = path.join(config.dataPath, 'tag-groups.yaml');
+const OTHER_GROUP = 'Weitere Tags';
 
 // Neutral starting point; adapt data/tag-groups.yaml to your own tags.
 const DEFAULT_GROUPS = [

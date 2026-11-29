@@ -25,7 +25,7 @@ import ButtonRow from '../components/ButtonRow.jsx';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
 
-// Progress bar of the export: thick, round, striped and moving (look of the former .export-bar)
+// Progress bar of the export: thick, round, striped and moving (keyframes export-stripes in styles.css)
 const EXPORT_BAR_SX = {
   height: '0.85rem',
   borderRadius: '999px',

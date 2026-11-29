@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { config } from './config.js';
 import { UserError } from './errors.js';
+import { exists } from './files.js';
 import { ID_PATTERN, PHOTO_FILE_PATTERN, inboxPath, inboxIdParts, newId, randomChars, textPath } from './inbox.js';
 import { entryToMarkdown, markdownToEntry, tagsAsList } from './markdown.js';
 import { readPdfText } from './pdf.js';
@@ -382,13 +383,6 @@ const TRASH_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}(-[a-z0-9]{6})?\.(md|jpg|png|webp
 
 async function trashFiles() {
   return (await fs.readdir(config.dirs.trash)).filter((n) => TRASH_PATTERN.test(n));
-}
-
-async function exists(filePath) {
-  return fs.access(filePath).then(
-    () => true,
-    () => false,
-  );
 }
 
 async function readTrashEntry(id) {

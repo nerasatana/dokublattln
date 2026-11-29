@@ -8,6 +8,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { config } from '../server/config.js';
+import { exists } from '../server/files.js';
 import { copyTree } from './copyTree.js';
 
 const FOLDERS = {
@@ -16,11 +17,6 @@ const FOLDERS = {
   attachments: ['attachments', 'anhaenge'],
   trash: ['trash', 'papierkorb'],
 };
-const exists = (p) =>
-  fs.access(p).then(
-    () => true,
-    () => false,
-  );
 
 const source = process.argv[2] && path.resolve(process.argv[2]);
 if (!source || !(await exists(source))) {

@@ -28,7 +28,7 @@ export function detectImageType(buffer) {
 // YYYYMMDD-HHMMSS-xxxx (local time + 4 random characters)
 export const ID_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}$/;
 // Images in the inbox and the first photo of older entries (same naming scheme).
-export const IMAGE_FILE_PATTERN = /^(\d{8}-\d{6}-[a-z0-9]{4})\.(jpg|png|webp)$/;
+const IMAGE_FILE_PATTERN = /^(\d{8}-\d{6}-[a-z0-9]{4})\.(jpg|png|webp)$/;
 // Stored photos: <entry-id>.<ext> or <entry-id>-<6 chars>.<ext>
 export const PHOTO_FILE_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}(-[a-z0-9]{6})?\.(jpg|png|webp)$/;
 const PDF_INBOX_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}\.pdf$/;

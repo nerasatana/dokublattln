@@ -17,7 +17,7 @@ import FormSection from './FormSection.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 
-export const EMPTY_VALUES = {
+const EMPTY_VALUES = {
   title: '',
   category: '',
   tags: '', // a text "a, b" in the form – the server turns it into a list

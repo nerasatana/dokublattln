@@ -132,7 +132,7 @@ export default function Home() {
               ),
             },
           }}
-          // The big search field of the start page, as .search-field before
+          // The big search field of the start page
           sx={{
             '& .MuiInputBase-root': { borderRadius: '14px', boxShadow: 'var(--shadow-2)', fontSize: '1.2rem' },
             '& .MuiInputBase-input': { py: '1rem', pr: '1.2rem', height: 'auto', lineHeight: 1.55 },
@@ -369,9 +369,8 @@ function HomeContent() {
   );
 }
 
-/** Page numbers to show: first, last, current ± 1; gaps become "…" (null). */
 // Page numbers below the list: MUI Pagination, each item a router link (page in the URL, "back" works).
-// Look of the former .page-nav buttons: 2.25rem squares, the current page filled in the main colour.
+// 2.25rem squares, the current page filled in the main colour.
 const PAGE_NAV_SX = {
   '& .MuiPagination-ul': { gap: '0.25rem', justifyContent: 'center' },
   '& .MuiPaginationItem-root': {
