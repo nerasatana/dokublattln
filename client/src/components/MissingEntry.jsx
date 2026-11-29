@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArchiveRestore, FileQuestionMark, Trash2 } from 'lucide-react';
+import { ArchiveRestore, Trash2 } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { loadTrash, restoreFromTrash } from '../api.js';
@@ -15,34 +15,6 @@ import SecondaryButton from './SecondaryButton.jsx';
 
 /** Status codes that mean "this entry isn't there" – everything else stays a normal error message */
 export const isMissingEntryError = (err) => err?.status === 404 || err?.status === 400;
-
-// The leaf with a small round badge (question mark or trash can) at its lower right
-function LeafWithBadge({ Icon }) {
-  return (
-    <Box component="span" sx={{ position: 'relative', display: 'inline-flex' }}>
-      <SwayingLeaf />
-      <Box
-        component="span"
-        sx={{
-          position: 'absolute',
-          right: '-0.12em',
-          bottom: '0.02em',
-          display: 'grid',
-          placeItems: 'center',
-          width: '0.42em',
-          height: '0.42em',
-          borderRadius: '50%',
-          background: 'var(--surface)',
-          border: '3px solid var(--primary)',
-          color: 'var(--primary)',
-          '& svg': { width: '0.24em', height: '0.24em' },
-        }}
-      >
-        <Icon strokeWidth={2.5} />
-      </Box>
-    </Box>
-  );
-}
 
 export default function MissingEntry({ id, onRestored }) {
   // undefined = still checking the trash, null = not there, otherwise the trash entry
@@ -78,7 +50,7 @@ export default function MissingEntry({ id, onRestored }) {
   if (trashed) {
     const card = (
       <LostCard
-        illustration={<LeafWithBadge Icon={Trash2} />}
+        illustration={<SwayingLeaf />}
         title="Dieser Eintrag liegt im Papierkorb"
         search={false}
         actions={
@@ -114,7 +86,7 @@ export default function MissingEntry({ id, onRestored }) {
   }
 
   return (
-    <LostCard illustration={<LeafWithBadge Icon={FileQuestionMark} />} title="Diesen Eintrag gibt es nicht">
+    <LostCard illustration={<SwayingLeaf />} title="Diesen Eintrag gibt es nicht">
       Unter <Code>{id}</Code> ist kein Eintrag gespeichert. Vielleicht wurde er endgültig gelöscht oder der Link ist
       unvollständig.
     </LostCard>
