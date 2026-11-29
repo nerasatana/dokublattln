@@ -5,6 +5,7 @@ import { loadReviewCount, loadEntryPage, search } from '../api.js';
 import { categoryStyle } from '../categoryStyle.jsx';
 import { useFlashMessage, usePageTitle } from '../helpers.js';
 import { CATEGORIES } from '../../../shared/categories.js';
+import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
 import ResultCard from '../components/ResultCard.jsx';
 import TagFilter from '../components/TagFilter.jsx';
@@ -292,7 +293,8 @@ function HomeContent() {
   }, [requestedPage]);
 
   if (error) return <Message>{error}</Message>;
-  if (!data) return null;
+  // First load only – later page changes keep the old list visible (dimmed via .loading)
+  if (!data) return <Loading delay={200}>Einträge werden geladen …</Loading>;
 
   if (data.total === 0) {
     return (
