@@ -29,8 +29,10 @@
   --warning-soft: #fffaeb;
   --warning-border: #b06d0f;
 
-  --highlight: #fde68a;
-  --highlight-text: inherit;
+  /* Search hits: MUI primary.light (lightened --primary, see muiTheme.js). The page text (#1f2a1c) only
+     reaches 3.7:1 on it, so marks get black text: 5.2:1 (WCAG AA) */
+  --highlight: #628853;
+  --highlight-text: #000000;
   --focus: #3b6b29;
 
   --shadow-1: 0 1px 2px rgb(40 36 20 / 0.06), 0 1px 3px rgb(40 36 20 / 0.08);
@@ -84,8 +86,9 @@
   --warning-soft: #2b2210;
   --warning-border: #a8821f;
 
-  --highlight: #8a5306;
-  --highlight-text: #fffbeb;
+  /* MUI primary.light of the dark theme, with the dark text of filled buttons: 10.5:1 */
+  --highlight: #b2d888;
+  --highlight-text: #142010;
   --focus: #b8de8d;
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
