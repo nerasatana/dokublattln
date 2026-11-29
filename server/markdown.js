@@ -17,7 +17,9 @@ export function entryToMarkdown(e) {
     ...(e.photos.length ? { photos: e.photos } : {}),
     ...(e.attachments.length ? { attachments: e.attachments.map(({ file, name }) => ({ file, name })) } : {}),
     ...(e.links?.length ? { links: e.links.map(({ url, label }) => (label ? { url, label } : { url })) } : {}),
-    ...(e.review ? { review: { flaggedAt: e.review.flaggedAt, ...(e.review.note ? { note: e.review.note } : {}) } } : {}),
+    ...(e.review
+      ? { review: { flaggedAt: e.review.flaggedAt, ...(e.review.note ? { note: e.review.note } : {}) } }
+      : {}),
     ...(e.lastReviewed ? { lastReviewed: e.lastReviewed } : {}),
   });
   doc.get('tags', true).flow = true; // tags on one line: [a, b] instead of a list
@@ -40,7 +42,7 @@ export function entryToMarkdown(e) {
 
 /** Splits a file into its YAML front matter (parsed) and body. */
 export function splitFrontMatter(content) {
-  const text = content.replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  const text = content.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'); // drop a byte order mark, LF line ends
   const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!match) throw new Error('front matter (--- … ---) is missing');
   return { meta: YAML.parse(match[1]) ?? {}, body: match[2] };
@@ -121,7 +123,18 @@ function readSections(body) {
     return { description: body.trim(), ocrText: '' };
   }
   const description =
-    iDescription === -1 ? '' : lines.slice(iDescription + 1, iText === -1 ? undefined : iText).join('\n').trim();
-  const ocrText = iText === -1 ? '' : lines.slice(iText + 1).join('\n').trim();
+    iDescription === -1
+      ? ''
+      : lines
+          .slice(iDescription + 1, iText === -1 ? undefined : iText)
+          .join('\n')
+          .trim();
+  const ocrText =
+    iText === -1
+      ? ''
+      : lines
+          .slice(iText + 1)
+          .join('\n')
+          .trim();
   return { description, ocrText };
 }

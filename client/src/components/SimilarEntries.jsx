@@ -26,7 +26,9 @@ export default function SimilarEntries({ title, tags, text }) {
   }, [title, tags, text]);
 
   const heading =
-    results.length === 1 ? 'Ein ähnlicher Eintrag ist schon vorhanden' : `${results.length} ähnliche Einträge sind schon vorhanden`;
+    results.length === 1
+      ? 'Ein ähnlicher Eintrag ist schon vorhanden'
+      : `${results.length} ähnliche Einträge sind schon vorhanden`;
 
   return (
     <>
@@ -41,7 +43,9 @@ export default function SimilarEntries({ title, tags, text }) {
             <Files aria-hidden="true" size={18} />
             {heading}
           </Typography>
-          <Typography className="similar-help">Bitte kurz prüfen, ob es den Eintrag schon gibt. Speichern ist trotzdem möglich.</Typography>
+          <Typography className="similar-help">
+            Bitte kurz prüfen, ob es den Eintrag schon gibt. Speichern ist trotzdem möglich.
+          </Typography>
           <List className="similar-list">
             {results.map((e) => (
               <ListItem key={e.id}>

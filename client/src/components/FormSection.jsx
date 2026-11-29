@@ -27,7 +27,10 @@ export default function FormSection({ Icon, title, titleId, hint, hintId, action
       }}
     >
       <Box>
-        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+        <Stack
+          direction="row"
+          sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}
+        >
           <Stack direction="row" sx={{ alignItems: 'center', gap: '0.6rem' }}>
             <Box
               aria-hidden="true"
@@ -50,11 +53,7 @@ export default function FormSection({ Icon, title, titleId, hint, hintId, action
           </Stack>
           {actions}
         </Stack>
-        {hint && (
-          <HelpText id={hintId}>
-            {hint}
-          </HelpText>
-        )}
+        {hint && <HelpText id={hintId}>{hint}</HelpText>}
       </Box>
       {children}
     </Box>

@@ -14,7 +14,7 @@ function readConfigFile() {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (err) {
-    throw new Error(`doku.config.json is not valid JSON: ${err.message}`);
+    throw new Error(`doku.config.json is not valid JSON: ${err.message}`, { cause: err });
   }
 }
 

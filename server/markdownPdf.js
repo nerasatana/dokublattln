@@ -197,14 +197,27 @@ function renderBlocks(doc, tokens, ctx) {
       case 'text': {
         if (notFirst && t.type === 'paragraph') gap();
         const segments = t.tokens ? inlineSegments(t.tokens) : [{ text: decodeEntities(t.text) }];
-        writeSegments(doc, segments, { x, width, color: ctx.color ?? colors.text, linkColor: colors.link, base: ctx.base });
+        writeSegments(doc, segments, {
+          x,
+          width,
+          color: ctx.color ?? colors.text,
+          linkColor: colors.link,
+          base: ctx.base,
+        });
         break;
       }
       case 'heading': {
         if (notFirst) doc.moveDown(0.6);
         ensureSpace(doc, 40, bottom);
         const size = t.depth <= 1 ? 14 : t.depth === 2 ? 12.5 : 11.5;
-        writeSegments(doc, inlineSegments(t.tokens), { x, width, size, color: colors.text, linkColor: colors.link, base: { bold: true } });
+        writeSegments(doc, inlineSegments(t.tokens), {
+          x,
+          width,
+          size,
+          color: colors.text,
+          linkColor: colors.link,
+          base: { bold: true },
+        });
         doc.moveDown(0.15);
         break;
       }
@@ -215,10 +228,17 @@ function renderBlocks(doc, tokens, ctx) {
           ensureSpace(doc, 16, bottom);
           const marker = t.ordered ? `${start + i}.` : item.task ? (item.checked ? '[x]' : '[ ]') : '•';
           const y = doc.y;
-          doc.font('regular').fontSize(FONT_SIZE).fillColor(colors.muted)
+          doc
+            .font('regular')
+            .fontSize(FONT_SIZE)
+            .fillColor(colors.muted)
             .text(marker, x, y, { width: LIST_INDENT + 4, lineBreak: false });
           doc.y = y;
-          renderBlocks(doc, item.tokens, { ...ctx, x: x + LIST_INDENT + (t.ordered ? 4 : 0), width: width - LIST_INDENT - (t.ordered ? 4 : 0) });
+          renderBlocks(doc, item.tokens, {
+            ...ctx,
+            x: x + LIST_INDENT + (t.ordered ? 4 : 0),
+            width: width - LIST_INDENT - (t.ordered ? 4 : 0),
+          });
           doc.moveDown(0.15);
         });
         break;
@@ -234,25 +254,41 @@ function renderBlocks(doc, tokens, ctx) {
         const y0 = doc.y;
         renderBlocks(doc, t.tokens, { ...ctx, x: x + 12, width: width - 12, color: colors.muted });
         if (doc.bufferedPageRange().count === startPage) {
-          doc.moveTo(x + 2, y0).lineTo(x + 2, doc.y).lineWidth(2).strokeColor(colors.border).stroke();
+          doc
+            .moveTo(x + 2, y0)
+            .lineTo(x + 2, doc.y)
+            .lineWidth(2)
+            .strokeColor(colors.border)
+            .stroke();
         }
         break;
       }
       case 'code': {
         if (notFirst) gap();
-        doc.font('regular').fontSize(FONT_SIZE - 1).fillColor(colors.text)
+        doc
+          .font('regular')
+          .fontSize(FONT_SIZE - 1)
+          .fillColor(colors.text)
           .text(t.text, x + 8, doc.y, { width: width - 16, lineGap: 1.5 });
         break;
       }
       case 'hr': {
         gap();
-        doc.moveTo(x, doc.y).lineTo(x + width, doc.y).lineWidth(0.75).strokeColor(colors.border).stroke();
+        doc
+          .moveTo(x, doc.y)
+          .lineTo(x + width, doc.y)
+          .lineWidth(0.75)
+          .strokeColor(colors.border)
+          .stroke();
         doc.moveDown(0.5);
         break;
       }
       default: // html and unknown blocks: as plain text
         if (notFirst) gap();
-        doc.font('regular').fontSize(FONT_SIZE).fillColor(colors.text)
+        doc
+          .font('regular')
+          .fontSize(FONT_SIZE)
+          .fillColor(colors.text)
           .text(decodeEntities(t.text ?? t.raw ?? ''), x, doc.y, { width, lineGap: LINE_GAP });
     }
   });

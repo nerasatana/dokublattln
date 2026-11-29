@@ -26,8 +26,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
   }
 
   const go = (delta) => onIndexChange((index + delta + count) % count);
-  const rotate = (delta) =>
-    setRotations((r) => ({ ...r, [photo.src]: ((r[photo.src] ?? 0) + delta + 360) % 360 }));
+  const rotate = (delta) => setRotations((r) => ({ ...r, [photo.src]: ((r[photo.src] ?? 0) + delta + 360) % 360 }));
 
   function handleKey(event) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -50,7 +49,9 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
       // .photo-dialog in styles.css sizes the box and the image (up to 96 % of the window)
       paperProps={{ className: 'photo-dialog', 'aria-label': photo?.alt }}
       paperSx={{ m: 0, border: 'none', boxShadow: 'none' }}
-      backdropSx={{ '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgb(2 6 23 / 0.8)', backdropFilter: 'blur(3px)' } }}
+      backdropSx={{
+        '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgb(2 6 23 / 0.8)', backdropFilter: 'blur(3px)' },
+      }}
     >
       {photo && (
         <>
@@ -69,14 +70,24 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
               </Box>
             )}
             <Box className="photo-dialog-rotate">
-              <IconAction label="Foto nach links drehen" title="Nach links drehen (Umschalt+R)" onClick={() => rotate(-90)}>
+              <IconAction
+                label="Foto nach links drehen"
+                title="Nach links drehen (Umschalt+R)"
+                onClick={() => rotate(-90)}
+              >
                 <RotateCcw aria-hidden="true" size={20} />
               </IconAction>
               <IconAction label="Foto nach rechts drehen" title="Nach rechts drehen (R)" onClick={() => rotate(90)}>
                 <RotateCw aria-hidden="true" size={20} />
               </IconAction>
             </Box>
-            <SecondaryButton size="small" href={photo.src} target="_blank" rel="noreferrer" startIcon={<ExternalLink aria-hidden="true" size={16} />}>
+            <SecondaryButton
+              size="small"
+              href={photo.src}
+              target="_blank"
+              rel="noreferrer"
+              startIcon={<ExternalLink aria-hidden="true" size={16} />}
+            >
               In neuem Tab öffnen
             </SecondaryButton>
             <Button

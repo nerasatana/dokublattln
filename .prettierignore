@@ -1,0 +1,8 @@
+# Generated or not ours
+package-lock.json
+dist/
+
+# Data: entries are written by the app in its own Markdown/YAML format
+data/
+daten/
+sample-data/

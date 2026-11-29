@@ -77,7 +77,15 @@ router.post(
     const { inboxId } = await saveToInbox(photo.buffer);
 
     if (req.query.ocr === 'no') {
-      return res.json({ inboxId, noOcr: true, readable: null, text: '', rawText: '', suggestedTitle: '', durationMs: 0 });
+      return res.json({
+        inboxId,
+        noOcr: true,
+        readable: null,
+        text: '',
+        rawText: '',
+        suggestedTitle: '',
+        durationMs: 0,
+      });
     }
 
     const start = Date.now();
@@ -193,7 +201,8 @@ router.get('/search', (req, res) => {
   // ?tag=a&tag=b arrives as a list, ?tag=a as a single string
   const raw = req.query.tag == null ? [] : [].concat(req.query.tag);
   const tags = raw.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim().slice(0, 50));
-  if (tags.length > MAX_FILTER_TAGS) throw new UserError(`Zu viele Tags in der Anfrage (höchstens ${MAX_FILTER_TAGS}).`);
+  if (tags.length > MAX_FILTER_TAGS)
+    throw new UserError(`Zu viele Tags in der Anfrage (höchstens ${MAX_FILTER_TAGS}).`);
 
   const reviewOnly = req.query.review === '1';
 

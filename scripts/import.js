@@ -16,7 +16,11 @@ const FOLDERS = {
   attachments: ['attachments', 'anhaenge'],
   trash: ['trash', 'papierkorb'],
 };
-const exists = (p) => fs.access(p).then(() => true, () => false);
+const exists = (p) =>
+  fs.access(p).then(
+    () => true,
+    () => false,
+  );
 
 const source = process.argv[2] && path.resolve(process.argv[2]);
 if (!source || !(await exists(source))) {
@@ -35,7 +39,9 @@ for (const [target, names] of Object.entries(FOLDERS)) {
     if (!(await exists(from))) continue;
     const { copied, skipped } = await copyTree(from, config.dirs[target]);
     total += copied;
-    console.log(`${name}/ → ${target}/: ${copied} kopiert${skipped ? `, ${skipped} schon vorhanden (übersprungen)` : ''}`);
+    console.log(
+      `${name}/ → ${target}/: ${copied} kopiert${skipped ? `, ${skipped} schon vorhanden (übersprungen)` : ''}`,
+    );
   }
 }
 
@@ -48,9 +54,12 @@ if (await exists(groupsFrom)) {
   } else {
     if (current !== null) await fs.copyFile(groupsTo, `${groupsTo}.bak`);
     await fs.copyFile(groupsFrom, groupsTo);
-    console.log(`tag-groups.yaml übernommen${current !== null ? ' (die bisherige liegt als tag-groups.yaml.bak daneben)' : ''}.`);
+    console.log(
+      `tag-groups.yaml übernommen${current !== null ? ' (die bisherige liegt als tag-groups.yaml.bak daneben)' : ''}.`,
+    );
   }
 }
 
 if (!total) console.log('Keine neuen Dateien gefunden.');
-else console.log(`Fertig: ${total} Dateien nach ${config.dataPath}. Server neu starten oder "npm run reindex" ausführen.`);
+else
+  console.log(`Fertig: ${total} Dateien nach ${config.dataPath}. Server neu starten oder "npm run reindex" ausführen.`);

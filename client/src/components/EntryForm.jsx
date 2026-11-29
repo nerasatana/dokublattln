@@ -135,7 +135,11 @@ export default function EntryForm({
   return (
     <form className="entry-form" onSubmit={submit} noValidate>
       <FormSection Icon={ClipboardList} title="Grunddaten" hint="Mit * markierte Felder sind Pflichtfelder.">
-        <TextField {...requiredProps('title', 'Titel')} inputRef={refs.title} slotProps={{ htmlInput: { maxLength: 200 } }} />
+        <TextField
+          {...requiredProps('title', 'Titel')}
+          inputRef={refs.title}
+          slotProps={{ htmlInput: { maxLength: 200 } }}
+        />
 
         <TextField {...requiredProps('category', 'Kategorie')} ref={refs.category} select>
           {CATEGORIES.map((k) => (
@@ -151,7 +155,11 @@ export default function EntryForm({
         />
 
         <TextField
-          {...requiredProps('description', 'Beschreibung', 'In eigenen Worten: Worum geht es, wo befindet es sich, wer ist zuständig?')}
+          {...requiredProps(
+            'description',
+            'Beschreibung',
+            'In eigenen Worten: Worum geht es, wo befindet es sich, wer ist zuständig?',
+          )}
           inputRef={refs.description}
           multiline
           minRows={4}
@@ -218,7 +226,8 @@ export default function EntryForm({
 
       {errorCount > 0 && (
         <Alert severity="error">
-          {errorCount === 1 ? 'Ein Pflichtfeld fehlt noch.' : `${errorCount} Pflichtfelder fehlen noch.`} Bitte ergänzen.
+          {errorCount === 1 ? 'Ein Pflichtfeld fehlt noch.' : `${errorCount} Pflichtfelder fehlen noch.`} Bitte
+          ergänzen.
         </Alert>
       )}
       {errorCount === 0 && Object.keys(linkError).length > 0 && (

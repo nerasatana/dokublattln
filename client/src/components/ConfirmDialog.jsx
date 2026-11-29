@@ -55,7 +55,12 @@ export default function ConfirmDialog({
           <SecondaryButton ref={cancelRef} onClick={onCancel} disabled={busy}>
             Abbrechen
           </SecondaryButton>
-          <Button variant="contained" color={tone === 'danger' ? 'error' : 'primary'} onClick={onConfirm} disabled={busy}>
+          <Button
+            variant="contained"
+            color={tone === 'danger' ? 'error' : 'primary'}
+            onClick={onConfirm}
+            disabled={busy}
+          >
             {busy ? 'Wird ausgeführt …' : confirmText}
           </Button>
         </ButtonRow>

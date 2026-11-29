@@ -46,14 +46,22 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
       initialFocusRef={closeRef}
       aria-labelledby="preview-title"
       // Wider than the confirmation dialogs; only the content scrolls, not the whole dialog
-      paperSx={{ width: 'min(52rem, calc(100vw - 2rem))', maxWidth: 'none', maxHeight: 'calc(100vh - 2rem)', m: '1rem', overflow: 'hidden' }}
+      paperSx={{
+        width: 'min(52rem, calc(100vw - 2rem))',
+        maxWidth: 'none',
+        maxHeight: 'calc(100vh - 2rem)',
+        m: '1rem',
+        overflow: 'hidden',
+      }}
     >
       {entry && (
         <Stack className="preview-frame">
           <Stack direction="row" className="preview-head">
             <Box className="preview-title-block">
               {entry.category && <CategoryLabel name={entry.category} />}
-              <Typography variant="h2" id="preview-title">{entry.title}</Typography>
+              <Typography variant="h2" id="preview-title">
+                {entry.title}
+              </Typography>
               <Typography className="detail-date">
                 Im Papierkorb
                 {entry.deletedAt && <> · gelöscht {formatDate(entry.deletedAt)}</>}
@@ -72,7 +80,11 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
               <>
                 <TagChips tags={fullEntry.tags} />
                 {fullEntry.photos.length > 0 && (
-                  <List className={fullEntry.photos.length > 1 ? 'preview-photos preview-photos-multiple' : 'preview-photos'}>
+                  <List
+                    className={
+                      fullEntry.photos.length > 1 ? 'preview-photos preview-photos-multiple' : 'preview-photos'
+                    }
+                  >
                     {fullEntry.photos.map((file, i) => (
                       <ListItem key={file}>
                         <a href={trashFileUrl(file)} target="_blank" rel="noreferrer" className="preview-photo">
@@ -87,17 +99,23 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                 )}
                 {fullEntry.attachments.length > 0 && (
                   <section className="panel" aria-labelledby="preview-attachments">
-                    <Typography variant="h3" id="preview-attachments">PDF-Anhänge</Typography>
+                    <Typography variant="h3" id="preview-attachments">
+                      PDF-Anhänge
+                    </Typography>
                     <AttachmentList attachments={fullEntry.attachments} urlFor={trashFileUrl} />
                   </section>
                 )}
                 <section className="panel" aria-labelledby="preview-description">
-                  <Typography variant="h3" id="preview-description">Beschreibung</Typography>
+                  <Typography variant="h3" id="preview-description">
+                    Beschreibung
+                  </Typography>
                   <Typography className="body-text">{fullEntry.description || '–'}</Typography>
                 </section>
                 {fullEntry.ocrText && (
                   <section className="panel" aria-labelledby="preview-text">
-                    <Typography variant="h3" id="preview-text">{fullEntry.photos.length ? 'Text von den Fotos' : 'Weitere Inhalte'}</Typography>
+                    <Typography variant="h3" id="preview-text">
+                      {fullEntry.photos.length ? 'Text von den Fotos' : 'Weitere Inhalte'}
+                    </Typography>
                     <MarkdownText text={fullEntry.ocrText} />
                   </section>
                 )}
@@ -114,7 +132,11 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
             >
               Wiederherstellen
             </Button>
-            <DangerButton startIcon={<Trash2 aria-hidden="true" size={16} />} onClick={() => onDelete(entry)} disabled={busy}>
+            <DangerButton
+              startIcon={<Trash2 aria-hidden="true" size={16} />}
+              onClick={() => onDelete(entry)}
+              disabled={busy}
+            >
               Endgültig löschen
             </DangerButton>
           </ButtonRow>

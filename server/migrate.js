@@ -8,7 +8,13 @@ import { config, projectRoot } from './config.js';
 import { entryToMarkdown, markdownToEntry, splitFrontMatter, HEADING_DESCRIPTION, HEADING_TEXT } from './markdown.js';
 
 const LEGACY_DATA_DIR = 'daten';
-const LEGACY_DIRS = { eingang: 'inbox', originale: 'photos', eintraege: 'entries', anhaenge: 'attachments', papierkorb: 'trash' };
+const LEGACY_DIRS = {
+  eingang: 'inbox',
+  originale: 'photos',
+  eintraege: 'entries',
+  anhaenge: 'attachments',
+  papierkorb: 'trash',
+};
 const LEGACY_KEYS = {
   titel: 'title',
   kategorie: 'category',
@@ -22,7 +28,11 @@ const LEGACY_KEYS = {
 const LEGACY_HEADINGS = { '## Beschreibung': HEADING_DESCRIPTION, '## Erkannter Text': HEADING_TEXT };
 const INDEX_FILES = ['index.db', 'index.db-wal', 'index.db-shm'];
 
-const exists = (p) => fs.access(p).then(() => true, () => false);
+const exists = (p) =>
+  fs.access(p).then(
+    () => true,
+    () => false,
+  );
 
 /** Runs before anything else touches the data folder. Returns log lines (empty if nothing to do). */
 export async function migrateData() {

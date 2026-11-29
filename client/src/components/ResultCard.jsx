@@ -55,16 +55,16 @@ export default function ResultCard({ entry, searchText = '', activeTags = [], li
               )}
             </span>
           </Stack>
-          <Typography variant="h3" className="card-title">{entry.title}</Typography>
+          <Typography variant="h3" className="card-title">
+            {entry.title}
+          </Typography>
           {entry.fromPdf && (
             <Typography className="card-source">
               <FileText aria-hidden="true" size={14} />
               <span>Gefunden in: {entry.fromPdf}</span>
             </Typography>
           )}
-          {entry.snippet && (
-            <Typography className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />
-          )}
+          {entry.snippet && <Typography className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />}
           <TagChips tags={entry.tags} isActive={(t) => active.has(t.toLocaleLowerCase('de'))} />
         </Box>
       </Link>

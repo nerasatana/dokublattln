@@ -123,7 +123,10 @@ function NeighborLink({ info, entry, direction }) {
   );
 
   // Icon and text as children with a gap: on phones the text is hidden and the icon stays centred
-  const sx = { gap: '0.45rem', '&.Mui-disabled': { opacity: 0.45, color: 'var(--text)', borderColor: 'var(--border-strong)' } };
+  const sx = {
+    gap: '0.45rem',
+    '&.Mui-disabled': { opacity: 0.45, color: 'var(--text)', borderColor: 'var(--border-strong)' },
+  };
 
   // At the end of the list: visible but disabled – so the bar doesn't jump
   if (!entry) {

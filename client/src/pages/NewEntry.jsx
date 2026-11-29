@@ -25,7 +25,8 @@ import IconAction from '../components/IconAction.jsx';
 const MODES = {
   photo: {
     title: 'Fotos hochladen',
-    subtitle: 'Die Fotos werden gespeichert, ohne dass Text ausgelesen wird. Titel und Stichworte trägst du danach selbst ein.',
+    subtitle:
+      'Die Fotos werden gespeichert, ohne dass Text ausgelesen wird. Titel und Stichworte trägst du danach selbst ein.',
   },
   'no-photo': {
     title: 'Neuer Eintrag ohne Foto',
@@ -297,7 +298,9 @@ export default function NewEntry() {
 function HandwritingNotice({ rawText, several }) {
   return (
     <Alert severity="warning" role="status" sx={{ mb: '1rem', fontWeight: 'normal' }}>
-      <AlertTitle>{several ? 'Der Text auf diesen Fotos' : 'Der Text auf diesem Foto'} konnte nicht erkannt werden.</AlertTitle>
+      <AlertTitle>
+        {several ? 'Der Text auf diesen Fotos' : 'Der Text auf diesem Foto'} konnte nicht erkannt werden.
+      </AlertTitle>
       <Typography sx={{ m: 0 }}>
         Handgeschriebener Text wird nicht erkannt – auch unscharfe oder schräge Fotos können die Ursache sein. Bitte
         trag Titel, Stichworte und die wichtigsten Inhalte selbst ein, damit der Eintrag über die Suche gefunden wird.
