@@ -1,13 +1,11 @@
 // Entry point. `npm start` additionally serves the built frontend from dist/.
 
-import fs from 'node:fs';
 import path from 'node:path';
-import express from 'express';
 import { config, createDirs, projectRoot } from './config.js';
 import { migrateData } from './migrate.js';
 import { cleanInbox } from './inbox.js';
 import { warmUpOcr, stopOcr } from './ocr.js';
-import { router, apiErrorHandler } from './routes.js';
+import { createApp } from './app.js';
 import { reindex } from './reindex.js';
 import { closeDb } from './db.js';
 import { warmPdfPhotoCache } from './pdfPhotos.js';
@@ -22,18 +20,7 @@ const { count, warnings } = await reindex();
 for (const w of warnings) console.warn(`Warning: ${w}`);
 console.log(`Search index: ${count} entries.`);
 
-const app = express();
-app.disable('x-powered-by');
-app.use(express.json({ limit: '1mb' }));
-
-app.use('/api', router, apiErrorHandler);
-
-const distDir = path.join(projectRoot, 'dist');
-if (fs.existsSync(distDir)) {
-  app.use(express.static(distDir));
-  // All other paths → index.html so React Router can handle them.
-  app.get('/{*path}', (req, res) => res.sendFile(path.join(distDir, 'index.html')));
-}
+const app = createApp({ distDir: path.join(projectRoot, 'dist') });
 
 const server = app.listen(config.port, config.host, () => {
   console.log(`Server running at http://${config.host}:${config.port}`);
