@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ClipboardList, FileText, History, Link2, Paperclip } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { Check, ClipboardList, FileText, Link2, Paperclip } from 'lucide-react';
 import Alert from '@mui/material/Alert';
-import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { CATEGORIES } from '../../../shared/categories.js';
 import { TABLE_TEMPLATE } from '../../../shared/markdown.js';
 import AttachmentsField, { attachmentsForServer } from './AttachmentsField.jsx';
@@ -19,8 +17,6 @@ import FormSection from './FormSection.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { useLeaveGuard } from './useLeaveGuard.jsx';
-import { loadDraft, removeDraft, saveDraft } from '../drafts.js';
-import { formatDate } from '../helpers.js';
 
 const EMPTY_VALUES = {
   title: '',
@@ -40,30 +36,22 @@ const REQUIRED_FIELDS = [
   ['description', (w) => w.description.trim(), 'Bitte eine Beschreibung eingeben.'],
 ];
 
-const DRAFT_DELAY_MS = 500;
-
-/** The text fields as stored in a draft (links without empty rows and row keys) */
-const draftValues = (v) => ({
-  title: v.title,
-  category: v.category,
-  tags: v.tags,
-  description: v.description,
-  ocrText: v.ocrText,
-  links: linksForServer(v.links),
-});
-
 /** Everything the user can change in the form, as a string – for "has anything changed?" */
 const comparable = (v) =>
   JSON.stringify({
-    ...draftValues(v),
+    title: v.title,
+    category: v.category,
+    tags: v.tags,
+    description: v.description,
+    ocrText: v.ocrText,
+    links: linksForServer(v.links), // without empty rows and row keys
     // PDFs still being read count as a change too; failed ones don't (they are never saved)
     attachments: v.attachments.filter((a) => a.status !== 'error').map((a) => a.file ?? a.inboxId ?? 'loading'),
   });
 
 /**
  * onSave is only called when all required fields are filled and nothing is still uploading.
- * Unsaved changes are protected: leaving the page asks first, and with a draftKey the text is kept
- * as a draft in the browser and offered again next time (draftBase: the entry's "updated" time).
+ * Unsaved changes are protected: leaving the page with changes asks first.
  */
 export default function EntryForm({
   initialValues,
@@ -77,51 +65,15 @@ export default function EntryForm({
   checkSimilar = false,
   waitingFor = '', // e.g. photos still uploading outside the form: blocks saving with this text
   changedOutside = false, // e.g. photos changed next to the form: counts as unsaved changes
-  draftKey = '',
-  draftBase = null,
 }) {
   const [start] = useState(() => {
     const v = { ...EMPTY_VALUES, ...initialValues };
     return { ...v, links: linksForForm(v.links) };
   });
   const [values, setValues] = useState(start);
-  // A draft from an earlier visit that differs from the start values: offered until restored or discarded
-  const [draftOffer, setDraftOffer] = useState(() => {
-    const draft = draftKey ? loadDraft(draftKey) : null;
-    if (!draft) return null;
-    const differs = JSON.stringify(draft.values) !== JSON.stringify(draftValues(start));
-    if (!differs) removeDraft(draftKey);
-    return differs ? draft : null;
-  });
-
   const startSnapshot = useMemo(() => comparable(start), [start]);
   const dirty = changedOutside || comparable(values) !== startSnapshot;
-  const guard = useLeaveGuard(dirty, { onDiscard: () => draftKey && removeDraft(draftKey) });
-
-  // Keep the text as a draft shortly after typing; back to the start values → no draft needed.
-  // While an old draft is still offered, it is left alone.
-  const draftText = JSON.stringify(draftValues(values));
-  const startDraftText = JSON.stringify(draftValues(start));
-  useEffect(() => {
-    if (!draftKey || draftOffer) return;
-    if (draftText === startDraftText) {
-      removeDraft(draftKey);
-      return;
-    }
-    const timer = setTimeout(() => saveDraft(draftKey, JSON.parse(draftText), draftBase), DRAFT_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [draftKey, draftOffer, draftText, startDraftText, draftBase]);
-
-  function restoreDraft() {
-    const { links, ...text } = draftOffer.values;
-    setValues((prev) => ({ ...prev, ...text, links: linksForForm(links) }));
-    setDraftOffer(null);
-  }
-
-  function discardDraft() {
-    removeDraft(draftKey);
-    setDraftOffer(null);
-  }
+  const guard = useLeaveGuard(dirty);
 
   const [error, setError] = useState({});
   const [linkError, setLinkError] = useState({}); // { [row key]: message }
@@ -201,7 +153,6 @@ export default function EntryForm({
         links: linksForServer(values.links),
       });
     } finally {
-      if (saved && draftKey) removeDraft(draftKey);
       if (!saved) guard.allowLeave(false);
     }
   }
@@ -222,14 +173,6 @@ export default function EntryForm({
 
   return (
     <form className="entry-form" onSubmit={submit} noValidate>
-      {draftOffer && (
-        <DraftOffer
-          draft={draftOffer}
-          changedSince={Boolean(draftBase) && draftOffer.base !== draftBase}
-          onRestore={restoreDraft}
-          onDiscard={discardDraft}
-        />
-      )}
       <FormSection Icon={ClipboardList} title="Grunddaten" hint="Mit * markierte Felder sind Pflichtfelder.">
         <TextField
           {...requiredProps('title', 'Titel')}
@@ -347,27 +290,5 @@ export default function EntryForm({
       </ButtonRow>
       {guard.dialog}
     </form>
-  );
-}
-
-/** "There is an unsaved draft from …" with restore / discard. Photos and PDFs are not part of drafts. */
-function DraftOffer({ draft, changedSince, onRestore, onDiscard }) {
-  return (
-    <Alert severity="warning" icon={<History size={20} />} role="status">
-      <AlertTitle>Ungespeicherter Entwurf vom {formatDate(draft.saved)}</AlertTitle>
-      <Typography sx={{ m: 0 }}>
-        Beim letzten Mal wurden Änderungen nicht gespeichert. Der Entwurf enthält nur die Texte und Links, keine Fotos
-        oder PDFs.
-        {changedSince && ' Achtung: Der Eintrag wurde seitdem gespeichert – der Entwurf ersetzt die neueren Texte.'}
-      </Typography>
-      <ButtonRow sx={{ mt: '0.75rem' }}>
-        <Button variant="contained" size="small" onClick={onRestore}>
-          Entwurf wiederherstellen
-        </Button>
-        <SecondaryButton size="small" onClick={onDiscard}>
-          Verwerfen
-        </SecondaryButton>
-      </ButtonRow>
-    </Alert>
   );
 }

@@ -11,9 +11,8 @@ import ConfirmDialog from './ConfirmDialog.jsx';
  *
  * Returns the dialog to render, allowLeave(true) right before a navigation that must go through
  * (after saving) and allowLeave(false) to switch the protection back on.
- * onDiscard runs when the user confirms leaving in the dialog.
  */
-export function useLeaveGuard(active, { onDiscard } = {}) {
+export function useLeaveGuard(active) {
   const activeRef = useRef(active);
   const allowed = useRef(false);
   useEffect(() => {
@@ -46,10 +45,7 @@ export function useLeaveGuard(active, { onDiscard } = {}) {
       Icon={TriangleAlert}
       confirmText="Verwerfen"
       cancelText="Weiter bearbeiten"
-      onConfirm={() => {
-        onDiscard?.();
-        blocker.proceed?.();
-      }}
+      onConfirm={() => blocker.proceed?.()}
       onCancel={() => blocker.reset?.()}
     >
       <Typography>

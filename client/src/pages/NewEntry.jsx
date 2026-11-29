@@ -158,7 +158,6 @@ export default function NewEntry() {
           saving={saving}
           buttonText="Eintrag speichern"
           checkSimilar
-          draftKey="new"
           ocrLabel="Weitere Inhalte"
           ocrHelp="Z. B. längere Anleitungen oder abgeschriebene Listen – alles, was über die Beschreibung hinausgeht."
         />

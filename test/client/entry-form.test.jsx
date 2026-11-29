@@ -1,15 +1,13 @@
-// Entry form: unsaved changes are protected – leaving asks first, the text is kept as a draft in the
-// browser and offered again. The form runs inside a small in-memory router with a second page to leave to.
+// Entry form: unsaved changes are protected – leaving asks first.
+// The form runs inside a small in-memory router with a second page to leave to.
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, Link, RouterProvider } from 'react-router-dom';
 import EntryForm from '../../client/src/components/EntryForm.jsx';
-import { loadDraft, saveDraft } from '../../client/src/drafts.js';
 
 // The required fields filled – so "Speichern" reaches onSave
 const VALID = { title: 'Kühlschrank', category: 'Sonstiges', tags: 'Küche', description: 'Temperatur prüfen' };
-const DRAFT_KEY = 'edit:test';
 
 /** The form on /form with a link to /other; formProps go to EntryForm. Returns the router. */
 function renderForm(formProps = {}) {
@@ -36,10 +34,6 @@ const titleField = () => document.getElementById('title');
 const type = (field, value) => fireEvent.change(field, { target: { value } });
 const leave = () => fireEvent.click(screen.getByText('Woandershin'));
 const dialog = () => screen.queryByRole('dialog');
-
-beforeEach(() => {
-  localStorage.clear();
-});
 
 describe('leaving the form', () => {
   it('goes straight on without changes', async () => {
@@ -111,83 +105,5 @@ describe('leaving the form', () => {
     expect(reload()).toBe(false);
     type(titleField(), 'Kühlschrank neu');
     expect(reload()).toBe(true);
-  });
-});
-
-describe('drafts', () => {
-  it('keeps the text shortly after typing and drops it when back to the start', async () => {
-    renderForm({ draftKey: DRAFT_KEY });
-    type(titleField(), 'Kühlschrank neu');
-    await waitFor(() => expect(loadDraft(DRAFT_KEY)?.values.title).toBe('Kühlschrank neu'));
-
-    type(titleField(), VALID.title);
-    await waitFor(() => expect(loadDraft(DRAFT_KEY)).toBeNull());
-  });
-
-  it('offers a draft again and restores it', async () => {
-    saveDraft(DRAFT_KEY, { ...VALID, description: 'Aus dem Entwurf', ocrText: '', links: [] });
-    renderForm({ draftKey: DRAFT_KEY });
-
-    expect(screen.getByText(/Ungespeicherter Entwurf vom/)).toBeTruthy();
-    expect(document.getElementById('description').value).toBe(VALID.description);
-    fireEvent.click(screen.getByRole('button', { name: 'Entwurf wiederherstellen' }));
-
-    expect(document.getElementById('description').value).toBe('Aus dem Entwurf');
-    expect(screen.queryByText(/Ungespeicherter Entwurf/)).toBeNull();
-  });
-
-  it('discards a draft on request', () => {
-    saveDraft(DRAFT_KEY, { ...VALID, description: 'Alt', ocrText: '', links: [] });
-    renderForm({ draftKey: DRAFT_KEY });
-    fireEvent.click(screen.getByRole('button', { name: 'Verwerfen' }));
-
-    expect(loadDraft(DRAFT_KEY)).toBeNull();
-    expect(document.getElementById('description').value).toBe(VALID.description);
-  });
-
-  it('does not offer a draft that equals the form', () => {
-    saveDraft(DRAFT_KEY, { ...VALID, ocrText: '', links: [] });
-    renderForm({ draftKey: DRAFT_KEY });
-    expect(screen.queryByText(/Ungespeicherter Entwurf/)).toBeNull();
-  });
-
-  it('warns when the entry was saved after the draft was made', () => {
-    saveDraft(DRAFT_KEY, { ...VALID, description: 'Alt', ocrText: '', links: [] }, '2026-11-01T10:00:00.000Z');
-    renderForm({ draftKey: DRAFT_KEY, draftBase: '2026-11-20T10:00:00.000Z' });
-    expect(screen.getByText(/Der Eintrag wurde seitdem gespeichert/)).toBeTruthy();
-  });
-
-  it('is removed after saving and when leaving with "Verwerfen"', async () => {
-    const router = renderForm({
-      draftKey: DRAFT_KEY,
-      onSave: async () => {
-        await router.navigate('/other');
-        return true;
-      },
-    });
-    type(titleField(), 'Kühlschrank neu');
-    await waitFor(() => expect(loadDraft(DRAFT_KEY)).not.toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
-    await screen.findByText('Andere Seite');
-    expect(loadDraft(DRAFT_KEY)).toBeNull();
-
-    await act(() => router.navigate('/form'));
-    type(titleField(), 'Noch einmal neu');
-    await waitFor(() => expect(loadDraft(DRAFT_KEY)).not.toBeNull());
-    leave();
-    fireEvent.click(await screen.findByRole('button', { name: 'Verwerfen' }));
-    await screen.findByText('Andere Seite');
-    expect(loadDraft(DRAFT_KEY)).toBeNull();
-  });
-
-  it('removes drafts older than 30 days', () => {
-    localStorage.setItem(
-      'doku-draft:edit:old',
-      JSON.stringify({ values: {}, saved: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString() }),
-    );
-    saveDraft(DRAFT_KEY, { title: 'Neu' });
-    loadDraft(DRAFT_KEY);
-    expect(localStorage.getItem('doku-draft:edit:old')).toBeNull();
-    expect(loadDraft(DRAFT_KEY)).not.toBeNull();
   });
 });

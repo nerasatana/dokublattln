@@ -98,8 +98,6 @@ export default function Edit() {
             onSave={save}
             onCancel={() => navigate(returnTo, { state: origin })}
             changedOutside={photosChanged}
-            draftKey={`edit:${id}`}
-            draftBase={entry.updated}
             saving={saving}
             waitingFor={photos.some((p) => p.status === 'loading') ? 'Foto wird noch hochgeladen …' : ''}
             buttonText="Änderungen speichern"

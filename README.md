@@ -185,8 +185,7 @@ Errors are always returned as `{ "error": "<German message>" }`.
 - Snippets are HTML-escaped first, then wrapped in `<mark>`.
 
 **Unsaved changes**: Leaving the entry form with changes asks first (in the app via a dialog, on reload or closing
-the tab via the browser). The texts are also kept as a draft in the browser (localStorage) and offered again the
-next time the form opens – photos and PDFs are not part of drafts. Drafts older than 30 days are removed.
+the tab via the browser).
 
 **OCR**: The browser sends the original plus a rotated, downscaled greyscale version to
 `/api/analyze`; OCR runs on the greyscale version. If the confidence is below `ocrMinConfidence`,
