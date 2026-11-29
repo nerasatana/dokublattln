@@ -1,7 +1,7 @@
 // Full-text search: query building, the shared search rules and the filters.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildFtsQuery } from '../../server/db.js';
+import { buildFtsQuery, editDistance } from '../../server/db.js';
 import { startTestServer } from '../helpers/testServer.js';
 import { entryInput } from '../helpers/factories.js';
 import { SEARCH_CASES } from '../fixtures/searchCases.js';
@@ -15,6 +15,18 @@ describe('buildFtsQuery', () => {
     ['at most 10 words', 'a b c d e f g h i j k l', '"a"* "b"* "c"* "d"* "e"* "f"* "g"* "h"* "i"* "j"*'],
   ])('%s', (_, input, expected) => {
     expect(buildFtsQuery(input)).toBe(expected);
+  });
+});
+
+describe('editDistance', () => {
+  it.each([
+    ['same word', 'lager', 'lager', 0],
+    ['one letter missing', 'sterilsator', 'sterilisator', 1],
+    ['one letter wrong', 'gerat', 'gerit', 1],
+    ['swapped neighbours count once', 'fitler', 'filter', 1],
+    ['two changes', 'tonne', 'toner', 2],
+  ])('%s', (_, a, b, expected) => {
+    expect(editDistance(a, b)).toBe(expected);
   });
 });
 
@@ -62,6 +74,62 @@ describe('search through the API', () => {
     expect(await search('category=Notfall')).toContain(a.id);
     expect(await search('category=Notfall')).not.toContain(b.id);
     expect(await search('tag=filter-b')).toEqual([b.id]); // tags ignore case
+  });
+
+  it('filters by creation period (from inclusive, to exclusive)', async () => {
+    const { data } = await api.post('/entries', entryInput({ title: 'Zeitraum-Test' }));
+    const created = new Date(data.created);
+    const at = (ms) => encodeURIComponent(new Date(created.getTime() + ms).toISOString());
+    const DAY = 24 * 60 * 60 * 1000;
+
+    expect(await search(`q=Zeitraum&from=${at(-DAY)}&to=${at(DAY)}`)).toContain(data.id);
+    expect(await search(`q=Zeitraum&from=${at(0)}`)).toContain(data.id);
+    expect(await search(`q=Zeitraum&to=${at(0)}`)).not.toContain(data.id);
+    expect(await search(`q=Zeitraum&from=${at(DAY)}`)).not.toContain(data.id);
+    // Without search text the period alone is a filter too
+    expect(await search(`from=${at(0)}&to=${at(1)}`)).toEqual([data.id]);
+  });
+
+  it('rejects an invalid date', async () => {
+    expect((await api.get('/search?from=gestern')).status).toBe(400);
+  });
+
+  describe('misspelled words', () => {
+    let entry;
+    const searchFor = async (q) => (await api.get(`/search?q=${encodeURIComponent(q)}`)).data;
+
+    beforeAll(async () => {
+      ({ data: entry } = await api.post(
+        '/entries',
+        entryInput({ title: 'Ultraschallreiniger', description: 'Kalibrierung jährlich, Filter und Tee' }),
+      ));
+    });
+
+    it.each([
+      ['a missing letter', 'Ultraschalreiniger', 'Ultraschallreiniger'],
+      ['swapped letters', 'Kalibreirung', 'Kalibrierung'],
+      ['swapped letters in a short word (one typo allowed)', 'Fitler', 'Filter'],
+      ['a typo in a word beginning', 'Ultrschall', 'Ultraschallreiniger'],
+      ['only the unknown word of several', 'Kalibreirung jährlich', 'Kalibrierung jährlich'],
+    ])('are corrected: %s', async (_, q, corrected) => {
+      const data = await searchFor(q);
+      expect(data.corrected).toBe(corrected);
+      expect(data.results.map((r) => r.id)).toContain(entry.id);
+    });
+
+    it('are not corrected when the search finds something', async () => {
+      const data = await searchFor('Ultraschallreiniger');
+      expect(data.corrected).toBeUndefined();
+    });
+
+    it('are not corrected when nothing is close enough', async () => {
+      const data = await searchFor('Xylophon');
+      expect(data).toEqual({ results: [], truncated: false });
+    });
+
+    it('leave words under 4 letters as they are (too many look-alikes)', async () => {
+      expect((await searchFor('Tef')).corrected).toBeUndefined();
+    });
   });
 
   it('rejects an unknown category', async () => {

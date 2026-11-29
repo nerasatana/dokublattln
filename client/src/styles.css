@@ -1328,6 +1328,13 @@ button.photo-tile-image:disabled {
   color: var(--text-muted);
   margin: 0 0 1rem;
 }
+/* "Keine Treffer für „…“ – gesucht wurde stattdessen …" above the count */
+.correction-note {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 400;
+  color: var(--text);
+}
 .results.loading {
   opacity: 0.6;
 }
@@ -1612,6 +1619,21 @@ button.photo-tile-image:disabled {
   transform: rotate(180deg);
 }
 /* Panel with parent groups as accordion; each group opens to its tags */
+/* Date filter: quick choices and the two date fields */
+.date-panel {
+  display: grid;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.date-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
 .tag-panel {
   width: 100%;
   background: var(--surface);

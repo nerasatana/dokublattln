@@ -206,7 +206,17 @@ router.get('/search', (req, res) => {
 
   const reviewOnly = req.query.review === '1';
 
-  res.json(search({ q, category, tags, reviewOnly }));
+  // Creation period as ISO times (the browser converts its local days): from inclusive, to exclusive
+  const time = (value, name) => {
+    if (value == null || value === '') return '';
+    const date = new Date(String(value));
+    if (Number.isNaN(date.getTime())) throw new UserError(`Ungültiges Datum bei „${name}“.`);
+    return date.toISOString();
+  };
+  const from = time(req.query.from, 'von');
+  const to = time(req.query.to, 'bis');
+
+  res.json(search({ q, category, tags, reviewOnly, from, to }));
 });
 
 /** POST instead of GET because the text can be long. */

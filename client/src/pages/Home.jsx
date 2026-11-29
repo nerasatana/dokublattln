@@ -18,6 +18,7 @@ import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
 import ResultCard from '../components/ResultCard.jsx';
 import TagFilter from '../components/TagFilter.jsx';
+import DateFilter, { periodText, validDay } from '../components/DateFilter.jsx';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import Stack from '@mui/material/Stack';
@@ -46,6 +47,8 @@ export default function Home() {
   const category = searchParams.get('category') ?? '';
   const tags = searchParams.getAll('tag');
   const reviewOnly = searchParams.get('review') === '1';
+  const from = validDay(searchParams.get('from'));
+  const to = validDay(searchParams.get('to'));
   const listPage = Number.parseInt(searchParams.get('page'), 10) || 1;
   usePageTitle(
     q
@@ -55,9 +58,11 @@ export default function Home() {
             ? `Tags: ${tags.join(', ')}`
             : reviewOnly
               ? 'Zu kontrollieren'
-              : listPage > 1
-                ? `Startseite (Seite ${listPage})`
-                : 'Startseite'),
+              : from || to
+                ? `Erstellt ${periodText(from, to)}`
+                : listPage > 1
+                  ? `Startseite (Seite ${listPage})`
+                  : 'Startseite'),
   );
 
   const [reviewCount, setReviewCount] = useState(null);
@@ -101,7 +106,7 @@ export default function Home() {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const searchActive = Boolean(q.trim() || category || tags.length || reviewOnly);
+  const searchActive = Boolean(q.trim() || category || tags.length || reviewOnly || from || to);
 
   return (
     <section>
@@ -164,10 +169,11 @@ export default function Home() {
         </Stack>
 
         <TagFilter selected={tags} onChange={(tags) => updateUrl({ tag: tags })} />
+        <DateFilter from={from} to={to} onChange={(period) => updateUrl(period)} />
       </form>
 
       {searchActive ? (
-        <SearchResults q={q.trim()} category={category} tags={tags} reviewOnly={reviewOnly} />
+        <SearchResults q={q.trim()} category={category} tags={tags} reviewOnly={reviewOnly} from={from} to={to} />
       ) : (
         <HomeContent />
       )}
@@ -175,7 +181,7 @@ export default function Home() {
   );
 }
 
-function SearchResults({ q, category, tags, reviewOnly }) {
+function SearchResults({ q, category, tags, reviewOnly, from, to }) {
   // As a string, so the effect doesn't restart on every render (new array)
   const tagKey = JSON.stringify(tags);
   const [result, setResult] = useState(null);
@@ -188,7 +194,7 @@ function SearchResults({ q, category, tags, reviewOnly }) {
     let stale = false;
     setIsLoading(true);
     setError('');
-    search(q, category, tags, reviewOnly)
+    search({ q, category, tags, reviewOnly, from, to })
       .then((r) => !stale && setResult(r))
       .catch((err) => !stale && setError(err.message))
       .finally(() => !stale && setIsLoading(false));
@@ -197,12 +203,14 @@ function SearchResults({ q, category, tags, reviewOnly }) {
     };
     // tagKey stands for tags (a new array on every render would restart the search endlessly)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, category, tagKey, reviewOnly]);
+  }, [q, category, tagKey, reviewOnly, from, to]);
 
   if (error) return <Message>{error}</Message>;
   if (!result) return null;
 
-  const { results, truncated } = result;
+  const { results, truncated, corrected } = result;
+  // A misspelled word was replaced by the server: highlight and link with the text actually searched
+  const searched = corrected ?? q;
   // For the detail page: page through exactly these results and return here
   const linkState = {
     pager: {
@@ -213,7 +221,12 @@ function SearchResults({ q, category, tags, reviewOnly }) {
   return (
     <Box className={isLoading ? 'results loading' : 'results'} aria-busy={isLoading}>
       <Typography className="result-count" role="status">
-        {resultsText(results.length, truncated, q, category, tags, reviewOnly)}
+        {corrected && (
+          <span className="correction-note">
+            Keine Treffer für „{q}“ – gesucht wurde stattdessen nach der ähnlichen Schreibweise.
+          </span>
+        )}{' '}
+        {resultsText(results.length, truncated, searched, { category, tags, reviewOnly, from, to })}
       </Typography>
 
       {results.length === 0 ? (
@@ -238,7 +251,7 @@ function SearchResults({ q, category, tags, reviewOnly }) {
       ) : (
         <List className="cards">
           {results.map((e) => (
-            <ResultCard key={e.id} entry={e} searchText={q} activeTags={tags} linkState={linkState} />
+            <ResultCard key={e.id} entry={e} searchText={searched} activeTags={tags} linkState={linkState} />
           ))}
         </List>
       )}
@@ -251,8 +264,8 @@ function SearchResults({ q, category, tags, reviewOnly }) {
   );
 }
 
-function resultsText(count, truncated, q, category, tags, reviewOnly) {
-  if (reviewOnly && !q && !category && !tags.length) {
+function resultsText(count, truncated, q, { category, tags, reviewOnly, from, to }) {
+  if (reviewOnly && !q && !category && !tags.length && !from && !to) {
     if (count === 0) return 'Zurzeit ist nichts zur Kontrolle markiert.';
     return `${count} ${count === 1 ? 'Eintrag ist' : 'Einträge sind'} zur Kontrolle markiert`;
   }
@@ -263,7 +276,11 @@ function resultsText(count, truncated, q, category, tags, reviewOnly) {
       : tags.length
         ? ` mit dem Tag ${tags.map((t) => `„${t}“`).join(' oder ')}`
         : '';
-  const inCategory = (category ? ` in ${category}` : '') + tagText + (reviewOnly ? ', zur Kontrolle markiert' : '');
+  const inCategory =
+    (category ? ` in ${category}` : '') +
+    tagText +
+    (from || to ? `, erstellt ${periodText(from, to)}` : '') +
+    (reviewOnly ? ', zur Kontrolle markiert' : '');
   if (!q) {
     if (count === 0) return `${reviewOnly ? 'Keine' : 'Noch keine'} Einträge${inCategory}.`;
     return `${truncated ? 'Mehr als ' : ''}${count} ${count === 1 ? 'Eintrag' : 'Einträge'}${inCategory}`;
