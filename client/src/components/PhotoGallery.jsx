@@ -5,10 +5,6 @@ import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 
-/**
- * One large photo plus thumbnails to switch; click opens the large view.
- * photos = [{ src, alt, printSrc? }] – printSrc: smaller copy used when printing.
- */
 export default function PhotoGallery({ photos }) {
   const [selected, setSelected] = useState(0);
   const [viewerIndex, setViewerIndex] = useState(null);
@@ -44,8 +40,7 @@ export default function PhotoGallery({ photos }) {
         </List>
       )}
 
-      {/* When printing / saving as PDF: all photos one below the other instead of the gallery,
-          as smaller copies (printSrc) so the PDF stays small */}
+      {/* Printing: all photos one below the other, as smaller copies so the PDF stays small */}
       <Box className="print-only print-photos">
         {photos.map((p) => (
           <img key={p.src} src={p.printSrc ?? p.src} alt={p.alt} />

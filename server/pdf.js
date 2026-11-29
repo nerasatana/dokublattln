@@ -4,15 +4,12 @@
 import { extractText } from 'unpdf';
 import { UserError } from './errors.js';
 
-// Truncate very long documents so the search index doesn't explode.
 const MAX_TEXT_CHARS = 2_000_000;
 
-/** Magic bytes: a PDF starts (almost always right at the beginning) with "%PDF-". */
 export function isPdf(buffer) {
   return Boolean(buffer) && buffer.subarray(0, 1024).includes('%PDF-');
 }
 
-/** note is set when no text was found (scan? password?). */
 export async function readPdfText(buffer) {
   let result;
   try {

@@ -4,11 +4,6 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import HelpText from './HelpText.jsx';
 
-/**
- * One clearly separated part of the entry form: framed block with a heading (icon + title),
- * optional actions on the right of the heading and an optional short hint below it.
- * titleId / hintId: pass them when a field is labelled or described by the heading or the hint.
- */
 export default function FormSection({ Icon, title, titleId, hint, hintId, actions, children }) {
   const ownId = useId();
   const headingId = titleId ?? ownId;
@@ -23,7 +18,7 @@ export default function FormSection({ Icon, title, titleId, hint, hintId, action
         p: { xs: '1rem', sm: '1.25rem' },
         border: '1px solid var(--border)',
         borderRadius: 'var(--radius)',
-        background: 'var(--bg)', // a step darker than the form card, so the white fields stand out
+        background: 'var(--bg)',
       }}
     >
       <Box>

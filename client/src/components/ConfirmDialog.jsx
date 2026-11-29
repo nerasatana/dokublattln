@@ -7,9 +7,8 @@ import AppDialog from './AppDialog.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 
-// Confirmation dialog (instead of window.confirm). Focus deliberately starts on "Abbrechen"
-// (configurable via initialFocus) so an accidental Enter deletes nothing.
-// tone: 'danger' (default, red confirm button) or 'primary'.
+// Focus deliberately starts on "Abbrechen" (configurable via initialFocus),
+// so an accidental Enter deletes nothing.
 export default function ConfirmDialog({
   isOpen,
   title,

@@ -1,6 +1,5 @@
-// Export of all entries as one PDF: table of contents first, then every entry on its own page(s).
-// The same layout code runs twice: as a dry run (no image data, only measuring) for the page count
-// on the export page, and for real into a temporary file while the client polls the progress.
+// Export of all entries as one PDF. The same layout runs as a dry run (only measuring, for the page
+// count) and for real into a temp file while the client polls the progress.
 
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
@@ -17,7 +16,6 @@ import { renderMarkdown } from './markdownPdf.js';
 import { pdfPhotoBuffer, pdfPhotoSizeEstimate, prunePdfPhotoCache } from './pdfPhotos.js';
 import { CATEGORIES } from '../shared/categories.js';
 
-// Noto Sans covers German text incl. „“ – … € µ ½; arrows and math signs are replaced (see printable()).
 const FONT_DIR = path.join(projectRoot, 'node_modules', '@expo-google-fonts', 'noto-sans');
 const FONTS = {
   regular: path.join(FONT_DIR, '400Regular', 'NotoSans_400Regular.ttf'),
@@ -64,7 +62,6 @@ const hasGlyph = (char) => {
   if (!glyphCache.has(char)) glyphCache.set(char, glyphFont.hasGlyphForCodePoint(char.codePointAt(0)));
   return glyphCache.get(char);
 };
-/** Text as it can be printed with Noto Sans. */
 export function printable(text) {
   // The range starts at U+0000 on purpose: everything up to Latin Extended-B passes unchanged
   // eslint-disable-next-line no-control-regex
@@ -73,7 +70,6 @@ export function printable(text) {
 
 // Light theme colors of the app ("Papier & Laub"); printed on white paper.
 const COLOR = { text: '#1f2a1c', muted: '#585c4c', primary: '#3b6b29', border: '#e3ddcc', warning: '#86310b' };
-// Tables and links in the Markdown text field
 const MARKDOWN_COLORS = {
   text: COLOR.text,
   muted: COLOR.muted,
@@ -84,7 +80,6 @@ const MARKDOWN_COLORS = {
   stripe: '#faf7ef',
 };
 
-// A4 in points; bottom margin leaves room for the footer.
 const PAGE = { size: 'A4', margins: { top: 56, bottom: 70, left: 56, right: 56 } };
 const PAGE_HEIGHT = 841.89;
 const CONTENT_WIDTH = 595.28 - PAGE.margins.left - PAGE.margins.right;
@@ -94,8 +89,6 @@ const FOOTER_Y = PAGE_HEIGHT - 44;
 const EMBEDDABLE = /\.(jpe?g|png)$/i; // pdfkit cannot embed WebP
 const JOB_ID = /^[a-z0-9]{10}$/;
 const KEEP_FILE_MS = 30 * 60 * 1000;
-
-// ---- Entries ----
 
 async function exportEntries() {
   const { entries } = await readAllEntries();
@@ -107,7 +100,6 @@ async function exportEntries() {
 
 const photoPath = (file) => path.join(config.dirs.photos, file);
 
-/** Expected size of all photos in the PDF (compressed copies, see pdfPhotos.js). */
 async function photoBytes(entries) {
   let total = 0;
   for (const e of entries) {
@@ -147,19 +139,14 @@ function newDocument() {
   return doc;
 }
 
-// ---- Table of contents ----
-
 // Two columns, so that the whole list usually fits on the first page.
 const TOC_COLUMN_GAP = 26;
 const TOC_COLUMN_WIDTH = (CONTENT_WIDTH - TOC_COLUMN_GAP) / 2;
 const TOC_NUMBER_WIDTH = 22;
 const TOC_FONT_SIZE = 9.5;
 
-/**
- * Lays out the TOC from page 0 on. With draw=false it only counts the pages it needs,
- * so the entries can start after it; with draw=true it writes into those reserved pages.
- * Both runs use the same code, so the reserved page count always matches.
- */
+// draw=false only counts the TOC pages (so the entries can start after them), draw=true writes
+// into them – same code, so the reserved page count always matches.
 function layoutToc(doc, entries, { draw, startPages = [], totalPages = 0, exportedAt }) {
   const left = PAGE.margins.left;
   let page = 0;
@@ -167,7 +154,6 @@ function layoutToc(doc, entries, { draw, startPages = [], totalPages = 0, export
   let y = PAGE.margins.top;
   if (draw) doc.switchToPage(0);
 
-  // Head (first page only)
   if (draw) {
     doc
       .font('bold')
@@ -252,7 +238,7 @@ function layoutToc(doc, entries, { draw, startPages = [], totalPages = 0, export
         align: 'right',
         lineBreak: false,
       });
-      doc.goTo(x, y - 2, TOC_COLUMN_WIDTH, rowHeight, `entry-${i}`); // the whole row is clickable
+      doc.goTo(x, y - 2, TOC_COLUMN_WIDTH, rowHeight, `entry-${i}`);
       const lineY = y + rowHeight - 3;
       doc
         .moveTo(x, lineY)
@@ -266,9 +252,6 @@ function layoutToc(doc, entries, { draw, startPages = [], totalPages = 0, export
   return page + 1;
 }
 
-// ---- One entry ----
-
-/** Starts a new page when less than `needed` points are left. */
 function ensureSpace(doc, needed) {
   if (doc.y + needed > CONTENT_BOTTOM) doc.addPage();
 }
@@ -384,9 +367,8 @@ async function renderPhoto(doc, file, { index, count, withImages }) {
   const caption = count > 1 ? `Foto ${index + 1} von ${count}` : '';
   const captionSpace = caption ? 18 : 6;
   let data = null;
-  // Layout only (page count): the original is enough – the compressed copy has the same proportions
-  // and is already turned upright (EXIF), which the code below does for the original as well.
-  // Embedding: the compressed copy, so the PDF stays small.
+  // Layout only: the original is enough (same proportions); embedding: the compressed copy,
+  // so the PDF stays small.
   if (EMBEDDABLE.test(file)) {
     data = withImages ? await pdfPhotoBuffer(file) : await fsp.readFile(photoPath(file)).catch(() => null);
   }
@@ -431,8 +413,6 @@ async function renderPhoto(doc, file, { index, count, withImages }) {
   doc.moveDown(0.8);
 }
 
-// ---- Whole document ----
-
 function drawFooters(doc, exportedAt) {
   const { start, count } = doc.bufferedPageRange();
   for (let i = start; i < start + count; i++) {
@@ -453,10 +433,8 @@ function drawFooters(doc, exportedAt) {
   }
 }
 
-/**
- * Lays out the whole export into `doc`. Returns the total page count.
- * onEntry(i) is awaited after each entry (progress + cancel check), onPhoto(file) after each photo.
- */
+// Lays out the whole export and returns the page count. onEntry(i) / onPhoto(file) are awaited
+// after each entry / photo (progress, cancel check).
 async function layoutExport(doc, entries, { withImages, exportedAt, onEntry, onPhoto }) {
   const tocPages = layoutToc(doc, entries, { draw: false });
   for (let i = 0; i < tocPages; i++) doc.addPage();
@@ -484,8 +462,6 @@ async function layoutExport(doc, entries, { withImages, exportedAt, onEntry, onP
   return { totalPages, tocPages };
 }
 
-// ---- Info for the export page (dry run, cached) ----
-
 let infoCache = { key: null, value: null };
 
 export async function exportInfo() {
@@ -496,14 +472,13 @@ export async function exportInfo() {
   const doc = newDocument();
   const { totalPages, tocPages } = await layoutExport(doc, entries, { withImages: false, exportedAt: new Date() });
   const photoCount = entries.reduce((n, e) => n + (e.photos?.length ?? 0), 0);
-  // Photos are embedded as compressed JPEG copies (pdfPhotos.js); they still dominate the file size.
   const estimatedBytes = (await photoBytes(entries)) + 150_000 + entries.length * 4_000;
   const value = { entries: entries.length, pages: totalPages, tocPages, photos: photoCount, estimatedBytes };
   infoCache = { key, value };
   return value;
 }
 
-// ---- Export job (one at a time, progress polled by the client) ----
+// Export job: one at a time, progress polled by the client.
 
 let job = null;
 const FILE_PREFIX = 'dokublattln-export-';
@@ -561,7 +536,7 @@ export async function startExport() {
     cancelled: false,
     file: path.join(os.tmpdir(), `${FILE_PREFIX}${id}.pdf`),
   };
-  runExport(job); // runs in the background; the client polls exportStatus()
+  runExport(job);
   return publicJob(job);
 }
 
@@ -571,7 +546,7 @@ async function runExport(j) {
   try {
     const entries = await exportEntries();
     j.entriesTotal = entries.length;
-    await prunePdfPhotoCache(); // copies of deleted photos
+    await prunePdfPhotoCache();
 
     // Progress units: photo bytes dominate the work; each entry counts at least a little.
     const sizes = new Map();
@@ -660,7 +635,6 @@ export function cancelExport(id) {
   return publicJob(j);
 }
 
-/** Path of the finished file, or a UserError. */
 export function exportFile(id) {
   const j = findJob(id);
   if (j.status !== 'done') throw new UserError('Der Export ist noch nicht fertig.', 409);

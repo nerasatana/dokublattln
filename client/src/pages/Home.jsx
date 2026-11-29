@@ -67,18 +67,16 @@ export default function Home() {
       .catch(() => {});
   }, []);
 
-  // Field content; copied into the URL only after a short typing pause
   const [inputText, setInputText] = useState(q);
   const timer = useRef(null);
 
-  // URL changed from outside (back button, tile link) → sync the field
   useEffect(() => {
     setInputText((prev) => (prev.trim() === q.trim() ? prev : q));
   }, [q]);
 
   function updateUrl(changes) {
     const p = new URLSearchParams(searchParams);
-    p.delete('page'); // new search or filter → the entry list page no longer applies
+    p.delete('page');
     for (const [key, value] of Object.entries(changes)) {
       p.delete(key);
       for (const w of [].concat(value)) if (w) p.append(key, w);
@@ -132,7 +130,6 @@ export default function Home() {
               ),
             },
           }}
-          // The big search field of the start page
           sx={{
             '& .MuiInputBase-root': { borderRadius: '14px', boxShadow: 'var(--shadow-2)', fontSize: '1.2rem' },
             '& .MuiInputBase-input': { py: '1rem', pr: '1.2rem', height: 'auto', lineHeight: 1.55 },
@@ -176,7 +173,6 @@ export default function Home() {
 }
 
 function SearchResults({ q, category, tags, reviewOnly }) {
-  // As a string, so the effect doesn't restart on every render (new array)
   const tagKey = JSON.stringify(tags);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -203,7 +199,6 @@ function SearchResults({ q, category, tags, reviewOnly }) {
   if (!result) return null;
 
   const { results, truncated, corrected } = result;
-  // A misspelled word was replaced by the server: highlight and link with the text actually searched
   const searched = corrected ?? q;
   // For the detail page: page through exactly these results and return here
   const linkState = {
@@ -263,7 +258,6 @@ function resultsText(count, truncated, q, category, tags, reviewOnly) {
     if (count === 0) return 'Zurzeit ist nichts zur Kontrolle markiert.';
     return `${count} ${count === 1 ? 'Eintrag ist' : 'Einträge sind'} zur Kontrolle markiert`;
   }
-  // More than 3 tags are only counted – they are listed right above under "Ausgewählt"
   const tagText =
     tags.length > 3
       ? ` mit einem der ${tags.length} ausgewählten Tags`
@@ -301,7 +295,6 @@ function HomeContent() {
     };
   }, [requestedPage, sort]);
 
-  // New order → start again on page 1
   function changeSort(value) {
     const p = new URLSearchParams(searchParams);
     p.delete('page');
@@ -310,7 +303,6 @@ function HomeContent() {
     setSearchParams(p);
   }
 
-  // On a page change (not on first load) scroll back to the start of the list
   const firstLoad = useRef(true);
   useEffect(() => {
     if (firstLoad.current) {
@@ -321,7 +313,7 @@ function HomeContent() {
   }, [requestedPage]);
 
   if (error) return <Message>{error}</Message>;
-  // First load only – later page changes keep the old list visible (dimmed via .loading)
+  // First load only – later page changes keep the old list visible (dimmed)
   if (!data) return <Loading delay={200}>Einträge werden geladen …</Loading>;
 
   if (data.total === 0) {
@@ -376,8 +368,6 @@ function HomeContent() {
   );
 }
 
-// Page numbers below the list: MUI Pagination, each item a router link (page in the URL, "back" works).
-// 2.25rem squares, the current page filled in the main colour.
 const PAGE_NAV_SX = {
   '& .MuiPagination-ul': { gap: '0.25rem', justifyContent: 'center' },
   '& .MuiPaginationItem-root': {
@@ -399,7 +389,6 @@ const PAGE_NAV_SX = {
     borderColor: 'var(--primary)',
     color: 'var(--on-primary)',
   },
-  // Previous / next: framed like the secondary buttons
   '& .MuiPaginationItem-previousNext': {
     borderColor: 'var(--border-strong)',
     borderRadius: '10px',

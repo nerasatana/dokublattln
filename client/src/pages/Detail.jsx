@@ -36,7 +36,6 @@ import Button from '@mui/material/Button';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import DangerButton from '../components/DangerButton.jsx';
 
-// Coming from a search, the search text is in the URL (?q=…) and gets highlighted.
 export default function Detail() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -47,7 +46,7 @@ export default function Detail() {
   const location = useLocation();
   const pager = usePager(id, searchText);
   const returnTo = location.state?.pager?.returnTo;
-  const homePage = location.state?.homePage; // page of the start-page list this entry was opened from
+  const homePage = location.state?.homePage;
 
   const [entry, setEntry] = useState(null);
   const [error, setError] = useState('');
@@ -57,13 +56,13 @@ export default function Detail() {
   const [note, setNote] = useState('');
   const [reviewBusy, setReviewBusy] = useState(false);
   const [success, setSuccess] = useState('');
-  const [missing, setMissing] = useState(false); // entry not found → 404 page
+  const [missing, setMissing] = useState(false);
   const noteRef = useRef(null);
   const printInfoRef = useRef(null);
   const articleRef = useRef(null);
 
-  // PDF export via the print dialog (also Ctrl+P): while printing, the page title equals the PDF file name
-  // (browsers suggest it as the name); printing always uses the light theme.
+  // While printing, the page title equals the PDF file name (browsers suggest it);
+  // printing always uses the light theme.
   useEffect(() => {
     if (!entry) return;
     let saved = null;
@@ -219,9 +218,7 @@ export default function Detail() {
         </Box>
       </header>
 
-      {/* Own bar between title and content; "Löschen" sits apart on the right */}
       <Stack direction="row" className="detail-actions" role="group" aria-label="Aktionen zum Eintrag">
-        {/* Pass search text and state along so paging continues through the same list afterwards */}
         <Button
           component={Link}
           to={`/entry/${id}/edit${location.search}`}
@@ -352,7 +349,6 @@ export default function Detail() {
 
       <PagerBottom info={pager} />
 
-      {/* Coming from a search: jump from hit to hit (new search text → fresh bar) */}
       {terms.length > 0 && <HitNavigator key={searchText} containerRef={articleRef} searchText={searchText} />}
 
       <ConfirmDialog

@@ -21,14 +21,13 @@ import { useLeaveGuard } from './useLeaveGuard.jsx';
 const EMPTY_VALUES = {
   title: '',
   category: '',
-  tags: '', // a text "a, b" in the form – the server turns it into a list
+  tags: '', // "a, b" – the server turns it into a list
   description: '',
   ocrText: '',
   attachments: [],
-  links: [], // [{ url, label }]
+  links: [],
 };
 
-// Same order as the form: on errors, focus jumps to the first missing field.
 const REQUIRED_FIELDS = [
   ['title', (w) => w.title.trim(), 'Bitte einen Titel eingeben.'],
   ['category', (w) => w.category, 'Bitte eine Kategorie wählen.'],
@@ -36,7 +35,6 @@ const REQUIRED_FIELDS = [
   ['description', (w) => w.description.trim(), 'Bitte eine Beschreibung eingeben.'],
 ];
 
-/** Everything the user can change in the form, as a string – for "has anything changed?" */
 const comparable = (v) =>
   JSON.stringify({
     title: v.title,
@@ -44,15 +42,10 @@ const comparable = (v) =>
     tags: v.tags,
     description: v.description,
     ocrText: v.ocrText,
-    links: linksForServer(v.links), // without empty rows and row keys
-    // PDFs still being read count as a change too; failed ones don't (they are never saved)
+    links: linksForServer(v.links),
     attachments: v.attachments.filter((a) => a.status !== 'error').map((a) => a.file ?? a.inboxId ?? 'loading'),
   });
 
-/**
- * onSave is only called when all required fields are filled and nothing is still uploading.
- * Unsaved changes are protected: leaving the page with changes asks first.
- */
 export default function EntryForm({
   initialValues,
   onSave,
@@ -63,8 +56,8 @@ export default function EntryForm({
   ocrPlaceholder = '',
   ocrHelp = '',
   checkSimilar = false,
-  waitingFor = '', // e.g. photos still uploading outside the form: blocks saving with this text
-  changedOutside = false, // e.g. photos changed next to the form: counts as unsaved changes
+  waitingFor = '', // blocks saving with this text
+  changedOutside = false, // e.g. changed photos: counts as unsaved changes
 }) {
   const [start] = useState(() => {
     const v = { ...EMPTY_VALUES, ...initialValues };
@@ -76,10 +69,9 @@ export default function EntryForm({
   const guard = useLeaveGuard(dirty);
 
   const [error, setError] = useState({});
-  const [linkError, setLinkError] = useState({}); // { [row key]: message }
-  const [textPreview, setTextPreview] = useState(false); // text field: write or show formatted
+  const [linkError, setLinkError] = useState({});
+  const [textPreview, setTextPreview] = useState(false);
   const textRef = useRef(null);
-  // title, tags, description: the <input>/<textarea>; category: the field's root (the select is focused inside it)
   const refs = { title: useRef(null), category: useRef(null), tags: useRef(null), description: useRef(null) };
 
   function focusField(field) {
@@ -91,7 +83,6 @@ export default function EntryForm({
     setValues((prev) => ({ ...prev, [field]: event.target.value }));
     if (error[field]) setError(({ [field]: _, ...rest }) => rest);
   };
-  /** Inserts a table template at the cursor (on its own lines) and selects the first header cell. */
   function insertTable() {
     setTextPreview(false);
     const field = textRef.current;
@@ -103,7 +94,7 @@ export default function EntryForm({
     const tail = after === '' || after.startsWith('\n') ? '' : '\n';
     const next = before + lead + TABLE_TEMPLATE + tail + after;
     setValues((prev) => ({ ...prev, ocrText: next }));
-    const start = before.length + lead.length + 2; // inside "| Spalte 1"
+    const start = before.length + lead.length + 2;
     requestAnimationFrame(() => {
       const el = textRef.current;
       if (!el) return;
@@ -141,8 +132,8 @@ export default function EntryForm({
     save();
   }
 
-  // The page navigates away inside onSave once the server accepted it – that must not be stopped.
-  // onSave shows its own errors and resolves to true only when saved; otherwise the protection is on again.
+  // The page navigates away inside onSave, which must not be stopped. onSave resolves to true only
+  // when saved – otherwise the protection is on again.
   async function save() {
     guard.allowLeave(true);
     let saved = false;
@@ -157,7 +148,6 @@ export default function EntryForm({
     }
   }
 
-  /** Props shared by the required fields: label, error state and message (or help text). */
   const requiredProps = (field, label, help = '') => ({
     id: field,
     label,
@@ -260,7 +250,6 @@ export default function EntryForm({
         />
       </FormSection>
 
-      {/* Right above "Speichern": noticeable without anything jumping while typing */}
       {checkSimilar && <SimilarEntries title={values.title} tags={values.tags} text={values.ocrText} />}
 
       {errorCount > 0 && (

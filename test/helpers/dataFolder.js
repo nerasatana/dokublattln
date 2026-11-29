@@ -1,5 +1,3 @@
-// The temp data folder of the current test file (created in test/setup/server.js).
-
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,15 +15,12 @@ export function dataPath() {
   return dir;
 }
 
-/** entries, photos, … inside the temp data folder */
 export const dataDir = (name) => path.join(dataPath(), name);
 
-/** Copies the sample entries (sample-data/) into the temp data folder. */
 export async function copySamples() {
   await fs.cp(sampleDataPath, dataPath(), { recursive: true });
 }
 
-/** Names of the files in a folder of the data folder (e.g. 'entries', 'trash'); [] if it doesn't exist. */
 export async function filesIn(name) {
   return (await fs.readdir(dataDir(name)).catch(() => [])).sort();
 }

@@ -5,7 +5,6 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 
-// Every option has its own URL (/new/…) so the browser's back button works.
 const OPTIONS = [
   {
     filePath: '/new/photo',

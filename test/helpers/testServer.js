@@ -1,13 +1,9 @@
 // A real API server on a free port, working on the temp data folder of the test file.
-//
-//   const server = await startTestServer({ samples: true });
-//   const { status, data } = await server.api.get('/entries/…');
-//   await server.close();
 
 import { copySamples, dataPath } from './dataFolder.js';
 
 export async function startTestServer({ samples = false } = {}) {
-  dataPath(); // throws if DOKU_DATA isn't a temp folder
+  dataPath();
   if (samples) await copySamples();
 
   // Imported only now, so the modules see the temp data folder
@@ -27,13 +23,12 @@ export async function startTestServer({ samples = false } = {}) {
     api: apiClient(`${url}/api`),
     close: () =>
       new Promise((resolve) => {
-        server.closeAllConnections(); // fetch keeps connections open – close would wait for them
+        server.closeAllConnections(); // fetch keeps connections open
         server.close(resolve);
       }),
   };
 }
 
-/** Small fetch wrapper: always returns { status, data } (data = parsed JSON, or text, or null). */
 function apiClient(base) {
   async function call(method, path, body) {
     const response = await fetch(base + path, {

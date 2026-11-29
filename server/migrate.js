@@ -29,11 +29,9 @@ const LEGACY_KEYS = {
 const LEGACY_HEADINGS = { '## Beschreibung': HEADING_DESCRIPTION, '## Erkannter Text': HEADING_TEXT };
 const INDEX_FILES = ['index.db', 'index.db-wal', 'index.db-shm'];
 
-/** Runs before anything else touches the data folder. Returns log lines (empty if nothing to do). */
 export async function migrateData() {
   const log = [];
 
-  // Old default data folder → new one (its index is dropped; it is rebuilt on start anyway)
   const legacyRoot = path.join(projectRoot, LEGACY_DATA_DIR);
   if (config.usesDefaultDataPath && (await exists(legacyRoot))) {
     await fs.mkdir(config.dataPath, { recursive: true });
@@ -61,14 +59,13 @@ export async function migrateData() {
   }
   if (converted) log.push(`converted ${converted} Markdown file(s) to the new format`);
 
-  // The old index used German table names – drop it; it is rebuilt on start anyway.
   if (log.length) {
     for (const name of INDEX_FILES) await fs.rm(path.join(config.dataPath, name), { force: true });
   }
   return log;
 }
 
-/** Moves a folder into another one, merging and never overwriting existing files. */
+// Merges into the target, never overwriting existing files.
 async function moveDir(from, to) {
   const rel = (p) => path.relative(projectRoot, p) || '.';
   if (!(await exists(to))) {
@@ -94,7 +91,7 @@ async function moveDir(from, to) {
   return log;
 }
 
-/** Converts one legacy file in place; keeps its timestamps (the trash shows mtime as deletion time). */
+// Keeps the timestamps (the trash shows mtime as deletion time).
 async function convertFile(file) {
   const content = await fs.readFile(file, 'utf8');
   const { meta, body } = splitFrontMatter(content);

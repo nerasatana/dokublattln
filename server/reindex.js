@@ -17,7 +17,6 @@ export async function reindex() {
   return { count: entries.length, warnings };
 }
 
-// Run directly? (node server/reindex.js)
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   await migrateData();
   createDirs();

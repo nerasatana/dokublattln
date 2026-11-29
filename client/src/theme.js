@@ -1,4 +1,4 @@
-// Light/dark via data-theme on <html>. Without an explicit choice the system setting applies (choice in localStorage).
+// Light/dark via data-theme on <html>; without an explicit choice the system setting applies.
 // index.html applies the same logic before the first paint – keep both in sync!
 import { useEffect, useState } from 'react';
 
@@ -29,7 +29,6 @@ export function useTheme() {
     applyTheme(currentTheme);
   }, [currentTheme]);
 
-  // Follow the system setting – only as long as nobody toggled manually.
   useEffect(() => {
     const handleSystemChange = () => {
       if (!storedTheme()) setCurrentTheme(systemTheme());

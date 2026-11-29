@@ -1,5 +1,5 @@
 // Inbox for all uploads. The file name (e.g. 20261121-143005-k7p2.jpg) is the inboxId;
-// its ID part later becomes the entry ID. PDFs are stored here with their extracted text (.txt).
+// its ID part later becomes the entry ID.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -25,14 +25,10 @@ export function detectImageType(buffer) {
   return IMAGE_TYPES.find((t) => t.check(buffer))?.ext ?? null;
 }
 
-// YYYYMMDD-HHMMSS-xxxx (local time + 4 random characters)
 export const ID_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}$/;
-// Images in the inbox and the first photo of older entries (same naming scheme).
 const IMAGE_FILE_PATTERN = /^(\d{8}-\d{6}-[a-z0-9]{4})\.(jpg|png|webp)$/;
-// Stored photos: <entry-id>.<ext> or <entry-id>-<6 chars>.<ext>
 export const PHOTO_FILE_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}(-[a-z0-9]{6})?\.(jpg|png|webp)$/;
 const PDF_INBOX_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}\.pdf$/;
-// Everything that may live in the inbox (for cleanup)
 const INBOX_FILE_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}\.(jpg|png|webp|pdf|txt)$/;
 
 export function randomChars(n) {
@@ -47,7 +43,6 @@ export function newId(now = new Date()) {
   return `${date}-${time}-${randomChars(4)}`;
 }
 
-/** The file name is generated here – names from the user are never used. */
 export async function saveToInbox(buffer) {
   const ext = detectImageType(buffer);
   if (!ext) {
@@ -79,7 +74,6 @@ export function inboxPath(inboxId, kind = 'image') {
   return path.join(config.dirs.inbox, inboxId);
 }
 
-/** Expects an inboxId already checked by inboxPath(). */
 export function inboxIdParts(inboxId) {
   const [, id, ext] = inboxId.match(IMAGE_FILE_PATTERN);
   return { id, ext };
@@ -89,7 +83,7 @@ export async function cleanInbox(maxAgeMs = config.inboxMaxAgeMs) {
   const threshold = Date.now() - maxAgeMs;
   let deletedCount = 0;
   for (const name of await fs.readdir(config.dirs.inbox)) {
-    if (!INBOX_FILE_PATTERN.test(name)) continue; // leave foreign files alone
+    if (!INBOX_FILE_PATTERN.test(name)) continue;
     const filePath = path.join(config.dirs.inbox, name);
     const info = await fs.stat(filePath);
     if (info.mtimeMs < threshold) {

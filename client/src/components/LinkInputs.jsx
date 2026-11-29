@@ -1,10 +1,6 @@
 import TextField from '@mui/material/TextField';
 import { MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH } from '../../../shared/links.js';
 
-// Input fields for one web link – used in the entry form (LinksField) and on the detail page (EntryLinks),
-// so both have the same limits and keyboard hints. Other props (label, value, error, sx …) go to TextField.
-
-/** Web address: URL keyboard on phones, browser suggestions for addresses. */
 export function UrlField({ ariaLabel, ...rest }) {
   return (
     <TextField
@@ -18,7 +14,6 @@ export function UrlField({ ariaLabel, ...rest }) {
   );
 }
 
-/** Optional label shown instead of the address. */
 export function LinkLabelField({ ariaLabel, ...rest }) {
   return (
     <TextField

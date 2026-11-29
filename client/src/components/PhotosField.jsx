@@ -12,8 +12,7 @@ import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
 import { newKey, useUploadList } from './useUploadList.js';
 
-// Items: { file } = saved, { inboxId } = newly uploaded, status 'loading' | 'error' (see useUploadList);
-// src = image URL. The first photo is the card image.
+// Items: { file } = saved, { inboxId } = newly uploaded. The first photo is the card image.
 export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
   const objectUrls = useRef([]);
   const [viewerIndex, setViewerIndex] = useState(null);
@@ -27,7 +26,6 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
     max: MAX_PHOTOS,
     tooMany: `Höchstens ${MAX_PHOTOS} Fotos pro Eintrag.`,
     check: imageFileError,
-    // Preview right away, from the local file
     prepare: (file) => {
       const src = URL.createObjectURL(file);
       objectUrls.current.push(src);
@@ -154,7 +152,6 @@ export function photosForForm(files = []) {
   return files.map((file) => ({ key: newKey(), file, src: photoUrl(file) }));
 }
 
-/** For photos uploaded elsewhere (new-entry page): { inboxId, src } */
 export function uploadedPhotosForForm(uploads) {
   return uploads.map(({ inboxId, src }) => ({ key: newKey(), inboxId, src }));
 }

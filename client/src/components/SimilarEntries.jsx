@@ -8,7 +8,6 @@ import Typography from '@mui/material/Typography';
 
 const DEBOUNCE_MS = 600;
 
-/** Hint while creating; blocks nothing. Results open in a new tab so the form is kept. */
 export default function SimilarEntries({ title, tags, text }) {
   const [results, setResults] = useState([]);
 
@@ -17,7 +16,7 @@ export default function SimilarEntries({ title, tags, text }) {
     const timer = setTimeout(() => {
       searchSimilar({ title, tags, text: text.slice(0, 20_000) })
         .then((r) => !stale && setResults(r))
-        .catch(() => !stale && setResults([])); // a hint is optional – ignore errors silently
+        .catch(() => !stale && setResults([]));
     }, DEBOUNCE_MS);
     return () => {
       stale = true;

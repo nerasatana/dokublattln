@@ -26,7 +26,6 @@ export default function App() {
       <a className="skip-link" href="#content">
         Zum Inhalt springen
       </a>
-      {/* Look and stickiness from .site-header / .site-header-inner in styles.css */}
       <AppBar component="header" position="sticky" color="inherit" elevation={0} className="site-header">
         {/* width: in the AppBar's flex column the auto margins of .site-header-inner would shrink it */}
         <Toolbar
@@ -41,7 +40,6 @@ export default function App() {
             Dokublattln
           </Link>
           <nav aria-label="Hauptnavigation" className="main-nav">
-            {/* Pages: NavLink marks the current one with aria-current="page" */}
             <Button component={NavLink} to="/export" variant="text" className="nav-link" title="PDF-Export">
               <FileDown aria-hidden="true" size={18} />
               <span className="nav-text nav-text-page">PDF-Export</span>
@@ -51,7 +49,6 @@ export default function App() {
               <span className="nav-text nav-text-page">Papierkorb</span>
             </Button>
             <span className="nav-divider" aria-hidden="true" />
-            {/* Shows the icon of the theme it switches to */}
             <IconButton
               className="nav-link theme-toggle"
               onClick={toggle}
@@ -60,8 +57,6 @@ export default function App() {
             >
               {isDark ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}
             </IconButton>
-            {/* Main action last: the rightmost, most prominent spot. Icon and text as children with a gap:
-                on narrow screens the text is hidden and the icon stays centred */}
             <Button
               component={Link}
               to="/new"

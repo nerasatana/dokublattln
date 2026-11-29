@@ -1,5 +1,4 @@
-// Detail and edit page: a missing entry (404) or an invalid ID (400) shows the 404 page,
-// any other error stays an error message. The API is replaced by a mock – no server needed.
+// A missing entry (404) or an invalid ID (400) shows the 404 page, any other error a message.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -11,10 +10,9 @@ import { loadEntry } from '../../client/src/api.js';
 vi.mock('../../client/src/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
   loadEntry: vi.fn(),
-  loadNeighbors: vi.fn(() => new Promise(() => {})), // paging is not part of this test
+  loadNeighbors: vi.fn(() => new Promise(() => {})),
 }));
 
-/** loadEntry fails like the real API: an Error with the HTTP status. */
 const failWith = (status, message = 'Fehler vom Server') =>
   loadEntry.mockImplementation(() => Promise.reject(Object.assign(new Error(message), { status })));
 

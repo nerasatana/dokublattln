@@ -2,7 +2,6 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Fade from '@mui/material/Fade';
 import Stack from '@mui/material/Stack';
 
-// role="status": screen readers announce the text without moving focus (the spinner itself is hidden).
 // delay (ms): fade in only after that long, so a fast load doesn't flash the indicator.
 export default function Loading({ children, delay = 0 }) {
   const indicator = (

@@ -26,8 +26,6 @@ const LIMITS = {
 // Stored PDF attachment: <entry-id>-<6 chars>.pdf
 export const ATTACHMENT_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}-[a-z0-9]{6}\.pdf$/;
 
-// ---- Validation ----
-
 function textField(value, name, max) {
   if (value == null) return '';
   if (typeof value !== 'string') throw new UserError(`Das Feld „${name}“ hat ein ungültiges Format.`);
@@ -36,11 +34,10 @@ function textField(value, name, max) {
   return text;
 }
 
-/** Display name of an attachment – only shown; on disk the server picks the name. */
 function cleanAttachmentName(name) {
   const cleaned = String(name ?? '')
-    .replace(/^.*[\\/]/, '') // strip path parts
-    .replace(/[\p{Cc}\p{Cf}]/gu, '') // strip control characters
+    .replace(/^.*[\\/]/, '')
+    .replace(/[\p{Cc}\p{Cf}]/gu, '')
     .trim()
     .slice(0, LIMITS.attachmentName);
   return cleaned || 'Dokument.pdf';
@@ -82,10 +79,7 @@ function validatePhotos(raw) {
   });
 }
 
-/**
- * Web links: [{ url, label }]. "www.example.at" becomes "https://www.example.at";
- * only http(s) addresses are allowed (no javascript:, file: …).
- */
+// "www.example.at" becomes "https://www.example.at"; only http(s) is allowed (no javascript:, file: …).
 export function validateLinks(raw) {
   if (raw == null) return [];
   if (!Array.isArray(raw)) throw new UserError('Die Links haben ein ungültiges Format.');
@@ -102,7 +96,6 @@ export function validateLinks(raw) {
   });
 }
 
-/** Validates form data. Required: title, category, at least one tag, description. */
 export function validateInput(raw = {}) {
   const title = textField(raw.title, 'Titel', LIMITS.title).replace(/\s+/g, ' ');
   if (!title) throw new UserError('Bitte einen Titel eingeben.');
@@ -134,8 +127,6 @@ export function validateInput(raw = {}) {
     ...(raw.links !== undefined ? { links: validateLinks(raw.links) } : {}),
   };
 }
-
-// ---- Files ----
 
 function mdPath(id) {
   if (typeof id !== 'string' || !ID_PATTERN.test(id)) throw new UserError('Ungültige Eintrags-ID.');
@@ -207,7 +198,6 @@ async function applyPhotos(id, requested, existing = [], firstName = null) {
       try {
         await fs.access(source);
       } catch {
-        // e.g. submitted twice or cleaned up after 24 h
         throw new UserError('Ein Foto ist nicht mehr vorhanden. Bitte lade es erneut hoch.', 410);
       }
       const { ext } = inboxIdParts(f.inboxId);
@@ -264,8 +254,6 @@ export async function readAttachmentTexts(entry, warnings = []) {
   return result;
 }
 
-// ---- Public functions ----
-
 export async function readEntry(id) {
   let content;
   try {
@@ -295,12 +283,11 @@ export async function createEntry(raw = {}) {
     writeToIndex(entry, await readAttachmentTexts(entry));
     return entry;
   } catch (err) {
-    await undo(); // put the photos back
+    await undo();
     throw err;
   }
 }
 
-/** id and created stay unchanged. Removed photos and PDFs go to the trash. */
 export async function updateEntry(id, raw = {}) {
   const prev = await readEntry(id);
   const { attachments: requested, photos: requestedPhotos, ...data } = validateInput(raw);
@@ -321,7 +308,6 @@ export async function updateEntry(id, raw = {}) {
   return entry;
 }
 
-/** Replaces only the web links (detail page); counts as a content change. */
 export async function setLinks(id, rawLinks) {
   const links = validateLinks(rawLinks);
   const prev = await readEntry(id);
@@ -331,7 +317,6 @@ export async function setLinks(id, rawLinks) {
   return entry;
 }
 
-// ---- "Needs review" flag ----
 // Only changes the flag; "updated" stays because the content did not change.
 
 export async function flagForReview(id, rawNote) {
@@ -352,7 +337,6 @@ export async function completeReview(id) {
   return entry;
 }
 
-/** Without setting "last reviewed" (e.g. flagged by mistake). */
 export async function clearReview(id) {
   const prev = await readEntry(id);
   if (!prev.review) throw new UserError('Dieser Eintrag ist nicht zur Kontrolle markiert.', 409);
@@ -362,7 +346,6 @@ export async function clearReview(id) {
   return entry;
 }
 
-/** Moves the Markdown file, photos and PDFs to data/trash/. */
 export async function deleteEntry(id) {
   const entry = await readEntry(id);
   await moveToTrash(mdPath(id));
@@ -373,8 +356,6 @@ export async function deleteEntry(id) {
   await moveAttachmentsToTrash(entry.attachments);
   removeFromIndex(id);
 }
-
-// ---- Trash ----
 
 const trashPath = (file) => path.join(config.dirs.trash, file);
 
@@ -413,7 +394,6 @@ export async function getTrashContents() {
         deletedAt: info.mtime.toISOString(),
       });
     } catch {
-      // Broken file: still list it so it can be purged
       entries.push({
         id: name.slice(0, -3),
         title: `(unlesbar: ${name})`,
@@ -427,7 +407,6 @@ export async function getTrashContents() {
   }
   entries.sort((a, b) => (b.deletedAt ?? '').localeCompare(a.deletedAt ?? ''));
 
-  // Photos and PDFs whose entry is NOT in the trash
   const idsInTrash = new Set(entries.map((e) => e.id));
   const orphanFiles = [];
   for (const name of fileList) {
@@ -444,7 +423,6 @@ export async function getTrashEntry(id) {
   return readTrashEntry(id);
 }
 
-/** Only this app's photos and PDFs, otherwise null. */
 export function trashFilePath(file) {
   if (typeof file !== 'string' || !(PHOTO_FILE_PATTERN.test(file) || ATTACHMENT_PATTERN.test(file))) return null;
   return trashPath(file);
@@ -487,7 +465,6 @@ export async function purgeTrashEntry(id) {
   return { deletedFiles: count };
 }
 
-/** A single photo or PDF that was removed while editing. */
 export async function purgeTrashFile(file) {
   if (!trashFilePath(file)) throw new UserError('Ungültiger Dateiname.');
   if (!(await exists(trashPath(file)))) throw new UserError('Diese Datei liegt nicht im Papierkorb.', 404);
@@ -501,7 +478,6 @@ export async function emptyTrash() {
   return { deletedFiles: fileList.length };
 }
 
-/** For rebuilding the index. Broken files are skipped and reported as warnings. */
 export async function readAllEntries() {
   const entries = [];
   const warnings = [];

@@ -1,5 +1,4 @@
-// Search index in SQLite – only an index, can always be rebuilt from the Markdown files.
-// Hence no migrations: after schema changes it is simply rebuilt on start.
+// Search index in SQLite – only an index, rebuilt from the Markdown files (hence no migrations).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,8 +25,7 @@ const SCHEMA = `
   );
   CREATE INDEX IF NOT EXISTS idx_category ON entries (category, created);
 
-  -- One tag per row – for the tag filter and the tag list with counts.
-  -- tag_norm = lower case, so "Wartung" and "wartung" are the same.
+  -- One tag per row; tag_norm = lower case, so "Wartung" and "wartung" are the same.
   CREATE TABLE IF NOT EXISTS entry_tags (
     entry_id   TEXT NOT NULL,
     tag        TEXT NOT NULL,
@@ -35,26 +33,22 @@ const SCHEMA = `
   );
   CREATE INDEX IF NOT EXISTS idx_tag_norm ON entry_tags (tag_norm);
 
-  -- Full-text index. Column order matters for the bm25() weights:
-  -- id (not searched), title, tags, description, ocr_text, pdf_text.
-  -- pdf_text = names + text of all PDF attachments of the entry.
-  -- remove_diacritics 2: "Gerat" also finds "Gerät".
+  -- Column order matters for the bm25() weights. pdf_text = names + text of all PDFs.
   CREATE VIRTUAL TABLE IF NOT EXISTS entries_fts USING fts5(
     id UNINDEXED, title, tags, description, ocr_text, pdf_text,
     tokenize = 'unicode61 remove_diacritics 2'
   );
 
-  -- Additionally each PDF on its own – only to show WHICH PDF a match came from.
+  -- Each PDF on its own – only to show WHICH PDF a match came from.
   CREATE VIRTUAL TABLE IF NOT EXISTS attachments_fts USING fts5(
     entry_id UNINDEXED, file UNINDEXED, name, text,
     tokenize = 'unicode61 remove_diacritics 2'
   );
 `;
 
-// Column pdf_text in entries_fts (for snippet())
 const PDF_COLUMN = 5;
 
-// Column for the snippet: the first with a match wins; title last (it is on the card anyway).
+// Snippet source: the first column with a match wins; title last (it is on the card anyway).
 const SNIPPET_COLUMNS = [
   { column: 3, alias: 'a_description' },
   { column: 4, alias: 'a_ocr' },
@@ -181,12 +175,10 @@ export function latestEntries(count) {
     .map(rowToSummary);
 }
 
-/** 'oldest' → oldest first, anything else → newest first. Same order for list and neighbors. */
 function orderClause(sort) {
   return sort === 'oldest' ? 'created ASC, id ASC' : 'created DESC, id DESC';
 }
 
-/** One page of all entries in the given order (same order as getNeighbors). page starts at 1. */
 export function entryPage(page, pageSize, sort) {
   const total = db().prepare('SELECT COUNT(*) AS count FROM entries').get().count;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
@@ -198,7 +190,6 @@ export function entryPage(page, pageSize, sort) {
   return { entries, total, page: current, pageSize, pageCount, sort: sort === 'oldest' ? 'oldest' : 'newest' };
 }
 
-/** Neighbors in "newest first" (or "oldest first") order – for paging when not coming from a search. */
 export function getNeighbors(id, sort) {
   const rows = db()
     .prepare(
@@ -255,8 +246,6 @@ export function getAllTags() {
   return sortAlphabetically(tags, (t) => t.tag);
 }
 
-// ---- Search ----
-
 const MAX_RESULTS = 50;
 // Control characters as placeholders for <mark> in snippet(): they never occur in text
 // and survive HTML escaping.
@@ -282,7 +271,6 @@ function snippetToHtml(text) {
     .trim();
 }
 
-/** Which PDF does the snippet come from? If matches span several PDFs: "PDF-Anhang". */
 function pdfSource(entryId, ftsQuery) {
   const z = db()
     .prepare(
@@ -294,8 +282,7 @@ function pdfSource(entryId, ftsQuery) {
   return z?.name ?? 'PDF-Anhang';
 }
 
-// WHERE parts for category, tags (OR) and review; values only as parameters.
-// tagMatches: SQL expression counting how many selected tags the entry has (for sorting).
+// tagMatches: SQL counting how many selected tags an entry has (for sorting).
 function filterConditions(category, tags, reviewOnly) {
   const parts = [];
   const values = {};
@@ -319,17 +306,13 @@ function filterConditions(category, tags, reviewOnly) {
 
 const SNIPPET_FALLBACK = "substr(CASE WHEN e.description <> '' THEN e.description ELSE e.ocr_text END, 1, 160)";
 
-/**
- * Entries whose title contains every search word anywhere – also inside compound
- * words ("nummern" → "Telefonnummern"), which the FTS prefix search cannot find.
- * Words shorter than 3 characters only count at a word start ("m" would match almost every title).
- */
+// Titles containing every search word anywhere – also inside compound words, which FTS can't find.
+// Words under 3 letters only count at a word start ("m" would match almost every title).
 function titleMatchIds(q, filter) {
   const words = (buildFtsQuery(q).match(/"[^"]+"/g) ?? []).map((w) => normalizeWord(w.slice(1, -1)));
   if (!words.length) return new Map();
   const rows = db().prepare(`SELECT e.id, e.title FROM entries e WHERE 1 = 1 ${filter.sql}`).all(filter.values);
   const hits = (title, w) => (w.length >= 3 ? title.includes(w) : wordsIn(title).some((t) => t.startsWith(w)));
-  // id → how many search words are a whole title word ("m" in "Karteikarte M"), for sorting
   const result = new Map();
   for (const z of rows) {
     const title = normalizeWord(z.title);
@@ -340,10 +323,8 @@ function titleMatchIds(q, filter) {
   return result;
 }
 
-/**
- * Search with filters. If the text finds nothing because a word is misspelled ("Sterilsator"), the search
- * is repeated with the closest known spelling; then `corrected` holds the search text actually used.
- */
+// If nothing is found because of a typo, the search is repeated with the closest known spelling
+// (`corrected` then holds the text actually used).
 export function search({ q = '', category = '', tags = [], reviewOnly = false }) {
   const filter = filterConditions(category, tags, reviewOnly);
   const result = runSearch(q, filter);
@@ -355,8 +336,7 @@ export function search({ q = '', category = '', tags = [], reviewOnly = false })
   return retry.results.length > 0 ? { ...retry, corrected } : result;
 }
 
-// bm25 weights: title 10, tags 5, description 2, text/PDF 1 (the leading 0 is the id column).
-// Lower score = better.
+// bm25 weights: title 10, tags 5, description 2, text/PDF 1 (leading 0 = id). Lower = better.
 function runSearch(q, filter) {
   const ftsQuery = buildFtsQuery(q);
   let rows;
@@ -375,7 +355,7 @@ function runSearch(q, filter) {
       )
       .all({ start: MARK_START, end: MARK_END, ftsQuery, ...filter.values, limit: MAX_RESULTS + 1 });
 
-    // Title hits first (FTS order, then title-only hits newest first), then the other FTS hits.
+    // Title hits first, then the other FTS hits.
     const inTitle = titleMatchIds(q, filter);
     const ftsIds = new Set(ftsRows.map((z) => z.id));
     const missing = [...inTitle.keys()].filter((id) => !ftsIds.has(id));
@@ -389,13 +369,11 @@ function runSearch(q, filter) {
           )
           .all(...missing)
       : [];
-    // Stable sort: more whole-word title matches first, otherwise the order from above
     const titleRows = [...ftsRows.filter((z) => inTitle.has(z.id)), ...titleOnly].sort(
       (a, b) => inTitle.get(b.id) - inTitle.get(a.id),
     );
     rows = [...titleRows, ...ftsRows.filter((z) => !inTitle.has(z.id))];
   } else if (filter.sql) {
-    // No search text: entries with more matching tags first, otherwise newest first.
     rows = db()
       .prepare(
         `SELECT ${SUMMARY_COLUMNS},
@@ -412,7 +390,6 @@ function runSearch(q, filter) {
 
   return {
     results: rows.slice(0, MAX_RESULTS).map((z) => {
-      // Snippet from the first column (SNIPPET_COLUMNS) that contains a match.
       const source = ftsQuery ? SNIPPET_COLUMNS.find((s) => z[s.alias]?.includes(MARK_START)) : null;
       return {
         ...rowToSummary(z),
@@ -424,16 +401,12 @@ function runSearch(q, filter) {
   };
 }
 
-// ---- Spelling correction ----
-
-// All words of the index (normalized like the search: lower case, no accents) with their most frequent
-// spelling and the number of entries containing them. Built on the first misspelled search, dropped on
-// every index change.
+// All indexed words with their most frequent spelling – built on demand, dropped on index changes.
 let vocabulary = null;
 
 function getVocabulary() {
   if (vocabulary) return vocabulary;
-  const words = new Map(); // norm → { spellings: Map(spelling → count), entries }
+  const words = new Map();
   const rows = db().prepare('SELECT title, tags, description, ocr_text, pdf_text FROM entries_fts').all();
   for (const z of rows) {
     const seen = new Set();
@@ -452,7 +425,6 @@ function getVocabulary() {
   vocabulary = [...words].map(([norm, { spellings, entries }]) => ({
     norm,
     entries,
-    // The spelling used most often, e.g. "Sterilisator" rather than "STERILISATOR"
     spelling: [...spellings].sort((a, b) => b[1] - a[1])[0][0],
   }));
   return vocabulary;
@@ -474,24 +446,20 @@ export function editDistance(a, b) {
   return rows[a.length][b.length];
 }
 
-/** Allowed typos: none below 4 letters, 1 up to 7 letters, 2 from 8 letters on. */
 const allowedTypos = (length) => (length < 4 ? 0 : length < 8 ? 1 : 2);
 
-/**
- * The closest known word for a word that occurs nowhere in the index, or null.
- * Compared with whole words and – from 5 letters on – with word beginnings, because the search
- * also finds beginnings ("Sterilsat" → "Sterilisator"). Ties: fewer typos, whole word, more entries.
- */
+// Closest known word for one that occurs nowhere in the index (or null); from 5 letters on also
+// compared with word beginnings. Ties: fewer typos, whole word, more entries.
 function closestWord(norm, words) {
   const max = allowedTypos(norm.length);
   if (max === 0 || /^\d+$/.test(norm)) return null;
-  if (words.some((w) => w.norm.includes(norm))) return null; // known (also inside compound words)
+  if (words.some((w) => w.norm.includes(norm))) return null; // known, also inside compound words
 
   let best = null;
   for (const w of words) {
     let distance = Math.abs(w.norm.length - norm.length) <= max ? editDistance(norm, w.norm) : Infinity;
     let beginning = false;
-    // Beginnings only for words with the same first letter – typos there are rare, and it saves time
+    // Beginnings only with the same first letter – saves time, typos there are rare
     if (distance > max && norm.length >= 5 && w.norm.length > norm.length && w.norm[0] === norm[0]) {
       for (let n = norm.length - 1; n <= norm.length + 1; n++) {
         const d = editDistance(norm, w.norm.slice(0, n));
@@ -509,13 +477,10 @@ function closestWord(norm, words) {
   return best?.word.spelling ?? null;
 }
 
-/** The search text with every unknown word replaced by its closest known spelling (unchanged if none). */
 export function correctSpelling(q) {
   const words = getVocabulary();
   return q.replace(/[\p{L}\p{N}]+/gu, (word) => closestWord(normalizeWord(word), words) ?? word);
 }
-
-// ---- Similar entries (hint while creating) ----
 
 function normalizeWord(word) {
   return word.toLocaleLowerCase('de').normalize('NFD').replace(/\p{M}/gu, '');
@@ -532,7 +497,6 @@ function stem(norm) {
   return norm;
 }
 
-/** Words from title and tags plus the most frequent long words of the text, without stopwords. */
 function keywords({ title, tags, text }) {
   const seen = new Map();
   const take = (word, source) => {
@@ -545,7 +509,6 @@ function keywords({ title, tags, text }) {
   wordsIn(title).forEach((w) => take(w, 'title'));
   tags.flatMap(wordsIn).forEach((w) => take(w, 'tag'));
 
-  // From the text only distinctive words: ≥ 5 characters, by frequency
   const frequency = new Map();
   for (const word of wordsIn(text)) {
     const norm = normalizeWord(word);
@@ -590,7 +553,7 @@ export function similarEntries({ title = '', tags = [], text = '' }) {
 
   return candidates
     .map((z) => {
-      const head = wordSetOf(z.title, z.tags); // title + tags of the existing entry
+      const head = wordSetOf(z.title, z.tags);
       const allWords = wordSetOf(z.title, z.tags, z.description, z.ocr_text, z.pdf_text);
       const shared = words.filter((w) => contains(allWords, w));
       const isStrong = shared.some((w) => w.source !== 'text' || contains(head, w));

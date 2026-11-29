@@ -1,15 +1,13 @@
-// Prepares a photo for OCR in the browser (canvas): fix rotation, scale down to MAX_EDGE, grayscale.
-// The original stays untouched.
+// Prepares a photo for OCR in the browser: fix rotation, scale down, grayscale.
 
 const MAX_EDGE = 2000;
 
-/** PNG blob, or null if the browser cannot process the image. */
 export async function prepareImageForOcr(file) {
   let bitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    return null; // Then the server simply recognizes the original.
+    return null; // the server then recognizes the original
   }
 
   const factor = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
@@ -24,7 +22,7 @@ export async function prepareImageForOcr(file) {
   ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
   bitmap.close();
 
-  // Grayscale via a pixel loop (not every browser supports ctx.filter).
+  // Pixel loop: not every browser supports ctx.filter
   const image = ctx.getImageData(0, 0, targetWidth, targetHeight);
   const p = image.data;
   for (let i = 0; i < p.length; i += 4) {
@@ -33,6 +31,6 @@ export async function prepareImageForOcr(file) {
   }
   ctx.putImageData(image, 0, 0);
 
-  // PNG is lossless – JPEG artifacts would hurt recognition.
+  // PNG: JPEG artifacts would hurt recognition
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }

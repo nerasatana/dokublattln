@@ -1,5 +1,3 @@
-// Full-text search: query building, the shared search rules and the filters.
-
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildFtsQuery, editDistance } from '../../server/db.js';
 import { startTestServer } from '../helpers/testServer.js';
@@ -33,13 +31,12 @@ describe('editDistance', () => {
 describe('search through the API', () => {
   let server;
   let api;
-  const ids = new Map(); // case index → entry id
+  const ids = new Map();
   const search = async (query = '') => (await api.get(`/search?${query}`)).data.results.map((r) => r.id);
 
   beforeAll(async () => {
     server = await startTestServer();
     api = server.api;
-    // One entry per shared case: the text in the description, a neutral title
     for (const [i, c] of SEARCH_CASES.entries()) {
       const { data } = await api.post('/entries', entryInput({ title: `Q${i}`, description: c.text }));
       ids.set(i, data.id);
@@ -47,7 +44,7 @@ describe('search through the API', () => {
   });
   afterAll(() => server.close());
 
-  // Same rows as the highlighting test in the browser (test/client/highlight.test.js)
+  // Same rows as test/client/highlight.test.js
   it.each(SEARCH_CASES.map((c, i) => [c.rule, c.query, c.found, i]))('%s: "%s" → found: %s', async (_, q, found, i) => {
     const results = await search(`q=${encodeURIComponent(q)}`);
     expect(results.includes(ids.get(i))).toBe(found);
@@ -73,7 +70,7 @@ describe('search through the API', () => {
 
     expect(await search('category=Notfall')).toContain(a.id);
     expect(await search('category=Notfall')).not.toContain(b.id);
-    expect(await search('tag=filter-b')).toEqual([b.id]); // tags ignore case
+    expect(await search('tag=filter-b')).toEqual([b.id]);
   });
 
   describe('misspelled words', () => {

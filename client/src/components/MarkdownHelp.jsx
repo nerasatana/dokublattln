@@ -6,10 +6,8 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 
-/** Element id of the short hint – a text field can point to it with aria-describedby. */
 export const MARKDOWN_HINT_ID = 'md-info';
 
-/** Accordion with the Markdown hint (summary) and a cheat sheet (when opened). */
 export default function MarkdownHelp() {
   return (
     <Accordion
@@ -21,7 +19,7 @@ export default function MarkdownHelp() {
         borderColor: alpha(theme.palette.info.main, 0.35),
         borderRadius: 'var(--radius-small)',
         background: alpha(theme.palette.info.main, 0.07),
-        '&::before': { display: 'none' }, // MUI's divider line between stacked accordions
+        '&::before': { display: 'none' },
       })}
     >
       <AccordionSummary

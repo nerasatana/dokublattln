@@ -5,7 +5,6 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import SecondaryButton from './SecondaryButton.jsx';
 
-/** urlFor – URL of a file (default: regular attachments; a different one in the trash) */
 export default function AttachmentList({ attachments, terms, urlFor = attachmentUrl }) {
   return (
     <List className="attachment-list">
@@ -29,7 +28,6 @@ export default function AttachmentList({ attachments, terms, urlFor = attachment
             >
               Öffnen<span className="sr-only"> {a.name} (neuer Tab)</span>
             </SecondaryButton>
-            {/* download attribute: the browser saves the file under its original name */}
             <SecondaryButton
               size="small"
               href={urlFor(a.file)}

@@ -1,5 +1,3 @@
-// PDF export: characters the font can't print are replaced by readable stand-ins.
-
 import { describe, expect, it } from 'vitest';
 import { printable } from '../../server/exportPdf.js';
 

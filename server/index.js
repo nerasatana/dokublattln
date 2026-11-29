@@ -1,5 +1,3 @@
-// Entry point. `npm start` additionally serves the built frontend from dist/.
-
 import path from 'node:path';
 import { config, createDirs, projectRoot } from './config.js';
 import { migrateData } from './migrate.js';
@@ -26,16 +24,12 @@ const server = app.listen(config.port, config.host, () => {
   console.log(`Server running at http://${config.host}:${config.port}`);
   console.log(`Data folder: ${config.dataPath}`);
 });
-// The Vite proxy (dev) keeps idle connections open and reuses them. If the server closed an idle
-// connection at the same moment (Node default: after 5 s – the same as the client side), the
-// reused request was reset and Vite answered 502. Keep idle connections open longer than clients do.
+// Longer than the Vite proxy keeps idle connections, otherwise reused requests get reset (502).
 server.keepAliveTimeout = 65_000;
 server.headersTimeout = 66_000;
 
-// Smaller photo copies for the PDF export – a little later, after OCR startup and the first requests.
 setTimeout(() => warmPdfPhotoCache().catch((err) => console.error('PDF photos:', err)), 15_000).unref();
 
-// Start the OCR worker in the background – only report errors, don't crash.
 warmUpOcr()
   .then(() => console.log('OCR ready (German).'))
   .catch((err) => console.error('OCR could not be started:', err));

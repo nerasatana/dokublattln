@@ -1,7 +1,5 @@
-// MUI theme of the app. styles.css stays the source of the design:
-// colours and radii come from its CSS variables wherever MUI accepts them. MUI's palette needs real
-// colour values (it computes hover and focus shades from them), so those few are mirrored here –
-// keep them in sync with :root and :root[data-theme="dark"] in styles.css.
+// styles.css stays the source of the design. MUI's palette needs real colour values, so those are
+// mirrored here – keep them in sync with :root and :root[data-theme="dark"] in styles.css.
 import { createElement } from 'react';
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
 import { createTheme } from '@mui/material/styles';
@@ -9,7 +7,7 @@ import { createTheme } from '@mui/material/styles';
 const PALETTES = {
   light: {
     mode: 'light',
-    // light: MUI's own lightening of main, written out because --highlight in styles.css uses it
+    // light: written out because --highlight in styles.css uses it
     primary: { main: '#3b6b29', light: '#628853', dark: '#2e5520', contrastText: '#ffffff' },
     error: { main: '#a51f15', contrastText: '#ffffff' },
     background: { default: '#f5f2e9', paper: '#fffdf8' },
@@ -26,9 +24,8 @@ const PALETTES = {
   },
 };
 
-// styles.css styles bare <input>, <textarea> and <select> (border, shadow, radius, hover and
-// focus rings). Inside MUI fields MUI draws the frame itself, so those rules are switched off here.
-// Two classes beat the element rules of styles.css, including :hover / :focus-visible / [aria-invalid].
+// Inside MUI fields MUI draws the frame itself, so the styles.css rules for bare inputs are switched
+// off. Two classes beat those element rules, including :hover / :focus-visible / [aria-invalid].
 const RESET_NATIVE_INPUT = {
   '& .MuiInputBase-input, & .MuiInputBase-input:hover, & .MuiInputBase-input:focus-visible, & .MuiInputBase-input[aria-invalid="true"]':
     {
@@ -42,7 +39,6 @@ const RESET_NATIVE_INPUT = {
   '& textarea.MuiInputBase-input': { resize: 'vertical' },
 };
 
-// Text takes its font from the surrounding element, like a plain HTML element would
 const INHERIT_FONT = {
   fontFamily: 'inherit',
   fontSize: 'inherit',
@@ -62,24 +58,21 @@ function build(mode) {
     components: {
       MuiButton: {
         defaultProps: { disableElevation: true },
-        // Sizes, shadow and colours of the app's buttons (primary, SecondaryButton, DangerButton)
         styleOverrides: {
           root: {
-            minWidth: 0, // no minimum width: icon-only buttons in the header stay square
+            minWidth: 0, // icon-only header buttons stay square
             borderRadius: 10,
             lineHeight: 1.2,
             padding: '0.65rem 1.1rem',
             '&, &:hover, &:active': { boxShadow: 'var(--shadow-1)' },
           },
           sizeSmall: { padding: '0.45rem 0.8rem', fontSize: '0.92rem' },
-          // A transparent 1px border, so filled and outlined buttons are equally tall
+          // So filled and outlined buttons are equally tall
           contained: { border: '1px solid transparent' },
-          // Icon and text 0.45rem apart, no negative margin
           startIcon: { marginLeft: 0, marginRight: '0.45rem' },
         },
         variants: [
           {
-            // Secondary actions (SecondaryButton)
             props: { variant: 'outlined', color: 'inherit' },
             style: {
               borderColor: 'var(--border-strong)',
@@ -88,7 +81,6 @@ function build(mode) {
             },
           },
           {
-            // Destructive secondary actions (DangerButton)
             props: { variant: 'outlined', color: 'error' },
             style: {
               borderColor: 'var(--danger-border)',
@@ -96,17 +88,14 @@ function build(mode) {
               '&:hover': { borderColor: 'var(--danger-border)', background: 'var(--danger-soft)' },
             },
           },
-          // Plain text buttons have no frame, so no shadow either
           { props: { variant: 'text' }, style: { '&, &:hover, &:active': { boxShadow: 'none' } } },
         ],
       },
       MuiButtonBase: {
-        // Keyboard focus: the same ring as everywhere else in styles.css
         styleOverrides: { root: { '&.Mui-focusVisible': { outline: '3px solid var(--focus)', outlineOffset: 2 } } },
       },
-      // Lists and list items only provide the semantics here; their look comes from styles.css.
-      // "revert" falls back to the browser's normal <ul>/<li> styles, so lists without a class look
-      // like plain lists. The select menu (also a List) keeps MUI's layout. :where() keeps specificity low.
+      // Lists only provide semantics; "revert" falls back to plain <ul>/<li> styles. The select menu
+      // (also a List) keeps MUI's layout. :where() keeps specificity low.
       MuiList: {
         styleOverrides: {
           root: {
@@ -134,9 +123,7 @@ function build(mode) {
           },
         },
       },
-      // Typography only provides the semantics; the text looks like plain <h1>/<h2>/<h3>/<p>.
-      // Values: h1 and h2 as in styles.css, h3 and p as the browser draws them (styles.css sets nothing
-      // for them). Only for the Typography component – MUI's fields and menus keep their own fonts.
+      // Typography only provides semantics; the text looks like plain <h1>/<h2>/<h3>/<p>.
       // Classes in styles.css (e.g. ".panel-head h2") still win.
       MuiTypography: {
         variants: [
@@ -173,7 +160,6 @@ function build(mode) {
         styleOverrides: { root: { font: 'inherit' } },
       },
       MuiIconButton: {
-        // 2.1rem square, muted, light background on hover
         styleOverrides: {
           root: {
             width: '2.1rem',
@@ -191,7 +177,6 @@ function build(mode) {
       },
       MuiOutlinedInput: {
         styleOverrides: {
-          // ≥ 3:1 contrast for the frame, like the native fields before
           notchedOutline: { borderColor: 'var(--border-strong)' },
           root: {
             '&:hover:not(.Mui-focused):not(.Mui-error):not(.Mui-disabled) .MuiOutlinedInput-notchedOutline': {
@@ -201,13 +186,11 @@ function build(mode) {
         },
       },
       MuiInputLabel: {
-        // styles.css gives every <label> a bottom margin and bold text
         styleOverrides: { root: { marginBottom: 0, fontWeight: 500 } },
       },
       MuiFormHelperText: {
         styleOverrides: { root: { marginLeft: 2, fontSize: '0.88rem' } },
       },
-      // Segmented switches (sort order, write/preview): a pill with round options
       MuiToggleButtonGroup: {
         styleOverrides: {
           root: {
@@ -245,7 +228,7 @@ function build(mode) {
         styleOverrides: {
           paper: {
             background: 'var(--surface)',
-            backgroundImage: 'none', // MUI lightens dark papers by elevation – the theme colours are already right
+            backgroundImage: 'none', // MUI lightens dark papers by elevation
             color: 'var(--text)',
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-large)',
@@ -254,17 +237,15 @@ function build(mode) {
         },
       },
       MuiBackdrop: {
-        // Only the visible backdrop of dialogs – menus (e.g. the category list) use an invisible one
+        // Only the visible backdrop of dialogs – menus use an invisible one
         styleOverrides: {
           root: {
             '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgb(2 6 23 / 0.55)', backdropFilter: 'blur(2px)' },
           },
         },
       },
-      // Messages and notices: framed boxes in the colour of their severity
       MuiAlert: {
         defaultProps: {
-          // The app's icons (lucide) instead of MUI's
           iconMapping: {
             error: createElement(CircleAlert, { size: 20 }),
             success: createElement(CircleCheck, { size: 20 }),
@@ -295,7 +276,6 @@ function build(mode) {
             style: { color: 'var(--success)', background: 'var(--success-soft)', borderColor: 'var(--success-border)' },
           },
           {
-            // Warnings: dark text on yellow, only icon and title in the warning colour
             props: { severity: 'warning' },
             style: {
               padding: '0.9rem 1rem',
@@ -306,7 +286,6 @@ function build(mode) {
             },
           },
           {
-            // Short status line: no frame, icon centred next to the text
             props: { severity: 'info' },
             style: {
               alignItems: 'center',

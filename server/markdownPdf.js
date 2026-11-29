@@ -1,7 +1,5 @@
-// Renders the Markdown of an entry's text field into a pdfkit document (PDF export).
-// Covers what the form offers: paragraphs with line breaks, bold/italic/links, headings,
-// lists (nested), tables (header repeated after a page break), quotes, code, rules.
-// Same parser configuration as the browser (shared/markdown.js).
+// Renders the Markdown of an entry's text field into a pdfkit document, with the same parser
+// configuration as the browser (shared/markdown.js).
 
 import { markdownTokens } from '../shared/markdown.js';
 
@@ -10,7 +8,6 @@ const LINE_GAP = 2.5;
 const CELL_PADDING = 4;
 const LIST_INDENT = 16;
 
-/** Flattens inline tokens into text pieces with style flags. */
 function inlineSegments(tokens = [], style = {}) {
   const out = [];
   for (const t of tokens) {
@@ -40,14 +37,13 @@ function inlineSegments(tokens = [], style = {}) {
         if (t.tokens?.length) out.push(...inlineSegments(t.tokens, style));
         else out.push({ ...style, text: decodeEntities(t.text) });
         break;
-      default: // escape, html, anything else: show its text
+      default:
         out.push({ ...style, text: decodeEntities(t.text ?? t.raw ?? '') });
     }
   }
   return out;
 }
 
-/** marked escapes &, <, >, " in text tokens – the PDF needs the plain characters. */
 function decodeEntities(text) {
   return text
     .replace(/&lt;/g, '<')
@@ -68,7 +64,6 @@ function fontFor(seg, base = {}) {
   return 'regular';
 }
 
-/** Writes styled pieces as one flowing paragraph starting at (x, doc.y). */
 function writeSegments(doc, segments, options) {
   // pdfkit drops line breaks inside "continued" text → write every line on its own
   const lines = [[]];
@@ -81,7 +76,7 @@ function writeSegments(doc, segments, options) {
   }
   for (const line of lines) {
     if (line.length) writeLine(doc, line, options);
-    else doc.text(' ', options.x, doc.y, { width: options.width, lineGap: LINE_GAP }); // empty line
+    else doc.text(' ', options.x, doc.y, { width: options.width, lineGap: LINE_GAP });
   }
 }
 
@@ -107,8 +102,6 @@ function writeLine(doc, parts, { x, width, size = FONT_SIZE, color, linkColor, b
 function ensureSpace(doc, needed, bottom) {
   if (doc.y + needed > bottom) doc.addPage();
 }
-
-// ---- Tables ----
 
 function columnWidths(doc, table, width) {
   const count = table.header.length;
@@ -176,14 +169,12 @@ function renderTable(doc, table, { x, width, bottom, top, colors }) {
     if (y + h > bottom) {
       doc.addPage();
       y = top;
-      y += drawRow(doc, header, widths, { x, y, header: true, colors, align: table.align }); // repeat header
+      y += drawRow(doc, header, widths, { x, y, header: true, colors, align: table.align });
     }
     y += drawRow(doc, row, widths, { x, y, header: false, colors, align: table.align, shade: i % 2 === 1 });
   });
   doc.y = y;
 }
-
-// ---- Blocks ----
 
 function renderBlocks(doc, tokens, ctx) {
   const { x, width, colors, bottom } = ctx;
@@ -283,7 +274,7 @@ function renderBlocks(doc, tokens, ctx) {
         doc.moveDown(0.5);
         break;
       }
-      default: // html and unknown blocks: as plain text
+      default:
         if (notFirst) gap();
         doc
           .font('regular')
@@ -294,10 +285,7 @@ function renderBlocks(doc, tokens, ctx) {
   });
 }
 
-/**
- * Writes `text` (Markdown) at (x, doc.y). ctx: { x, width, top, bottom, colors }
- * colors: { text, muted, link, border, headerFill, headerText, stripe }
- */
+// ctx: { x, width, top, bottom, colors }
 export function renderMarkdown(doc, text, ctx) {
   const tokens = markdownTokens(text);
   if (!tokens.some((t) => t.type !== 'space')) {

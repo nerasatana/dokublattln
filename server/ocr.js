@@ -1,12 +1,11 @@
-// Text recognition with tesseract.js (WebAssembly, no GPU); German language data ships locally
-// with @tesseract.js-data/deu. One worker stays alive (startup takes 1–2 s), jobs run one by one.
+// Text recognition with tesseract.js and local German data. One worker stays alive (startup 1–2 s),
+// jobs run one by one.
 
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { createWorker, OEM } from 'tesseract.js';
 
 const require = createRequire(import.meta.url);
-// The more accurate LSTM model (tesseract.js default)
 const LANG_PATH = path.join(path.dirname(require.resolve('@tesseract.js-data/deu')), '4.0.0_best_int');
 
 let workerPromise = null;
@@ -19,7 +18,7 @@ function getWorker() {
       gzip: true,
       cacheMethod: 'none', // the data is local anyway, don't cache it in the project folder
     }).catch((err) => {
-      workerPromise = null; // retry on the next call
+      workerPromise = null;
       throw err;
     });
   }
@@ -30,14 +29,12 @@ export function warmUpOcr() {
   return getWorker();
 }
 
-/** confidence (0–100) is Tesseract's own certainty; very low for handwriting. */
 export function recognizeText(imageBuffer) {
   const job = queue.then(async () => {
     const worker = await getWorker();
     const { data } = await worker.recognize(imageBuffer);
     return { text: cleanText(data.text), confidence: Math.round(data.confidence) };
   });
-  // A failed job must not block the queue.
   queue = job.catch(() => {});
   return job;
 }

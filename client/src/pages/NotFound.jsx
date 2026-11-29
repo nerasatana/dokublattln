@@ -13,9 +13,6 @@ import Logo from '../components/Logo.jsx';
 import ButtonRow from '../components/ButtonRow.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 
-// Unknown address: a big "404" whose 0 is the logo leaf (gently swaying), a short explanation,
-// a search field and the ways back. Colours and radii from styles.css, so light and dark mode fit.
-
 const sway = keyframes`
   0%, 100% { transform: rotate(-6deg); }
   50% { transform: rotate(6deg); }
@@ -48,7 +45,6 @@ const CODE_SX = {
   letterSpacing: '-0.04em',
   fontVariantNumeric: 'tabular-nums',
   userSelect: 'none',
-  // The leaf as the "0": as tall as the digits, swaying from its stem
   '& .logo': {
     width: '0.9em',
     height: '0.9em',
@@ -63,7 +59,7 @@ export default function NotFound() {
   const location = useLocation();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  // Opened directly (typed or bookmarked address) there is nothing in the app to go back to
+  // Opened directly (typed or bookmarked) there is nothing in the app to go back to
   const canGoBack = location.key !== 'default';
 
   function handleSearch(event) {

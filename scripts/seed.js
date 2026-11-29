@@ -1,7 +1,5 @@
-// Copies the sample entries from sample-data/ into the data folder. Never overwrites anything.
-// Only runs while the data folder holds no entries of its own: empty, or only sample entries –
-// then sample entries added later (e.g. after a git pull) are filled in.
-// Usage: npm run seed
+// Copies the sample entries into the data folder, never overwriting anything. Only runs while the
+// data folder holds no entries of its own (empty or only sample entries).
 
 import fs from 'node:fs/promises';
 import path from 'node:path';

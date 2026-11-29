@@ -20,7 +20,7 @@ export function usePageTitle(title) {
   }, [title]);
 }
 
-/** Reads a message passed via navigate(…, { state: { message } }) and removes it from history, so a reload does not repeat it. */
+/** Reads a message passed via navigate state and removes it from history, so a reload does not repeat it. */
 export function useFlashMessage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -28,18 +28,15 @@ export function useFlashMessage() {
 
   useEffect(() => {
     if (location.state?.message) {
-      // Remove only the message – other state (e.g. the pager list) stays
       const { message: _, ...rest } = location.state;
       navigate(location.pathname + location.search, { replace: true, state: Object.keys(rest).length ? rest : null });
     }
-    // Only on first render: the message is read once, later navigation must not trigger it again
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return message;
 }
 
-/** "Kühlschrank – Temperatur prüfen!" → "20261121_kuehlschrank_temperatur_pruefen" (the browser appends .pdf) */
 export function pdfFileName(title, date = new Date()) {
   const twoDigits = (n) => String(n).padStart(2, '0');
   const day = `${date.getFullYear()}${twoDigits(date.getMonth() + 1)}${twoDigits(date.getDate())}`;
@@ -50,7 +47,7 @@ export function pdfFileName(title, date = new Date()) {
     .replace(/ü/g, 'ue')
     .replace(/ß/g, 'ss')
     .normalize('NFD')
-    .replace(/\p{M}/gu, '') // strip remaining accents: é → e
+    .replace(/\p{M}/gu, '')
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 80)
@@ -60,7 +57,6 @@ export function pdfFileName(title, date = new Date()) {
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-/** Checked in the browser first – the server checks again anyway. '' = fine. */
 export function imageFileError(file) {
   if (!IMAGE_TYPES.includes(file.type)) return 'Kein Bild im Format JPG, PNG oder WebP.';
   if (file.size > MAX_PHOTO_BYTES) return `Zu groß (maximal ${MAX_PHOTO_BYTES / 1024 / 1024} MB).`;

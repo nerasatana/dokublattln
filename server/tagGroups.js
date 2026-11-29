@@ -1,6 +1,5 @@
-// Parent groups ("Überkategorien") for the tag filter on the start page.
-// Stored as data/tag-groups.yaml so they can be edited by hand; created with the defaults below
-// if missing. Tags that are in no group appear under "Weitere Tags".
+// Parent groups for the tag filter, stored in data/tag-groups.yaml (editable by hand, created
+// with the defaults if missing). Tags in no group appear under "Weitere Tags".
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +9,6 @@ import { config } from './config.js';
 const TAG_GROUPS_FILE = path.join(config.dataPath, 'tag-groups.yaml');
 const OTHER_GROUP = 'Weitere Tags';
 
-// Neutral starting point; adapt data/tag-groups.yaml to your own tags.
 const DEFAULT_GROUPS = [
   { name: 'Geräte & Wartung', icon: 'wrench', tags: ['Wartung', 'Anleitung', 'Störung', 'Küche', 'Drucker'] },
   { name: 'Hygiene & Reinigung', icon: 'shield', tags: ['Hände', 'Reinigung', 'Desinfektion'] },
@@ -37,7 +35,7 @@ function ensureFile() {
   fs.writeFileSync(TAG_GROUPS_FILE, HEADER + doc.toString({ lineWidth: 110 }), 'utf8');
 }
 
-/** Groups from the file (re-read when it changes). A broken file falls back to the last good version. */
+// Re-read when the file changes; a broken file falls back to the last good version.
 function readGroups() {
   try {
     ensureFile();
@@ -62,10 +60,7 @@ function readGroups() {
 
 const norm = (t) => t.toLocaleLowerCase('de');
 
-/**
- * allTags: [{ tag, count }] → [{ name, icon, tags: [{ tag, count }] }].
- * Only tags that are actually used; empty groups are left out. A tag listed twice counts for its first group.
- */
+// Only used tags; empty groups are left out. A tag listed twice counts for its first group.
 export function groupTags(allTags) {
   const byNorm = new Map(allTags.map((t) => [norm(t.tag), t]));
   const placed = new Set();

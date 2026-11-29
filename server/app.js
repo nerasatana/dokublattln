@@ -5,7 +5,6 @@ import path from 'node:path';
 import express from 'express';
 import { router, apiErrorHandler } from './routes.js';
 
-/** distDir: built frontend to serve (index.html for all other paths); omitted = API only. */
 export function createApp({ distDir } = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -15,7 +14,6 @@ export function createApp({ distDir } = {}) {
 
   if (distDir && fs.existsSync(distDir)) {
     app.use(express.static(distDir));
-    // All other paths → index.html so React Router can handle them.
     app.get('/{*path}', (req, res) => res.sendFile(path.join(distDir, 'index.html')));
   }
   return app;

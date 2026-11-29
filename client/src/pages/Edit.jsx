@@ -15,11 +15,10 @@ import Typography from '@mui/material/Typography';
 export default function Edit() {
   const { id } = useParams();
   const navigate = useNavigate();
-  // Pass the detail page's state (pager list) back when returning
   const { state: origin, search } = useLocation();
   const returnTo = `/entry/${id}${search}`; // keep ?q=… (highlighting, paging)
   const [entry, setEntry] = useState(null);
-  const [missing, setMissing] = useState(false); // entry not found → 404 page
+  const [missing, setMissing] = useState(false);
   usePageTitle(entry ? `Bearbeiten: ${entry.title}` : missing ? 'Seite nicht gefunden' : 'Eintrag bearbeiten');
   const [photos, setPhotos] = useState([]);
   const [error, setError] = useState('');
@@ -70,7 +69,6 @@ export default function Edit() {
   if (!entry) return <Loading>Eintrag wird geladen …</Loading>;
 
   const hasPhotos = entry.photos.length > 0;
-  // Photos added, removed, reordered or still uploading → unsaved changes next to the form
   const photosChanged =
     photos.some((p) => p.status === 'loading') ||
     JSON.stringify(photosForServer(photos)) !== JSON.stringify(entry.photos.map((file) => ({ file })));

@@ -1,15 +1,12 @@
-// Entry form: unsaved changes are protected – leaving asks first.
-// The form runs inside a small in-memory router with a second page to leave to.
+// Entry form: leaving with unsaved changes asks first.
 
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, Link, RouterProvider } from 'react-router-dom';
 import EntryForm from '../../client/src/components/EntryForm.jsx';
 
-// The required fields filled – so "Speichern" reaches onSave
 const VALID = { title: 'Kühlschrank', category: 'Sonstiges', tags: 'Küche', description: 'Temperatur prüfen' };
 
-/** The form on /form with a link to /other; formProps go to EntryForm. Returns the router. */
 function renderForm(formProps = {}) {
   const router = createMemoryRouter(
     [

@@ -19,7 +19,6 @@ import Typography from '@mui/material/Typography';
 import IconAction from './IconAction.jsx';
 import DangerButton from './DangerButton.jsx';
 
-/** Quick read-only view of a deleted entry. entry = summary from the list, or null (= closed). */
 export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }) {
   const closeRef = useRef(null);
   const [fullEntry, setFullEntry] = useState(null);
@@ -45,7 +44,6 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
       onClose={onClose}
       initialFocusRef={closeRef}
       aria-labelledby="preview-title"
-      // Wider than the confirmation dialogs; only the content scrolls, not the whole dialog
       paperSx={{
         width: 'min(52rem, calc(100vw - 2rem))',
         maxWidth: 'none',

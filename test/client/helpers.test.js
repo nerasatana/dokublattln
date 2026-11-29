@@ -1,5 +1,3 @@
-// Small helpers of the frontend.
-
 import { describe, expect, it } from 'vitest';
 import { formatDate, formatSize, imageFileError, pdfFileName } from '../../client/src/helpers.js';
 import { isNotFoundError } from '../../client/src/api.js';
