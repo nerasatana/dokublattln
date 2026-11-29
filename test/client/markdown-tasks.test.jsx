@@ -1,5 +1,3 @@
-// Checkboxes in rendered Markdown: clickable only where a handler is passed (detail page, preview).
-
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import MarkdownText from '../../client/src/components/MarkdownText.jsx';

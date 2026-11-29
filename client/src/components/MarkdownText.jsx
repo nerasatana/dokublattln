@@ -58,7 +58,6 @@ export function markdownToHtml(text, terms, { tasksClickable = false } = {}) {
   return root.innerHTML;
 }
 
-/** onToggleTask(index, checked): makes the checkboxes ("- [ ] …") clickable. */
 export default function MarkdownText({ text, terms, className = '', onToggleTask }) {
   const termKey = terms?.join('|') ?? '';
   const tasksClickable = Boolean(onToggleTask);

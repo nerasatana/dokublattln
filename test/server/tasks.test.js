@@ -1,5 +1,3 @@
-// Checklists in the text field: "- [ ]" / "- [x]" can be ticked on the detail page.
-
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

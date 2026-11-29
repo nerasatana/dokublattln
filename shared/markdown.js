@@ -38,7 +38,6 @@ export function taskPositions(text) {
   return positions;
 }
 
-/** The text with checkbox number `index` ticked or unticked; null if there is no such checkbox. */
 export function setTask(text, index, checked) {
   const normalized = (text ?? '').replace(/\r\n?/g, '\n');
   const at = taskPositions(normalized)[index];

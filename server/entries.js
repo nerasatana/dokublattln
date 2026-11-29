@@ -309,7 +309,6 @@ export async function updateEntry(id, raw = {}) {
   return entry;
 }
 
-/** Ticks or unticks one checkbox ("- [ ] …") in the text field; index in display order. */
 export async function setTaskChecked(id, index, checked) {
   if (!Number.isInteger(index) || index < 0) throw new UserError('Ungültige Checkbox.');
   if (typeof checked !== 'boolean') throw new UserError('„checked“ muss true oder false sein.');
