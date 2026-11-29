@@ -12,7 +12,7 @@ Requirement: **Node.js ≥ 22.13**. Nothing else (no Python, no Docker, no nativ
 
 ```bash
 npm install
-npm run seed     # optional: 4 sample entries
+npm run seed     # optional: 5 sample entries
 npm run dev      # → http://localhost:5173
 ```
 
