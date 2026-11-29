@@ -16,6 +16,7 @@ export default function ConfirmDialog({
   Icon,
   children,
   confirmText,
+  cancelText = 'Abbrechen',
   busy = false,
   tone = 'danger',
   initialFocus,
@@ -53,7 +54,7 @@ export default function ConfirmDialog({
 
         <ButtonRow className="confirm-buttons">
           <SecondaryButton ref={cancelRef} onClick={onCancel} disabled={busy}>
-            Abbrechen
+            {cancelText}
           </SecondaryButton>
           <Button
             variant="contained"

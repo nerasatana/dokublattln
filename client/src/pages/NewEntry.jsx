@@ -131,6 +131,7 @@ export default function NewEntry() {
     try {
       const entry = await saveEntry({ ...values, photos: photosForServer(photos) });
       navigate(`/entry/${entry.id}`, { state: { message: 'Eintrag gespeichert.' } });
+      return true;
     } catch (err) {
       setError(err.message);
       setSaving(false);
@@ -201,6 +202,7 @@ export default function NewEntry() {
               onCancel={() => navigate('/')}
               saving={saving}
               waitingFor={photosUploading ? 'Foto wird noch hochgeladen …' : ''}
+              changedOutside // the photos are uploaded, but the entry is not saved yet
               buttonText="Eintrag speichern"
               checkSimilar
               ocrLabel={anyReadable ? 'Erkannter Text' : several ? 'Text von den Fotos' : 'Text vom Foto'}

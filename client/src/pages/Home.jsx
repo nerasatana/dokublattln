@@ -202,7 +202,9 @@ function SearchResults({ q, category, tags, reviewOnly }) {
   if (error) return <Message>{error}</Message>;
   if (!result) return null;
 
-  const { results, truncated } = result;
+  const { results, truncated, corrected } = result;
+  // A misspelled word was replaced by the server: highlight and link with the text actually searched
+  const searched = corrected ?? q;
   // For the detail page: page through exactly these results and return here
   const linkState = {
     pager: {
@@ -213,7 +215,12 @@ function SearchResults({ q, category, tags, reviewOnly }) {
   return (
     <Box className={isLoading ? 'results loading' : 'results'} aria-busy={isLoading}>
       <Typography className="result-count" role="status">
-        {resultsText(results.length, truncated, q, category, tags, reviewOnly)}
+        {corrected && (
+          <span className="correction-note">
+            Keine Treffer für „{q}“ – gesucht wurde stattdessen nach der ähnlichen Schreibweise.
+          </span>
+        )}{' '}
+        {resultsText(results.length, truncated, searched, category, tags, reviewOnly)}
       </Typography>
 
       {results.length === 0 ? (
@@ -238,7 +245,7 @@ function SearchResults({ q, category, tags, reviewOnly }) {
       ) : (
         <List className="cards">
           {results.map((e) => (
-            <ResultCard key={e.id} entry={e} searchText={q} activeTags={tags} linkState={linkState} />
+            <ResultCard key={e.id} entry={e} searchText={searched} activeTags={tags} linkState={linkState} />
           ))}
         </List>
       )}

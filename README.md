@@ -158,7 +158,7 @@ Errors are always returned as `{ "error": "<German message>" }`.
 | PUT / DELETE       | `/api/entries/:id/review`                             | Flag for review (`{ note }`) / remove the flag                                                           |
 | POST               | `/api/entries/:id/review/done`                        | Review done (sets `lastReviewed`)                                                                        |
 | GET                | `/api/review-count`                                   | Number of flagged entries                                                                                |
-| GET                | `/api/search?q=&category=&tag=&tag=&review=1`         | Full-text search, all parameters optional                                                                |
+| GET                | `/api/search?q=&category=&tag=&tag=&review=1`         | Full-text search, all parameters optional; misspelled words are corrected (`corrected`)                  |
 | POST               | `/api/similar`                                        | Similar entries for `{ title, tags, text }`                                                              |
 | GET                | `/api/tags` · `/api/tag-groups` · `/api/categories`   | Tags, parent groups, categories, each with counts                                                        |
 | POST               | `/api/reindex`                                        | Rebuild the index                                                                                        |
@@ -180,7 +180,12 @@ Errors are always returned as `{ "error": "<German message>" }`.
 - In the title, words also match inside other words ("material" → "Büromaterial"); such hits are ranked first.
 - Weighting (bm25): title 10 › tags 5 › description 2 › text 1 = PDF text 1. At most 50 results.
 - Filters: category, multiple tags (OR), "Zu kontrollieren" (to be reviewed). Search and filters are kept in the URL.
+- Typos: if the search finds nothing, every word that occurs nowhere in the index is replaced by the closest known
+  word (1 typo up to 7 letters, 2 from 8 on; also word beginnings) and the search runs again – the page says so.
 - Snippets are HTML-escaped first, then wrapped in `<mark>`.
+
+**Unsaved changes**: Leaving the entry form with changes asks first (in the app via a dialog, on reload or closing
+the tab via the browser).
 
 **OCR**: The browser sends the original plus a rotated, downscaled greyscale version to
 `/api/analyze`; OCR runs on the greyscale version. If the confidence is below `ocrMinConfidence`,

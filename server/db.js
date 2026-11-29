@@ -135,6 +135,7 @@ function remove(id) {
 }
 
 export function writeToIndex(entry, pdfTexts) {
+  vocabulary = null;
   transaction(() => {
     remove(entry.id);
     insert(entry, pdfTexts);
@@ -142,10 +143,12 @@ export function writeToIndex(entry, pdfTexts) {
 }
 
 export function removeFromIndex(id) {
+  vocabulary = null;
   transaction(() => remove(id));
 }
 
 export function rebuildIndex(data) {
+  vocabulary = null;
   transaction(() => {
     db().exec(
       'DROP TABLE IF EXISTS entries; DROP TABLE IF EXISTS entries_fts; DROP TABLE IF EXISTS attachments_fts; DROP TABLE IF EXISTS entry_tags;',
@@ -337,11 +340,25 @@ function titleMatchIds(q, filter) {
   return result;
 }
 
+/**
+ * Search with filters. If the text finds nothing because a word is misspelled ("Sterilsator"), the search
+ * is repeated with the closest known spelling; then `corrected` holds the search text actually used.
+ */
+export function search({ q = '', category = '', tags = [], reviewOnly = false }) {
+  const filter = filterConditions(category, tags, reviewOnly);
+  const result = runSearch(q, filter);
+  if (result.results.length > 0 || !q) return result;
+
+  const corrected = correctSpelling(q);
+  if (corrected === q) return result;
+  const retry = runSearch(corrected, filter);
+  return retry.results.length > 0 ? { ...retry, corrected } : result;
+}
+
 // bm25 weights: title 10, tags 5, description 2, text/PDF 1 (the leading 0 is the id column).
 // Lower score = better.
-export function search({ q = '', category = '', tags = [], reviewOnly = false }) {
+function runSearch(q, filter) {
   const ftsQuery = buildFtsQuery(q);
-  const filter = filterConditions(category, tags, reviewOnly);
   let rows;
 
   if (ftsQuery) {
@@ -405,6 +422,97 @@ export function search({ q = '', category = '', tags = [], reviewOnly = false })
     }),
     truncated: rows.length > MAX_RESULTS,
   };
+}
+
+// ---- Spelling correction ----
+
+// All words of the index (normalized like the search: lower case, no accents) with their most frequent
+// spelling and the number of entries containing them. Built on the first misspelled search, dropped on
+// every index change.
+let vocabulary = null;
+
+function getVocabulary() {
+  if (vocabulary) return vocabulary;
+  const words = new Map(); // norm → { spellings: Map(spelling → count), entries }
+  const rows = db().prepare('SELECT title, tags, description, ocr_text, pdf_text FROM entries_fts').all();
+  for (const z of rows) {
+    const seen = new Set();
+    for (const word of wordsIn([z.title, z.tags, z.description, z.ocr_text, z.pdf_text].join(' '))) {
+      const norm = normalizeWord(word);
+      if (norm.length < 3 || /^\d+$/.test(norm)) continue;
+      let entry = words.get(norm);
+      if (!entry) words.set(norm, (entry = { spellings: new Map(), entries: 0 }));
+      entry.spellings.set(word, (entry.spellings.get(word) ?? 0) + 1);
+      if (!seen.has(norm)) {
+        seen.add(norm);
+        entry.entries++;
+      }
+    }
+  }
+  vocabulary = [...words].map(([norm, { spellings, entries }]) => ({
+    norm,
+    entries,
+    // The spelling used most often, e.g. "Sterilisator" rather than "STERILISATOR"
+    spelling: [...spellings].sort((a, b) => b[1] - a[1])[0][0],
+  }));
+  return vocabulary;
+}
+
+/** Edit distance with swapped neighbours as one step ("Sterlisator" → "Sterilisator": 1). */
+export function editDistance(a, b) {
+  const rows = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) rows[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return rows[a.length][b.length];
+}
+
+/** Allowed typos: none below 4 letters, 1 up to 7 letters, 2 from 8 letters on. */
+const allowedTypos = (length) => (length < 4 ? 0 : length < 8 ? 1 : 2);
+
+/**
+ * The closest known word for a word that occurs nowhere in the index, or null.
+ * Compared with whole words and – from 5 letters on – with word beginnings, because the search
+ * also finds beginnings ("Sterilsat" → "Sterilisator"). Ties: fewer typos, whole word, more entries.
+ */
+function closestWord(norm, words) {
+  const max = allowedTypos(norm.length);
+  if (max === 0 || /^\d+$/.test(norm)) return null;
+  if (words.some((w) => w.norm.includes(norm))) return null; // known (also inside compound words)
+
+  let best = null;
+  for (const w of words) {
+    let distance = Math.abs(w.norm.length - norm.length) <= max ? editDistance(norm, w.norm) : Infinity;
+    let beginning = false;
+    // Beginnings only for words with the same first letter – typos there are rare, and it saves time
+    if (distance > max && norm.length >= 5 && w.norm.length > norm.length && w.norm[0] === norm[0]) {
+      for (let n = norm.length - 1; n <= norm.length + 1; n++) {
+        const d = editDistance(norm, w.norm.slice(0, n));
+        if (d < distance) [distance, beginning] = [d, true];
+      }
+    }
+    if (distance > max) continue;
+    const better =
+      !best ||
+      distance < best.distance ||
+      (distance === best.distance && !beginning && best.beginning) ||
+      (distance === best.distance && beginning === best.beginning && w.entries > best.word.entries);
+    if (better) best = { word: w, distance, beginning };
+  }
+  return best?.word.spelling ?? null;
+}
+
+/** The search text with every unknown word replaced by its closest known spelling (unchanged if none). */
+export function correctSpelling(q) {
+  const words = getVocabulary();
+  return q.replace(/[\p{L}\p{N}]+/gu, (word) => closestWord(normalizeWord(word), words) ?? word);
 }
 
 // ---- Similar entries (hint while creating) ----

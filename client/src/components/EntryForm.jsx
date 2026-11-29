@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Check, ClipboardList, FileText, Link2, Paperclip } from 'lucide-react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -16,6 +16,7 @@ import MarkdownHelp, { MARKDOWN_HINT_ID } from './MarkdownHelp.jsx';
 import FormSection from './FormSection.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
+import { useLeaveGuard } from './useLeaveGuard.jsx';
 
 const EMPTY_VALUES = {
   title: '',
@@ -35,7 +36,23 @@ const REQUIRED_FIELDS = [
   ['description', (w) => w.description.trim(), 'Bitte eine Beschreibung eingeben.'],
 ];
 
-/** onSave is only called when all required fields are filled and nothing is still uploading. */
+/** Everything the user can change in the form, as a string – for "has anything changed?" */
+const comparable = (v) =>
+  JSON.stringify({
+    title: v.title,
+    category: v.category,
+    tags: v.tags,
+    description: v.description,
+    ocrText: v.ocrText,
+    links: linksForServer(v.links), // without empty rows and row keys
+    // PDFs still being read count as a change too; failed ones don't (they are never saved)
+    attachments: v.attachments.filter((a) => a.status !== 'error').map((a) => a.file ?? a.inboxId ?? 'loading'),
+  });
+
+/**
+ * onSave is only called when all required fields are filled and nothing is still uploading.
+ * Unsaved changes are protected: leaving the page with changes asks first.
+ */
 export default function EntryForm({
   initialValues,
   onSave,
@@ -47,11 +64,17 @@ export default function EntryForm({
   ocrHelp = '',
   checkSimilar = false,
   waitingFor = '', // e.g. photos still uploading outside the form: blocks saving with this text
+  changedOutside = false, // e.g. photos changed next to the form: counts as unsaved changes
 }) {
-  const [values, setValues] = useState(() => {
-    const start = { ...EMPTY_VALUES, ...initialValues };
-    return { ...start, links: linksForForm(start.links) };
+  const [start] = useState(() => {
+    const v = { ...EMPTY_VALUES, ...initialValues };
+    return { ...v, links: linksForForm(v.links) };
   });
+  const [values, setValues] = useState(start);
+  const startSnapshot = useMemo(() => comparable(start), [start]);
+  const dirty = changedOutside || comparable(values) !== startSnapshot;
+  const guard = useLeaveGuard(dirty);
+
   const [error, setError] = useState({});
   const [linkError, setLinkError] = useState({}); // { [row key]: message }
   const [textPreview, setTextPreview] = useState(false); // text field: write or show formatted
@@ -115,7 +138,23 @@ export default function EntryForm({
       return;
     }
     if (pdfUploading || waitingFor) return;
-    onSave({ ...values, attachments: attachmentsForServer(values.attachments), links: linksForServer(values.links) });
+    save();
+  }
+
+  // The page navigates away inside onSave once the server accepted it – that must not be stopped.
+  // onSave shows its own errors and resolves to true only when saved; otherwise the protection is on again.
+  async function save() {
+    guard.allowLeave(true);
+    let saved = false;
+    try {
+      saved = await onSave({
+        ...values,
+        attachments: attachmentsForServer(values.attachments),
+        links: linksForServer(values.links),
+      });
+    } finally {
+      if (!saved) guard.allowLeave(false);
+    }
   }
 
   /** Props shared by the required fields: label, error state and message (or help text). */
@@ -249,6 +288,7 @@ export default function EntryForm({
           </SecondaryButton>
         )}
       </ButtonRow>
+      {guard.dialog}
     </form>
   );
 }

@@ -1328,6 +1328,13 @@ button.photo-tile-image:disabled {
   color: var(--text-muted);
   margin: 0 0 1rem;
 }
+/* "Keine Treffer für „…“ – gesucht wurde stattdessen …" above the count */
+.correction-note {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 400;
+  color: var(--text);
+}
 .results.loading {
   opacity: 0.6;
 }
