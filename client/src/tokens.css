@@ -1,0 +1,147 @@
+/* Design tokens – the only place where colours are defined. muiTheme.js derives the MUI palette
+ from these values, everything else uses var(--…). Dark theme: data-theme is set by index.html and theme.js.
+ Contrast per WCAG 2.2 AA: text ≥ 4.5:1, borders of controls and focus ≥ 3:1. */
+
+:root {
+  color-scheme: light;
+
+  --bg: #f5f2e9;
+  --surface: #fffdf8;
+  --surface-2: #faf7ef;
+  --text: #1f2a1c;
+  --text-muted: #585c4c;
+  --border: #e3ddcc;
+  --border-strong: #8a846f; /* ≥ 3:1 */
+
+  --primary: #3b6b29;
+  --primary-hover: #2e5520;
+  --on-primary: #ffffff;
+  --primary-soft: #eaf1df;
+  --primary-text: #2e5520;
+
+  --danger: #a51f15;
+  --on-danger: #ffffff;
+  --danger-soft: #fef3f2;
+  --danger-border: #d1453b;
+  --success: #05663d;
+  --success-soft: #ecfdf3;
+  --success-border: #2b8a59;
+  --warning: #86310b;
+  --warning-soft: #fffaeb;
+  --warning-border: #b06d0f;
+
+  /* Search hits, also MUI primary.light. The page text (#1f2a1c) only reaches 3.7:1 on it,
+     so marks get black text: 5.2:1 (WCAG AA) */
+  --highlight: #628853;
+  --highlight-text: #000000;
+  --focus: #3b6b29;
+
+  --shadow-1: 0 1px 2px rgb(40 36 20 / 0.06), 0 1px 3px rgb(40 36 20 / 0.08);
+  --shadow-2: 0 10px 24px -6px rgb(40 36 20 / 0.14), 0 2px 6px rgb(40 36 20 / 0.07);
+  --shadow-float: 0 8px 24px -6px rgb(15 23 42 / 0.3);
+  --shadow-dialog: 0 24px 48px -12px rgb(15 23 42 / 0.35);
+
+  /* Same in both themes: dark layers over photos and behind dialogs */
+  --overlay: rgb(15 23 42 / 0.8);
+  --on-overlay: #ffffff;
+  --backdrop: rgb(2 6 23 / 0.55);
+  --backdrop-strong: rgb(2 6 23 / 0.8);
+  --progress-stripes: rgb(255 255 255 / 0.18);
+
+  --pdf-bg: #fdecec;
+  --pdf-text: #b42318;
+
+  --radius-small: 8px;
+  --radius: 12px;
+  --radius-large: 18px;
+}
+
+.tone-blue {
+  --tone-bg: #e8f0fe;
+  --tone-text: #1e40af;
+}
+.tone-violet {
+  --tone-bg: #f1ebfe;
+  --tone-text: #5b21b6;
+}
+.tone-green {
+  --tone-bg: #e3f5ec;
+  --tone-text: #03684b;
+}
+.tone-red {
+  --tone-bg: #fdecec;
+  --tone-text: #991b1b;
+}
+.tone-orange {
+  --tone-bg: #fff0e3;
+  --tone-text: #9a3d07;
+}
+.tone-gray {
+  --tone-bg: #eef1f4;
+  --tone-text: #334155;
+}
+
+/* Dark theme: data-theme is set by index.html and client/src/theme.js */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #1e2022;
+  --surface: #26282b;
+  --surface-2: #2d3033;
+  --text: #eceeea;
+  --text-muted: #b8bcb6;
+  --border: #3a3d41;
+  --border-strong: #7d8288;
+
+  --primary: #9fcf6a;
+  --primary-hover: #b8de8d;
+  --on-primary: #142010;
+  --primary-soft: #2c3528;
+  --primary-text: #b8de8d;
+
+  --danger: #fd8a80;
+  --on-danger: #1a0605;
+  --danger-soft: #2c1416;
+  --danger-border: #c25a52;
+  --success: #6ce9a6;
+  --success-soft: #0f2a1d;
+  --success-border: #2f9a63;
+  --warning: #fdcf6a;
+  --warning-soft: #2b2210;
+  --warning-border: #a8821f;
+
+  /* Search hits / MUI primary.light, with the dark text of filled buttons: 10.5:1 */
+  --highlight: #b2d888;
+  --highlight-text: #142010;
+  --focus: #b8de8d;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 10px 24px -6px rgb(0 0 0 / 0.5);
+
+  --pdf-bg: #3a1719;
+  --pdf-text: #fca5a5;
+}
+[data-theme='dark'] .tone-blue {
+  --tone-bg: #172a4d;
+  --tone-text: #a9c3ff;
+}
+[data-theme='dark'] .tone-violet {
+  --tone-bg: #2a1f4a;
+  --tone-text: #d2bcff;
+}
+[data-theme='dark'] .tone-green {
+  --tone-bg: #12322a;
+  --tone-text: #6ee7b7;
+}
+[data-theme='dark'] .tone-red {
+  --tone-bg: #3a1719;
+  --tone-text: #fca5a5;
+}
+[data-theme='dark'] .tone-orange {
+  --tone-bg: #3a2414;
+  --tone-text: #fdba74;
+}
+[data-theme='dark'] .tone-gray {
+  --tone-bg: #222c3d;
+  --tone-text: #cbd5e1;
+}

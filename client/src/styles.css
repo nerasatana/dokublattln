@@ -1,45 +1,8 @@
-/* Dokublattln – all colors are variables; the dark theme only swaps these.
-   Contrast per WCAG 2.2 AA: text ≥ 4.5:1, borders of controls and focus ≥ 3:1. */
+/* Dokublattln – global styles. Colours and other design tokens: tokens.css */
+
+@import './tokens.css';
 
 :root {
-  color-scheme: light;
-
-  --bg: #f5f2e9;
-  --surface: #fffdf8;
-  --surface-2: #faf7ef;
-  --text: #1f2a1c;
-  --text-muted: #585c4c;
-  --border: #e3ddcc;
-  --border-strong: #8a846f; /* ≥ 3:1 */
-
-  --primary: #3b6b29;
-  --primary-hover: #2e5520;
-  --on-primary: #ffffff;
-  --primary-soft: #eaf1df;
-  --primary-text: #2e5520;
-
-  --danger: #a51f15;
-  --danger-soft: #fef3f2;
-  --danger-border: #d1453b;
-  --success: #05663d;
-  --success-soft: #ecfdf3;
-  --success-border: #2b8a59;
-  --warning: #86310b;
-  --warning-soft: #fffaeb;
-  --warning-border: #b06d0f;
-
-  /* Search hits: MUI primary.light (lightened --primary, see muiTheme.js). The page text (#1f2a1c) only
-     reaches 3.7:1 on it, so marks get black text: 5.2:1 (WCAG AA) */
-  --highlight: #628853;
-  --highlight-text: #000000;
-  --focus: #3b6b29;
-
-  --shadow-1: 0 1px 2px rgb(40 36 20 / 0.06), 0 1px 3px rgb(40 36 20 / 0.08);
-  --shadow-2: 0 10px 24px -6px rgb(40 36 20 / 0.14), 0 2px 6px rgb(40 36 20 / 0.07);
-  --radius-small: 8px;
-  --radius: 12px;
-  --radius-large: 18px;
-
   /* Base size 17 px, as a percentage so a larger browser font still applies. */
   font-size: 106.25%;
   font-family:
@@ -52,92 +15,6 @@
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-}
-
-.tone-blue {
-  --tone-bg: #e8f0fe;
-  --tone-text: #1e40af;
-}
-.tone-violet {
-  --tone-bg: #f1ebfe;
-  --tone-text: #5b21b6;
-}
-.tone-green {
-  --tone-bg: #e3f5ec;
-  --tone-text: #03684b;
-}
-.tone-red {
-  --tone-bg: #fdecec;
-  --tone-text: #991b1b;
-}
-.tone-orange {
-  --tone-bg: #fff0e3;
-  --tone-text: #9a3d07;
-}
-.tone-gray {
-  --tone-bg: #eef1f4;
-  --tone-text: #334155;
-}
-
-/* Dark theme: data-theme is set by index.html and client/src/theme.js */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-
-  --bg: #1e2022;
-  --surface: #26282b;
-  --surface-2: #2d3033;
-  --text: #eceeea;
-  --text-muted: #b8bcb6;
-  --border: #3a3d41;
-  --border-strong: #7d8288;
-
-  --primary: #9fcf6a;
-  --primary-hover: #b8de8d;
-  --on-primary: #142010;
-  --primary-soft: #2c3528;
-  --primary-text: #b8de8d;
-
-  --danger: #fd8a80;
-  --danger-soft: #2c1416;
-  --danger-border: #c25a52;
-  --success: #6ce9a6;
-  --success-soft: #0f2a1d;
-  --success-border: #2f9a63;
-  --warning: #fdcf6a;
-  --warning-soft: #2b2210;
-  --warning-border: #a8821f;
-
-  /* MUI primary.light of the dark theme, with the dark text of filled buttons: 10.5:1 */
-  --highlight: #b2d888;
-  --highlight-text: #142010;
-  --focus: #b8de8d;
-
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-2: 0 10px 24px -6px rgb(0 0 0 / 0.5);
-}
-[data-theme='dark'] .tone-blue {
-  --tone-bg: #172a4d;
-  --tone-text: #a9c3ff;
-}
-[data-theme='dark'] .tone-violet {
-  --tone-bg: #2a1f4a;
-  --tone-text: #d2bcff;
-}
-[data-theme='dark'] .tone-green {
-  --tone-bg: #12322a;
-  --tone-text: #6ee7b7;
-}
-[data-theme='dark'] .tone-red {
-  --tone-bg: #3a1719;
-  --tone-text: #fca5a5;
-}
-[data-theme='dark'] .tone-orange {
-  --tone-bg: #3a2414;
-  --tone-text: #fdba74;
-}
-[data-theme='dark'] .tone-gray {
-  --tone-bg: #222c3d;
-  --tone-text: #cbd5e1;
 }
 
 /* ---------- Basics ---------- */
@@ -1020,8 +897,8 @@ button.photo-tile-image:disabled {
   position: absolute;
   left: 0.4rem;
   top: 0.4rem;
-  background: rgb(15 23 42 / 0.8);
-  color: #fff;
+  background: var(--overlay);
+  color: var(--on-overlay);
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0.15rem 0.5rem;
@@ -1151,12 +1028,8 @@ button.photo-tile-image:disabled {
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 10px;
-  background: var(--tone-bg, #fdecec);
-  color: var(--tone-text, #b42318);
-}
-[data-theme='dark'] .attachment-icon {
-  background: #3a1719;
-  color: #fca5a5;
+  background: var(--pdf-bg);
+  color: var(--pdf-text);
 }
 .attachment-error {
   border-color: var(--danger-border);
@@ -1761,8 +1634,8 @@ button.photo-tile-image:disabled {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgb(15 23 42 / 0.75);
-  color: #fff;
+  background: var(--overlay);
+  color: var(--on-overlay);
   font-size: 0.85rem;
   font-weight: 500;
   padding: 0.3rem 0.65rem;
@@ -1778,7 +1651,7 @@ button.photo-tile-image:disabled {
   color: var(--text);
 }
 .photo-dialog::backdrop {
-  background: rgb(2 6 23 / 0.8);
+  background: var(--backdrop-strong);
   backdrop-filter: blur(3px);
 }
 .photo-dialog img {
