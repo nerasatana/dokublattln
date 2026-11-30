@@ -25,6 +25,8 @@ export default defineConfig({
           environment: 'jsdom',
           include: ['test/client/**/*.test.{js,jsx}'],
           setupFiles: ['test/setup/client.js'],
+          // The MUI theme reads its colours from tokens.css; other CSS stays empty in tests.
+          css: { include: [/tokens\.css/] },
         },
       },
     ],

@@ -33,7 +33,7 @@ const EXPORT_BAR_SX = {
   '& .MuiLinearProgress-bar': {
     borderRadius: 'inherit',
     backgroundColor: 'var(--primary)',
-    backgroundImage: 'repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.18) 0 10px, transparent 10px 20px)',
+    backgroundImage: 'repeating-linear-gradient(-45deg, var(--progress-stripes) 0 10px, transparent 10px 20px)',
     backgroundSize: '28px 28px',
     transition: 'transform 0.4s ease-out',
     animation: 'export-stripes 0.9s linear infinite',

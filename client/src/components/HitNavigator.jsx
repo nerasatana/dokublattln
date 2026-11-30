@@ -25,7 +25,7 @@ const BAR_SX = {
   borderRadius: 999,
   background: 'var(--surface)',
   color: 'var(--text)',
-  boxShadow: '0 8px 24px -6px rgb(15 23 42 / 0.3)',
+  boxShadow: 'var(--shadow-float)',
   '@media print': { display: 'none' },
 };
 

@@ -43,7 +43,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
       paperProps={{ className: 'photo-dialog', 'aria-label': photo?.alt }}
       paperSx={{ m: 0, border: 'none', boxShadow: 'none' }}
       backdropSx={{
-        '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgb(2 6 23 / 0.8)', backdropFilter: 'blur(3px)' },
+        '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'var(--backdrop-strong)', backdropFilter: 'blur(3px)' },
       }}
     >
       {photo && (

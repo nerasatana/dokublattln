@@ -136,10 +136,25 @@ client/src/
   components/     form, photos, links, result card, dialogs …
   api.js          fetch wrapper with German error messages (GET with retry)
   prepareImage.js rotate, downscale and greyscale photos in the browser for OCR
-  styles.css      complete design, colours as CSS variables (light/dark)
+  tokens.css      design tokens: all colours, shadows, radii (light/dark)
+  styles.css      global styles, layout, page and component classes
+  muiTheme.js     look of the MUI components; palette derived from tokens.css
 scripts/          seed.js, import.js
 sample-data/      sample entries
 ```
+
+### Styling rules
+
+| What                                                     | Where                                                  |
+| -------------------------------------------------------- | ------------------------------------------------------ |
+| Colours, shadows, radii (light and dark)                 | `tokens.css` only – everywhere else `var(--…)`         |
+| Global styles, layout, classes for pages and components  | `styles.css`                                           |
+| Look of MUI components everywhere (Button, Dialog, …)    | `muiTheme.js` (`components`), values as `var(--…)`     |
+| One-off adjustments of a single MUI element (spacing, …) | `sx` – short, no colour values; reused or long → class |
+
+- The MUI palette is read from `tokens.css` (`designTokens.js`), so a colour is changed in one place.
+- Print styles (`@media print`) may use fixed colours – paper is always white.
+- `test/client/design-tokens.test.js` fails if a colour value appears outside `tokens.css`.
 
 ## API
 

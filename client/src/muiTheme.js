@@ -1,28 +1,20 @@
-// styles.css stays the source of the design. MUI's palette needs real colour values, so those are
-// mirrored here – keep them in sync with :root and :root[data-theme="dark"] in styles.css.
+// Colours come from tokens.css only: MUI's palette needs real values, so they are read from there.
 import { createElement } from 'react';
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
 import { createTheme } from '@mui/material/styles';
+import { tokens } from './designTokens.js';
 
-const PALETTES = {
-  light: {
-    mode: 'light',
-    // light: written out because --highlight in styles.css uses it
-    primary: { main: '#3b6b29', light: '#628853', dark: '#2e5520', contrastText: '#ffffff' },
-    error: { main: '#a51f15', contrastText: '#ffffff' },
-    background: { default: '#f5f2e9', paper: '#fffdf8' },
-    text: { primary: '#1f2a1c', secondary: '#585c4c' },
-    divider: '#e3ddcc',
-  },
-  dark: {
-    mode: 'dark',
-    primary: { main: '#9fcf6a', light: '#b2d888', dark: '#b8de8d', contrastText: '#142010' },
-    error: { main: '#fd8a80', contrastText: '#1a0605' },
-    background: { default: '#1e2022', paper: '#26282b' },
-    text: { primary: '#eceeea', secondary: '#b8bcb6' },
-    divider: '#3a3d41',
-  },
-};
+export function paletteFor(mode) {
+  const t = tokens[mode];
+  return {
+    mode,
+    primary: { main: t.primary, light: t.highlight, dark: t['primary-hover'], contrastText: t['on-primary'] },
+    error: { main: t.danger, contrastText: t['on-danger'] },
+    background: { default: t.bg, paper: t.surface },
+    text: { primary: t.text, secondary: t['text-muted'] },
+    divider: t.border,
+  };
+}
 
 // Inside MUI fields MUI draws the frame itself, so the styles.css rules for bare inputs are switched
 // off. Two classes beat those element rules, including :hover / :focus-visible / [aria-invalid].
@@ -49,7 +41,7 @@ const INHERIT_FONT = {
 
 function build(mode) {
   return createTheme({
-    palette: PALETTES[mode],
+    palette: paletteFor(mode),
     shape: { borderRadius: 10 },
     typography: {
       fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -232,7 +224,7 @@ function build(mode) {
             color: 'var(--text)',
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-large)',
-            boxShadow: '0 24px 48px -12px rgb(15 23 42 / 0.35)',
+            boxShadow: 'var(--shadow-dialog)',
           },
         },
       },
@@ -240,7 +232,7 @@ function build(mode) {
         // Only the visible backdrop of dialogs – menus use an invisible one
         styleOverrides: {
           root: {
-            '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgb(2 6 23 / 0.55)', backdropFilter: 'blur(2px)' },
+            '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'var(--backdrop)', backdropFilter: 'blur(2px)' },
           },
         },
       },
