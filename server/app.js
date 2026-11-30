@@ -4,10 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { router, apiErrorHandler } from './routes.js';
+import { localOnly } from './localOnly.js';
 
 export function createApp({ distDir } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  app.use(localOnly);
   app.use(express.json({ limit: '1mb' }));
 
   app.use('/api', router, apiErrorHandler);

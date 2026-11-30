@@ -12,7 +12,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': `http://${config.host}:${config.port}`,
+      // Keep the browser's Host header: the server only accepts changes whose Origin matches it.
+      '/api': { target: `http://${config.host}:${config.port}`, changeOrigin: false },
     },
   },
 });
