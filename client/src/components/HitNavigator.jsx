@@ -8,27 +8,6 @@ import Typography from '@mui/material/Typography';
 // Floating bar on the detail page: counts the <mark> elements inside `containerRef` and jumps
 // between them, so every highlighted part works without knowing about it.
 
-const BAR_SX = {
-  position: 'fixed',
-  bottom: '1rem',
-  left: '50%',
-  transform: 'translateX(-50%)',
-  zIndex: 15,
-  display: 'flex',
-  alignItems: 'center',
-  gap: '0.25rem',
-  maxWidth: 'calc(100vw - 2rem)',
-  py: '0.3rem',
-  pl: '0.9rem',
-  pr: '0.35rem',
-  border: '1px solid var(--border-strong)',
-  borderRadius: 999,
-  background: 'var(--surface)',
-  color: 'var(--text)',
-  boxShadow: 'var(--shadow-float)',
-  '@media print': { display: 'none' },
-};
-
 function visibleMarks(root) {
   return [...root.querySelectorAll('mark')].filter((m) => !m.closest('.print-only') && m.getClientRects().length > 0);
 }
@@ -70,22 +49,10 @@ export default function HitNavigator({ containerRef, searchText }) {
   const count = marks.length;
   return (
     <>
-      <Box aria-hidden="true" sx={{ height: '4rem', '@media print': { display: 'none' } }} />
-      <Paper component="nav" aria-label="Suchtreffer in diesem Eintrag" elevation={0} sx={BAR_SX}>
+      <Box aria-hidden="true" className="hit-bar-spacer" />
+      <Paper component="nav" aria-label="Suchtreffer in diesem Eintrag" elevation={0} className="hit-bar">
         <Search aria-hidden="true" size={16} style={{ flex: 'none', color: 'var(--text-muted)' }} />
-        <Typography
-          component="span"
-          role="status"
-          sx={{
-            m: 0,
-            px: '0.35rem',
-            fontSize: '0.92rem',
-            fontWeight: 600,
-            whiteSpace: 'nowrap',
-            fontVariantNumeric: 'tabular-nums',
-          }}
-          title={`Gesucht: „${searchText}“`}
-        >
+        <Typography component="span" role="status" className="hit-bar-count" title={`Gesucht: „${searchText}“`}>
           {current < 0 ? `${count} Treffer` : `Treffer ${current + 1} von ${count}`}
         </Typography>
         <IconButton onClick={() => go(-1)} aria-label="Vorheriger Treffer" title="Vorheriger Treffer">

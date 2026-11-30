@@ -145,16 +145,20 @@ sample-data/      sample entries
 
 ### Styling rules
 
-| What                                                     | Where                                                  |
-| -------------------------------------------------------- | ------------------------------------------------------ |
-| Colours, shadows, radii (light and dark)                 | `tokens.css` only – everywhere else `var(--…)`         |
-| Global styles, layout, classes for pages and components  | `styles.css`                                           |
-| Look of MUI components everywhere (Button, Dialog, …)    | `muiTheme.js` (`components`), values as `var(--…)`     |
-| One-off adjustments of a single MUI element (spacing, …) | `sx` – short, no colour values; reused or long → class |
+| What                                                    | Where                                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Colours, shadows, radii, font sizes (light and dark)    | `tokens.css` only – everywhere else `var(--…)`                           |
+| Global styles, layout, classes for pages and components | `styles.css`                                                             |
+| Look of MUI components everywhere (Button, Dialog, …)   | `muiTheme.js` (`components`), values as `var(--…)`                       |
+| Styles of one component that depend on its props/state  | `sx` in that component, values as `var(--…)`; long or page-level → class |
 
-- The MUI palette is read from `tokens.css` (`designTokens.js`), so a colour is changed in one place.
-- Print styles (`@media print`) may use fixed colours – paper is always white.
-- `test/client/design-tokens.test.js` fails if a colour value appears outside `tokens.css`.
+- Scales instead of single values:
+  - radii `--radius-tiny` (marks, code) · `-small` (buttons, fields) · `--radius` (cards) · `-large` (panels, dialogs) · `-pill`
+  - font sizes `--font-2xs` … `--font-2xl`, plus `--font-body` (reading text), `--font-h1`, `--font-display`, `--font-hero`
+  - allowed besides the tokens: `0`, `50%` (circles), `inherit`, `1rem` and `em` (relative to the surrounding text)
+- The MUI palette and `shape.borderRadius` are read from `tokens.css` (`designTokens.js`), so a value is changed in one place.
+- Print styles (`@media print`) may use fixed colours and sizes – paper is always white.
+- `test/client/design-tokens.test.js` fails if a colour, radius or font size is written as a fixed value outside `tokens.css`.
 
 ## API
 

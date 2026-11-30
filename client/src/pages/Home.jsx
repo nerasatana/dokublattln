@@ -131,7 +131,11 @@ export default function Home() {
             },
           }}
           sx={{
-            '& .MuiInputBase-root': { borderRadius: '14px', boxShadow: 'var(--shadow-2)', fontSize: '1.2rem' },
+            '& .MuiInputBase-root': {
+              borderRadius: 'var(--radius)',
+              boxShadow: 'var(--shadow-2)',
+              fontSize: 'var(--font-xl)',
+            },
             '& .MuiInputBase-input': { py: '1rem', pr: '1.2rem', height: 'auto', lineHeight: 1.55 },
           }}
         />
@@ -368,38 +372,6 @@ function HomeContent() {
   );
 }
 
-const PAGE_NAV_SX = {
-  '& .MuiPagination-ul': { gap: '0.25rem', justifyContent: 'center' },
-  '& .MuiPaginationItem-root': {
-    minWidth: '2.25rem',
-    height: '2.25rem',
-    m: 0,
-    px: '0.4rem',
-    border: '1px solid var(--border)',
-    borderRadius: 'var(--radius-small)',
-    background: 'var(--surface)',
-    color: 'var(--text)',
-    font: 'inherit',
-    fontWeight: 600,
-    fontVariantNumeric: 'tabular-nums',
-  },
-  '& .MuiPaginationItem-root:hover': { borderColor: 'var(--primary)', background: 'var(--surface-2)' },
-  '& .MuiPaginationItem-root.Mui-selected, & .MuiPaginationItem-root.Mui-selected:hover': {
-    background: 'var(--primary)',
-    borderColor: 'var(--primary)',
-    color: 'var(--on-primary)',
-  },
-  '& .MuiPaginationItem-previousNext': {
-    borderColor: 'var(--border-strong)',
-    borderRadius: '10px',
-    boxShadow: 'var(--shadow-1)',
-  },
-  '& li:first-of-type .MuiPaginationItem-previousNext': { mr: '0.25rem' },
-  '& li:last-of-type .MuiPaginationItem-previousNext': { ml: '0.25rem' },
-  '& .MuiPaginationItem-root.Mui-disabled': { opacity: 0.45 },
-  '& .MuiPaginationItem-ellipsis': { border: 0, background: 'none', minWidth: '1.25rem', color: 'var(--text-muted)' },
-};
-
 const PAGE_LABELS = { previous: 'Vorherige Seite', next: 'Nächste Seite', first: 'Erste Seite', last: 'Letzte Seite' };
 
 function PageNav({ page, pageCount }) {
@@ -436,7 +408,6 @@ function PageNav({ page, pageCount }) {
           />
         )
       }
-      sx={PAGE_NAV_SX}
     />
   );
 }

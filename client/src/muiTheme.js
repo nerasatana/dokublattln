@@ -42,7 +42,7 @@ const INHERIT_FONT = {
 function build(mode) {
   return createTheme({
     palette: paletteFor(mode),
-    shape: { borderRadius: 10 },
+    shape: { borderRadius: parseFloat(tokens.light['radius-small']) },
     typography: {
       fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
       button: { textTransform: 'none', fontWeight: 600, fontSize: '1rem' },
@@ -53,12 +53,12 @@ function build(mode) {
         styleOverrides: {
           root: {
             minWidth: 0, // icon-only header buttons stay square
-            borderRadius: 10,
+            borderRadius: 'var(--radius-small)',
             lineHeight: 1.2,
             padding: '0.65rem 1.1rem',
             '&, &:hover, &:active': { boxShadow: 'var(--shadow-1)' },
           },
-          sizeSmall: { padding: '0.45rem 0.8rem', fontSize: '0.92rem' },
+          sizeSmall: { padding: '0.45rem 0.8rem', fontSize: 'var(--font-md)' },
           // So filled and outlined buttons are equally tall
           contained: { border: '1px solid transparent' },
           startIcon: { marginLeft: 0, marginRight: '0.45rem' },
@@ -123,7 +123,7 @@ function build(mode) {
             props: { variant: 'h1' },
             style: {
               ...INHERIT_FONT,
-              fontSize: 'clamp(1.5rem, 1.2rem + 1vw, 1.9rem)',
+              fontSize: 'var(--font-h1)',
               fontWeight: 700,
               lineHeight: 1.25,
               letterSpacing: '-0.02em',
@@ -134,7 +134,7 @@ function build(mode) {
             props: { variant: 'h2' },
             style: {
               ...INHERIT_FONT,
-              fontSize: '1.05rem',
+              fontSize: 'var(--font-lg)',
               fontWeight: 700,
               letterSpacing: '-0.01em',
               margin: '0 0 0.6rem',
@@ -157,7 +157,7 @@ function build(mode) {
             width: '2.1rem',
             height: '2.1rem',
             padding: 0,
-            borderRadius: 8,
+            borderRadius: 'var(--radius-small)',
             color: 'var(--text-muted)',
             '&:hover': { background: 'var(--surface-2)' },
             '&.Mui-disabled': { opacity: 0.4, color: 'var(--text-muted)' },
@@ -181,7 +181,7 @@ function build(mode) {
         styleOverrides: { root: { marginBottom: 0, fontWeight: 500 } },
       },
       MuiFormHelperText: {
-        styleOverrides: { root: { marginLeft: 2, fontSize: '0.88rem' } },
+        styleOverrides: { root: { marginLeft: 2, fontSize: 'var(--font-sm)' } },
       },
       MuiToggleButtonGroup: {
         styleOverrides: {
@@ -189,13 +189,13 @@ function build(mode) {
             padding: 3,
             gap: 3,
             border: '1px solid var(--border)',
-            borderRadius: 999,
+            borderRadius: 'var(--radius-pill)',
             background: 'var(--surface)',
           },
-          grouped: { border: 0, margin: 0, borderRadius: 999 },
-          firstButton: { borderRadius: 999 },
-          middleButton: { borderRadius: 999 },
-          lastButton: { borderRadius: 999, marginLeft: 0, borderLeft: 0 },
+          grouped: { border: 0, margin: 0, borderRadius: 'var(--radius-pill)' },
+          firstButton: { borderRadius: 'var(--radius-pill)' },
+          middleButton: { borderRadius: 'var(--radius-pill)' },
+          lastButton: { borderRadius: 'var(--radius-pill)', marginLeft: 0, borderLeft: 0 },
         },
       },
       MuiToggleButton: {
@@ -204,10 +204,10 @@ function build(mode) {
             gap: '0.35rem',
             padding: '0.35rem 0.8rem',
             border: 0,
-            borderRadius: 999,
+            borderRadius: 'var(--radius-pill)',
             color: 'var(--text-muted)',
             font: 'inherit',
-            fontSize: '0.88rem',
+            fontSize: 'var(--font-sm)',
             fontWeight: 600,
             lineHeight: 'inherit',
             textTransform: 'none',
