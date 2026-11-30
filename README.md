@@ -145,33 +145,33 @@ sample-data/      sample entries
 
 Errors are always returned as `{ "error": "<German message>" }`.
 
-| Method             | Path                                                  | Purpose                                                                                                  |
-| ------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| POST               | `/api/analyze`                                        | Upload a photo and run OCR (`?ocr=no`: upload only)                                                      |
-| POST               | `/api/attachments`                                    | Upload a PDF, extract its text                                                                           |
-| GET                | `/api/attachments/:file`                              | Serve a PDF                                                                                              |
-| GET                | `/api/entries?page=1&pageSize=12&sort=newest\|oldest` | Entries, paginated (`?latest=10`: the newest)                                                            |
-| POST               | `/api/entries`                                        | Create an entry                                                                                          |
-| GET / PUT / DELETE | `/api/entries/:id`                                    | Read / update / move to trash. `photos`, `attachments` = target list: `{ file }` keep, `{ inboxId }` new |
-| GET                | `/api/entries/:id/neighbors?sort=…`                   | Previous / next entry                                                                                    |
-| PUT                | `/api/entries/:id/tasks/:index`                       | Tick / untick checkbox no. `index` in the text field (`{ checked }`)                                     |
-| PUT                | `/api/entries/:id/links`                              | Replace links (`{ links: [{ url, label }] }`)                                                            |
-| PUT / DELETE       | `/api/entries/:id/review`                             | Flag for review (`{ note }`) / remove the flag                                                           |
-| POST               | `/api/entries/:id/review/done`                        | Review done (sets `lastReviewed`)                                                                        |
-| GET                | `/api/review-count`                                   | Number of flagged entries                                                                                |
-| GET                | `/api/search?q=&category=&tag=&tag=&review=1`         | Full-text search, all parameters optional; misspelled words are corrected (`corrected`)                  |
-| POST               | `/api/similar`                                        | Similar entries for `{ title, tags, text }`                                                              |
-| GET                | `/api/tags` · `/api/tag-groups` · `/api/categories`   | Tags, parent groups, categories, each with counts                                                        |
-| POST               | `/api/reindex`                                        | Rebuild the index                                                                                        |
-| GET                | `/api/photos/:file` · `/api/photos/:file/print`       | Original photo · downscaled print version                                                                |
-| GET / DELETE       | `/api/trash`                                          | List trash / empty it permanently                                                                        |
-| GET / DELETE       | `/api/trash/:id`                                      | Read a deleted entry / delete it permanently                                                             |
-| POST               | `/api/trash/:id/restore`                              | Restore                                                                                                  |
-| GET / DELETE       | `/api/trash/file/:file`                               | Serve / permanently delete a single removed photo or PDF                                                 |
-| GET                | `/api/export/info`                                    | Size of the full PDF (entries, pages, estimated size)                                                    |
-| POST               | `/api/export`                                         | Create the full PDF in the background                                                                    |
-| GET / DELETE       | `/api/export/:id`                                     | Progress / cancel                                                                                        |
-| GET                | `/api/export/:id/file`                                | Download the finished PDF                                                                                |
+| Method             | Path                                                  | Purpose                                                                                                                                                                |
+| ------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST               | `/api/analyze`                                        | Upload a photo and run OCR (`?ocr=no`: upload only)                                                                                                                    |
+| POST               | `/api/attachments`                                    | Upload a PDF, extract its text                                                                                                                                         |
+| GET                | `/api/attachments/:file`                              | Serve a PDF                                                                                                                                                            |
+| GET                | `/api/entries?page=1&pageSize=12&sort=newest\|oldest` | Entries, paginated (`?latest=10`: the newest)                                                                                                                          |
+| POST               | `/api/entries`                                        | Create an entry                                                                                                                                                        |
+| GET / PUT / DELETE | `/api/entries/:id`                                    | Read / update / move to trash. `photos`, `attachments` = target list: `{ file }` keep, `{ inboxId }` new. Optional `version` (from GET): 409 if the file changed since |
+| GET                | `/api/entries/:id/neighbors?sort=…`                   | Previous / next entry                                                                                                                                                  |
+| PUT                | `/api/entries/:id/tasks/:index`                       | Tick / untick checkbox no. `index` in the text field (`{ checked }`)                                                                                                   |
+| PUT                | `/api/entries/:id/links`                              | Replace links (`{ links: [{ url, label }] }`)                                                                                                                          |
+| PUT / DELETE       | `/api/entries/:id/review`                             | Flag for review (`{ note }`) / remove the flag                                                                                                                         |
+| POST               | `/api/entries/:id/review/done`                        | Review done (sets `lastReviewed`)                                                                                                                                      |
+| GET                | `/api/review-count`                                   | Number of flagged entries                                                                                                                                              |
+| GET                | `/api/search?q=&category=&tag=&tag=&review=1`         | Full-text search, all parameters optional; misspelled words are corrected (`corrected`)                                                                                |
+| POST               | `/api/similar`                                        | Similar entries for `{ title, tags, text }`                                                                                                                            |
+| GET                | `/api/tags` · `/api/tag-groups` · `/api/categories`   | Tags, parent groups, categories, each with counts                                                                                                                      |
+| POST               | `/api/reindex`                                        | Rebuild the index                                                                                                                                                      |
+| GET                | `/api/photos/:file` · `/api/photos/:file/print`       | Original photo · downscaled print version                                                                                                                              |
+| GET / DELETE       | `/api/trash`                                          | List trash / empty it permanently                                                                                                                                      |
+| GET / DELETE       | `/api/trash/:id`                                      | Read a deleted entry / delete it permanently                                                                                                                           |
+| POST               | `/api/trash/:id/restore`                              | Restore                                                                                                                                                                |
+| GET / DELETE       | `/api/trash/file/:file`                               | Serve / permanently delete a single removed photo or PDF                                                                                                               |
+| GET                | `/api/export/info`                                    | Size of the full PDF (entries, pages, estimated size)                                                                                                                  |
+| POST               | `/api/export`                                         | Create the full PDF in the background                                                                                                                                  |
+| GET / DELETE       | `/api/export/:id`                                     | Progress / cancel                                                                                                                                                      |
+| GET                | `/api/export/:id/file`                                | Download the finished PDF                                                                                                                                              |
 
 ## How it works
 
@@ -210,5 +210,6 @@ terms with at least one from title/tags.
 - No user management: anyone who can reach the server can do everything, hence `127.0.0.1` only.
   Requests with a foreign `Host` header (DNS rebinding) and changes (POST/PUT/DELETE) from other
   websites (foreign `Origin`) are rejected with 403.
-- Concurrent editing of the same entry: the last saved version wins.
+- Concurrent editing of the same entry: the edit page notices when the entry was changed in the meantime
+  (other tab, by hand in the file) and doesn't overwrite it. Scripts that send no `version` still overwrite.
 - WebP photos cannot be embedded in the full PDF export.
