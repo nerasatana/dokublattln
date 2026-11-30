@@ -51,9 +51,25 @@
   --pdf-bg: #fdecec;
   --pdf-text: #b42318;
 
-  --radius-small: 8px;
+  /* Radii: tiny = marks, code; small = buttons, fields, icons; default = cards; large = panels, dialogs */
+  --radius-tiny: 4px;
+  --radius-small: 10px;
   --radius: 12px;
   --radius-large: 18px;
+  --radius-pill: 999px;
+
+  /* Font sizes (base 17 px = 1rem). Relative sizes in em inside text are fine. */
+  --font-2xs: 0.75rem;
+  --font-xs: 0.8rem;
+  --font-sm: 0.88rem;
+  --font-md: 0.95rem;
+  --font-body: 1.0625rem; /* reading text of an entry */
+  --font-lg: 1.1rem;
+  --font-xl: 1.25rem;
+  --font-2xl: 1.5rem;
+  --font-h1: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
+  --font-display: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+  --font-hero: clamp(4.5rem, 3rem + 8vw, 7rem);
 }
 
 .tone-blue {

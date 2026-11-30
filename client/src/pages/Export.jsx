@@ -25,20 +25,6 @@ import ButtonRow from '../components/ButtonRow.jsx';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
 
-const EXPORT_BAR_SX = {
-  height: '0.85rem',
-  borderRadius: '999px',
-  background: 'var(--primary-soft)',
-  border: '1px solid var(--border-strong)', // track edge ≥ 3:1
-  '& .MuiLinearProgress-bar': {
-    borderRadius: 'inherit',
-    backgroundColor: 'var(--primary)',
-    backgroundImage: 'repeating-linear-gradient(-45deg, var(--progress-stripes) 0 10px, transparent 10px 20px)',
-    backgroundSize: '28px 28px',
-    transition: 'transform 0.4s ease-out',
-    animation: 'export-stripes 0.9s linear infinite',
-  },
-};
 import SecondaryButton from '../components/SecondaryButton.jsx';
 
 const POLL_MS = 400;
@@ -371,7 +357,7 @@ function ExportProgress({ job, onCancel }) {
         value={percent}
         aria-label="Fortschritt des Exports"
         aria-valuetext={`${percent} Prozent. ${remaining}.`}
-        sx={EXPORT_BAR_SX}
+        className="export-bar"
       />
 
       <Stack direction="row" className="export-figures">

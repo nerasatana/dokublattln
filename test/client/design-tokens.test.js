@@ -62,14 +62,29 @@ describe('design tokens', () => {
   });
 
   it('has no colour values outside tokens.css', () => {
-    const offenders = sourceFiles(SRC).flatMap((file) => {
-      let text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-      if (file.endsWith('.css')) text = withoutPrintBlocks(text);
-      return text
-        .split('\n')
-        .filter((line) => !line.trim().startsWith('//') && COLOUR.test(line))
-        .map((line) => `${path.relative(SRC, file)}: ${line.trim()}`);
-    });
-    expect(offenders).toEqual([]);
+    expect(linesMatching((line) => COLOUR.test(line))).toEqual([]);
+  });
+
+  it('uses the radius and font size scales instead of fixed values', () => {
+    expect(linesMatching((line) => FIXED_SIZE.some((pattern) => pattern.test(line)))).toEqual([]);
   });
 });
+
+// Allowed besides var(--…): 0, 50 % (circles), inherit, 1rem / % (base size) and em (relative to the text).
+const FIXED_SIZE = [
+  /border-radius: (?!var\(--|0;|50%|inherit)[^;]+;/,
+  /font-size: (?!var\(--|inherit|1rem;|[\d.]+(?:em|%);)[^;]+;/,
+  /borderRadius: (?!'var\(--|0\b|'50%'|'inherit'|parseFloat\(tokens)[^,}]+/,
+  /fontSize: (?!'var\(--|'inherit'|'1rem'|'[\d.]+em'|small \? 'var\(--)[^,}]+/,
+];
+
+function linesMatching(test) {
+  return sourceFiles(SRC).flatMap((file) => {
+    let text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    if (file.endsWith('.css')) text = withoutPrintBlocks(text);
+    return text
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('//') && test(line))
+      .map((line) => `${path.relative(SRC, file)}: ${line.trim()}`);
+  });
+}

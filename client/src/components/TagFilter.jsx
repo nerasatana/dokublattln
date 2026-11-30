@@ -54,8 +54,8 @@ const textButton = {
   minWidth: 0,
   px: '0.1rem',
   py: '0.3rem',
-  borderRadius: '4px',
-  fontSize: '0.92rem',
+  borderRadius: 'var(--radius-tiny)',
+  fontSize: 'var(--font-md)',
   lineHeight: 1.55,
   '& .MuiButton-startIcon': { mr: '0.4rem' },
   '& .MuiButton-endIcon': { ml: '0.4rem', mr: 0 },
@@ -174,7 +174,7 @@ export default function TagFilter({ selected, onChange }) {
                   sx={{
                     flex: '1 1 240px',
                     maxWidth: 360,
-                    '& .MuiInputBase-root': { borderRadius: '999px', fontSize: '0.95rem' },
+                    '& .MuiInputBase-root': { borderRadius: 'var(--radius-pill)', fontSize: 'var(--font-md)' },
                   }}
                 />
                 {!searchText && (
@@ -189,7 +189,7 @@ export default function TagFilter({ selected, onChange }) {
                         <ChevronsUpDown aria-hidden="true" size={16} />
                       )
                     }
-                    sx={{ ...textButton, fontSize: '0.88rem', color: 'var(--primary-text)' }}
+                    sx={{ ...textButton, fontSize: 'var(--font-sm)', color: 'var(--primary-text)' }}
                   >
                     {allOpen ? 'Alle zuklappen' : 'Alle aufklappen'}
                   </Button>
@@ -279,7 +279,12 @@ export default function TagFilter({ selected, onChange }) {
               variant="text"
               size="small"
               onClick={() => onChange([])}
-              sx={{ ...textButton, fontSize: '0.88rem', color: 'var(--primary-text)', textDecoration: 'underline' }}
+              sx={{
+                ...textButton,
+                fontSize: 'var(--font-sm)',
+                color: 'var(--primary-text)',
+                textDecoration: 'underline',
+              }}
             >
               Alle entfernen
             </Button>
