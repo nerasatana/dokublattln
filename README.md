@@ -208,5 +208,7 @@ terms with at least one from title/tags.
 - Handwriting and scanned PDFs without a text layer are not recognised; password-protected PDFs are not searchable.
 - Partial-word matching only in titles; no synonyms, no transliterations ("mueller" ≠ "Müller").
 - No user management: anyone who can reach the server can do everything, hence `127.0.0.1` only.
+  Requests with a foreign `Host` header (DNS rebinding) and changes (POST/PUT/DELETE) from other
+  websites (foreign `Origin`) are rejected with 403.
 - Concurrent editing of the same entry: the last saved version wins.
 - WebP photos cannot be embedded in the full PDF export.
