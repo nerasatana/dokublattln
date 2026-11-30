@@ -1,6 +1,7 @@
 // Create, read, update and delete entries. Files are written first (source of truth),
 // then the index – if that fails, `npm run reindex` fixes it.
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { config } from './config.js';
@@ -144,6 +145,15 @@ async function writeFileSafely(filePath, content) {
   await fs.rename(tmp, filePath);
 }
 
+// Changes with every change of the file, also one made by hand – used to detect conflicting edits.
+const versionOf = (markdown) => createHash('sha256').update(markdown).digest('hex').slice(0, 16);
+
+async function writeEntryFile(entry) {
+  const markdown = entryToMarkdown(entry);
+  await writeFileSafely(mdPath(entry.id), markdown);
+  entry.version = versionOf(markdown);
+}
+
 async function moveToTrash(filePath) {
   try {
     await fs.rename(filePath, path.join(config.dirs.trash, path.basename(filePath)));
@@ -263,7 +273,7 @@ export async function readEntry(id) {
     if (err.code === 'ENOENT') throw new UserError('Diesen Eintrag gibt es nicht (mehr).', 404);
     throw err;
   }
-  return markdownToEntry(content);
+  return { ...markdownToEntry(content), version: versionOf(content) };
 }
 
 /** The ID comes from the first newly uploaded photo (inbox name), otherwise a new one. */
@@ -280,7 +290,7 @@ export async function createEntry(raw = {}) {
   try {
     const { attachments } = await applyAttachments(id, requested);
     const entry = { id, links: [], ...data, created: now, updated: now, photos, attachments };
-    await writeFileSafely(mdPath(id), entryToMarkdown(entry));
+    await writeEntryFile(entry);
     writeToIndex(entry, await readAttachmentTexts(entry));
     return entry;
   } catch (err) {
@@ -289,8 +299,15 @@ export async function createEntry(raw = {}) {
   }
 }
 
+/** raw.version (optional): the version the form was loaded with; if the file changed since, nothing is saved. */
 export async function updateEntry(id, raw = {}) {
   const prev = await readEntry(id);
+  if (raw.version !== undefined && raw.version !== prev.version) {
+    throw new UserError(
+      'Der Eintrag wurde inzwischen an anderer Stelle geändert (z. B. in einem anderen Tab). Deine Änderungen wurden nicht gespeichert.',
+      409,
+    );
+  }
   const { attachments: requested, photos: requestedPhotos, ...data } = validateInput(raw);
   const { photos, removed: removedPhotos, undo } = await applyPhotos(prev.id, requestedPhotos, prev.photos);
   let attachments, removed;
@@ -302,7 +319,7 @@ export async function updateEntry(id, raw = {}) {
   }
 
   const entry = { ...prev, ...data, photos, attachments, id: prev.id, updated: new Date().toISOString() };
-  await writeFileSafely(mdPath(id), entryToMarkdown(entry));
+  await writeEntryFile(entry);
   await moveAttachmentsToTrash(removed);
   await movePhotosToTrash(removedPhotos);
   writeToIndex(entry, await readAttachmentTexts(entry));
@@ -316,7 +333,7 @@ export async function setTaskChecked(id, index, checked) {
   const ocrText = setTask(prev.ocrText, index, checked);
   if (ocrText === null) throw new UserError('Diese Checkbox gibt es nicht mehr. Bitte lade die Seite neu.', 409);
   const entry = { ...prev, ocrText, updated: new Date().toISOString() };
-  await writeFileSafely(mdPath(id), entryToMarkdown(entry));
+  await writeEntryFile(entry);
   writeToIndex(entry, await readAttachmentTexts(entry));
   return entry;
 }
@@ -325,7 +342,7 @@ export async function setLinks(id, rawLinks) {
   const links = validateLinks(rawLinks);
   const prev = await readEntry(id);
   const entry = { ...prev, links, updated: new Date().toISOString() };
-  await writeFileSafely(mdPath(id), entryToMarkdown(entry));
+  await writeEntryFile(entry);
   writeToIndex(entry, await readAttachmentTexts(entry));
   return entry;
 }
@@ -336,7 +353,7 @@ export async function flagForReview(id, rawNote) {
   const note = textField(rawNote, 'Hinweis', LIMITS.reviewNote);
   const prev = await readEntry(id);
   const entry = { ...prev, review: { flaggedAt: prev.review?.flaggedAt || new Date().toISOString(), note } };
-  await writeFileSafely(mdPath(id), entryToMarkdown(entry));
+  await writeEntryFile(entry);
   writeToIndex(entry, await readAttachmentTexts(entry));
   return entry;
 }
@@ -345,7 +362,7 @@ export async function completeReview(id) {
   const prev = await readEntry(id);
   if (!prev.review) throw new UserError('Dieser Eintrag ist nicht zur Kontrolle markiert.', 409);
   const entry = { ...prev, review: null, lastReviewed: new Date().toISOString() };
-  await writeFileSafely(mdPath(id), entryToMarkdown(entry));
+  await writeEntryFile(entry);
   writeToIndex(entry, await readAttachmentTexts(entry));
   return entry;
 }
@@ -354,7 +371,7 @@ export async function clearReview(id) {
   const prev = await readEntry(id);
   if (!prev.review) throw new UserError('Dieser Eintrag ist nicht zur Kontrolle markiert.', 409);
   const entry = { ...prev, review: null };
-  await writeFileSafely(mdPath(id), entryToMarkdown(entry));
+  await writeEntryFile(entry);
   writeToIndex(entry, await readAttachmentTexts(entry));
   return entry;
 }
