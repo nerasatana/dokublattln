@@ -36,6 +36,11 @@ import Typography from '@mui/material/Typography';
 const entriesText = (count) => (count === 1 ? '1 Eintrag' : `${count} Einträge`);
 const lower = (s) => s.toLocaleLowerCase('de');
 const tagsText = (count) => (count === 1 ? '1 Tag' : `${count} Tags`);
+const quotedList = (tags) => {
+  const quoted = tags.map((t) => `„${t}“`);
+  return quoted.length > 1 ? `${quoted.slice(0, -1).join(', ')} und ${quoted.at(-1)}` : quoted[0];
+};
+const MAX_LISTED_ENTRIES = 8;
 
 export default function Tags() {
   usePageTitle('Tags');
@@ -399,6 +404,21 @@ export default function Tags() {
                     ? ' Ein Eintrag hätte danach keinen Tag mehr. Welchen soll er stattdessen bekommen?'
                     : ` ${groupImpact.orphans} Einträge hätten danach keinen Tag mehr. Welchen sollen sie stattdessen bekommen?`)}
               </Typography>
+            )}
+            {deleteGroupTags && groupImpact?.orphans > 0 && (
+              <ul className="orphan-list" aria-label="Einträge, die danach keinen Tag mehr hätten">
+                {groupImpact.orphanEntries.slice(0, MAX_LISTED_ENTRIES).map((e) => (
+                  <li key={e.id}>
+                    <span className="orphan-title">{e.title}</span>
+                    <span className="orphan-tags">
+                      {e.tags.length === 1 ? 'hat nur den Tag' : 'hat nur die Tags'} {quotedList(e.tags)}
+                    </span>
+                  </li>
+                ))}
+                {groupImpact.orphans > MAX_LISTED_ENTRIES && (
+                  <li className="orphan-more">… und {groupImpact.orphans - MAX_LISTED_ENTRIES} weitere</li>
+                )}
+              </ul>
             )}
             {deleteGroupTags && groupImpact?.orphans > 0 && (
               <ReplacementTagField

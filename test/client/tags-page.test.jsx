@@ -201,7 +201,12 @@ describe('tags page', () => {
 
   it('deletes a group together with its tags, with a replacement where needed', async () => {
     deleteTagGroup.mockResolvedValue(GROUPS);
-    loadTagGroupImpact.mockResolvedValue({ tags: 2, entries: 4, orphans: 1 });
+    loadTagGroupImpact.mockResolvedValue({
+      tags: 2,
+      entries: 4,
+      orphans: 1,
+      orphanEntries: [{ id: '20261128-100000-e1nb', title: 'Spülmaschine', tags: ['Küche', 'Wartung'] }],
+    });
     renderPage();
     const dialog = await openDialog('Gruppe „Geräte & Wartung“ löschen');
     fireEvent.click(within(dialog).getByLabelText(/Ebenfalls löschen/));
@@ -209,6 +214,8 @@ describe('tags page', () => {
       await within(dialog).findByText(/aus 4 Einträgen entfernt.*Ein Eintrag hätte danach keinen Tag/),
     ).toBeTruthy();
     expect(loadTagGroupImpact).toHaveBeenCalledWith('Geräte & Wartung');
+    const orphans = within(dialog).getByRole('list', { name: /keinen Tag mehr/ });
+    expect(orphans.textContent).toBe('Spülmaschinehat nur die Tags „Küche“ und „Wartung“');
 
     fireEvent.click(within(dialog).getByText('Gruppe und Tags löschen'));
     expect(await within(dialog).findByText('Bitte einen Ersatz-Tag wählen oder eingeben.')).toBeTruthy();

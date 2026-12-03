@@ -221,11 +221,17 @@ export function countNeedingReview() {
   return db().prepare('SELECT COUNT(*) AS count FROM entries WHERE needs_review = 1').get().count;
 }
 
-/** Normalized tags of every entry: [['küche', 'wartung'], …] */
-export function tagKeysPerEntry() {
+/** Tags of every entry: [{ id, title, tags: ['Küche'], keys: ['küche'] }, …] */
+export function tagsPerEntry() {
   const byEntry = new Map();
-  for (const z of db().prepare('SELECT entry_id, tag_norm FROM entry_tags').all()) {
-    byEntry.set(z.entry_id, [...(byEntry.get(z.entry_id) ?? []), z.tag_norm]);
+  const rows = db()
+    .prepare('SELECT t.entry_id, e.title, t.tag, t.tag_norm FROM entry_tags t JOIN entries e ON e.id = t.entry_id')
+    .all();
+  for (const z of rows) {
+    const item = byEntry.get(z.entry_id) ?? { id: z.entry_id, title: z.title, tags: [], keys: [] };
+    item.tags.push(z.tag);
+    item.keys.push(z.tag_norm);
+    byEntry.set(z.entry_id, item);
   }
   return [...byEntry.values()];
 }

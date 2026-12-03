@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from './config.js';
 import { UserError } from './errors.js';
-import { getAllTags, tagKeysPerEntry } from './db.js';
+import { getAllTags, tagsPerEntry } from './db.js';
 import { rewriteEntries } from './entries.js';
 import { tagsAsList } from './markdown.js';
 import {
@@ -125,10 +125,14 @@ export const renameTag = (oldName, raw = {}) =>
     return listTagGroups();
   });
 
-// How many entries lose a tag and how many would be left without any, if the tags with these keys go
+// If the tags with these keys go: how many entries lose a tag, and which would be left without any
 function removalImpact(keys) {
-  const lists = tagKeysPerEntry().filter((list) => list.some((k) => keys.has(k)));
-  return { entries: lists.length, orphans: lists.filter((list) => list.every((k) => keys.has(k))).length };
+  const affected = tagsPerEntry().filter((e) => e.keys.some((k) => keys.has(k)));
+  const orphanEntries = sortAlphabetically(
+    affected.filter((e) => e.keys.every((k) => keys.has(k))),
+    (e) => e.title,
+  ).map(({ id, title, tags }) => ({ id, title, tags }));
+  return { entries: affected.length, orphans: orphanEntries.length, orphanEntries };
 }
 
 // Removes the tags with these keys everywhere; replaceWith is required if entries would be left without any

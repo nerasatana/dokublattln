@@ -1571,6 +1571,29 @@ a.category-item-count:hover {
 .group-delete-choice .MuiFormControlLabel-label {
   margin: 0;
 }
+/* Entries that would be left without a tag */
+.orphan-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.8rem;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-2);
+  font-size: var(--font-sm);
+}
+.orphan-list li {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.orphan-title {
+  font-weight: 600;
+}
+.orphan-tags,
+.orphan-more {
+  color: var(--text-muted);
+}
 .tag-section-empty {
   margin: 0;
   font-size: var(--font-sm);

@@ -217,7 +217,12 @@ describe('delete a tag group together with its tags', () => {
     const both = await newEntry(['Fax', 'Telex'], 'Nur alte Tags');
     const mixed = await newEntry(['Fax', 'Modern'], 'Gemischt');
 
-    expect((await api.get(`${groupUrl('Altlasten')}/impact`)).data).toEqual({ tags: 2, entries: 2, orphans: 1 });
+    expect((await api.get(`${groupUrl('Altlasten')}/impact`)).data).toEqual({
+      tags: 2,
+      entries: 2,
+      orphans: 1,
+      orphanEntries: [{ id: both.id, title: 'Nur alte Tags', tags: ['Fax', 'Telex'] }],
+    });
 
     const refused = await del('Altlasten', { deleteTags: true });
     expect(refused.status).toBe(400);
