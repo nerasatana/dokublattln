@@ -1,22 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArchiveRestore,
-  ArrowLeft,
-  Camera,
-  Eye,
-  FileText,
-  Image,
-  Paperclip,
-  Trash2,
-  TriangleAlert,
-} from 'lucide-react';
+import { ArchiveRestore, ArrowLeft, Camera, Eye, FileText, Image, Paperclip, Trash2 } from 'lucide-react';
 import { purgeTrashEntry, loadTrash, emptyTrash, purgeTrashFile, restoreFromTrash, trashFileUrl } from '../api.js';
 import { formatDate, formatSize, usePageTitle } from '../helpers.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
-import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import TrashConfirmDialog from '../components/TrashConfirmDialog.jsx';
 import TrashPreview from '../components/TrashPreview.jsx';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
@@ -240,52 +230,13 @@ export default function Trash() {
         }}
       />
 
-      <ConfirmDialog
-        isOpen={Boolean(question)}
-        title={
-          question?.kind === 'empty'
-            ? 'Papierkorb leeren?'
-            : question?.kind === 'file'
-              ? `${question.target.kind === 'photo' ? 'Foto' : 'PDF'} endgültig löschen?`
-              : `„${question?.target?.title ?? ''}“ endgültig löschen?`
-        }
-        Icon={TriangleAlert}
-        confirmText={question?.kind === 'empty' ? 'Papierkorb endgültig leeren' : 'Endgültig löschen'}
+      <TrashConfirmDialog
+        question={question}
+        content={content}
         busy={busy}
         onConfirm={confirmed}
         onCancel={() => setQuestion(null)}
-      >
-        {question?.kind === 'empty' && content && (
-          <Typography>
-            Der Papierkorb enthält{' '}
-            {[
-              content.entries.length > 0 &&
-                `${content.entries.length} ${content.entries.length === 1 ? 'Eintrag' : 'Einträge'}`,
-              content.orphanFiles.length > 0 &&
-                `${content.orphanFiles.length} ${content.orphanFiles.length === 1 ? 'einzelne Datei' : 'einzelne Dateien'}`,
-            ]
-              .filter(Boolean)
-              .join(' und ')}
-            . Alles wird samt Fotos und PDF-Anhängen von der Festplatte gelöscht.
-          </Typography>
-        )}
-        {question?.kind === 'entry' && (
-          <Typography>
-            Der Eintrag wird mit allen Texten
-            {question.target.photoCount === 1 && ', dem Foto'}
-            {question.target.photoCount > 1 && `, ${question.target.photoCount} Fotos`}
-            {question.target.attachmentCount === 1 && ' und dem PDF-Anhang'}
-            {question.target.attachmentCount > 1 && ` und ${question.target.attachmentCount} PDF-Anhängen`} von der
-            Festplatte gelöscht.
-          </Typography>
-        )}
-        {question?.kind === 'file' && (
-          <Typography>Die Datei „{question.target.file}“ wird von der Festplatte gelöscht.</Typography>
-        )}
-        <Typography className="warning-text">
-          <strong>Das kann nicht rückgängig gemacht werden.</strong>
-        </Typography>
-      </ConfirmDialog>
+      />
     </section>
   );
 }

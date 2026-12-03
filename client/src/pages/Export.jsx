@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -10,177 +10,33 @@ import {
   HardDrive,
   ListOrdered,
   RotateCcw,
-  X,
 } from 'lucide-react';
-import { cancelExport, exportFileUrl, loadExportInfo, loadExportStatus, startExport } from '../api.js';
+import { exportFileUrl, loadExportInfo } from '../api.js';
 import { formatSize, usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
+import ExportProgress, { ExportStat } from '../components/ExportProgress.jsx';
+import { durationText, plural } from '../components/exportTexts.js';
+import { useExportJob } from '../components/useExportJob.js';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
 import Button from '@mui/material/Button';
-import LinearProgress from '@mui/material/LinearProgress';
-
 import SecondaryButton from '../components/SecondaryButton.jsx';
-
-const POLL_MS = 400;
-// Even a very fast export shows the progress briefly, so the change of state stays understandable.
-const MIN_PROGRESS_MS = 900;
-const STORAGE_KEY = 'dokublattln-export-job';
-
-const remember = (id) => {
-  try {
-    if (id) sessionStorage.setItem(STORAGE_KEY, id);
-    else sessionStorage.removeItem(STORAGE_KEY);
-  } catch {
-    /* storage blocked – then the page simply starts fresh */
-  }
-};
-const remembered = () => {
-  try {
-    return sessionStorage.getItem(STORAGE_KEY);
-  } catch {
-    return null;
-  }
-};
-
-const plural = (n, one, many) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
-
-function durationText(ms) {
-  const s = Math.max(1, Math.round(ms / 1000));
-  if (s < 60) return plural(s, 'Sekunde', 'Sekunden');
-  return plural(Math.round(s / 60), 'Minute', 'Minuten');
-}
-
-function remainingText(job) {
-  if (job.phase === 'finish') return 'Gleich fertig';
-  if (job.progress < 0.03 || job.elapsedMs < 300) return 'Restzeit wird berechnet …';
-  const remaining = (job.elapsedMs * (1 - job.progress)) / job.progress;
-  if (remaining < 3000) return 'Gleich fertig';
-  return `Noch etwa ${durationText(remaining)}`;
-}
-
-function stepText(job) {
-  if (job.phase === 'prepare') return 'Einträge und Fotos werden gesammelt …';
-  if (job.phase === 'finish') return 'Inhaltsverzeichnis und Seitenzahlen werden eingetragen, Datei wird gespeichert …';
-  return `Eintrag ${Math.min(job.entriesDone + 1, job.entriesTotal)} von ${job.entriesTotal} wird eingefügt`;
-}
 
 export default function Export() {
   usePageTitle('Alle Einträge als PDF');
   const [info, setInfo] = useState(null);
   const [error, setError] = useState('');
-  const [job, setJob] = useState(null);
-  const [starting, setStarting] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
-  const shownSince = useRef(0);
-  const downloadedId = useRef(null);
-  const resultHeading = useRef(null);
+  const { job, starting, announcement, resultHeading, begin, cancel, reset } = useExportJob(setError);
 
   useEffect(() => {
     loadExportInfo()
       .then(setInfo)
       .catch((err) => setError(err.message));
-    const id = remembered();
-    if (id) {
-      loadExportStatus(id)
-        .then((j) => {
-          if (j.status === 'done') downloadedId.current = j.id;
-          shownSince.current = Date.now() - MIN_PROGRESS_MS;
-          setJob(j);
-        })
-        .catch(() => remember(null));
-    }
   }, []);
-
-  const running = job?.status === 'running';
-  useEffect(() => {
-    if (!running) return undefined;
-    let stopped = false;
-    let timer;
-    const poll = async () => {
-      try {
-        const next = await loadExportStatus(job.id);
-        if (stopped) return;
-        if (next.status === 'running') {
-          setJob(next);
-          timer = setTimeout(poll, POLL_MS);
-          return;
-        }
-        if (next.status !== 'done') {
-          setJob(next);
-          return;
-        }
-        setJob({ ...next, status: 'running', phase: 'finish', progress: 1 });
-        const wait = Math.max(MIN_PROGRESS_MS - (Date.now() - shownSince.current), 350);
-        timer = setTimeout(() => !stopped && setJob(next), wait);
-      } catch (err) {
-        if (!stopped) {
-          setError(err.message);
-          setJob(null);
-          remember(null);
-        }
-      }
-    };
-    timer = setTimeout(poll, POLL_MS);
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, [running, job?.id]);
-
-  const quarter = running ? Math.floor((job.progress ?? 0) * 4) : -1;
-  useEffect(() => {
-    if (quarter > 0 && quarter < 4) setAnnouncement(`${quarter * 25} Prozent erstellt.`);
-  }, [quarter]);
-
-  useEffect(() => {
-    if (job?.status !== 'done') return;
-    resultHeading.current?.focus();
-    setAnnouncement(`Das PDF ist fertig: ${plural(job.pages, 'Seite', 'Seiten')}.`);
-    if (downloadedId.current === job.id) return;
-    downloadedId.current = job.id;
-    const a = document.createElement('a');
-    a.href = exportFileUrl(job.id);
-    a.download = '';
-    document.body.append(a);
-    a.click();
-    a.remove();
-  }, [job?.status, job?.id, job?.pages]);
-
-  async function begin() {
-    setError('');
-    setStarting(true);
-    try {
-      const j = await startExport();
-      shownSince.current = Date.now();
-      remember(j.id);
-      setAnnouncement('Export gestartet.');
-      setJob(j);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setStarting(false);
-    }
-  }
-
-  async function cancel() {
-    try {
-      await cancelExport(job.id);
-    } catch {
-      /* already finished or gone – the next poll shows the real state */
-    }
-  }
-
-  function reset() {
-    remember(null);
-    setJob(null);
-    setAnnouncement('');
-  }
 
   const showProgress = job?.status === 'running';
 
@@ -209,18 +65,18 @@ export default function Export() {
 
       {info && (
         <Box className="export-stats" aria-label="Umfang des PDFs">
-          <Stat
+          <ExportStat
             Icon={FileStack}
             value={info.entries.toLocaleString('de-DE')}
             label={info.entries === 1 ? 'Eintrag' : 'Einträge'}
           />
-          <Stat
+          <ExportStat
             Icon={FileText}
             value={info.pages.toLocaleString('de-DE')}
             label="Seiten"
             note={`davon ${plural(info.tocPages, 'Seite', 'Seiten')} Inhaltsverzeichnis`}
           />
-          <Stat
+          <ExportStat
             Icon={HardDrive}
             value={`ca. ${formatSize(info.estimatedBytes)}`}
             label="Dateigröße"
@@ -317,63 +173,5 @@ export default function Export() {
         </Box>
       )}
     </section>
-  );
-}
-
-function Stat({ Icon, value, label, note }) {
-  return (
-    <Stack direction="row" className="export-stat">
-      <span className="export-stat-icon" aria-hidden="true">
-        <Icon size={20} />
-      </span>
-      <span className="export-stat-text">
-        <span className="export-stat-value">{value}</span>
-        <span className="export-stat-label">
-          {label}
-          {note && <span className="export-stat-note"> · {note}</span>}
-        </span>
-      </span>
-    </Stack>
-  );
-}
-
-function ExportProgress({ job, onCancel }) {
-  const percent = Math.round((job.progress ?? 0) * 100);
-  const remaining = remainingText(job);
-  return (
-    <Box className="panel export-panel export-progress" aria-busy="true">
-      <Box className="export-animation" aria-hidden="true">
-        <span className="export-sheet sheet-1" />
-        <span className="export-sheet sheet-2" />
-        <span className="export-sheet sheet-3" />
-        <span className="export-stack" />
-      </Box>
-
-      <Typography variant="h2">PDF wird erstellt …</Typography>
-      <Typography className="export-step">{stepText(job)}</Typography>
-
-      <LinearProgress
-        variant="determinate"
-        value={percent}
-        aria-label="Fortschritt des Exports"
-        aria-valuetext={`${percent} Prozent. ${remaining}.`}
-        className="export-bar"
-      />
-
-      <Stack direction="row" className="export-figures">
-        <span className="export-percent">{percent} %</span>
-        <span>{remaining}</span>
-        <span className="export-elapsed">Bisher {durationText(job.elapsedMs)}</span>
-      </Stack>
-
-      <Typography className="hint export-note">
-        Du kannst die Seite offen lassen oder kurz woanders hinschauen – der Export läuft am Server weiter.
-      </Typography>
-      <ButtonRow className="form-actions">
-        <SecondaryButton startIcon={<X aria-hidden="true" size={16} />} onClick={onCancel}>
-          Abbrechen
-        </SecondaryButton>
-      </ButtonRow>
-    </Box>
   );
 }

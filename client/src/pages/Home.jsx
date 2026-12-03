@@ -1,42 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import {
-  ArrowDownWideNarrow,
-  ArrowUpNarrowWide,
-  ChevronLeft,
-  ChevronRight,
-  Flag,
-  LayoutGrid,
-  Plus,
-  Search,
-} from 'lucide-react';
-import { loadReviewCount, loadEntryPage, search } from '../api.js';
+import { useSearchParams } from 'react-router-dom';
+import { Flag, LayoutGrid, Search } from 'lucide-react';
+import { loadReviewCount } from '../api.js';
 import { categoryStyle } from '../categoryStyle.jsx';
 import { useFlashMessage, usePageTitle } from '../helpers.js';
 import { CATEGORIES } from '../../../shared/categories.js';
-import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
-import ResultCard from '../components/ResultCard.jsx';
 import TagFilter from '../components/TagFilter.jsx';
-import Box from '@mui/material/Box';
-import List from '@mui/material/List';
+import FilterChip from '../components/FilterChip.jsx';
+import SearchResults from '../components/SearchResults.jsx';
+import EntryList from '../components/EntryList.jsx';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import FilterChip from '../components/FilterChip.jsx';
-import Pagination from '@mui/material/Pagination';
-import PaginationItem from '@mui/material/PaginationItem';
 
 const DEBOUNCE_MS = 200;
-const PAGE_SIZE = 12;
-const SORT_OPTIONS = [
-  { value: 'newest', label: 'Neueste zuerst', Icon: ArrowDownWideNarrow },
-  { value: 'oldest', label: 'Älteste zuerst', Icon: ArrowUpNarrowWide },
-];
 
 // Search text and filters live in the URL – so "back" from the detail page returns to the same results.
 export default function Home() {
@@ -170,252 +149,8 @@ export default function Home() {
       {searchActive ? (
         <SearchResults q={q.trim()} category={category} tags={tags} reviewOnly={reviewOnly} />
       ) : (
-        <HomeContent />
+        <EntryList />
       )}
     </section>
   );
-}
-
-function SearchResults({ q, category, tags, reviewOnly }) {
-  const tagKey = JSON.stringify(tags);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const location = useLocation();
-
-  useEffect(() => {
-    // Ignore responses to older requests, otherwise a slow result overwrites the newer one.
-    let stale = false;
-    setIsLoading(true);
-    setError('');
-    search(q, category, tags, reviewOnly)
-      .then((r) => !stale && setResult(r))
-      .catch((err) => !stale && setError(err.message))
-      .finally(() => !stale && setIsLoading(false));
-    return () => {
-      stale = true;
-    };
-    // tagKey stands for tags (a new array on every render would restart the search endlessly)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, category, tagKey, reviewOnly]);
-
-  if (error) return <Message>{error}</Message>;
-  if (!result) return null;
-
-  const { results, truncated, corrected } = result;
-  const searched = corrected ?? q;
-  // For the detail page: page through exactly these results and return here
-  const linkState = {
-    pager: {
-      list: results.map(({ id, title }) => ({ id, title })),
-      returnTo: location.pathname + location.search,
-    },
-  };
-  return (
-    <Box className={isLoading ? 'results loading' : 'results'} aria-busy={isLoading}>
-      <Typography className="result-count" role="status">
-        {corrected && (
-          <span className="correction-note">
-            Keine Treffer für „{q}“ – gesucht wurde stattdessen nach der ähnlichen Schreibweise.
-          </span>
-        )}{' '}
-        {resultsText(results.length, truncated, searched, category, tags, reviewOnly)}
-      </Typography>
-
-      {results.length === 0 ? (
-        <Box className="empty-state">
-          <Search className="empty-icon" aria-hidden="true" size={40} />
-          <Typography className="empty-title">Dazu gibt es noch keinen Eintrag.</Typography>
-          {q && (
-            <Typography className="hint">
-              Tipp: Kürzere Suchwörter finden mehr – „steril“ findet auch „Sterilisator“. Die Suche findet aber nur
-              Wortanfänge: „wartung“ findet nicht „Gerätewartung“.
-            </Typography>
-          )}
-          <Button
-            component={Link}
-            to="/new"
-            variant="contained"
-            startIcon={<Plus aria-hidden="true" size={18} strokeWidth={2.5} />}
-          >
-            Neuer Eintrag
-          </Button>
-        </Box>
-      ) : (
-        <List className="cards">
-          {results.map((e) => (
-            <ResultCard key={e.id} entry={e} searchText={searched} activeTags={tags} linkState={linkState} />
-          ))}
-        </List>
-      )}
-      {truncated && (
-        <Typography className="hint">
-          Es werden die 50 besten Treffer angezeigt. Ein genaueres Suchwort hilft.
-        </Typography>
-      )}
-    </Box>
-  );
-}
-
-function resultsText(count, truncated, q, category, tags, reviewOnly) {
-  if (reviewOnly && !q && !category && !tags.length) {
-    if (count === 0) return 'Zurzeit ist nichts zur Kontrolle markiert.';
-    return `${count} ${count === 1 ? 'Eintrag ist' : 'Einträge sind'} zur Kontrolle markiert`;
-  }
-  const tagText =
-    tags.length > 3
-      ? ` mit einem der ${tags.length} ausgewählten Tags`
-      : tags.length
-        ? ` mit dem Tag ${tags.map((t) => `„${t}“`).join(' oder ')}`
-        : '';
-  const inCategory = (category ? ` in ${category}` : '') + tagText + (reviewOnly ? ', zur Kontrolle markiert' : '');
-  if (!q) {
-    if (count === 0) return `${reviewOnly ? 'Keine' : 'Noch keine'} Einträge${inCategory}.`;
-    return `${truncated ? 'Mehr als ' : ''}${count} ${count === 1 ? 'Eintrag' : 'Einträge'}${inCategory}`;
-  }
-  if (count === 0) return `Keine Treffer für „${q}“${inCategory}.`;
-  return `${truncated ? 'Mehr als ' : ''}${count} Treffer für „${q}“${inCategory}`;
-}
-
-function HomeContent() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requestedPage = Math.max(Number.parseInt(searchParams.get('page'), 10) || 1, 1);
-  const sort = searchParams.get('sort') === 'oldest' ? 'oldest' : 'newest';
-  const location = useLocation();
-  const listTop = useRef(null);
-  const [data, setData] = useState(null);
-  const [error, setError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    let stale = false;
-    setIsLoading(true);
-    loadEntryPage(requestedPage, PAGE_SIZE, sort)
-      .then((d) => !stale && setData(d))
-      .catch((err) => !stale && setError(err.message))
-      .finally(() => !stale && setIsLoading(false));
-    return () => {
-      stale = true;
-    };
-  }, [requestedPage, sort]);
-
-  function changeSort(value) {
-    const p = new URLSearchParams(searchParams);
-    p.delete('page');
-    if (value === 'oldest') p.set('sort', 'oldest');
-    else p.delete('sort');
-    setSearchParams(p);
-  }
-
-  const firstLoad = useRef(true);
-  useEffect(() => {
-    if (firstLoad.current) {
-      firstLoad.current = false;
-      return;
-    }
-    listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [requestedPage]);
-
-  if (error) return <Message>{error}</Message>;
-  // First load only – later page changes keep the old list visible (dimmed)
-  if (!data) return <Loading delay={200}>Einträge werden geladen …</Loading>;
-
-  if (data.total === 0) {
-    return (
-      <Box className="empty-state">
-        <Typography className="empty-title">Noch keine Einträge vorhanden.</Typography>
-        <Typography className="hint">Fotografiere einen Aushang, ein Typenschild oder eine Anleitung.</Typography>
-        <Button
-          component={Link}
-          to="/new"
-          variant="contained"
-          startIcon={<Plus aria-hidden="true" size={18} strokeWidth={2.5} />}
-        >
-          Ersten Eintrag anlegen
-        </Button>
-      </Box>
-    );
-  }
-
-  return (
-    <>
-      <Stack direction="row" className="list-head" ref={listTop}>
-        <Stack direction="row" className="list-head-text">
-          <Typography variant="h2" className="section-title">
-            Alle Einträge
-          </Typography>
-          <span className="list-range" role="status">
-            {rangeText(data)}
-          </span>
-        </Stack>
-        <ToggleButtonGroup
-          exclusive
-          value={sort}
-          onChange={(_, value) => value && value !== sort && changeSort(value)}
-          aria-label="Sortierung"
-        >
-          {SORT_OPTIONS.map(({ value, label, Icon }) => (
-            <ToggleButton key={value} value={value}>
-              <Icon aria-hidden="true" size={16} />
-              {label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-      </Stack>
-      <List className={isLoading ? 'cards loading' : 'cards'} aria-busy={isLoading}>
-        {data.entries.map((e) => (
-          <ResultCard key={e.id} entry={e} linkState={{ homePage: location.pathname + location.search }} />
-        ))}
-      </List>
-      <PageNav page={data.page} pageCount={data.pageCount} />
-    </>
-  );
-}
-
-const PAGE_LABELS = { previous: 'Vorherige Seite', next: 'Nächste Seite', first: 'Erste Seite', last: 'Letzte Seite' };
-
-function PageNav({ page, pageCount }) {
-  const [searchParams] = useSearchParams();
-  if (pageCount < 2) return null;
-
-  const pageLink = (n) => {
-    const p = new URLSearchParams(searchParams);
-    if (n > 1) p.set('page', String(n));
-    else p.delete('page');
-    const s = p.toString();
-    return s ? `/?${s}` : '/';
-  };
-
-  return (
-    <Pagination
-      className="page-nav"
-      aria-label="Seiten der Einträge"
-      page={page}
-      count={pageCount}
-      siblingCount={1}
-      boundaryCount={1}
-      getItemAriaLabel={(type, n) => (type === 'page' ? `Seite ${n}` : PAGE_LABELS[type])}
-      renderItem={(item) =>
-        item.type.endsWith('ellipsis') ? (
-          <PaginationItem {...item} />
-        ) : (
-          <PaginationItem
-            {...item}
-            component={Link}
-            to={pageLink(item.page)}
-            slots={{ previous: ChevronLeft, next: ChevronRight }}
-            title={item.type === 'page' ? undefined : PAGE_LABELS[item.type]}
-          />
-        )
-      }
-    />
-  );
-}
-
-function rangeText({ page, pageSize, pageCount, total, entries, sort }) {
-  const order = sort === 'oldest' ? 'älteste zuerst' : 'neueste zuerst';
-  if (pageCount < 2) return `${total} ${total === 1 ? 'Eintrag' : 'Einträge'}, ${order}`;
-  const first = (page - 1) * pageSize + 1;
-  const last = first + entries.length - 1;
-  return `${first === last ? first : `${first}–${last}`} von ${total}, ${order}`;
 }
