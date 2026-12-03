@@ -228,6 +228,22 @@ function build(mode) {
           },
         },
       },
+      // Suggestion list (tags): clearly set off from the form behind it
+      MuiAutocomplete: {
+        styleOverrides: {
+          paper: {
+            marginTop: '0.35rem',
+            background: 'var(--surface-raised)',
+            backgroundImage: 'none',
+            border: '1px solid var(--border-strong)',
+            borderRadius: 'var(--radius-small)',
+            boxShadow: 'var(--shadow-popup)',
+          },
+          option: {
+            '&.Mui-focused': { background: 'var(--primary-soft)' },
+          },
+        },
+      },
       MuiBackdrop: {
         // Only the visible backdrop of dialogs – menus use an invisible one
         styleOverrides: {

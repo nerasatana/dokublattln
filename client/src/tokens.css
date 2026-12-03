@@ -8,6 +8,7 @@
   --bg: #f5f2e9;
   --surface: #fffdf8;
   --surface-2: #faf7ef;
+  --surface-raised: #ffffff; /* dropdowns and other popups */
   --text: #1f2a1c;
   --text-muted: #585c4c;
   --border: #e3ddcc;
@@ -40,6 +41,7 @@
   --shadow-2: 0 10px 24px -6px rgb(40 36 20 / 0.14), 0 2px 6px rgb(40 36 20 / 0.07);
   --shadow-float: 0 8px 24px -6px rgb(15 23 42 / 0.3);
   --shadow-dialog: 0 24px 48px -12px rgb(15 23 42 / 0.35);
+  --shadow-popup: 0 12px 28px -6px rgb(40 36 20 / 0.28), 0 2px 6px rgb(40 36 20 / 0.12);
 
   /* Same in both themes: dark layers over photos and behind dialogs */
   --overlay: rgb(15 23 42 / 0.8);
@@ -104,6 +106,7 @@
   --bg: #1e2022;
   --surface: #26282b;
   --surface-2: #2d3033;
+  --surface-raised: #34383c;
   --text: #eceeea;
   --text-muted: #b8bcb6;
   --border: #3a3d41;
@@ -133,6 +136,7 @@
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-2: 0 10px 24px -6px rgb(0 0 0 / 0.5);
+  --shadow-popup: 0 14px 32px -6px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.5);
 
   --pdf-bg: #3a1719;
   --pdf-text: #fca5a5;
