@@ -221,6 +221,21 @@ export function countNeedingReview() {
   return db().prepare('SELECT COUNT(*) AS count FROM entries WHERE needs_review = 1').get().count;
 }
 
+/** Tags of every entry: [{ id, title, tags: ['Küche'], keys: ['küche'] }, …] */
+export function tagsPerEntry() {
+  const byEntry = new Map();
+  const rows = db()
+    .prepare('SELECT t.entry_id, e.title, t.tag, t.tag_norm FROM entry_tags t JOIN entries e ON e.id = t.entry_id')
+    .all();
+  for (const z of rows) {
+    const item = byEntry.get(z.entry_id) ?? { id: z.entry_id, title: z.title, tags: [], keys: [] };
+    item.tags.push(z.tag);
+    item.keys.push(z.tag_norm);
+    byEntry.set(z.entry_id, item);
+  }
+  return [...byEntry.values()];
+}
+
 export function countCategories() {
   const counts = {};
   for (const z of db().prepare('SELECT category, COUNT(*) AS count FROM entries GROUP BY category').all()) {
@@ -229,19 +244,20 @@ export function countCategories() {
   return counts;
 }
 
-/** If a tag exists in several spellings, the most frequent one is shown. */
+/** If a tag exists in several spellings, the most frequent one is shown. only = entries with no other tag. */
 export function getAllTags() {
   const tags = db()
     .prepare(
       `SELECT tag_norm,
               (SELECT t2.tag FROM entry_tags t2 WHERE t2.tag_norm = t.tag_norm
                GROUP BY t2.tag ORDER BY COUNT(*) DESC, t2.tag LIMIT 1) AS tag,
-              COUNT(DISTINCT entry_id) AS count
+              COUNT(DISTINCT entry_id) AS count,
+              SUM((SELECT COUNT(*) FROM entry_tags t3 WHERE t3.entry_id = t.entry_id) = 1) AS only
        FROM entry_tags t
        GROUP BY tag_norm`,
     )
     .all()
-    .map((z) => ({ tag: z.tag, count: z.count }));
+    .map((z) => ({ tag: z.tag, count: z.count, only: z.only }));
   // Sort in JavaScript, not SQL: SQLite would put umlauts at the end.
   return sortAlphabetically(tags, (t) => t.tag);
 }

@@ -2,7 +2,17 @@
 
 import path from 'node:path';
 import { Router } from 'express';
-import { groupTags } from './tagGroups.js';
+import {
+  allTags,
+  createTag,
+  createTagGroup,
+  deleteTag,
+  deleteTagGroup,
+  listTagGroups,
+  renameTag,
+  tagGroupImpact,
+  updateTagGroup,
+} from './tags.js';
 import { exportInfo, startExport, exportStatus, cancelExport, exportFile } from './exportPdf.js';
 import { pdfPhotoPath } from './pdfPhotos.js';
 import multer from 'multer';
@@ -30,15 +40,7 @@ import {
   purgeTrashFile,
   emptyTrash,
 } from './entries.js';
-import {
-  latestEntries,
-  entryPage,
-  search,
-  getAllTags,
-  similarEntries,
-  getNeighbors,
-  countNeedingReview,
-} from './db.js';
+import { latestEntries, entryPage, search, similarEntries, getNeighbors, countNeedingReview } from './db.js';
 import { reindex } from './reindex.js';
 import { isCategory } from './categoryStore.js';
 import { listCategories, createCategory, updateCategory, deleteCategory } from './categories.js';
@@ -214,11 +216,43 @@ router.post('/similar', (req, res) => {
 });
 
 router.get('/tags', (req, res) => {
-  res.json(getAllTags());
+  res.json(allTags());
+});
+
+router.post('/tags', async (req, res) => {
+  res.status(201).json(await createTag(req.body));
 });
 
 router.get('/tag-groups', (req, res) => {
-  res.json(groupTags(getAllTags()));
+  res.json(listTagGroups());
+});
+
+router.post('/tag-groups', async (req, res) => {
+  res.status(201).json(await createTagGroup(req.body));
+});
+
+router.put('/tag-groups/:name', async (req, res) => {
+  res.json(await updateTagGroup(req.params.name, req.body));
+});
+
+// What deleting the group together with its tags would change
+router.get('/tag-groups/:name/impact', (req, res) => {
+  res.json(tagGroupImpact(req.params.name));
+});
+
+// deleteTags: also delete the group's tags, else they appear under "Weitere Tags"
+router.delete('/tag-groups/:name', async (req, res) => {
+  const { deleteTags, replaceWith } = req.body ?? {};
+  res.json(await deleteTagGroup(req.params.name, { deleteTags: deleteTags === true, replaceWith }));
+});
+
+router.put('/tags/:tag', async (req, res) => {
+  res.json(await renameTag(req.params.tag, req.body));
+});
+
+// replaceWith: tag for entries that would be left without any
+router.delete('/tags/:tag', async (req, res) => {
+  res.json(await deleteTag(req.params.tag, req.body?.replaceWith ?? req.query.replaceWith));
 });
 
 router.get('/trash', async (req, res) => {

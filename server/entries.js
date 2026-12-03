@@ -14,10 +14,11 @@ import { writeToIndex, removeFromIndex } from './db.js';
 import { categoryNames, defaultCategory, isCategory } from './categoryStore.js';
 import { MAX_LINKS, MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH, normalizeUrl } from '../shared/links.js';
 import { setTask } from '../shared/markdown.js';
+import { MAX_TAG_LENGTH } from '../shared/limits.js';
 
 const LIMITS = {
   title: 200,
-  tag: 50,
+  tag: MAX_TAG_LENGTH,
   tags: 30,
   description: 20_000,
   ocrText: 100_000,
@@ -513,30 +514,33 @@ export async function emptyTrash() {
   return { deletedFiles: fileList.length };
 }
 
-/** Moves all entries (also those in the trash) from one category to another; "updated" stays. */
-export async function moveCategory(from, to) {
+/** change(entry) returns the changed entry or null; applies to the trash too, "updated" stays. */
+export async function rewriteEntries(change) {
   for (const name of await fs.readdir(config.dirs.entries)) {
     const id = name.slice(0, -3);
     if (!name.endsWith('.md') || !ID_PATTERN.test(id)) continue;
     const entry = await readEntry(id).catch(() => null);
-    if (entry?.category !== from) continue;
-    entry.category = to;
-    await writeEntryFile(entry);
-    writeToIndex(entry, await readAttachmentTexts(entry));
+    const changed = entry && change(entry);
+    if (!changed) continue;
+    await writeEntryFile(changed);
+    writeToIndex(changed, await readAttachmentTexts(changed));
   }
   for (const name of await trashFiles()) {
     if (!name.endsWith('.md')) continue;
     try {
-      const entry = markdownToEntry(await fs.readFile(trashPath(name), 'utf8'));
-      if (entry.category !== from) continue;
+      const changed = change(markdownToEntry(await fs.readFile(trashPath(name), 'utf8')));
+      if (!changed) continue;
       const { atime, mtime } = await fs.stat(trashPath(name));
-      await writeFileSafely(trashPath(name), entryToMarkdown({ ...entry, category: to }));
+      await writeFileSafely(trashPath(name), entryToMarkdown(changed));
       await fs.utimes(trashPath(name), atime, mtime); // mtime = deletion time
     } catch {
       // unreadable files in the trash stay as they are
     }
   }
 }
+
+export const moveCategory = (from, to) =>
+  rewriteEntries((entry) => (entry.category === from ? { ...entry, category: to } : null));
 
 export async function readAllEntries() {
   const entries = [];

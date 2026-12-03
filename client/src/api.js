@@ -115,6 +115,15 @@ export const deleteCategory = (name, moveTo) => request(categoryUrl(name), asJso
 
 export const loadTags = () => request('/api/tags');
 export const loadTagGroups = () => request('/api/tag-groups');
+const tagUrl = (tag) => `/api/tags/${encodeURIComponent(tag)}`;
+export const createTag = (data) => request('/api/tags', asJson('POST', data));
+export const updateTag = (tag, data) => request(tagUrl(tag), asJson('PUT', data));
+export const deleteTag = (tag, replaceWith) => request(tagUrl(tag), asJson('DELETE', { replaceWith }));
+const tagGroupUrl = (name) => `/api/tag-groups/${encodeURIComponent(name)}`;
+export const createTagGroup = (data) => request('/api/tag-groups', asJson('POST', data));
+export const updateTagGroup = (name, data) => request(tagGroupUrl(name), asJson('PUT', data));
+export const loadTagGroupImpact = (name) => request(`${tagGroupUrl(name)}/impact`);
+export const deleteTagGroup = (name, options = {}) => request(tagGroupUrl(name), asJson('DELETE', options));
 
 export const photoUrl = (file) => `/api/photos/${encodeURIComponent(file)}`;
 export const printPhotoUrl = (file) => `/api/photos/${encodeURIComponent(file)}/print`;

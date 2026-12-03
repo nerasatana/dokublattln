@@ -1,5 +1,5 @@
 import { Link, NavLink, Route, Routes } from 'react-router-dom';
-import { FileDown, Moon, Plus, Sun, Tags, Trash2 } from 'lucide-react';
+import { FileDown, Folders, Moon, Plus, Sun, Tags as TagsIcon, Trash2 } from 'lucide-react';
 import { ThemeProvider } from '@mui/material/styles';
 import { useTheme } from './theme.js';
 import { muiThemes } from './muiTheme.js';
@@ -12,6 +12,7 @@ import Edit from './pages/Edit.jsx';
 import Trash from './pages/Trash.jsx';
 import Export from './pages/Export.jsx';
 import Categories from './pages/Categories.jsx';
+import Tags from './pages/Tags.jsx';
 import NotFound from './pages/NotFound.jsx';
 import AppBar from '@mui/material/AppBar';
 import Button from '@mui/material/Button';
@@ -38,12 +39,16 @@ export default function App() {
             <span className="brand-icon" aria-hidden="true">
               <Logo />
             </span>
-            Dokublattln
+            <span className="brand-text">Dokublattln</span>
           </Link>
           <nav aria-label="Hauptnavigation" className="main-nav">
             <Button component={NavLink} to="/categories" variant="text" className="nav-link" title="Kategorien">
-              <Tags aria-hidden="true" size={18} />
+              <Folders aria-hidden="true" size={18} />
               <span className="nav-text nav-text-page">Kategorien</span>
+            </Button>
+            <Button component={NavLink} to="/tags" variant="text" className="nav-link" title="Tags">
+              <TagsIcon aria-hidden="true" size={18} />
+              <span className="nav-text nav-text-page">Tags</span>
             </Button>
             <Button component={NavLink} to="/export" variant="text" className="nav-link" title="PDF-Export">
               <FileDown aria-hidden="true" size={18} />
@@ -86,6 +91,7 @@ export default function App() {
           <Route path="/trash" element={<Trash />} />
           <Route path="/export" element={<Export />} />
           <Route path="/categories" element={<Categories />} />
+          <Route path="/tags" element={<Tags />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
