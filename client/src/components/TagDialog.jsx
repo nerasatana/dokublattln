@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { Tag } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -14,13 +15,14 @@ import { MAX_TAG_LENGTH } from '../../../shared/limits.js';
 const sameKey = (t) => t.toLocaleLowerCase('de');
 
 /**
- * Add (tag = null) or rename a tag; renaming to another tag's name merges both.
- * onSave(name) returns an error text or ''.
+ * Add (tag = null) or change a tag; renaming to another tag's name merges both. groups: names of
+ * the tag groups, group: the tag's group ('' = none). onSave({ name, group? }) returns an error text or ''.
  */
-export default function TagDialog({ open, tag, allTags, onSave, onClose }) {
+export default function TagDialog({ open, tag, allTags, groups, group = '', onSave, onClose }) {
   const id = useId();
   const nameRef = useRef(null);
   const [name, setName] = useState(tag?.tag ?? '');
+  const [chosenGroup, setChosenGroup] = useState(group);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const trimmed = name.replace(/\s+/g, ' ').trim();
@@ -29,7 +31,7 @@ export default function TagDialog({ open, tag, allTags, onSave, onClose }) {
   let hint = ' ';
   if (!tag) hint = mergeWith ? `„${mergeWith.tag}“ gibt es schon.` : 'Der Tag kann danach in Einträgen gewählt werden.';
   else if (mergeWith) hint = `„${mergeWith.tag}“ gibt es schon – beide Tags werden zu einem zusammengeführt.`;
-  else if (trimmed && trimmed !== tag.tag)
+  else if (trimmed && trimmed !== tag.tag && tag.count > 0)
     hint = `${tag.count === 1 ? 'Der Eintrag wird' : `Alle ${tag.count} Einträge werden`} auf den neuen Namen umgestellt.`;
 
   async function submit(event) {
@@ -46,9 +48,10 @@ export default function TagDialog({ open, tag, allTags, onSave, onClose }) {
       nameRef.current?.focus();
       return;
     }
-    if (trimmed === tag?.tag) return onClose();
+    const groupChanged = chosenGroup !== group;
+    if (trimmed === tag?.tag && !groupChanged) return onClose();
     setBusy(true);
-    const serverMessage = await onSave(trimmed);
+    const serverMessage = await onSave({ name: trimmed, ...(groupChanged ? { group: chosenGroup } : {}) });
     setBusy(false);
     if (serverMessage) setError(serverMessage);
   }
@@ -68,7 +71,7 @@ export default function TagDialog({ open, tag, allTags, onSave, onClose }) {
             <Tag size={22} />
           </span>
           <Typography variant="h2" id={`${id}-title`}>
-            {tag ? 'Tag umbenennen' : 'Neuer Tag'}
+            {tag ? 'Tag bearbeiten' : 'Neuer Tag'}
           </Typography>
         </Stack>
 
@@ -85,12 +88,27 @@ export default function TagDialog({ open, tag, allTags, onSave, onClose }) {
           slotProps={{ htmlInput: { maxLength: MAX_TAG_LENGTH } }}
         />
 
+        <TextField
+          select
+          label="Gruppe"
+          value={chosenGroup}
+          onChange={(event) => setChosenGroup(event.target.value)}
+          helperText="Gruppiert die Tags auf dieser Seite und im Tag-Filter der Startseite."
+        >
+          <MenuItem value="">Keine Gruppe (Weitere Tags)</MenuItem>
+          {groups.map((g) => (
+            <MenuItem key={g} value={g}>
+              {g}
+            </MenuItem>
+          ))}
+        </TextField>
+
         <ButtonRow className="confirm-buttons">
           <SecondaryButton onClick={onClose} disabled={busy}>
             Abbrechen
           </SecondaryButton>
           <Button type="submit" variant="contained" loading={busy}>
-            {!tag ? 'Tag anlegen' : mergeWith ? 'Zusammenführen' : 'Umbenennen'}
+            {!tag ? 'Tag anlegen' : mergeWith ? 'Zusammenführen' : 'Speichern'}
           </Button>
         </ButtonRow>
       </Box>

@@ -151,3 +151,58 @@ describe('delete', () => {
     expect(await tagsOf(other.id)).toEqual(['Gesellig']);
   });
 });
+
+describe('tag groups', () => {
+  const groupUrl = (name) => `/tag-groups/${encodeURIComponent(name)}`;
+  const groupOf = async (tag) =>
+    (await api.get('/tag-groups')).data.find((g) => g.tags.some((t) => t.tag === tag))?.name;
+
+  it('creates a group that is listed even while empty', async () => {
+    const { status, data } = await api.post('/tag-groups', { name: ' Labor & Proben ', icon: 'flask' });
+    expect(status).toBe(201);
+    expect(data.find((g) => g.name === 'Labor & Proben')).toEqual({ name: 'Labor & Proben', icon: 'flask', tags: [] });
+    expect(await groupsFile()).toMatch(/^# Überkategorien/);
+  });
+
+  it.each([
+    [{ name: '' }, 400, /Namen/],
+    [{ name: 'labor & proben' }, 409, /gibt es schon/],
+    [{ name: 'Weitere Tags' }, 400, /reserviert/],
+    [{ name: 'Neu', icon: 'rocket' }, 400, /Symbol/],
+  ])('rejects %j', async (body, status, message) => {
+    const response = await api.post('/tag-groups', body);
+    expect(response.status).toBe(status);
+    expect(response.data.error).toMatch(message);
+  });
+
+  it('moves a tag into a group, to another one and out again', async () => {
+    await newEntry(['Probenversand']);
+    await api.put(tagUrl('Probenversand'), { group: 'Labor & Proben' });
+    expect(await groupOf('Probenversand')).toBe('Labor & Proben');
+    await api.put(tagUrl('Probenversand'), { group: 'Organisation' });
+    expect(await groupOf('Probenversand')).toBe('Organisation');
+    expect((await groupsFile()).match(/Probenversand/g)).toHaveLength(1);
+    await api.put(tagUrl('Probenversand'), { group: '' });
+    expect(await groupOf('Probenversand')).toBe('Weitere Tags');
+    expect((await api.put(tagUrl('Probenversand'), { group: 'Gibtsnicht' })).status).toBe(404);
+  });
+
+  it('puts a new tag straight into a group', async () => {
+    await api.post('/tags', { name: 'Zentrifuge', group: 'Labor & Proben' });
+    expect(await groupOf('Zentrifuge')).toBe('Labor & Proben');
+  });
+
+  it('renames a group and changes its icon, keeping its tags', async () => {
+    const { data } = await api.put(groupUrl('Labor & Proben'), { name: 'Labor', icon: 'syringe' });
+    expect(data.find((g) => g.name === 'Labor')).toMatchObject({ icon: 'syringe' });
+    expect(await groupOf('Zentrifuge')).toBe('Labor');
+    expect((await api.put(groupUrl('Gibtsnicht'), { name: 'X' })).status).toBe(404);
+  });
+
+  it('deletes a group; its tags go to "Weitere Tags"', async () => {
+    expect((await api.delete(groupUrl('Labor'))).status).toBe(200);
+    expect(await groupOf('Zentrifuge')).toBe('Weitere Tags');
+    expect(await groupsFile()).not.toMatch(/name: Labor/);
+    expect((await allTags()).map((t) => t.tag)).toContain('Zentrifuge');
+  });
+});

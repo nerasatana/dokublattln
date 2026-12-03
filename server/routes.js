@@ -2,7 +2,16 @@
 
 import path from 'node:path';
 import { Router } from 'express';
-import { allTags, createTag, deleteTag, listTagGroups, renameTag } from './tags.js';
+import {
+  allTags,
+  createTag,
+  createTagGroup,
+  deleteTag,
+  deleteTagGroup,
+  listTagGroups,
+  renameTag,
+  updateTagGroup,
+} from './tags.js';
 import { exportInfo, startExport, exportStatus, cancelExport, exportFile } from './exportPdf.js';
 import { pdfPhotoPath } from './pdfPhotos.js';
 import multer from 'multer';
@@ -30,14 +39,7 @@ import {
   purgeTrashFile,
   emptyTrash,
 } from './entries.js';
-import {
-  latestEntries,
-  entryPage,
-  search,
-  similarEntries,
-  getNeighbors,
-  countNeedingReview,
-} from './db.js';
+import { latestEntries, entryPage, search, similarEntries, getNeighbors, countNeedingReview } from './db.js';
 import { reindex } from './reindex.js';
 import { isCategory } from './categoryStore.js';
 import { listCategories, createCategory, updateCategory, deleteCategory } from './categories.js';
@@ -222,6 +224,19 @@ router.post('/tags', async (req, res) => {
 
 router.get('/tag-groups', (req, res) => {
   res.json(listTagGroups());
+});
+
+router.post('/tag-groups', async (req, res) => {
+  res.status(201).json(await createTagGroup(req.body));
+});
+
+router.put('/tag-groups/:name', async (req, res) => {
+  res.json(await updateTagGroup(req.params.name, req.body));
+});
+
+// The group's tags then appear under "Weitere Tags"
+router.delete('/tag-groups/:name', async (req, res) => {
+  res.json(await deleteTagGroup(req.params.name));
 });
 
 router.put('/tags/:tag', async (req, res) => {

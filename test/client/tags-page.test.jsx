@@ -4,7 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Tags from '../../client/src/pages/Tags.jsx';
-import { createTag, deleteTag, loadTagGroups, renameTag } from '../../client/src/api.js';
+import {
+  createTag,
+  createTagGroup,
+  deleteTag,
+  deleteTagGroup,
+  loadTagGroups,
+  updateTag,
+} from '../../client/src/api.js';
 
 const GROUPS = [
   {
@@ -18,6 +25,7 @@ const GROUPS = [
   {
     name: 'Weitere Tags',
     icon: 'tag',
+    isOther: true,
     tags: [
       { tag: 'Lager', count: 2, only: 0 },
       { tag: 'Labor', count: 0, only: 0 },
@@ -29,7 +37,9 @@ vi.mock('../../client/src/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
   loadTagGroups: vi.fn(),
   createTag: vi.fn(),
-  renameTag: vi.fn(),
+  createTagGroup: vi.fn(),
+  deleteTagGroup: vi.fn(),
+  updateTag: vi.fn(),
   deleteTag: vi.fn(),
 }));
 
@@ -73,7 +83,7 @@ describe('tags page', () => {
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: ' Hygieneplan ' } });
     fireEvent.click(within(dialog).getByText('Tag anlegen'));
-    await waitFor(() => expect(createTag).toHaveBeenCalledWith('Hygieneplan'));
+    await waitFor(() => expect(createTag).toHaveBeenCalledWith({ name: 'Hygieneplan' }));
     expect(await screen.findByText('Der Tag „Hygieneplan“ wurde angelegt.')).toBeTruthy();
   });
 
@@ -96,20 +106,20 @@ describe('tags page', () => {
   });
 
   it('renames a tag', async () => {
-    renameTag.mockResolvedValue(GROUPS);
+    updateTag.mockResolvedValue(GROUPS);
     renderPage();
-    const dialog = await openDialog('„Lager“ umbenennen');
+    const dialog = await openDialog('„Lager“ bearbeiten');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: ' Lagerraum ' } });
     expect(within(dialog).getByText('Alle 2 Einträge werden auf den neuen Namen umgestellt.')).toBeTruthy();
-    fireEvent.click(within(dialog).getByText('Umbenennen'));
-    await waitFor(() => expect(renameTag).toHaveBeenCalledWith('Lager', 'Lagerraum'));
+    fireEvent.click(within(dialog).getByText('Speichern'));
+    await waitFor(() => expect(updateTag).toHaveBeenCalledWith('Lager', { name: 'Lagerraum' }));
     expect(await screen.findByText('„Lager“ heißt jetzt „Lagerraum“.')).toBeTruthy();
   });
 
   it('says when the new name merges two tags', async () => {
-    renameTag.mockResolvedValue(GROUPS);
+    updateTag.mockResolvedValue(GROUPS);
     renderPage();
-    const dialog = await openDialog('„Lager“ umbenennen');
+    const dialog = await openDialog('„Lager“ bearbeiten');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: 'küche' } });
     expect(within(dialog).getByText(/„Küche“ gibt es schon/)).toBeTruthy();
     fireEvent.click(within(dialog).getByText('Zusammenführen'));
@@ -118,11 +128,11 @@ describe('tags page', () => {
 
   it('rejects a comma in the name without asking the server', async () => {
     renderPage();
-    const dialog = await openDialog('„Lager“ umbenennen');
+    const dialog = await openDialog('„Lager“ bearbeiten');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: 'a, b' } });
-    fireEvent.click(within(dialog).getByText('Umbenennen'));
+    fireEvent.click(within(dialog).getByText('Speichern'));
     expect(await within(dialog).findByText('Ein Tag darf kein Komma enthalten.')).toBeTruthy();
-    expect(renameTag).not.toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
   });
 
   it('deletes a tag that every entry can lose', async () => {
@@ -148,5 +158,40 @@ describe('tags page', () => {
     fireEvent.change(within(dialog).getByLabelText(/Ersatz-Tag/), { target: { value: 'Geräte' } });
     fireEvent.click(within(dialog).getByText('Tag löschen'));
     await waitFor(() => expect(deleteTag).toHaveBeenCalledWith('Wartung', 'Geräte'));
+  });
+
+  it('moves a tag into another group', async () => {
+    updateTag.mockResolvedValue(GROUPS);
+    renderPage();
+    const dialog = await openDialog('„Lager“ bearbeiten');
+    fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: /Gruppe/ }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Geräte & Wartung' }));
+    fireEvent.click(within(dialog).getByText('Speichern'));
+    await waitFor(() => expect(updateTag).toHaveBeenCalledWith('Lager', { name: 'Lager', group: 'Geräte & Wartung' }));
+    expect(await screen.findByText('„Lager“ ist jetzt in der Gruppe „Geräte & Wartung“.')).toBeTruthy();
+  });
+
+  it('adds a group with the chosen icon; "Weitere Tags" cannot be edited', async () => {
+    createTagGroup.mockResolvedValue(GROUPS);
+    renderPage();
+    await screen.findByText('Lager');
+    expect(screen.queryByLabelText('Gruppe „Weitere Tags“ bearbeiten')).toBeNull();
+
+    fireEvent.click(screen.getByText('Neue Gruppe'));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: ' Labor ' } });
+    fireEvent.click(within(dialog).getByLabelText('Kolben'));
+    fireEvent.click(within(dialog).getByText('Gruppe anlegen'));
+    await waitFor(() => expect(createTagGroup).toHaveBeenCalledWith({ name: 'Labor', icon: 'flask' }));
+    expect(await screen.findByText('Die Gruppe „Labor“ wurde angelegt.')).toBeTruthy();
+  });
+
+  it('deletes a group and says where its tags go', async () => {
+    deleteTagGroup.mockResolvedValue(GROUPS);
+    renderPage();
+    const dialog = await openDialog('Gruppe „Geräte & Wartung“ löschen');
+    expect(within(dialog).getByText(/Die 2 Tags dieser Gruppe stehen danach unter „Weitere Tags“/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByText('Gruppe löschen'));
+    await waitFor(() => expect(deleteTagGroup).toHaveBeenCalledWith('Geräte & Wartung'));
   });
 });

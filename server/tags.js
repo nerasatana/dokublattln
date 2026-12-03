@@ -8,7 +8,15 @@ import { UserError } from './errors.js';
 import { getAllTags } from './db.js';
 import { rewriteEntries } from './entries.js';
 import { tagsAsList } from './markdown.js';
-import { groupTags, renameInGroups } from './tagGroups.js';
+import {
+  checkGroup,
+  createGroup,
+  deleteGroup,
+  groupTags,
+  renameInGroups,
+  setTagGroup,
+  updateGroup,
+} from './tagGroups.js';
 import { MAX_TAG_LENGTH } from '../shared/limits.js';
 import { sortAlphabetically } from '../shared/categories.js';
 
@@ -29,7 +37,15 @@ function readKeptTags() {
 function writeKeptTags(list) {
   const tmp = `${keptFile()}.tmp`;
   fs.mkdirSync(path.dirname(tmp), { recursive: true });
-  fs.writeFileSync(tmp, `${JSON.stringify(sortAlphabetically(tagsAsList(list), (t) => t), null, 2)}\n`, 'utf8');
+  fs.writeFileSync(
+    tmp,
+    `${JSON.stringify(
+      sortAlphabetically(tagsAsList(list), (t) => t),
+      null,
+      2,
+    )}\n`,
+    'utf8',
+  );
   fs.renameSync(tmp, keptFile());
 }
 
@@ -83,9 +99,11 @@ export const createTag = (raw = {}) =>
     const tags = allTags();
     const existing = tags.find((t) => key(t.tag) === key(name));
     if (existing) throw new UserError(`Den Tag „${existing.tag}“ gibt es schon.`, 409);
+    if (raw.group !== undefined) checkGroup(raw.group);
     const kept = readKeptTags();
     if (kept.length >= MAX_KEPT_TAGS) throw new UserError(`Höchstens ${MAX_KEPT_TAGS} Tags ohne Einträge.`);
     writeKeptTags([...kept, name]);
+    if (raw.group) setTagGroup(name, raw.group);
     return listTagGroups();
   });
 
@@ -93,7 +111,8 @@ export const createTag = (raw = {}) =>
 export const renameTag = (oldName, raw = {}) =>
   serialized(async () => {
     const current = findTag(oldName);
-    const name = cleanTag(raw.name);
+    const name = raw.name === undefined ? current.tag : cleanTag(raw.name);
+    if (raw.group !== undefined) checkGroup(raw.group);
     const keys = new Set([key(current.tag), key(name)]);
     await rewriteEntries((entry) =>
       entry.tags.some((t) => keys.has(key(t)))
@@ -102,6 +121,7 @@ export const renameTag = (oldName, raw = {}) =>
     );
     updateKeptTags(keys, name);
     renameInGroups(current.tag, name);
+    if (raw.group !== undefined) setTagGroup(name, raw.group);
     return listTagGroups();
   });
 
@@ -125,3 +145,8 @@ export const deleteTag = (name, replaceWith) =>
     renameInGroups(current.tag, null);
     return listTagGroups();
   });
+
+// Tag groups: same queue, as tag changes also write the groups file
+export const createTagGroup = (raw) => serialized(async () => (createGroup(raw), listTagGroups()));
+export const updateTagGroup = (name, raw) => serialized(async () => (updateGroup(name, raw), listTagGroups()));
+export const deleteTagGroup = (name) => serialized(async () => (deleteGroup(name), listTagGroups()));
