@@ -1415,6 +1415,150 @@ button.photo-tile-image:disabled {
   border-radius: var(--radius-pill);
 }
 
+/* ---------- Category management ---------- */
+
+.category-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.9rem;
+}
+@media (max-width: 599px) {
+  .category-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+}
+/* Tile: icon and buttons on top, name and count below */
+.category-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'icon actions'
+    'text text';
+  align-items: start;
+  gap: 0.9rem 0.5rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-1);
+}
+.category-item-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius);
+  background: var(--tone-bg);
+  color: var(--tone-text);
+}
+.category-item-actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  margin: -0.35rem -0.35rem 0 0;
+}
+.category-item-text {
+  grid-area: text;
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.category-item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* justify-self: only the text is the link, not the whole row */
+.category-item-count {
+  justify-self: start;
+  font-size: var(--font-sm);
+  color: var(--text-muted);
+}
+a.category-item-count:hover {
+  color: var(--primary-text);
+}
+.category-default {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+.choice-field {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.choice-field legend {
+  font-weight: 600;
+  font-size: var(--font-md);
+  padding: 0;
+  margin-bottom: 0.4rem;
+}
+.icon-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr));
+  gap: 0.4rem;
+}
+.icon-choice,
+.tone-choice {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.icon-choice {
+  height: 2.6rem;
+  color: var(--text-muted);
+}
+.icon-choice:hover,
+.tone-choice:hover {
+  border-color: var(--border-strong);
+}
+.icon-choice:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+.icon-choice:has(input:focus-visible),
+.tone-choice:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.tone-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tone-choice {
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  background: var(--tone-bg);
+  color: var(--tone-text);
+}
+.tone-choice:has(input:checked) {
+  border-color: var(--tone-text);
+}
+.category-preview {
+  align-items: center;
+  gap: 0.6rem;
+}
+
 /* ---------- Empty states ---------- */
 
 .empty-state {
@@ -1649,6 +1793,10 @@ button.photo-tile-image:disabled {
   border-radius: 50%;
   background: var(--danger-soft);
   color: var(--danger);
+}
+.confirm-icon-neutral {
+  background: var(--primary-soft);
+  color: var(--primary-text);
 }
 .confirm-text p {
   margin: 0 0 0.6rem;

@@ -1,5 +1,5 @@
 // Usage: npm run import -- <folder> (a data folder or a backup; old German folder names work too).
-// Existing files are never overwritten; a source tag-groups.yaml replaces the current one (kept as .bak).
+// Existing files are never overwritten; a source tag-groups.yaml or categories.json replaces the current one (kept as .bak).
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -37,18 +37,17 @@ for (const [target, names] of Object.entries(FOLDERS)) {
   }
 }
 
-const groupsFrom = path.join(source, 'tag-groups.yaml');
-if (await exists(groupsFrom)) {
-  const groupsTo = path.join(config.dataPath, 'tag-groups.yaml');
-  const current = await fs.readFile(groupsTo, 'utf8').catch(() => null);
-  if (current === (await fs.readFile(groupsFrom, 'utf8'))) {
-    console.log('tag-groups.yaml ist bereits dieselbe.');
+for (const file of ['tag-groups.yaml', 'categories.json']) {
+  const from = path.join(source, file);
+  if (!(await exists(from))) continue;
+  const to = path.join(config.dataPath, file);
+  const current = await fs.readFile(to, 'utf8').catch(() => null);
+  if (current === (await fs.readFile(from, 'utf8'))) {
+    console.log(`${file} ist bereits dieselbe.`);
   } else {
-    if (current !== null) await fs.copyFile(groupsTo, `${groupsTo}.bak`);
-    await fs.copyFile(groupsFrom, groupsTo);
-    console.log(
-      `tag-groups.yaml übernommen${current !== null ? ' (die bisherige liegt als tag-groups.yaml.bak daneben)' : ''}.`,
-    );
+    if (current !== null) await fs.copyFile(to, `${to}.bak`);
+    await fs.copyFile(from, to);
+    console.log(`${file} übernommen${current !== null ? ` (die bisherige liegt als ${file}.bak daneben)` : ''}.`);
   }
 }
 

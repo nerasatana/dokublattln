@@ -14,7 +14,7 @@ import { randomChars } from './inbox.js';
 import { UserError } from './errors.js';
 import { renderMarkdown } from './markdownPdf.js';
 import { pdfPhotoBuffer, pdfPhotoSizeEstimate, prunePdfPhotoCache } from './pdfPhotos.js';
-import { CATEGORIES } from '../shared/categories.js';
+import { categoryNames } from './categoryStore.js';
 
 const FONT_DIR = path.join(projectRoot, 'node_modules', '@expo-google-fonts', 'noto-sans');
 const FONTS = {
@@ -92,7 +92,8 @@ const KEEP_FILE_MS = 30 * 60 * 1000;
 
 async function exportEntries() {
   const { entries } = await readAllEntries();
-  const order = (c) => (CATEGORIES.includes(c) ? CATEGORIES.indexOf(c) : CATEGORIES.length);
+  const names = categoryNames();
+  const order = (c) => (names.includes(c) ? names.indexOf(c) : names.length);
   return entries.sort(
     (a, b) => order(a.category) - order(b.category) || a.title.localeCompare(b.title, 'de', { sensitivity: 'base' }),
   );

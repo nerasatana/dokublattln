@@ -113,8 +113,8 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
       </Box>
       {error && <Alert severity="error">{error}</Alert>}
       <ButtonRow>
-        <Button type="submit" size="small" variant="contained" disabled={busy}>
-          {busy ? 'Wird gespeichert …' : editing.index === -1 ? 'Link speichern' : 'Änderung speichern'}
+        <Button type="submit" size="small" variant="contained" loading={busy}>
+          {editing.index === -1 ? 'Link speichern' : 'Änderung speichern'}
         </Button>
         <SecondaryButton
           size="small"

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { FileText, Flag, Images, Paperclip } from 'lucide-react';
 import { photoUrl } from '../api.js';
-import { CategoryLabel, categoryStyle } from '../categoryStyle.jsx';
+import { CategoryLabel, categoryStyle, useCategories } from '../categoryStyle.jsx';
 import Box from '@mui/material/Box';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
@@ -12,7 +12,7 @@ import TagChips from './TagChips.jsx';
 export default function ResultCard({ entry, searchText = '', activeTags = [], linkState }) {
   const active = new Set(activeTags.map((t) => t.toLocaleLowerCase('de')));
   const target = searchText ? `/entry/${entry.id}?q=${encodeURIComponent(searchText)}` : `/entry/${entry.id}`;
-  const { Icon, tone } = categoryStyle(entry.category);
+  const { Icon, tone } = categoryStyle(entry.category, useCategories());
 
   return (
     <ListItem className="card">

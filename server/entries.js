@@ -11,7 +11,7 @@ import { ID_PATTERN, PHOTO_FILE_PATTERN, inboxPath, inboxIdParts, newId, randomC
 import { entryToMarkdown, markdownToEntry, tagsAsList } from './markdown.js';
 import { readPdfText } from './pdf.js';
 import { writeToIndex, removeFromIndex } from './db.js';
-import { CATEGORIES, DEFAULT_CATEGORY } from '../shared/categories.js';
+import { categoryNames, defaultCategory, isCategory } from './categoryStore.js';
 import { MAX_LINKS, MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH, normalizeUrl } from '../shared/links.js';
 import { setTask } from '../shared/markdown.js';
 
@@ -103,7 +103,7 @@ export function validateInput(raw = {}) {
   if (!title) throw new UserError('Bitte einen Titel eingeben.');
 
   if (!raw.category) throw new UserError('Bitte eine Kategorie wählen.');
-  if (!CATEGORIES.includes(raw.category)) throw new UserError('Bitte eine gültige Kategorie wählen.');
+  if (!isCategory(raw.category)) throw new UserError('Bitte eine gültige Kategorie wählen.');
 
   if (raw.tags != null && typeof raw.tags !== 'string' && !Array.isArray(raw.tags)) {
     throw new UserError('Die Tags haben ein ungültiges Format.');
@@ -477,6 +477,11 @@ export async function restoreFromTrash(id) {
     await restoreFile(a.file.replace(/\.pdf$/, '.txt'), config.dirs.attachments);
   }
   await fs.rename(trashPath(`${id}.md`), mdPath(id));
+  // Its category may have been deleted in the meantime
+  if (!isCategory(entry.category)) {
+    entry.category = defaultCategory();
+    await writeEntryFile(entry);
+  }
 
   writeToIndex(entry, await readAttachmentTexts(entry));
   return entry;
@@ -508,9 +513,36 @@ export async function emptyTrash() {
   return { deletedFiles: fileList.length };
 }
 
+/** Moves all entries (also those in the trash) from one category to another; "updated" stays. */
+export async function moveCategory(from, to) {
+  for (const name of await fs.readdir(config.dirs.entries)) {
+    const id = name.slice(0, -3);
+    if (!name.endsWith('.md') || !ID_PATTERN.test(id)) continue;
+    const entry = await readEntry(id).catch(() => null);
+    if (entry?.category !== from) continue;
+    entry.category = to;
+    await writeEntryFile(entry);
+    writeToIndex(entry, await readAttachmentTexts(entry));
+  }
+  for (const name of await trashFiles()) {
+    if (!name.endsWith('.md')) continue;
+    try {
+      const entry = markdownToEntry(await fs.readFile(trashPath(name), 'utf8'));
+      if (entry.category !== from) continue;
+      const { atime, mtime } = await fs.stat(trashPath(name));
+      await writeFileSafely(trashPath(name), entryToMarkdown({ ...entry, category: to }));
+      await fs.utimes(trashPath(name), atime, mtime); // mtime = deletion time
+    } catch {
+      // unreadable files in the trash stay as they are
+    }
+  }
+}
+
 export async function readAllEntries() {
   const entries = [];
   const warnings = [];
+  const categories = categoryNames();
+  const fallback = defaultCategory();
 
   for (const name of await fs.readdir(config.dirs.entries)) {
     if (!name.endsWith('.md')) continue;
@@ -520,9 +552,9 @@ export async function readAllEntries() {
       const e = markdownToEntry(await fs.readFile(path.join(config.dirs.entries, name), 'utf8'));
       if (e.id !== id) throw new Error(`id in the front matter ("${e.id}") does not match the file name`);
       if (!e.title) throw new Error('title is missing');
-      if (!CATEGORIES.includes(e.category)) {
-        warnings.push(`${name}: unknown category "${e.category}" – filed under "${DEFAULT_CATEGORY}"`);
-        e.category = DEFAULT_CATEGORY;
+      if (!categories.includes(e.category)) {
+        warnings.push(`${name}: unknown category "${e.category}" – filed under "${fallback}"`);
+        e.category = fallback;
       }
       if (!e.created) e.created = e.updated = new Date(0).toISOString();
       entries.push(e);
