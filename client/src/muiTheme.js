@@ -31,6 +31,14 @@ const RESET_NATIVE_INPUT = {
   '& textarea.MuiInputBase-input': { resize: 'vertical' },
 };
 
+const POPUP_PAPER = {
+  background: 'var(--surface-raised)',
+  backgroundImage: 'none',
+  border: '1px solid var(--border-strong)',
+  borderRadius: 'var(--radius-small)',
+  boxShadow: 'var(--shadow-popup)',
+};
+
 const INHERIT_FONT = {
   fontFamily: 'inherit',
   fontSize: 'inherit',
@@ -226,6 +234,23 @@ function build(mode) {
             borderRadius: 'var(--radius-large)',
             boxShadow: 'var(--shadow-dialog)',
           },
+        },
+      },
+      // Dropdowns (tag suggestions, selects): clearly set off from the form behind them
+      MuiAutocomplete: {
+        styleOverrides: {
+          paper: POPUP_PAPER,
+          option: { '&.Mui-focused': { background: 'var(--primary-soft)' } },
+        },
+      },
+      MuiMenu: {
+        styleOverrides: {
+          paper: POPUP_PAPER,
+        },
+      },
+      MuiMenuItem: {
+        styleOverrides: {
+          root: { '&:hover, &.Mui-focusVisible': { background: 'var(--primary-soft)' } },
         },
       },
       MuiBackdrop: {
