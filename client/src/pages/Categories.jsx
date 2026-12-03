@@ -116,7 +116,7 @@ export default function Categories() {
           return (
             <ListItem key={c.name} className="category-item">
               <span className={`category-item-icon ${tone}`} aria-hidden="true">
-                <Icon size={20} />
+                <Icon size={24} />
               </span>
               <Box className="category-item-text">
                 <span className="category-item-name">
@@ -131,18 +131,20 @@ export default function Categories() {
                   <span className="category-item-count">Keine Einträge</span>
                 )}
               </Box>
-              <IconAction
-                label={`„${c.name}“ bearbeiten`}
-                title="Bearbeiten"
-                onClick={() => setEditing({ category: c, key: Date.now() })}
-              >
-                <Pencil aria-hidden="true" size={18} />
-              </IconAction>
-              {!c.isDefault && (
-                <IconAction tone="danger" label={`„${c.name}“ löschen`} title="Löschen" onClick={() => askRemove(c)}>
-                  <Trash2 aria-hidden="true" size={18} />
+              <span className="category-item-actions">
+                <IconAction
+                  label={`„${c.name}“ bearbeiten`}
+                  title="Bearbeiten"
+                  onClick={() => setEditing({ category: c, key: Date.now() })}
+                >
+                  <Pencil aria-hidden="true" size={18} />
                 </IconAction>
-              )}
+                {!c.isDefault && (
+                  <IconAction tone="danger" label={`„${c.name}“ löschen`} title="Löschen" onClick={() => askRemove(c)}>
+                    <Trash2 aria-hidden="true" size={18} />
+                  </IconAction>
+                )}
+              </span>
             </ListItem>
           );
         })}

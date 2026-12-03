@@ -279,16 +279,14 @@ mark.mark-current {
 
 /* ---------- Trash ---------- */
 
-.trash-list,
-.category-list {
+.trash-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 0.6rem;
 }
-.trash-item,
-.category-item {
+.trash-item {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1419,25 +1417,56 @@ button.photo-tile-image:disabled {
 
 /* ---------- Category management ---------- */
 
+.category-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.9rem;
+}
+@media (max-width: 599px) {
+  .category-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+}
+/* Tile: icon and buttons on top, name and count below */
 .category-item {
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'icon actions'
+    'text text';
+  align-items: start;
+  gap: 0.9rem 0.5rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-1);
 }
 .category-item-icon {
+  grid-area: icon;
   display: grid;
   place-items: center;
-  flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 3rem;
+  height: 3rem;
   border-radius: var(--radius);
   background: var(--tone-bg);
   color: var(--tone-text);
 }
-.category-item-text {
-  display: grid;
+.category-item-actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
   gap: 0.1rem;
-  flex: 1;
+  margin: -0.35rem -0.35rem 0 0;
+}
+.category-item-text {
+  grid-area: text;
+  display: grid;
+  gap: 0.15rem;
   min-width: 0;
 }
 .category-item-name {
