@@ -2,7 +2,7 @@
 
 import path from 'node:path';
 import { Router } from 'express';
-import { groupTags } from './tagGroups.js';
+import { deleteTag, listTagGroups, renameTag } from './tags.js';
 import { exportInfo, startExport, exportStatus, cancelExport, exportFile } from './exportPdf.js';
 import { pdfPhotoPath } from './pdfPhotos.js';
 import multer from 'multer';
@@ -218,7 +218,16 @@ router.get('/tags', (req, res) => {
 });
 
 router.get('/tag-groups', (req, res) => {
-  res.json(groupTags(getAllTags()));
+  res.json(listTagGroups());
+});
+
+router.put('/tags/:tag', async (req, res) => {
+  res.json(await renameTag(req.params.tag, req.body));
+});
+
+// replaceWith: tag for entries that would be left without any
+router.delete('/tags/:tag', async (req, res) => {
+  res.json(await deleteTag(req.params.tag, req.body?.replaceWith ?? req.query.replaceWith));
 });
 
 router.get('/trash', async (req, res) => {

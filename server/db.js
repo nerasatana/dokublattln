@@ -229,19 +229,20 @@ export function countCategories() {
   return counts;
 }
 
-/** If a tag exists in several spellings, the most frequent one is shown. */
+/** If a tag exists in several spellings, the most frequent one is shown. only = entries with no other tag. */
 export function getAllTags() {
   const tags = db()
     .prepare(
       `SELECT tag_norm,
               (SELECT t2.tag FROM entry_tags t2 WHERE t2.tag_norm = t.tag_norm
                GROUP BY t2.tag ORDER BY COUNT(*) DESC, t2.tag LIMIT 1) AS tag,
-              COUNT(DISTINCT entry_id) AS count
+              COUNT(DISTINCT entry_id) AS count,
+              SUM((SELECT COUNT(*) FROM entry_tags t3 WHERE t3.entry_id = t.entry_id) = 1) AS only
        FROM entry_tags t
        GROUP BY tag_norm`,
     )
     .all()
-    .map((z) => ({ tag: z.tag, count: z.count }));
+    .map((z) => ({ tag: z.tag, count: z.count, only: z.only }));
   // Sort in JavaScript, not SQL: SQLite would put umlauts at the end.
   return sortAlphabetically(tags, (t) => t.tag);
 }

@@ -1,24 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import {
-  Building,
-  CalendarDays,
-  ChevronDown,
-  ChevronsDownUp,
-  ChevronsUpDown,
-  FileText,
-  FlaskConical,
-  Pill,
-  ReceiptText,
-  Search,
-  ShieldCheck,
-  Stethoscope,
-  Syringe,
-  Tag,
-  Tags,
-  Users,
-  Wrench,
-  X,
-} from 'lucide-react';
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown, Search, Tags, X } from 'lucide-react';
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
@@ -30,22 +11,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { loadTagGroups } from '../api.js';
 import FilterChip from './FilterChip.jsx';
-
-const GROUP_ICONS = {
-  receipt: { Icon: ReceiptText, tone: 'tone-orange' },
-  flask: { Icon: FlaskConical, tone: 'tone-violet' },
-  syringe: { Icon: Syringe, tone: 'tone-green' },
-  pill: { Icon: Pill, tone: 'tone-red' },
-  stethoscope: { Icon: Stethoscope, tone: 'tone-blue' },
-  building: { Icon: Building, tone: 'tone-orange' },
-  file: { Icon: FileText, tone: 'tone-violet' },
-  wrench: { Icon: Wrench, tone: 'tone-blue' },
-  calendar: { Icon: CalendarDays, tone: 'tone-green' },
-  users: { Icon: Users, tone: 'tone-blue' },
-  shield: { Icon: ShieldCheck, tone: 'tone-green' },
-  tag: { Icon: Tag, tone: 'tone-gray' },
-};
-const groupStyle = (icon) => GROUP_ICONS[icon] ?? GROUP_ICONS.tag;
+import { groupStyle } from '../tagGroupStyle.js';
 
 const lower = (s) => s.toLocaleLowerCase('de');
 const equalsIgnoreCase = (a, b) => lower(a) === lower(b);

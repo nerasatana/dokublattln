@@ -60,6 +60,34 @@ function readGroups() {
 
 const norm = (t) => t.toLocaleLowerCase('de');
 
+/** Renames a tag in the groups file (to = null removes it); comments and order stay. */
+export function renameInGroups(from, to) {
+  try {
+    ensureFile();
+    const doc = YAML.parseDocument(fs.readFileSync(TAG_GROUPS_FILE, 'utf8'));
+    if (!YAML.isSeq(doc.contents)) return;
+    const keys = new Set([norm(from), ...(to ? [norm(to)] : [])]);
+    let placed = !to;
+    let changed = false;
+    for (const group of doc.contents.items) {
+      const tags = YAML.isMap(group) ? group.get('tags', true) : null;
+      if (!YAML.isSeq(tags)) continue;
+      // The first match becomes the new name, further ones (merged tags) are dropped
+      tags.items = tags.items.filter((item) => {
+        if (!YAML.isScalar(item) || !keys.has(norm(String(item.value)))) return true;
+        changed = true;
+        if (placed) return false;
+        item.value = to;
+        placed = true;
+        return true;
+      });
+    }
+    if (changed) fs.writeFileSync(TAG_GROUPS_FILE, doc.toString({ lineWidth: 110 }), 'utf8');
+  } catch (err) {
+    console.warn(`tag-groups.yaml could not be updated (${err.message}).`);
+  }
+}
+
 // Only used tags; empty groups are left out. A tag listed twice counts for its first group.
 export function groupTags(allTags) {
   const byNorm = new Map(allTags.map((t) => [norm(t.tag), t]));

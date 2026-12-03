@@ -247,7 +247,7 @@ mark.mark-current {
   padding: 0;
 }
 /* Medium screens: page links show only their icon; "Neuer Eintrag" keeps its label longer */
-@media (max-width: 760px) {
+@media (max-width: 980px) {
   .nav-text-page {
     position: absolute;
     width: 1px;
@@ -260,7 +260,18 @@ mark.mark-current {
     padding: 0 0.6rem;
   }
 }
-@media (max-width: 480px) {
+/* Phones: only the logo stays from the brand (the link keeps its name for screen readers) */
+@media (max-width: 520px) {
+  .brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 680px) {
   .nav-text {
     position: absolute;
     width: 1px;
@@ -270,7 +281,7 @@ mark.mark-current {
     white-space: nowrap;
   }
 }
-/* After the 760 px block, which sets the same property. Icon links stay ≥ 24 px wide (WCAG 2.5.8). */
+/* After the 980 px block, which sets the same property. Icon links stay ≥ 24 px wide (WCAG 2.5.8). */
 @media (max-width: 359px) {
   .main-nav .nav-link {
     padding: 0 0.35rem;
@@ -1520,6 +1531,62 @@ button.photo-tile-image:disabled {
 a.category-item-count:hover {
   color: var(--primary-text);
 }
+
+/* ---------- Tag management ---------- */
+
+.tag-page-search {
+  width: 100%;
+  max-width: 22rem;
+  margin-bottom: 1.25rem;
+}
+.tag-page-search .MuiInputBase-root {
+  border-radius: var(--radius-pill);
+  font-size: var(--font-md);
+}
+.tag-section + .tag-section {
+  margin-top: 1.75rem;
+}
+.tag-section-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.tag-section-count {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.tag-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.6rem;
+}
+@media (max-width: 599px) {
+  .tag-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Compact tile: name and count, buttons on the right */
+.tag-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.6rem 0.6rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
+}
+.tag-item-actions {
+  display: flex;
+  flex: none;
+  gap: 0.1rem;
+}
+
 .category-default {
   font-size: var(--font-2xs);
   font-weight: 600;
