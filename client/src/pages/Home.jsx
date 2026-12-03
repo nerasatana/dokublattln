@@ -9,6 +9,7 @@ import TagFilter from '../components/TagFilter.jsx';
 import FilterChip from '../components/FilterChip.jsx';
 import SearchResults from '../components/SearchResults.jsx';
 import EntryList from '../components/EntryList.jsx';
+import ScrollToTop from '../components/ScrollToTop.jsx';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -151,6 +152,7 @@ export default function Home() {
       ) : (
         <EntryList />
       )}
+      <ScrollToTop />
     </section>
   );
 }

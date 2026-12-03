@@ -10,6 +10,7 @@ import Highlighted, { searchTerms } from '../components/Highlighted.jsx';
 import AttachmentList from '../components/AttachmentList.jsx';
 import EntryLinks from '../components/EntryLinks.jsx';
 import EntryHeader from '../components/EntryHeader.jsx';
+import ScrollToTop from '../components/ScrollToTop.jsx';
 import DeleteEntryDialog from '../components/DeleteEntryDialog.jsx';
 import { useEntryReview } from '../components/EntryReview.jsx';
 import { useEntryPrint } from '../components/useEntryPrint.js';
@@ -233,6 +234,8 @@ export default function Detail() {
       {terms.length > 0 && <HitNavigator key={searchText} containerRef={articleRef} searchText={searchText} />}
 
       {review.dialog}
+
+      <ScrollToTop />
 
       <DeleteEntryDialog
         entry={entry}
