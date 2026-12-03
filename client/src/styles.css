@@ -773,6 +773,23 @@ textarea {
     max-height: 20vh;
   }
 }
+/* The small photo only fits the icon of the zoom hint; the text stays for screen readers */
+.detail-blocks .photo-button {
+  width: fit-content;
+}
+.detail-blocks .photo-button-hint {
+  right: 0.4rem;
+  bottom: 0.4rem;
+  padding: 0.35rem;
+}
+.detail-blocks .photo-button-hint-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 .detail-blocks .panel {
   font-size: var(--font-body);
   line-height: 1.65;
