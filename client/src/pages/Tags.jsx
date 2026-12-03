@@ -303,39 +303,46 @@ export default function Tags() {
                 </span>
               )}
             </Stack>
-            {g.tags.length === 0 && (
-              <Typography className="hint tag-section-empty">
-                Noch keine Tags. Beim Bearbeiten eines Tags lässt sich seine Gruppe wählen.
-              </Typography>
-            )}
-            <List className="tag-list">
-              {g.tags.map((t) => (
-                <ListItem key={t.tag} className="tag-item">
-                  <Box className="category-item-text">
-                    <span className="category-item-name">{t.tag}</span>
-                    {t.count > 0 ? (
-                      <Link to={`/?tag=${encodeURIComponent(t.tag)}`} className="category-item-count">
-                        {entriesText(t.count)}
-                      </Link>
-                    ) : (
-                      <span className="category-item-count">Keine Einträge</span>
-                    )}
-                  </Box>
-                  <span className="tag-item-actions">
-                    <IconAction
-                      label={`„${t.tag}“ bearbeiten`}
-                      title="Bearbeiten"
-                      onClick={() => setEditing({ tag: t, group: g.isOther ? '' : g.name, key: Date.now() })}
-                    >
-                      <Pencil aria-hidden="true" size={18} />
-                    </IconAction>
-                    <IconAction tone="danger" label={`„${t.tag}“ löschen`} title="Löschen" onClick={() => askRemove(t)}>
-                      <Trash2 aria-hidden="true" size={18} />
-                    </IconAction>
-                  </span>
-                </ListItem>
-              ))}
-            </List>
+            <Box className="tag-section-body">
+              {g.tags.length === 0 && (
+                <Typography className="hint tag-section-empty">
+                  Noch keine Tags. Beim Bearbeiten eines Tags lässt sich seine Gruppe wählen.
+                </Typography>
+              )}
+              <List className="tag-list">
+                {g.tags.map((t) => (
+                  <ListItem key={t.tag} className="tag-item">
+                    <Box className="category-item-text">
+                      <span className="category-item-name">{t.tag}</span>
+                      {t.count > 0 ? (
+                        <Link to={`/?tag=${encodeURIComponent(t.tag)}`} className="category-item-count">
+                          {entriesText(t.count)}
+                        </Link>
+                      ) : (
+                        <span className="category-item-count">Keine Einträge</span>
+                      )}
+                    </Box>
+                    <span className="tag-item-actions">
+                      <IconAction
+                        label={`„${t.tag}“ bearbeiten`}
+                        title="Bearbeiten"
+                        onClick={() => setEditing({ tag: t, group: g.isOther ? '' : g.name, key: Date.now() })}
+                      >
+                        <Pencil aria-hidden="true" size={18} />
+                      </IconAction>
+                      <IconAction
+                        tone="danger"
+                        label={`„${t.tag}“ löschen`}
+                        title="Löschen"
+                        onClick={() => askRemove(t)}
+                      >
+                        <Trash2 aria-hidden="true" size={18} />
+                      </IconAction>
+                    </span>
+                  </ListItem>
+                ))}
+              </List>
+            </Box>
           </section>
         );
       })}

@@ -1543,8 +1543,16 @@ a.category-item-count:hover {
   border-radius: var(--radius-pill);
   font-size: var(--font-md);
 }
+/* Each group is a card; its buttons sit in the card's head, separated from the tags */
+.tag-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
 .tag-section + .tag-section {
-  margin-top: 1.75rem;
+  margin-top: 1.25rem;
 }
 .tag-page-actions {
   flex-wrap: wrap;
@@ -1554,7 +1562,12 @@ a.category-item-count:hover {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.6rem;
+  padding: 0.7rem 0.9rem 0.7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.tag-section-body {
+  padding: 1rem;
 }
 .tag-section-head {
   display: flex;
@@ -1633,7 +1646,6 @@ a.category-item-count:hover {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-1);
 }
 .tag-item-actions {
   display: flex;
