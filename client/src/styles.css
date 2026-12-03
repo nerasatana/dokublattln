@@ -871,6 +871,50 @@ textarea {
 .photos-field .field-help {
   margin: 0;
 }
+/* Drop area that holds the photo tiles and the upload button */
+.photo-drop {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.photo-drop-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.photo-drop-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 1.5rem 0 0.5rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+.photo-drop-empty svg {
+  color: var(--primary-text);
+}
+.photo-drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+}
+.photo-drop-hint {
+  font-size: var(--font-sm);
+  color: var(--text-muted);
+}
+.photo-upload-button:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
 .photo-grid {
   list-style: none;
   margin: 0;
