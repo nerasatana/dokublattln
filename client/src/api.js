@@ -107,6 +107,12 @@ export const emptyTrash = () => request('/api/trash', { method: 'DELETE' });
 
 export const searchSimilar = (data) => request('/api/similar', asJson('POST', data));
 
+const categoryUrl = (name) => `/api/categories/${encodeURIComponent(name)}`;
+export const loadCategories = () => request('/api/categories');
+export const createCategory = (data) => request('/api/categories', asJson('POST', data));
+export const updateCategory = (name, data) => request(categoryUrl(name), asJson('PUT', data));
+export const deleteCategory = (name, moveTo) => request(categoryUrl(name), asJson('DELETE', { moveTo }));
+
 export const loadTagGroups = () => request('/api/tag-groups');
 
 export const photoUrl = (file) => `/api/photos/${encodeURIComponent(file)}`;

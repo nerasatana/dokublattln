@@ -53,7 +53,7 @@ are listed in `.gitignore`. To use your own data:
 
 - **Without copying:** point `dataPath` in `doku.config.json` to the existing folder.
 - **Copy:** `npm run import -- "D:/Backup/data"`. Never overwrites existing files;
-  an included `tag-groups.yaml` replaces the current one (kept as `.bak`). Restart afterwards.
+  an included `tag-groups.yaml` or `categories.json` replaces the current one (kept as `.bak`). Restart afterwards.
 
 ```
 data/
@@ -65,6 +65,7 @@ data/
   cache/pdf-photos/ downscaled photos for the PDF exports (safe to delete)
   index.db          search index (safe to delete, rebuilt on start)
   tag-groups.yaml   parent groups for the tag filter (created on first start)
+  categories.json   categories with icon and colour (created on first start)
 ```
 
 ### An entry as a file
@@ -103,8 +104,11 @@ Steht in der Küche.
 Markdown (GFM, line breaks are preserved), e.g. tables and lists.
 ```
 
-- Categories: `Ablauf`, `Gerät`, `Hygiene`, `Kontakt`, `Notfall`, `Sonstiges` (`shared/categories.js`).
-  They are UI text and therefore German.
+- Categories are managed on the page "Kategorien" and stored in `<data>/categories.json` (name, icon, colour, one
+  default). Missing file = the starting set `Ablauf`, `Gerät`, `Hygiene`, `Kontakt`, `Notfall`, `Sonstiges`
+  (`shared/categories.js`). They are UI text and therefore German. Renaming or deleting one rewrites the Markdown files
+  of the affected entries (also in the trash); the default category can only be renamed. An entry with an unknown
+  category is filed under the default one.
 - Required when saving through the app: title, category, at least one tag, description.
 - File names are assigned by the server: first photo = `<id>.<ext>`, further ones `<id>-<6 chars>.<ext>`.
 - Limits (`shared/limits.js`): 20 photos of up to 15 MB, 10 PDFs of up to 50 MB, 20 links per entry.
@@ -118,6 +122,8 @@ server/
   config.js       paths, port, OCR threshold (no side effects, also used by vite.config.js)
   migrate.js      normalises folder and field names in the data folder on start
   routes.js       API routes, error handling
+  categoryStore.js read/write categories.json
+  categories.js   add, rename and delete categories (moves the entries)
   entries.js      create/read/update/delete entries, validation, trash
   markdown.js     entry ↔ Markdown file
   db.js           SQLite index and search
@@ -132,7 +138,7 @@ server/
   stopwords.js    filler words for "similar entries"
 shared/           used by server and browser: categories, limits, link rules, Markdown settings
 client/src/
-  pages/          Home (search), NewChoice, NewEntry, Detail, Edit, Trash, Export
+  pages/          Home (search), NewChoice, NewEntry, Detail, Edit, Trash, Export, Categories
   components/     form, photos, links, result card, dialogs …
   api.js          fetch wrapper with German error messages (GET with retry)
   prepareImage.js rotate, downscale and greyscale photos in the browser for OCR
@@ -180,7 +186,9 @@ Errors are always returned as `{ "error": "<German message>" }`.
 | GET                | `/api/review-count`                                   | Number of flagged entries                                                                                                                                              |
 | GET                | `/api/search?q=&category=&tag=&tag=&review=1`         | Full-text search, all parameters optional; misspelled words are corrected (`corrected`)                                                                                |
 | POST               | `/api/similar`                                        | Similar entries for `{ title, tags, text }`                                                                                                                            |
-| GET                | `/api/tags` · `/api/tag-groups` · `/api/categories`   | Tags, parent groups, categories, each with counts                                                                                                                      |
+| GET                | `/api/tags` · `/api/tag-groups`                       | Tags, parent groups, each with counts                                                                                                                                  |
+| GET / POST         | `/api/categories`                                     | Categories (`name`, `icon`, `tone`, `isDefault`, `count`) / add one (`{ name, icon, tone }`)                                                                           |
+| PUT / DELETE       | `/api/categories/:name`                               | Change name, icon or colour (renames it in all entries) / delete (`?moveTo=` target if entries use it)                                                                 |
 | POST               | `/api/reindex`                                        | Rebuild the index                                                                                                                                                      |
 | GET                | `/api/photos/:file` · `/api/photos/:file/print`       | Original photo · downscaled print version                                                                                                                              |
 | GET / DELETE       | `/api/trash`                                          | List trash / empty it permanently                                                                                                                                      |

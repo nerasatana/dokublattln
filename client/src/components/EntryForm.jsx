@@ -5,7 +5,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import { CATEGORIES } from '../../../shared/categories.js';
+import { useCategories } from '../categoryStyle.jsx';
 import { setTask, TABLE_TEMPLATE } from '../../../shared/markdown.js';
 import AttachmentsField, { attachmentsForServer } from './AttachmentsField.jsx';
 import LinksField, { linkErrors, linksForForm, linksForServer } from './LinksField.jsx';
@@ -64,6 +64,10 @@ export default function EntryForm({
     return { ...v, links: linksForForm(v.links) };
   });
   const [values, setValues] = useState(start);
+  const categoryNames = useCategories().map((c) => c.name);
+  // The current value stays selectable while the list loads
+  const categoryOptions =
+    values.category && !categoryNames.includes(values.category) ? [values.category, ...categoryNames] : categoryNames;
   const startSnapshot = useMemo(() => comparable(start), [start]);
   const dirty = changedOutside || comparable(values) !== startSnapshot;
   const guard = useLeaveGuard(dirty);
@@ -171,7 +175,7 @@ export default function EntryForm({
         />
 
         <TextField {...requiredProps('category', 'Kategorie')} ref={refs.category} select>
-          {CATEGORIES.map((k) => (
+          {categoryOptions.map((k) => (
             <MenuItem key={k} value={k}>
               {k}
             </MenuItem>

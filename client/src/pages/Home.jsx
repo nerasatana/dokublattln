@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Flag, LayoutGrid, Search } from 'lucide-react';
 import { loadReviewCount } from '../api.js';
-import { categoryStyle } from '../categoryStyle.jsx';
+import { categoryStyle, useCategories } from '../categoryStyle.jsx';
 import { useFlashMessage, usePageTitle } from '../helpers.js';
-import { CATEGORIES } from '../../../shared/categories.js';
 import Message from '../components/Message.jsx';
 import TagFilter from '../components/TagFilter.jsx';
 import FilterChip from '../components/FilterChip.jsx';
@@ -39,6 +38,7 @@ export default function Home() {
                 : 'Startseite'),
   );
 
+  const categories = useCategories();
   const [reviewCount, setReviewCount] = useState(null);
   useEffect(() => {
     loadReviewCount()
@@ -120,8 +120,8 @@ export default function Home() {
         />
 
         <Stack direction="row" className="chips" role="group" aria-label="Nach Kategorie oder Kontrolle filtern">
-          {['', ...CATEGORIES].map((k) => {
-            const Icon = k ? categoryStyle(k).Icon : LayoutGrid;
+          {['', ...categories.map((c) => c.name)].map((k) => {
+            const Icon = k ? categoryStyle(k, categories).Icon : LayoutGrid;
             return (
               <FilterChip
                 key={k || 'all'}

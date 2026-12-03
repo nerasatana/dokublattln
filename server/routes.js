@@ -33,7 +33,6 @@ import {
 import {
   latestEntries,
   entryPage,
-  countCategories,
   search,
   getAllTags,
   similarEntries,
@@ -41,7 +40,8 @@ import {
   countNeedingReview,
 } from './db.js';
 import { reindex } from './reindex.js';
-import { CATEGORIES } from '../shared/categories.js';
+import { isCategory } from './categoryStore.js';
+import { listCategories, createCategory, updateCategory, deleteCategory } from './categories.js';
 
 export const router = Router();
 
@@ -192,7 +192,7 @@ const MAX_FILTER_TAGS = 100;
 router.get('/search', (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 200) : '';
   const category = typeof req.query.category === 'string' ? req.query.category : '';
-  if (category && !CATEGORIES.includes(category)) throw new UserError('Unbekannte Kategorie.');
+  if (category && !isCategory(category)) throw new UserError('Unbekannte Kategorie.');
 
   const raw = req.query.tag == null ? [] : [].concat(req.query.tag);
   const tags = raw.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim().slice(0, 50));
@@ -256,8 +256,20 @@ router.delete('/trash', async (req, res) => {
 });
 
 router.get('/categories', (req, res) => {
-  const counts = countCategories();
-  res.json(CATEGORIES.map((name) => ({ name, count: counts[name] ?? 0 })));
+  res.json(listCategories());
+});
+
+router.post('/categories', async (req, res) => {
+  res.status(201).json(await createCategory(req.body));
+});
+
+router.put('/categories/:name', async (req, res) => {
+  res.json(await updateCategory(req.params.name, req.body));
+});
+
+// moveTo: target for the entries that still use the category
+router.delete('/categories/:name', async (req, res) => {
+  res.json(await deleteCategory(req.params.name, req.body?.moveTo ?? req.query.moveTo));
 });
 
 router.post('/reindex', async (req, res) => {
