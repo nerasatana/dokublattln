@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, TriangleAlert, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, TriangleAlert, Upload, X } from 'lucide-react';
 import { photoUrl, uploadPhotoOnly } from '../api.js';
 import { imageFileError } from '../helpers.js';
 import { MAX_PHOTOS, MAX_PHOTO_BYTES } from '../../../shared/limits.js';
-import DropZone from './DropZone.jsx';
 import PhotoViewer from './PhotoViewer.jsx';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
+import SecondaryButton from './SecondaryButton.jsx';
 import { newKey, useUploadList } from './useUploadList.js';
 
 // Items: { file } = saved, { inboxId } = newly uploaded. The first photo is the card image.
 export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
   const objectUrls = useRef([]);
   const [viewerIndex, setViewerIndex] = useState(null);
+  const [dragging, setDragging] = useState(false);
   const shown = photos.filter((p) => !p.status);
 
   useEffect(() => () => objectUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
@@ -45,6 +46,25 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
     });
   }
 
+  const disabled = locked || full;
+
+  // The whole area accepts dropped files; dragleave also fires when moving onto a child, so check the target
+  const dropHandlers = {
+    onDragOver: (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = disabled ? 'none' : 'copy';
+      if (!disabled) setDragging(true);
+    },
+    onDragLeave: (e) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false);
+    },
+    onDrop: (e) => {
+      e.preventDefault();
+      setDragging(false);
+      if (!disabled && e.dataTransfer.files.length) handleFilesSelected({ target: { files: e.dataTransfer.files } });
+    },
+  };
+
   const label = (i) => `Foto ${i + 1}${title ? ` zu „${title}“` : ''}`;
 
   return (
@@ -55,83 +75,99 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
         {MAX_PHOTO_BYTES / 1024 / 1024} MB.
       </HelpText>
 
-      {photos.length > 0 && (
-        <List className="photo-grid" aria-live="polite">
-          {photos.map((p, i) => (
-            <ListItem key={p.key} className={p.status === 'error' ? 'photo-tile photo-tile-error' : 'photo-tile'}>
-              {p.status === 'error' ? (
-                <span className="photo-tile-message">
-                  <TriangleAlert aria-hidden="true" size={18} />
-                  <span>
-                    <strong>{p.name}</strong>: {p.error}
-                  </span>
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  className="photo-tile-image"
-                  onClick={() => setViewerIndex(shown.indexOf(p))}
-                  disabled={p.status === 'loading'}
-                  aria-label={`${label(i)} vergrößern`}
-                >
-                  <img src={p.src} alt="" />
-                  {p.status === 'loading' && (
-                    <span className="photo-tile-loading">
-                      <LoaderCircle className="spinning" aria-hidden="true" size={22} />
-                      <span className="sr-only">Wird hochgeladen …</span>
+      <div className={dragging ? 'photo-drop photo-drop-active' : 'photo-drop'} {...dropHandlers}>
+        {photos.length > 0 ? (
+          <List className="photo-grid" aria-live="polite">
+            {photos.map((p, i) => (
+              <ListItem key={p.key} className={p.status === 'error' ? 'photo-tile photo-tile-error' : 'photo-tile'}>
+                {p.status === 'error' ? (
+                  <span className="photo-tile-message">
+                    <TriangleAlert aria-hidden="true" size={18} />
+                    <span>
+                      <strong>{p.name}</strong>: {p.error}
                     </span>
-                  )}
-                  {i === 0 && <span className="photo-tile-badge">Titelbild</span>}
-                </button>
-              )}
-              <Stack direction="row" className="photo-tile-actions">
-                {p.status !== 'error' && (
-                  <>
-                    <IconAction
-                      label={`${label(i)} nach vorne`}
-                      title="Nach vorne"
-                      onClick={() => move(p.key, -1)}
-                      disabled={locked || i === 0}
-                    >
-                      <ArrowLeft aria-hidden="true" size={16} />
-                    </IconAction>
-                    <IconAction
-                      label={`${label(i)} nach hinten`}
-                      title="Nach hinten"
-                      onClick={() => move(p.key, 1)}
-                      disabled={locked || i === photos.length - 1}
-                    >
-                      <ArrowRight aria-hidden="true" size={16} />
-                    </IconAction>
-                  </>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className="photo-tile-image"
+                    onClick={() => setViewerIndex(shown.indexOf(p))}
+                    disabled={p.status === 'loading'}
+                    aria-label={`${label(i)} vergrößern`}
+                  >
+                    <img src={p.src} alt="" />
+                    {p.status === 'loading' && (
+                      <span className="photo-tile-loading">
+                        <LoaderCircle className="spinning" aria-hidden="true" size={22} />
+                        <span className="sr-only">Wird hochgeladen …</span>
+                      </span>
+                    )}
+                    {i === 0 && <span className="photo-tile-badge">Titelbild</span>}
+                  </button>
                 )}
-                <IconAction
-                  tone="danger"
-                  label={`${p.status === 'error' ? `Hinweis zu „${p.name}“` : label(i)} entfernen`}
-                  title="Entfernen"
-                  onClick={() => remove(p.key)}
-                  disabled={locked || p.status === 'loading'}
-                >
-                  <X aria-hidden="true" size={16} />
-                </IconAction>
-              </Stack>
-            </ListItem>
-          ))}
-        </List>
-      )}
-
-      <DropZone
-        id="photo-picker"
-        ref={inputRef}
-        Icon={ImagePlus}
-        compact
-        title={valid.length ? 'Weitere Fotos hinzufügen oder hierher ziehen' : 'Fotos hinzufügen oder hierher ziehen'}
-        accept="image/jpeg,image/png,image/webp"
-        multiple
-        onChange={handleFilesSelected}
-        disabled={locked || full}
-        aria-describedby="photos-help"
-      />
+                <Stack direction="row" className="photo-tile-actions">
+                  {p.status !== 'error' && (
+                    <>
+                      <IconAction
+                        label={`${label(i)} nach vorne`}
+                        title="Nach vorne"
+                        onClick={() => move(p.key, -1)}
+                        disabled={locked || i === 0}
+                      >
+                        <ArrowLeft aria-hidden="true" size={16} />
+                      </IconAction>
+                      <IconAction
+                        label={`${label(i)} nach hinten`}
+                        title="Nach hinten"
+                        onClick={() => move(p.key, 1)}
+                        disabled={locked || i === photos.length - 1}
+                      >
+                        <ArrowRight aria-hidden="true" size={16} />
+                      </IconAction>
+                    </>
+                  )}
+                  <IconAction
+                    tone="danger"
+                    label={`${p.status === 'error' ? `Hinweis zu „${p.name}“` : label(i)} entfernen`}
+                    title="Entfernen"
+                    onClick={() => remove(p.key)}
+                    disabled={locked || p.status === 'loading'}
+                  >
+                    <X aria-hidden="true" size={16} />
+                  </IconAction>
+                </Stack>
+              </ListItem>
+            ))}
+          </List>
+        ) : (
+          <p className="photo-drop-empty">
+            <ImagePlus aria-hidden="true" size={28} />
+            Noch keine Fotos – hierher ziehen oder hochladen.
+          </p>
+        )}
+        <div className="photo-drop-actions">
+          <SecondaryButton
+            component="label"
+            className="photo-upload-button"
+            startIcon={<Upload aria-hidden="true" size={16} />}
+            disabled={disabled}
+          >
+            {valid.length ? 'Weitere Fotos hochladen' : 'Foto hochladen'}
+            <input
+              id="photo-picker"
+              ref={inputRef}
+              type="file"
+              className="sr-only"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              onChange={handleFilesSelected}
+              disabled={disabled}
+              aria-describedby="photos-help"
+            />
+          </SecondaryButton>
+          <span className="photo-drop-hint">oder Fotos in diesen Bereich ziehen</span>
+        </div>
+      </div>
       {full && <LimitHint max={MAX_PHOTOS} what="Fotos" />}
 
       <PhotoViewer

@@ -93,32 +93,28 @@ export default function Edit() {
       <Typography variant="h1">Eintrag bearbeiten</Typography>
       <Message>{conflict ? <ConflictMessage error={error} id={id} onReload={() => load()} /> : error}</Message>
 
-      <Box className="split-layout">
-        <Box className="photo-column">
-          <PhotosField photos={photos} setPhotos={setPhotos} locked={saving} title={entry.title} />
-        </Box>
-        <Box className="form-column">
-          <EntryForm
-            key={entry.version}
-            initialValues={{
-              ...entry,
-              tags: entry.tags.join(', '),
-              attachments: attachmentsForForm(entry.attachments),
-            }}
-            onSave={save}
-            onCancel={() => navigate(returnTo, { state: origin })}
-            changedOutside={photosChanged}
-            saving={saving}
-            waitingFor={photos.some((p) => p.status === 'loading') ? 'Foto wird noch hochgeladen …' : ''}
-            buttonText="Änderungen speichern"
-            ocrLabel={hasPhotos ? 'Text von den Fotos' : 'Weitere Inhalte'}
-            ocrHelp={
-              hasPhotos
-                ? 'Was auf den Fotos steht. Abgeschriebener Text macht den Eintrag über die Suche auffindbar.'
-                : 'Z. B. längere Anleitungen oder abgeschriebene Listen – alles, was über die Beschreibung hinausgeht.'
-            }
-          />
-        </Box>
+      <Box className="form-column">
+        <PhotosField photos={photos} setPhotos={setPhotos} locked={saving} title={entry.title} />
+        <EntryForm
+          key={entry.version}
+          initialValues={{
+            ...entry,
+            tags: entry.tags.join(', '),
+            attachments: attachmentsForForm(entry.attachments),
+          }}
+          onSave={save}
+          onCancel={() => navigate(returnTo, { state: origin })}
+          changedOutside={photosChanged}
+          saving={saving}
+          waitingFor={photos.some((p) => p.status === 'loading') ? 'Foto wird noch hochgeladen …' : ''}
+          buttonText="Änderungen speichern"
+          ocrLabel={hasPhotos ? 'Text von den Fotos' : 'Weitere Inhalte'}
+          ocrHelp={
+            hasPhotos
+              ? 'Was auf den Fotos steht. Abgeschriebener Text macht den Eintrag über die Suche auffindbar.'
+              : 'Z. B. längere Anleitungen oder abgeschriebene Listen – alles, was über die Beschreibung hinausgeht.'
+          }
+        />
       </Box>
     </section>
   );

@@ -174,7 +174,7 @@ export default function Detail() {
 
       {review.notice}
 
-      <Box className={photoCount ? 'split-layout detail-split' : 'split-layout detail-split no-photo'}>
+      <Box className="detail-blocks">
         {photoCount > 0 && (
           <figure className="photo-column">
             <PhotoGallery
@@ -189,43 +189,41 @@ export default function Detail() {
           </figure>
         )}
 
-        <Box className="form-column">
-          {entry.attachments.length > 0 && (
-            <section className="panel" aria-labelledby="title-attachments">
-              <Typography variant="h2" id="title-attachments">
-                PDF-Anhänge
-              </Typography>
-              <AttachmentList attachments={entry.attachments} terms={terms} />
-            </section>
-          )}
-
-          <section className="panel" aria-labelledby="title-description">
-            <Typography variant="h2" id="title-description">
-              Beschreibung
+        {entry.attachments.length > 0 && (
+          <section className="panel" aria-labelledby="title-attachments">
+            <Typography variant="h2" id="title-attachments">
+              PDF-Anhänge
             </Typography>
-            <Typography className="body-text">
-              {entry.description ? <Highlighted text={entry.description} terms={terms} /> : '–'}
-            </Typography>
+            <AttachmentList attachments={entry.attachments} terms={terms} />
           </section>
+        )}
 
-          <section className="panel" aria-labelledby="title-text">
-            <Typography variant="h2" id="title-text">
-              {photoCount > 1 ? 'Text von den Fotos' : photoCount ? 'Text vom Foto' : 'Weitere Inhalte'}
-            </Typography>
-            <MarkdownText text={entry.ocrText} terms={terms} onToggleTask={toggleTask} />
-            <Message>{taskError}</Message>
-          </section>
+        <section className="panel" aria-labelledby="title-description">
+          <Typography variant="h2" id="title-description">
+            Beschreibung
+          </Typography>
+          <Typography className="body-text">
+            {entry.description ? <Highlighted text={entry.description} terms={terms} /> : '–'}
+          </Typography>
+        </section>
 
-          <EntryLinks
-            entry={entry}
-            terms={terms}
-            onSaved={setEntry}
-            onMessage={(text) => {
-              setError('');
-              setSuccess(text);
-            }}
-          />
-        </Box>
+        <section className="panel" aria-labelledby="title-text">
+          <Typography variant="h2" id="title-text">
+            {photoCount > 1 ? 'Text von den Fotos' : photoCount ? 'Text vom Foto' : 'Weitere Inhalte'}
+          </Typography>
+          <MarkdownText text={entry.ocrText} terms={terms} onToggleTask={toggleTask} />
+          <Message>{taskError}</Message>
+        </section>
+
+        <EntryLinks
+          entry={entry}
+          terms={terms}
+          onSaved={setEntry}
+          onMessage={(text) => {
+            setError('');
+            setSuccess(text);
+          }}
+        />
       </Box>
 
       <Typography ref={printInfoRef} className="print-only print-info" />

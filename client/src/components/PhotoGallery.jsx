@@ -18,7 +18,9 @@ export default function PhotoGallery({ photos }) {
         <img src={current.src} alt={current.alt} />
         <span className="photo-button-hint">
           <Maximize2 aria-hidden="true" size={14} />
-          {multiple ? `Foto ${selected + 1} von ${photos.length} vergrößern` : 'Foto vergrößern'}
+          <span className="photo-button-hint-text">
+            {multiple ? `Foto ${selected + 1} von ${photos.length} vergrößern` : 'Foto vergrößern'}
+          </span>
         </span>
       </button>
 
