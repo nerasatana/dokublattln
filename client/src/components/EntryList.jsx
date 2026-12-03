@@ -6,6 +6,8 @@ import Loading from './Loading.jsx';
 import Message from './Message.jsx';
 import PageNav from './PageNav.jsx';
 import ResultCard from './ResultCard.jsx';
+import ViewToggle from './ViewToggle.jsx';
+import { useEntryView } from '../entryView.js';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
@@ -26,6 +28,7 @@ export default function EntryList() {
   const requestedPage = Math.max(Number.parseInt(searchParams.get('page'), 10) || 1, 1);
   const sort = searchParams.get('sort') === 'oldest' ? 'oldest' : 'newest';
   const location = useLocation();
+  const view = useEntryView();
   const listTop = useRef(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -92,23 +95,29 @@ export default function EntryList() {
             {rangeText(data)}
           </span>
         </Stack>
-        <ToggleButtonGroup
-          exclusive
-          value={sort}
-          onChange={(_, value) => value && value !== sort && changeSort(value)}
-          aria-label="Sortierung"
-        >
-          {SORT_OPTIONS.map(({ value, label, Icon }) => (
-            <ToggleButton key={value} value={value}>
-              <Icon aria-hidden="true" size={16} />
-              {label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+        <Stack direction="row" className="list-controls">
+          <ToggleButtonGroup
+            exclusive
+            value={sort}
+            onChange={(_, value) => value && value !== sort && changeSort(value)}
+            aria-label="Sortierung"
+          >
+            {SORT_OPTIONS.map(({ value, label, Icon }) => (
+              <ToggleButton key={value} value={value}>
+                <Icon aria-hidden="true" size={16} />
+                {label}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+          <ViewToggle />
+        </Stack>
       </Stack>
-      <List className={isLoading ? 'cards loading' : 'cards'} aria-busy={isLoading}>
+      <List
+        className={`cards${view === 'list' ? ' list-view' : ''}${isLoading ? ' loading' : ''}`}
+        aria-busy={isLoading}
+      >
         {data.entries.map((e) => (
-          <ResultCard key={e.id} entry={e} linkState={{ homePage: location.pathname + location.search }} />
+          <ResultCard key={e.id} entry={e} view={view} linkState={{ homePage: location.pathname + location.search }} />
         ))}
       </List>
       <PageNav page={data.page} pageCount={data.pageCount} />

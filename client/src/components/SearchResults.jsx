@@ -4,9 +4,12 @@ import { Plus, Search } from 'lucide-react';
 import { search } from '../api.js';
 import Message from './Message.jsx';
 import ResultCard from './ResultCard.jsx';
+import ViewToggle from './ViewToggle.jsx';
+import { useEntryView } from '../entryView.js';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 export default function SearchResults({ q, category, tags, reviewOnly }) {
@@ -15,6 +18,7 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
+  const view = useEntryView();
 
   useEffect(() => {
     // Ignore responses to older requests, otherwise a slow result overwrites the newer one.
@@ -46,14 +50,17 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
   };
   return (
     <Box className={isLoading ? 'results loading' : 'results'} aria-busy={isLoading}>
-      <Typography className="result-count" role="status">
-        {corrected && (
-          <span className="correction-note">
-            Keine Treffer für „{q}“ – gesucht wurde stattdessen nach der ähnlichen Schreibweise.
-          </span>
-        )}{' '}
-        {resultsText(results.length, truncated, searched, category, tags, reviewOnly)}
-      </Typography>
+      <Stack direction="row" className="results-head">
+        <Typography className="result-count" role="status">
+          {corrected && (
+            <span className="correction-note">
+              Keine Treffer für „{q}“ – gesucht wurde stattdessen nach der ähnlichen Schreibweise.
+            </span>
+          )}{' '}
+          {resultsText(results.length, truncated, searched, category, tags, reviewOnly)}
+        </Typography>
+        {results.length > 0 && <ViewToggle />}
+      </Stack>
 
       {results.length === 0 ? (
         <Box className="empty-state">
@@ -75,9 +82,16 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
           </Button>
         </Box>
       ) : (
-        <List className="cards">
+        <List className={view === 'list' ? 'cards list-view' : 'cards'}>
           {results.map((e) => (
-            <ResultCard key={e.id} entry={e} searchText={searched} activeTags={tags} linkState={linkState} />
+            <ResultCard
+              key={e.id}
+              entry={e}
+              view={view}
+              searchText={searched}
+              activeTags={tags}
+              linkState={linkState}
+            />
           ))}
         </List>
       )}

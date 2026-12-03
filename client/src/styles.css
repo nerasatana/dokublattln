@@ -2495,6 +2495,74 @@ a.category-item-count:hover {
 .cards.loading {
   opacity: 0.6;
 }
+.list-controls {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.results-head {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+.results-head .result-count {
+  margin: 0;
+}
+.view-toggle .MuiToggleButton-root {
+  padding: 0.35rem 0.6rem;
+}
+
+/* List view: one entry per row, small picture on the left */
+.cards.list-view {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.list-view .card-link {
+  flex-direction: row;
+}
+.list-view .card-image {
+  flex: none;
+  width: 7.5rem;
+  aspect-ratio: auto;
+  min-height: 5.5rem;
+  border-bottom: 0;
+  border-right: 1px solid var(--border);
+}
+.list-view .card-text {
+  flex: 1;
+  min-width: 0;
+  align-content: center;
+  gap: 0.3rem;
+  padding: 0.7rem 1rem;
+}
+.list-view .card-title {
+  font-size: var(--font-md);
+}
+.list-view .card-snippet {
+  -webkit-line-clamp: 2;
+}
+.card-labels {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+/* In the list the badge sits next to the category instead of on the picture */
+.card-labels .review-badge {
+  position: static;
+  box-shadow: none;
+}
+@media (max-width: 480px) {
+  .list-view .card-image {
+    width: 4.5rem;
+    min-height: 4.5rem;
+  }
+  .list-view .card-text {
+    padding: 0.6rem 0.75rem;
+  }
+}
 .page-nav {
   display: flex;
   align-items: center;
