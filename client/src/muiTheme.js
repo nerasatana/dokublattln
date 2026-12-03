@@ -239,13 +239,13 @@ function build(mode) {
       // Dropdowns (tag suggestions, selects): clearly set off from the form behind them
       MuiAutocomplete: {
         styleOverrides: {
-          paper: { ...POPUP_PAPER, marginTop: '0.35rem' },
+          paper: POPUP_PAPER,
           option: { '&.Mui-focused': { background: 'var(--primary-soft)' } },
         },
       },
       MuiMenu: {
         styleOverrides: {
-          paper: { ...POPUP_PAPER, marginTop: '0.35rem' },
+          paper: POPUP_PAPER,
         },
       },
       MuiMenuItem: {
