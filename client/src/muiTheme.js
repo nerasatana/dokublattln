@@ -31,6 +31,14 @@ const RESET_NATIVE_INPUT = {
   '& textarea.MuiInputBase-input': { resize: 'vertical' },
 };
 
+const POPUP_PAPER = {
+  background: 'var(--surface-raised)',
+  backgroundImage: 'none',
+  border: '1px solid var(--border-strong)',
+  borderRadius: 'var(--radius-small)',
+  boxShadow: 'var(--shadow-popup)',
+};
+
 const INHERIT_FONT = {
   fontFamily: 'inherit',
   fontSize: 'inherit',
@@ -228,20 +236,21 @@ function build(mode) {
           },
         },
       },
-      // Suggestion list (tags): clearly set off from the form behind it
+      // Dropdowns (tag suggestions, selects): clearly set off from the form behind them
       MuiAutocomplete: {
         styleOverrides: {
-          paper: {
-            marginTop: '0.35rem',
-            background: 'var(--surface-raised)',
-            backgroundImage: 'none',
-            border: '1px solid var(--border-strong)',
-            borderRadius: 'var(--radius-small)',
-            boxShadow: 'var(--shadow-popup)',
-          },
-          option: {
-            '&.Mui-focused': { background: 'var(--primary-soft)' },
-          },
+          paper: { ...POPUP_PAPER, marginTop: '0.35rem' },
+          option: { '&.Mui-focused': { background: 'var(--primary-soft)' } },
+        },
+      },
+      MuiMenu: {
+        styleOverrides: {
+          paper: { ...POPUP_PAPER, marginTop: '0.35rem' },
+        },
+      },
+      MuiMenuItem: {
+        styleOverrides: {
+          root: { '&:hover, &.Mui-focusVisible': { background: 'var(--primary-soft)' } },
         },
       },
       MuiBackdrop: {
