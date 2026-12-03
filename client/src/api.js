@@ -113,6 +113,7 @@ export const createCategory = (data) => request('/api/categories', asJson('POST'
 export const updateCategory = (name, data) => request(categoryUrl(name), asJson('PUT', data));
 export const deleteCategory = (name, moveTo) => request(categoryUrl(name), asJson('DELETE', { moveTo }));
 
+export const loadTags = () => request('/api/tags');
 export const loadTagGroups = () => request('/api/tag-groups');
 
 export const photoUrl = (file) => `/api/photos/${encodeURIComponent(file)}`;

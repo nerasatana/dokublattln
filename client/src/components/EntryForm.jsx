@@ -10,6 +10,7 @@ import { setTask, TABLE_TEMPLATE } from '../../../shared/markdown.js';
 import AttachmentsField, { attachmentsForServer } from './AttachmentsField.jsx';
 import LinksField, { linkErrors, linksForForm, linksForServer } from './LinksField.jsx';
 import SimilarEntries from './SimilarEntries.jsx';
+import TagInput, { tagList } from './TagInput.jsx';
 import MarkdownText from './MarkdownText.jsx';
 import MarkdownToolbar from './MarkdownToolbar.jsx';
 import MarkdownHelp, { MARKDOWN_HINT_ID } from './MarkdownHelp.jsx';
@@ -31,7 +32,7 @@ const EMPTY_VALUES = {
 const REQUIRED_FIELDS = [
   ['title', (w) => w.title.trim(), 'Bitte einen Titel eingeben.'],
   ['category', (w) => w.category, 'Bitte eine Kategorie wählen.'],
-  ['tags', (w) => w.tags.split(',').some((t) => t.trim()), 'Bitte mindestens einen Tag eingeben.'],
+  ['tags', (w) => tagList(w.tags).length > 0, 'Bitte mindestens einen Tag eingeben.'],
   ['description', (w) => w.description.trim(), 'Bitte eine Beschreibung eingeben.'],
 ];
 
@@ -182,8 +183,13 @@ export default function EntryForm({
           ))}
         </TextField>
 
-        <TextField
-          {...requiredProps('tags', 'Tags', 'Mehrere Tags mit Komma trennen, z. B. „Küche, Wartung“.')}
+        <TagInput
+          {...requiredProps(
+            'tags',
+            'Tags',
+            'Vorhandene Tags auswählen oder neue eintippen – Enter oder Komma fügt einen Tag hinzu.',
+          )}
+          onChange={(tags) => handleChange('tags')({ target: { value: tags } })}
           inputRef={refs.tags}
         />
 
