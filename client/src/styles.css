@@ -1448,7 +1448,9 @@ button.photo-tile-image:disabled {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+/* justify-self: only the text is the link, not the whole row */
 .category-item-count {
+  justify-self: start;
   font-size: var(--font-sm);
   color: var(--text-muted);
 }
