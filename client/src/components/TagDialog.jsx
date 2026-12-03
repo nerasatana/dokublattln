@@ -13,18 +13,22 @@ import { MAX_TAG_LENGTH } from '../../../shared/limits.js';
 
 const sameKey = (t) => t.toLocaleLowerCase('de');
 
-/** Rename a tag; a name another tag already has merges both. onSave(name) returns an error text or ''. */
+/**
+ * Add (tag = null) or rename a tag; renaming to another tag's name merges both.
+ * onSave(name) returns an error text or ''.
+ */
 export default function TagDialog({ open, tag, allTags, onSave, onClose }) {
   const id = useId();
   const nameRef = useRef(null);
-  const [name, setName] = useState(tag.tag);
+  const [name, setName] = useState(tag?.tag ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const trimmed = name.replace(/\s+/g, ' ').trim();
   const mergeWith = allTags.find((t) => t !== tag && sameKey(t.tag) === sameKey(trimmed));
 
   let hint = ' ';
-  if (mergeWith) hint = `„${mergeWith.tag}“ gibt es schon – beide Tags werden zu einem zusammengeführt.`;
+  if (!tag) hint = mergeWith ? `„${mergeWith.tag}“ gibt es schon.` : 'Der Tag kann danach in Einträgen gewählt werden.';
+  else if (mergeWith) hint = `„${mergeWith.tag}“ gibt es schon – beide Tags werden zu einem zusammengeführt.`;
   else if (trimmed && trimmed !== tag.tag)
     hint = `${tag.count === 1 ? 'Der Eintrag wird' : `Alle ${tag.count} Einträge werden`} auf den neuen Namen umgestellt.`;
 
@@ -34,13 +38,15 @@ export default function TagDialog({ open, tag, allTags, onSave, onClose }) {
       ? 'Bitte einen Namen für den Tag eingeben.'
       : trimmed.includes(',')
         ? 'Ein Tag darf kein Komma enthalten.'
-        : '';
+        : !tag && mergeWith
+          ? `Den Tag „${mergeWith.tag}“ gibt es schon.`
+          : '';
     if (message) {
       setError(message);
       nameRef.current?.focus();
       return;
     }
-    if (trimmed === tag.tag) return onClose();
+    if (trimmed === tag?.tag) return onClose();
     setBusy(true);
     const serverMessage = await onSave(trimmed);
     setBusy(false);
@@ -62,7 +68,7 @@ export default function TagDialog({ open, tag, allTags, onSave, onClose }) {
             <Tag size={22} />
           </span>
           <Typography variant="h2" id={`${id}-title`}>
-            Tag umbenennen
+            {tag ? 'Tag umbenennen' : 'Neuer Tag'}
           </Typography>
         </Stack>
 
@@ -74,7 +80,7 @@ export default function TagDialog({ open, tag, allTags, onSave, onClose }) {
           value={name}
           onChange={(event) => setName(event.target.value)}
           inputRef={nameRef}
-          error={Boolean(error)}
+          error={Boolean(error) || (!tag && Boolean(mergeWith))}
           helperText={hint}
           slotProps={{ htmlInput: { maxLength: MAX_TAG_LENGTH } }}
         />
@@ -84,7 +90,7 @@ export default function TagDialog({ open, tag, allTags, onSave, onClose }) {
             Abbrechen
           </SecondaryButton>
           <Button type="submit" variant="contained" loading={busy}>
-            {mergeWith ? 'Zusammenführen' : 'Umbenennen'}
+            {!tag ? 'Tag anlegen' : mergeWith ? 'Zusammenführen' : 'Umbenennen'}
           </Button>
         </ButtonRow>
       </Box>

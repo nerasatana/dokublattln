@@ -2,7 +2,7 @@
 
 import path from 'node:path';
 import { Router } from 'express';
-import { deleteTag, listTagGroups, renameTag } from './tags.js';
+import { allTags, createTag, deleteTag, listTagGroups, renameTag } from './tags.js';
 import { exportInfo, startExport, exportStatus, cancelExport, exportFile } from './exportPdf.js';
 import { pdfPhotoPath } from './pdfPhotos.js';
 import multer from 'multer';
@@ -34,7 +34,6 @@ import {
   latestEntries,
   entryPage,
   search,
-  getAllTags,
   similarEntries,
   getNeighbors,
   countNeedingReview,
@@ -214,7 +213,11 @@ router.post('/similar', (req, res) => {
 });
 
 router.get('/tags', (req, res) => {
-  res.json(getAllTags());
+  res.json(allTags());
+});
+
+router.post('/tags', async (req, res) => {
+  res.status(201).json(await createTag(req.body));
 });
 
 router.get('/tag-groups', (req, res) => {

@@ -116,6 +116,7 @@ export const deleteCategory = (name, moveTo) => request(categoryUrl(name), asJso
 export const loadTags = () => request('/api/tags');
 export const loadTagGroups = () => request('/api/tag-groups');
 const tagUrl = (tag) => `/api/tags/${encodeURIComponent(tag)}`;
+export const createTag = (name) => request('/api/tags', asJson('POST', { name }));
 export const renameTag = (tag, name) => request(tagUrl(tag), asJson('PUT', { name }));
 export const deleteTag = (tag, replaceWith) => request(tagUrl(tag), asJson('DELETE', { replaceWith }));
 

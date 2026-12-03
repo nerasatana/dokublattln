@@ -51,8 +51,11 @@ export default function TagFilter({ selected, onChange }) {
   const baseId = useId();
 
   useEffect(() => {
+    // Tags without entries (added on the tag page) would find nothing
     loadTagGroups()
-      .then(setGroups)
+      .then((list) =>
+        setGroups(list.map((g) => ({ ...g, tags: g.tags.filter((t) => t.count > 0) })).filter((g) => g.tags.length)),
+      )
       .catch(() => setGroups([]));
   }, []);
 

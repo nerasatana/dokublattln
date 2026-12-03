@@ -88,7 +88,7 @@ export function renameInGroups(from, to) {
   }
 }
 
-// Only used tags; empty groups are left out. A tag listed twice counts for its first group.
+// Only the given tags; empty groups are left out. A tag listed twice counts for its first group.
 export function groupTags(allTags) {
   const byNorm = new Map(allTags.map((t) => [norm(t.tag), t]));
   const placed = new Set();

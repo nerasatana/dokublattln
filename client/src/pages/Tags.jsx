@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Pencil, Search, Trash2 } from 'lucide-react';
-import { deleteTag, loadTagGroups, renameTag } from '../api.js';
+import { ArrowLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { createTag, deleteTag, loadTagGroups, renameTag } from '../api.js';
 import { usePageTitle } from '../helpers.js';
 import { groupStyle } from '../tagGroupStyle.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
@@ -11,6 +11,7 @@ import Message from '../components/Message.jsx';
 import TagDialog from '../components/TagDialog.jsx';
 import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -26,7 +27,7 @@ export default function Tags() {
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  // { tag, key } while the rename dialog is open
+  // { tag: null | tag, key } while the add/rename dialog is open
   const [editing, setEditing] = useState(null);
   const [removing, setRemoving] = useState(null);
   const [replaceWith, setReplaceWith] = useState('');
@@ -54,8 +55,17 @@ export default function Tags() {
     setSuccess(message);
   }
 
-  async function rename(name) {
+  async function save(name) {
     const before = editing.tag;
+    if (!before) {
+      try {
+        done(await createTag(name), `Der Tag „${name}“ wurde angelegt.`);
+      } catch (err) {
+        return err.message;
+      }
+      setEditing(null);
+      return '';
+    }
     const merged = allTags.some((t) => t !== before && lower(t.tag) === lower(name));
     try {
       done(
@@ -86,7 +96,9 @@ export default function Tags() {
     try {
       done(
         await deleteTag(tag, only > 0 ? replacement : undefined),
-        `„${tag}“ wurde aus ${count === 1 ? 'einem Eintrag' : `${count} Einträgen`} entfernt.`,
+        count === 0
+          ? `„${tag}“ wurde gelöscht.`
+          : `„${tag}“ wurde aus ${count === 1 ? 'einem Eintrag' : `${count} Einträgen`} entfernt.`,
       );
       setRemoving(null);
     } catch (err) {
@@ -113,9 +125,17 @@ export default function Tags() {
           <Typography variant="h1">Tags</Typography>
           <Typography className="detail-date">
             Ein Eintrag kann mehrere Tags haben. Umbenennen ändert alle betroffenen Einträge mit; bekommt ein Tag den
-            Namen eines anderen, werden beide zusammengeführt. Neue Tags entstehen beim Bearbeiten eines Eintrags.
+            Namen eines anderen, werden beide zusammengeführt. Neue Tags können hier oder beim Bearbeiten eines Eintrags
+            angelegt werden.
           </Typography>
         </Box>
+        <Button
+          variant="contained"
+          startIcon={<Plus aria-hidden="true" size={16} />}
+          onClick={() => setEditing({ tag: null, key: Date.now() })}
+        >
+          Neuer Tag
+        </Button>
       </header>
 
       <Message kind="success">{success}</Message>
@@ -165,9 +185,13 @@ export default function Tags() {
                 <ListItem key={t.tag} className="tag-item">
                   <Box className="category-item-text">
                     <span className="category-item-name">{t.tag}</span>
-                    <Link to={`/?tag=${encodeURIComponent(t.tag)}`} className="category-item-count">
-                      {entriesText(t.count)}
-                    </Link>
+                    {t.count > 0 ? (
+                      <Link to={`/?tag=${encodeURIComponent(t.tag)}`} className="category-item-count">
+                        {entriesText(t.count)}
+                      </Link>
+                    ) : (
+                      <span className="category-item-count">Keine Einträge</span>
+                    )}
                   </Box>
                   <span className="tag-item-actions">
                     <IconAction
@@ -194,7 +218,7 @@ export default function Tags() {
           open
           tag={editing.tag}
           allTags={allTags}
-          onSave={rename}
+          onSave={save}
           onClose={() => setEditing(null)}
         />
       )}
@@ -209,9 +233,11 @@ export default function Tags() {
         onCancel={() => setRemoving(null)}
       >
         <Typography>
-          {removing?.count === 1
-            ? 'Der Tag wird aus einem Eintrag entfernt. Der Eintrag selbst bleibt erhalten.'
-            : `Der Tag wird aus ${removing?.count} Einträgen entfernt. Die Einträge selbst bleiben erhalten.`}
+          {removing?.count === 0
+            ? 'Der Tag wird von keinem Eintrag verwendet.'
+            : removing?.count === 1
+              ? 'Der Tag wird aus einem Eintrag entfernt. Der Eintrag selbst bleibt erhalten.'
+              : `Der Tag wird aus ${removing?.count} Einträgen entfernt. Die Einträge selbst bleiben erhalten.`}
         </Typography>
         {removing?.only > 0 && (
           <>

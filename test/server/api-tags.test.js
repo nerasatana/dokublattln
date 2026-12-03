@@ -34,6 +34,47 @@ describe('tag list', () => {
   });
 });
 
+describe('create', () => {
+  const keptFile = async () => JSON.parse(await fs.readFile(path.join(dataPath(), 'tags.json'), 'utf8'));
+
+  it('adds a tag without entries that shows up in the lists and suggestions', async () => {
+    const { status, data } = await api.post('/tags', { name: '  Labor ' });
+    expect(status).toBe(201);
+    expect(data.flatMap((g) => g.tags)).toContainEqual({ tag: 'Labor', count: 0, only: 0 });
+    expect(await allTags()).toContainEqual({ tag: 'Labor', count: 0, only: 0 });
+    expect(await keptFile()).toContain('Labor');
+  });
+
+  it('counts the entries once the tag is used, without listing it twice', async () => {
+    await api.post('/tags', { name: 'Archiv' });
+    await newEntry(['archiv']);
+    expect((await allTags()).filter((t) => t.tag.toLowerCase() === 'archiv')).toEqual([
+      { tag: 'archiv', count: 1, only: 1 },
+    ]);
+  });
+
+  it.each([
+    [{ name: '' }, 400, /Namen/],
+    [{ name: 'a,b' }, 400, /Komma/],
+    [{ name: 'LABOR' }, 409, /„Labor“ gibt es schon/],
+  ])('rejects %j', async (body, status, message) => {
+    const response = await api.post('/tags', body);
+    expect(response.status).toBe(status);
+    expect(response.data.error).toMatch(message);
+  });
+
+  it('renames and deletes a tag without entries', async () => {
+    await api.post('/tags', { name: 'Entwurf' });
+    expect((await api.put(tagUrl('Entwurf'), { name: 'Vorlage neu' })).status).toBe(200);
+    expect(await keptFile()).toContain('Vorlage neu');
+    expect(await keptFile()).not.toContain('Entwurf');
+
+    expect((await api.delete(tagUrl('Vorlage neu'))).status).toBe(200);
+    expect(await keptFile()).not.toContain('Vorlage neu');
+    expect((await allTags()).map((t) => t.tag)).not.toContain('Vorlage neu');
+  });
+});
+
 describe('rename', () => {
   it('changes every entry, search and trash, and keeps "updated"', async () => {
     const kept = await newEntry(['Kaffee', 'Pause'], 'Kaffeemaschine');

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Tags from '../../client/src/pages/Tags.jsx';
-import { deleteTag, loadTagGroups, renameTag } from '../../client/src/api.js';
+import { createTag, deleteTag, loadTagGroups, renameTag } from '../../client/src/api.js';
 
 const GROUPS = [
   {
@@ -15,12 +15,20 @@ const GROUPS = [
       { tag: 'Wartung', count: 1, only: 1 },
     ],
   },
-  { name: 'Weitere Tags', icon: 'tag', tags: [{ tag: 'Lager', count: 2, only: 0 }] },
+  {
+    name: 'Weitere Tags',
+    icon: 'tag',
+    tags: [
+      { tag: 'Lager', count: 2, only: 0 },
+      { tag: 'Labor', count: 0, only: 0 },
+    ],
+  },
 ];
 
 vi.mock('../../client/src/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
   loadTagGroups: vi.fn(),
+  createTag: vi.fn(),
   renameTag: vi.fn(),
   deleteTag: vi.fn(),
 }));
@@ -52,9 +60,36 @@ describe('tags page', () => {
     expect(screen.getByRole('region', { name: 'Weitere Tags' })).toBeTruthy();
   });
 
+  it('shows tags without entries without a link', async () => {
+    renderPage();
+    expect(await screen.findByText('Labor')).toBeTruthy();
+    expect(screen.getByText('Keine Einträge').tagName).toBe('SPAN');
+  });
+
+  it('adds a new tag', async () => {
+    createTag.mockResolvedValue(GROUPS);
+    renderPage();
+    fireEvent.click(await screen.findByText('Neuer Tag'));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: ' Hygieneplan ' } });
+    fireEvent.click(within(dialog).getByText('Tag anlegen'));
+    await waitFor(() => expect(createTag).toHaveBeenCalledWith('Hygieneplan'));
+    expect(await screen.findByText('Der Tag „Hygieneplan“ wurde angelegt.')).toBeTruthy();
+  });
+
+  it('does not add a tag that already exists', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByText('Neuer Tag'));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: 'lager' } });
+    fireEvent.click(within(dialog).getByText('Tag anlegen'));
+    expect(await within(dialog).findByText('Den Tag „Lager“ gibt es schon.')).toBeTruthy();
+    expect(createTag).not.toHaveBeenCalled();
+  });
+
   it('filters by the search text and hides empty groups', async () => {
     renderPage();
-    fireEvent.change(await screen.findByLabelText('Tags durchsuchen'), { target: { value: 'lag' } });
+    fireEvent.change(await screen.findByLabelText('Tags durchsuchen'), { target: { value: 'lage' } });
     expect(screen.getByText('Lager')).toBeTruthy();
     expect(screen.queryByText('Küche')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Geräte & Wartung' })).toBeNull();
