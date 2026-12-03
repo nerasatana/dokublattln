@@ -122,7 +122,8 @@ export const deleteTag = (tag, replaceWith) => request(tagUrl(tag), asJson('DELE
 const tagGroupUrl = (name) => `/api/tag-groups/${encodeURIComponent(name)}`;
 export const createTagGroup = (data) => request('/api/tag-groups', asJson('POST', data));
 export const updateTagGroup = (name, data) => request(tagGroupUrl(name), asJson('PUT', data));
-export const deleteTagGroup = (name) => request(tagGroupUrl(name), { method: 'DELETE' });
+export const loadTagGroupImpact = (name) => request(`${tagGroupUrl(name)}/impact`);
+export const deleteTagGroup = (name, options = {}) => request(tagGroupUrl(name), asJson('DELETE', options));
 
 export const photoUrl = (file) => `/api/photos/${encodeURIComponent(file)}`;
 export const printPhotoUrl = (file) => `/api/photos/${encodeURIComponent(file)}/print`;

@@ -1564,6 +1564,13 @@ a.category-item-count:hover {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Radio labels are body1 Typography, which brings paragraph margins */
+.group-delete-choice {
+  margin: 0.5rem 0;
+}
+.group-delete-choice .MuiFormControlLabel-label {
+  margin: 0;
+}
 .tag-section-empty {
   margin: 0;
   font-size: var(--font-sm);

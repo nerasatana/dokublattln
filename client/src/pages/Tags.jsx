@@ -6,6 +6,7 @@ import {
   createTagGroup,
   deleteTag,
   deleteTagGroup,
+  loadTagGroupImpact,
   loadTagGroups,
   updateTag,
   updateTagGroup,
@@ -16,15 +17,18 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import IconAction from '../components/IconAction.jsx';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
+import ReplacementTagField from '../components/ReplacementTagField.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import TagDialog from '../components/TagDialog.jsx';
 import TagGroupDialog from '../components/TagGroupDialog.jsx';
-import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import InputAdornment from '@mui/material/InputAdornment';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -44,6 +48,9 @@ export default function Tags() {
   // { group: null | group, key } while the group dialog is open
   const [editingGroup, setEditingGroup] = useState(null);
   const [removingGroup, setRemovingGroup] = useState(null);
+  const [deleteGroupTags, setDeleteGroupTags] = useState(false);
+  // { tags, entries, orphans } once loaded, when the group's tags are to be deleted too
+  const [groupImpact, setGroupImpact] = useState(null);
   const [removing, setRemoving] = useState(null);
   const [replaceWith, setReplaceWith] = useState('');
   const [replaceError, setReplaceError] = useState('');
@@ -110,17 +117,50 @@ export default function Tags() {
     return fromDialog(setEditingGroup, () => updateTagGroup(before.name, values), message);
   }
 
+  function askRemoveGroup(group) {
+    setRemovingGroup(group);
+    setDeleteGroupTags(false);
+    setGroupImpact(null);
+    setReplaceWith('');
+    setReplaceError('');
+  }
+
+  function chooseDeleteGroupTags(value) {
+    setDeleteGroupTags(value);
+    if (value && !groupImpact) {
+      loadTagGroupImpact(removingGroup.name)
+        .then(setGroupImpact)
+        .catch((err) => setReplaceError(err.message));
+    }
+  }
+
   async function removeGroup() {
-    const { name } = removingGroup;
+    const { name, tags } = removingGroup;
+    const withTags = deleteGroupTags && tags.length > 0;
+    const replacement = replaceWith.trim();
+    if (withTags && !groupImpact) return; // still loading
+    if (withTags && groupImpact.orphans > 0 && !replacement) {
+      setReplaceError('Bitte einen Ersatz-Tag wählen oder eingeben.');
+      return;
+    }
     setBusy(true);
     try {
-      done(await deleteTagGroup(name), `Die Gruppe „${name}“ wurde gelöscht.`);
+      done(
+        await deleteTagGroup(name, withTags ? { deleteTags: true, replaceWith: replacement || undefined } : {}),
+        withTags
+          ? `Die Gruppe „${name}“ wurde mit ${tags.length === 1 ? 'ihrem Tag' : `ihren ${tags.length} Tags`} gelöscht.`
+          : `Die Gruppe „${name}“ wurde gelöscht.`,
+      );
+      setRemovingGroup(null);
     } catch (err) {
-      setSuccess('');
-      setError(err.message);
+      if (withTags) setReplaceError(err.message);
+      else {
+        setSuccess('');
+        setError(err.message);
+        setRemovingGroup(null);
+      }
     } finally {
       setBusy(false);
-      setRemovingGroup(null);
     }
   }
 
@@ -249,7 +289,7 @@ export default function Tags() {
                     tone="danger"
                     label={`Gruppe „${g.name}“ löschen`}
                     title="Gruppe löschen"
-                    onClick={() => setRemovingGroup(groups.find((x) => x.name === g.name))}
+                    onClick={() => askRemoveGroup(groups.find((x) => x.name === g.name))}
                   >
                     <Trash2 aria-hidden="true" size={18} />
                   </IconAction>
@@ -320,16 +360,62 @@ export default function Tags() {
         isOpen={Boolean(removingGroup)}
         title={`Gruppe „${removingGroup?.name ?? ''}“ löschen?`}
         Icon={Trash2}
-        confirmText="Gruppe löschen"
+        confirmText={deleteGroupTags && removingGroup?.tags.length ? 'Gruppe und Tags löschen' : 'Gruppe löschen'}
         busy={busy}
         onConfirm={removeGroup}
         onCancel={() => setRemovingGroup(null)}
       >
-        <Typography>
-          {removingGroup?.tags.length
-            ? `${removingGroup.tags.length === 1 ? 'Der Tag dieser Gruppe steht' : `Die ${removingGroup.tags.length} Tags dieser Gruppe stehen`} danach unter „Weitere Tags“. Tags und Einträge bleiben unverändert.`
-            : 'Die Gruppe enthält keine Tags.'}
-        </Typography>
+        {removingGroup?.tags.length ? (
+          <>
+            <Typography>
+              Die Gruppe enthält {tagsText(removingGroup.tags.length)}. Was soll mit{' '}
+              {removingGroup.tags.length === 1 ? 'ihm' : 'ihnen'} passieren?
+            </Typography>
+            <RadioGroup
+              aria-label="Tags der Gruppe"
+              value={deleteGroupTags ? 'delete' : 'keep'}
+              onChange={(event) => chooseDeleteGroupTags(event.target.value === 'delete')}
+              className="group-delete-choice"
+            >
+              <FormControlLabel
+                value="keep"
+                control={<Radio />}
+                label="Behalten – sie stehen danach unter „Weitere Tags“"
+              />
+              <FormControlLabel value="delete" control={<Radio />} label="Ebenfalls löschen – aus allen Einträgen" />
+            </RadioGroup>
+            {deleteGroupTags && !groupImpact && !replaceError && (
+              <Loading>Betroffene Einträge werden gezählt …</Loading>
+            )}
+            {deleteGroupTags && groupImpact && (
+              <Typography>
+                {groupImpact.entries === 0
+                  ? 'Kein Eintrag verwendet diese Tags.'
+                  : groupImpact.entries === 1
+                    ? 'Die Tags werden aus einem Eintrag entfernt, der Eintrag selbst bleibt erhalten.'
+                    : `Die Tags werden aus ${groupImpact.entries} Einträgen entfernt, die Einträge selbst bleiben erhalten.`}
+                {groupImpact.orphans > 0 &&
+                  (groupImpact.orphans === 1
+                    ? ' Ein Eintrag hätte danach keinen Tag mehr. Welchen soll er stattdessen bekommen?'
+                    : ` ${groupImpact.orphans} Einträge hätten danach keinen Tag mehr. Welchen sollen sie stattdessen bekommen?`)}
+              </Typography>
+            )}
+            {deleteGroupTags && groupImpact?.orphans > 0 && (
+              <ReplacementTagField
+                options={allTags.filter((t) => !removingGroup.tags.includes(t)).map((t) => t.tag)}
+                value={replaceWith}
+                onChange={(text) => {
+                  setReplaceWith(text);
+                  setReplaceError('');
+                }}
+                error={replaceError}
+              />
+            )}
+            {deleteGroupTags && !groupImpact?.orphans && replaceError && <Message>{replaceError}</Message>}
+          </>
+        ) : (
+          <Typography>Die Gruppe enthält keine Tags.</Typography>
+        )}
       </ConfirmDialog>
 
       <ConfirmDialog
@@ -355,24 +441,14 @@ export default function Tags() {
                 ? 'Ein Eintrag hat sonst keinen Tag. Welchen soll er stattdessen bekommen?'
                 : `${removing.only} Einträge haben sonst keinen Tag. Welchen sollen sie stattdessen bekommen?`}
             </Typography>
-            <Autocomplete
-              freeSolo
+            <ReplacementTagField
               options={allTags.filter((t) => t !== removing).map((t) => t.tag)}
-              inputValue={replaceWith}
-              onInputChange={(event, text) => {
+              value={replaceWith}
+              onChange={(text) => {
                 setReplaceWith(text);
                 setReplaceError('');
               }}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  label="Ersatz-Tag"
-                  required
-                  error={Boolean(replaceError)}
-                  helperText={replaceError || 'Vorhandenen Tag wählen oder einen neuen eintippen.'}
-                />
-              )}
-              sx={{ mt: '1rem' }}
+              error={replaceError}
             />
           </>
         )}

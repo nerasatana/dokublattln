@@ -9,6 +9,7 @@ import {
   createTagGroup,
   deleteTag,
   deleteTagGroup,
+  loadTagGroupImpact,
   loadTagGroups,
   updateTag,
 } from '../../client/src/api.js';
@@ -39,6 +40,7 @@ vi.mock('../../client/src/api.js', async (importOriginal) => ({
   createTag: vi.fn(),
   createTagGroup: vi.fn(),
   deleteTagGroup: vi.fn(),
+  loadTagGroupImpact: vi.fn(),
   updateTag: vi.fn(),
   deleteTag: vi.fn(),
 }));
@@ -186,12 +188,37 @@ describe('tags page', () => {
     expect(await screen.findByText('Die Gruppe „Labor“ wurde angelegt.')).toBeTruthy();
   });
 
-  it('deletes a group and says where its tags go', async () => {
+  it('deletes a group and keeps its tags by default', async () => {
     deleteTagGroup.mockResolvedValue(GROUPS);
     renderPage();
     const dialog = await openDialog('Gruppe „Geräte & Wartung“ löschen');
-    expect(within(dialog).getByText(/Die 2 Tags dieser Gruppe stehen danach unter „Weitere Tags“/)).toBeTruthy();
+    expect(within(dialog).getByText(/Die Gruppe enthält 2 Tags/)).toBeTruthy();
+    expect(within(dialog).getByLabelText(/Behalten/).checked).toBe(true);
     fireEvent.click(within(dialog).getByText('Gruppe löschen'));
-    await waitFor(() => expect(deleteTagGroup).toHaveBeenCalledWith('Geräte & Wartung'));
+    await waitFor(() => expect(deleteTagGroup).toHaveBeenCalledWith('Geräte & Wartung', {}));
+    expect(loadTagGroupImpact).not.toHaveBeenCalled();
+  });
+
+  it('deletes a group together with its tags, with a replacement where needed', async () => {
+    deleteTagGroup.mockResolvedValue(GROUPS);
+    loadTagGroupImpact.mockResolvedValue({ tags: 2, entries: 4, orphans: 1 });
+    renderPage();
+    const dialog = await openDialog('Gruppe „Geräte & Wartung“ löschen');
+    fireEvent.click(within(dialog).getByLabelText(/Ebenfalls löschen/));
+    expect(
+      await within(dialog).findByText(/aus 4 Einträgen entfernt.*Ein Eintrag hätte danach keinen Tag/),
+    ).toBeTruthy();
+    expect(loadTagGroupImpact).toHaveBeenCalledWith('Geräte & Wartung');
+
+    fireEvent.click(within(dialog).getByText('Gruppe und Tags löschen'));
+    expect(await within(dialog).findByText('Bitte einen Ersatz-Tag wählen oder eingeben.')).toBeTruthy();
+    expect(deleteTagGroup).not.toHaveBeenCalled();
+
+    fireEvent.change(within(dialog).getByLabelText(/Ersatz-Tag/), { target: { value: 'Lager' } });
+    fireEvent.click(within(dialog).getByText('Gruppe und Tags löschen'));
+    await waitFor(() =>
+      expect(deleteTagGroup).toHaveBeenCalledWith('Geräte & Wartung', { deleteTags: true, replaceWith: 'Lager' }),
+    );
+    expect(await screen.findByText('Die Gruppe „Geräte & Wartung“ wurde mit ihren 2 Tags gelöscht.')).toBeTruthy();
   });
 });

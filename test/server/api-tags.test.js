@@ -206,3 +206,42 @@ describe('tag groups', () => {
     expect((await allTags()).map((t) => t.tag)).toContain('Zentrifuge');
   });
 });
+
+describe('delete a tag group together with its tags', () => {
+  const groupUrl = (name) => `/tag-groups/${encodeURIComponent(name)}`;
+  const del = (name, body) => api.delete(groupUrl(name), body);
+
+  it('reports the impact, needs a replacement for entries left without tags, then deletes all', async () => {
+    await api.post('/tag-groups', { name: 'Altlasten', icon: 'file' });
+    for (const t of ['Fax', 'Telex']) await api.post('/tags', { name: t, group: 'Altlasten' });
+    const both = await newEntry(['Fax', 'Telex'], 'Nur alte Tags');
+    const mixed = await newEntry(['Fax', 'Modern'], 'Gemischt');
+
+    expect((await api.get(`${groupUrl('Altlasten')}/impact`)).data).toEqual({ tags: 2, entries: 2, orphans: 1 });
+
+    const refused = await del('Altlasten', { deleteTags: true });
+    expect(refused.status).toBe(400);
+    expect(refused.data.error).toMatch(/Ersatz-Tag/);
+    expect((await del('Altlasten', { deleteTags: true, replaceWith: 'telex' })).data.error).toMatch(/selbst/);
+
+    expect((await del('Altlasten', { deleteTags: true, replaceWith: 'Archiviert' })).status).toBe(200);
+    expect(await tagsOf(both.id)).toEqual(['Archiviert']);
+    expect(await tagsOf(mixed.id)).toEqual(['Modern']);
+    const names = (await allTags()).map((t) => t.tag);
+    expect(names).not.toContain('Fax');
+    expect(names).not.toContain('Telex');
+    expect(await groupsFile()).not.toMatch(/Altlasten|Telex/);
+  });
+
+  it('keeps the tags by default', async () => {
+    await api.post('/tag-groups', { name: 'Behalten', icon: 'tag' });
+    await api.post('/tags', { name: 'Bleibt da', group: 'Behalten' });
+    expect((await del('Behalten')).status).toBe(200);
+    expect((await allTags()).map((t) => t.tag)).toContain('Bleibt da');
+  });
+
+  it('rejects unknown groups', async () => {
+    expect((await api.get(`${groupUrl('Gibtsnicht')}/impact`)).status).toBe(404);
+    expect((await del('Gibtsnicht', { deleteTags: true })).status).toBe(404);
+  });
+});

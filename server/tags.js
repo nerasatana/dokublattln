@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from './config.js';
 import { UserError } from './errors.js';
-import { getAllTags } from './db.js';
+import { getAllTags, tagKeysPerEntry } from './db.js';
 import { rewriteEntries } from './entries.js';
 import { tagsAsList } from './markdown.js';
 import {
@@ -125,28 +125,63 @@ export const renameTag = (oldName, raw = {}) =>
     return listTagGroups();
   });
 
+// How many entries lose a tag and how many would be left without any, if the tags with these keys go
+function removalImpact(keys) {
+  const lists = tagKeysPerEntry().filter((list) => list.some((k) => keys.has(k)));
+  return { entries: lists.length, orphans: lists.filter((list) => list.every((k) => keys.has(k))).length };
+}
+
+// Removes the tags with these keys everywhere; replaceWith is required if entries would be left without any
+async function removeTags(keys, replaceWith) {
+  const replacement = replaceWith ? cleanTag(replaceWith, 'Ersatz-Tag') : '';
+  if (replacement && keys.has(key(replacement))) {
+    throw new UserError(
+      keys.size === 1
+        ? 'Der Ersatz-Tag muss sich vom gelöschten Tag unterscheiden.'
+        : 'Der Ersatz-Tag darf nicht selbst zu den gelöschten Tags gehören.',
+    );
+  }
+  if (removalImpact(keys).orphans > 0 && !replacement) {
+    throw new UserError('Bitte einen Ersatz-Tag für die Einträge wählen, die sonst keinen Tag mehr hätten.');
+  }
+  await rewriteEntries((entry) => {
+    if (!entry.tags.some((t) => keys.has(key(t)))) return null;
+    const tags = entry.tags.filter((t) => !keys.has(key(t)));
+    return { ...entry, tags: tags.length || !replacement ? tags : [replacement] };
+  });
+  updateKeptTags(keys, null);
+}
+
 /** replaceWith: the tag for entries that would be left without any (required if there are some). */
 export const deleteTag = (name, replaceWith) =>
   serialized(async () => {
     const current = findTag(name);
-    const replacement = replaceWith ? cleanTag(replaceWith, 'Ersatz-Tag') : '';
-    if (replacement && key(replacement) === key(current.tag)) {
-      throw new UserError('Der Ersatz-Tag muss sich vom gelöschten Tag unterscheiden.');
-    }
-    if (current.only > 0 && !replacement) {
-      throw new UserError('Bitte einen Ersatz-Tag für die Einträge wählen, die sonst keinen Tag mehr hätten.');
-    }
-    await rewriteEntries((entry) => {
-      if (!entry.tags.some((t) => key(t) === key(current.tag))) return null;
-      const tags = entry.tags.filter((t) => key(t) !== key(current.tag));
-      return { ...entry, tags: tags.length || !replacement ? tags : [replacement] };
-    });
-    updateKeptTags(new Set([key(current.tag)]), null);
+    await removeTags(new Set([key(current.tag)]), replaceWith);
     renameInGroups(current.tag, null);
     return listTagGroups();
   });
 
+function groupTagsOf(name) {
+  const group = listTagGroups().find((g) => g.name === name && !g.isOther);
+  if (!group) throw new UserError('Diese Tag-Gruppe gibt es nicht (mehr).', 404);
+  return group.tags.map((t) => t.tag);
+}
+
+/** What deleting the group's tags would do: { tags, entries, orphans } */
+export function tagGroupImpact(name) {
+  const tags = groupTagsOf(name);
+  return { tags: tags.length, ...removalImpact(new Set(tags.map(key))) };
+}
+
 // Tag groups: same queue, as tag changes also write the groups file
 export const createTagGroup = (raw) => serialized(async () => (createGroup(raw), listTagGroups()));
 export const updateTagGroup = (name, raw) => serialized(async () => (updateGroup(name, raw), listTagGroups()));
-export const deleteTagGroup = (name) => serialized(async () => (deleteGroup(name), listTagGroups()));
+/** deleteTags: also delete the group's tags (else they go to "Weitere Tags"); replaceWith as for deleteTag. */
+export const deleteTagGroup = (name, { deleteTags = false, replaceWith } = {}) =>
+  serialized(async () => {
+    const tags = groupTagsOf(name);
+    if (deleteTags) await removeTags(new Set(tags.map(key)), replaceWith);
+    deleteGroup(name);
+    if (deleteTags) for (const t of tags) renameInGroups(t, null); // also listed in other groups
+    return listTagGroups();
+  });

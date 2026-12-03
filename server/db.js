@@ -221,6 +221,15 @@ export function countNeedingReview() {
   return db().prepare('SELECT COUNT(*) AS count FROM entries WHERE needs_review = 1').get().count;
 }
 
+/** Normalized tags of every entry: [['küche', 'wartung'], …] */
+export function tagKeysPerEntry() {
+  const byEntry = new Map();
+  for (const z of db().prepare('SELECT entry_id, tag_norm FROM entry_tags').all()) {
+    byEntry.set(z.entry_id, [...(byEntry.get(z.entry_id) ?? []), z.tag_norm]);
+  }
+  return [...byEntry.values()];
+}
+
 export function countCategories() {
   const counts = {};
   for (const z of db().prepare('SELECT category, COUNT(*) AS count FROM entries GROUP BY category').all()) {

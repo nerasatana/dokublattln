@@ -10,6 +10,7 @@ import {
   deleteTagGroup,
   listTagGroups,
   renameTag,
+  tagGroupImpact,
   updateTagGroup,
 } from './tags.js';
 import { exportInfo, startExport, exportStatus, cancelExport, exportFile } from './exportPdf.js';
@@ -234,9 +235,15 @@ router.put('/tag-groups/:name', async (req, res) => {
   res.json(await updateTagGroup(req.params.name, req.body));
 });
 
-// The group's tags then appear under "Weitere Tags"
+// What deleting the group together with its tags would change
+router.get('/tag-groups/:name/impact', (req, res) => {
+  res.json(tagGroupImpact(req.params.name));
+});
+
+// deleteTags: also delete the group's tags, else they appear under "Weitere Tags"
 router.delete('/tag-groups/:name', async (req, res) => {
-  res.json(await deleteTagGroup(req.params.name));
+  const { deleteTags, replaceWith } = req.body ?? {};
+  res.json(await deleteTagGroup(req.params.name, { deleteTags: deleteTags === true, replaceWith }));
 });
 
 router.put('/tags/:tag', async (req, res) => {
