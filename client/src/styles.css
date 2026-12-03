@@ -428,6 +428,32 @@ textarea {
   padding-top: 1.25rem;
   border-top: 1px solid var(--border);
 }
+/* Entry form: the buttons stay at the bottom of the window while the form is longer than it */
+.entry-form > .form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0.9rem -1.25rem -1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-radius: 0 0 var(--radius-large) var(--radius-large);
+}
+@media (max-width: 599px) {
+  .entry-form > .form-actions {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+  }
+  .entry-form > .form-actions .MuiButton-root {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    padding-inline: 0.6rem;
+  }
+  .entry-form > .form-actions .MuiButton-startIcon {
+    display: none;
+  }
+}
 .field-help {
   margin: 0.3rem 0 0;
   font-size: var(--font-sm);
