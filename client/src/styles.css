@@ -760,35 +760,27 @@ textarea {
   grid-template-columns: minmax(0, 48rem);
 }
 
-.detail-split .photo-column {
-  max-width: 22rem;
+/* Detail page: every block (photos, attachments, texts, links) spans the full width */
+.detail-blocks {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
 }
 @media screen {
-  .detail-split .photo-button img {
+  .detail-blocks .photo-button img {
     width: auto;
     max-width: 100%;
     max-height: 50vh;
   }
 }
 @media screen and (min-width: 860px) {
-  .detail-split .photo-button img {
+  .detail-blocks .photo-button img {
     max-height: 70vh;
   }
 }
-.detail-split .form-column .panel {
+.detail-blocks .panel {
   font-size: var(--font-body);
   line-height: 1.65;
-}
-@media (min-width: 860px) {
-  .detail-split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  }
-  .detail-split .photo-column {
-    max-width: none;
-  }
-}
-.detail-split.no-photo {
-  grid-template-columns: minmax(0, 1fr);
 }
 .photo-column {
   margin: 0;
@@ -1921,10 +1913,12 @@ button.photo-tile-image:disabled {
   }
 
   .split-layout,
-  .split-layout.no-photo {
+  .split-layout.no-photo,
+  .detail-blocks {
     display: block;
   }
-  .split-layout .photo-column {
+  .split-layout .photo-column,
+  .detail-blocks .photo-column {
     position: static;
     margin-bottom: 1rem;
   }
