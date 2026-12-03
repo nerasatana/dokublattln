@@ -1442,6 +1442,13 @@ button.photo-tile-image:disabled {
   border-radius: var(--radius-pill);
 }
 
+/* Number of entries behind a suggested tag */
+.tag-option-count {
+  margin-left: 0.4rem;
+  color: var(--text-muted);
+  font-size: var(--font-sm);
+}
+
 /* ---------- Category management ---------- */
 
 .category-list {
