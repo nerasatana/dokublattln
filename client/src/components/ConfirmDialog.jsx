@@ -59,9 +59,9 @@ export default function ConfirmDialog({
             variant="contained"
             color={tone === 'danger' ? 'error' : 'primary'}
             onClick={onConfirm}
-            disabled={busy}
+            loading={busy}
           >
-            {busy ? 'Wird ausgeführt …' : confirmText}
+            {confirmText}
           </Button>
         </ButtonRow>
       </Box>

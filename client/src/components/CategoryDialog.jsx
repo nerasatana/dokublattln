@@ -133,8 +133,8 @@ export default function CategoryDialog({ open, category, onSave, onClose }) {
           <SecondaryButton onClick={onClose} disabled={busy}>
             Abbrechen
           </SecondaryButton>
-          <Button type="submit" variant="contained" disabled={busy}>
-            {busy ? 'Wird gespeichert …' : category ? 'Änderungen speichern' : 'Kategorie anlegen'}
+          <Button type="submit" variant="contained" loading={busy}>
+            {category ? 'Änderungen speichern' : 'Kategorie anlegen'}
           </Button>
         </ButtonRow>
       </Box>

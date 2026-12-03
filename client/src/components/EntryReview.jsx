@@ -72,9 +72,9 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
           size="small"
           startIcon={<CheckCheck aria-hidden="true" size={16} />}
           onClick={() => handleReviewDone()}
-          disabled={busy}
+          loading={busy}
         >
-          {busy ? 'Wird gespeichert …' : 'Kontrolle erledigt'}
+          Kontrolle erledigt
         </Button>
         <SecondaryButton
           size="small"
