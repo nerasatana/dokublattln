@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Camera, ImagePlus, ScanText, X } from 'lucide-react';
-import Alert from '@mui/material/Alert';
-import AlertTitle from '@mui/material/AlertTitle';
+import { ArrowLeft, Camera, ImagePlus, ScanText } from 'lucide-react';
 import { analyze, saveEntry, uploadPhotoOnly } from '../api.js';
 import { prepareImageForOcr } from '../prepareImage.js';
 import { imageFileError, usePageTitle } from '../helpers.js';
@@ -11,15 +9,13 @@ import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
 import EntryForm from '../components/EntryForm.jsx';
 import DropZone from '../components/DropZone.jsx';
+import OcrResultNotice from '../components/OcrResultNotice.jsx';
+import PickedPhotos from '../components/PickedPhotos.jsx';
 import PhotosField, { photosForServer, uploadedPhotosForForm } from '../components/PhotosField.jsx';
 import Box from '@mui/material/Box';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
 import Button from '@mui/material/Button';
-import IconAction from '../components/IconAction.jsx';
 
 const MODES = {
   photo: {
@@ -176,20 +172,7 @@ export default function NewEntry() {
           </Box>
 
           <Box className="form-column">
-            {result.noOcr ? (
-              <Alert severity="info" role="status" icon={<ImagePlus size={18} />} sx={{ mb: '1rem' }}>
-                {several ? `${result.total} Fotos übernommen.` : 'Foto übernommen.'} Titel und Stichworte bitte selbst
-                eintragen.
-              </Alert>
-            ) : anyReadable ? (
-              <Alert severity="info" role="status" icon={<ScanText size={18} />} sx={{ mb: '1rem' }}>
-                {result.readableCount < result.total
-                  ? `Text auf ${result.readableCount} von ${result.total} Fotos erkannt (${result.seconds} s). Bitte prüfen und die Inhalte der übrigen Fotos selbst ergänzen.`
-                  : `Text erkannt in ${result.seconds} s. Bitte prüfen und bei Bedarf korrigieren.`}
-              </Alert>
-            ) : (
-              <HandwritingNotice rawText={result.rawText} several={several} />
-            )}
+            <OcrResultNotice result={result} />
 
             <EntryForm
               initialValues={{ title: result.suggestedTitle, ocrText: result.text }}
@@ -242,30 +225,11 @@ export default function NewEntry() {
           disabled={uploading || picked.length >= MAX_PHOTOS}
         />
 
-        {picked.length > 0 && (
-          <List className="photo-grid" aria-label="Ausgewählte Fotos">
-            {picked.map((p, i) => (
-              <ListItem key={p.key} className="photo-tile">
-                <span className="photo-tile-image">
-                  <img src={p.src} alt={`Foto ${i + 1}: ${p.file.name}`} />
-                  {i === 0 && <span className="photo-tile-badge">Titelbild</span>}
-                </span>
-                <Stack direction="row" className="photo-tile-actions">
-                  <span className="photo-tile-name">{p.file.name}</span>
-                  <IconAction
-                    tone="danger"
-                    label={`„${p.file.name}“ entfernen`}
-                    title="Entfernen"
-                    onClick={() => setPicked((prev) => prev.filter((x) => x.key !== p.key))}
-                    disabled={uploading}
-                  >
-                    <X aria-hidden="true" size={16} />
-                  </IconAction>
-                </Stack>
-              </ListItem>
-            ))}
-          </List>
-        )}
+        <PickedPhotos
+          picked={picked}
+          onRemove={(key) => setPicked((prev) => prev.filter((x) => x.key !== key))}
+          disabled={uploading}
+        />
 
         {rejected.length > 0 && (
           <Message>
@@ -288,28 +252,5 @@ export default function NewEntry() {
         </ButtonRow>
       </form>
     </section>
-  );
-}
-
-function HandwritingNotice({ rawText, several }) {
-  return (
-    <Alert severity="warning" role="status" sx={{ mb: '1rem', fontWeight: 'normal' }}>
-      <AlertTitle>
-        {several ? 'Der Text auf diesen Fotos' : 'Der Text auf diesem Foto'} konnte nicht erkannt werden.
-      </AlertTitle>
-      <Typography sx={{ m: 0 }}>
-        Handgeschriebener Text wird nicht erkannt – auch unscharfe oder schräge Fotos können die Ursache sein. Bitte
-        trag Titel, Stichworte und die wichtigsten Inhalte selbst ein, damit der Eintrag über die Suche gefunden wird.
-      </Typography>
-      {rawText && (
-        <Box
-          component="details"
-          sx={{ mt: '0.5rem', '& summary': { cursor: 'pointer', fontWeight: 600, color: 'var(--primary-text)' } }}
-        >
-          <summary>Unsicheres Ergebnis trotzdem ansehen</summary>
-          <pre className="raw-text">{rawText}</pre>
-        </Box>
-      )}
-    </Alert>
   );
 }

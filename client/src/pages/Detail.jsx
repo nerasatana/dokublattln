@@ -1,39 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CheckCheck, FileDown, Flag, FlagOff, Pencil, Trash2 } from 'lucide-react';
-import {
-  isNotFoundError,
-  loadEntry,
-  deleteEntry,
-  photoUrl,
-  printPhotoUrl,
-  clearReview,
-  completeReview,
-  flagForReview,
-  saveTask,
-} from '../api.js';
-import { formatDate, pdfFileName, useFlashMessage, usePageTitle } from '../helpers.js';
+import { ArrowLeft, FileDown, Flag, Pencil, Trash2 } from 'lucide-react';
+import { isNotFoundError, loadEntry, deleteEntry, photoUrl, printPhotoUrl, saveTask } from '../api.js';
+import { useFlashMessage, usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
 import PhotoGallery from '../components/PhotoGallery.jsx';
 import Highlighted, { searchTerms } from '../components/Highlighted.jsx';
 import AttachmentList from '../components/AttachmentList.jsx';
 import EntryLinks from '../components/EntryLinks.jsx';
+import EntryHeader from '../components/EntryHeader.jsx';
+import DeleteEntryDialog from '../components/DeleteEntryDialog.jsx';
+import { useEntryReview } from '../components/EntryReview.jsx';
+import { useEntryPrint } from '../components/useEntryPrint.js';
 import MarkdownText from '../components/MarkdownText.jsx';
 import { setTask } from '../../../shared/markdown.js';
 import NotFound from './NotFound.jsx';
 import HitNavigator from '../components/HitNavigator.jsx';
-import TextField from '@mui/material/TextField';
-import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { PagerBar, PagerBottom, usePager } from '../components/Pager.jsx';
-import { CategoryLabel } from '../categoryStyle.jsx';
-import { sortAlphabetically } from '../../../shared/categories.js';
 import Box from '@mui/material/Box';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import ButtonRow from '../components/ButtonRow.jsx';
 import Button from '@mui/material/Button';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import DangerButton from '../components/DangerButton.jsx';
@@ -54,44 +41,14 @@ export default function Detail() {
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [flagDialogOpen, setFlagDialogOpen] = useState(false);
-  const [note, setNote] = useState('');
-  const [reviewBusy, setReviewBusy] = useState(false);
   const [success, setSuccess] = useState('');
   const [missing, setMissing] = useState(false);
   const [taskError, setTaskError] = useState('');
   const taskSaves = useRef(Promise.resolve());
-  const noteRef = useRef(null);
   const printInfoRef = useRef(null);
   const articleRef = useRef(null);
 
-  // While printing, the page title equals the PDF file name (browsers suggest it);
-  // printing always uses the light theme.
-  useEffect(() => {
-    if (!entry) return;
-    let saved = null;
-    function beforePrint() {
-      saved = { title: document.title, currentTheme: document.documentElement.dataset.theme };
-      const now = new Date();
-      document.title = pdfFileName(entry.title, now);
-      document.documentElement.dataset.theme = 'light';
-      if (printInfoRef.current) {
-        printInfoRef.current.textContent = `Exportiert am ${formatDate(now.toISOString())} aus Dokublattln`;
-      }
-    }
-    function afterPrint() {
-      if (!saved) return;
-      document.title = saved.title;
-      document.documentElement.dataset.theme = saved.currentTheme;
-      saved = null;
-    }
-    window.addEventListener('beforeprint', beforePrint);
-    window.addEventListener('afterprint', afterPrint);
-    return () => {
-      window.removeEventListener('beforeprint', beforePrint);
-      window.removeEventListener('afterprint', afterPrint);
-    };
-  }, [entry]);
+  useEntryPrint(entry, printInfoRef);
   usePageTitle(entry?.title ?? (missing ? 'Seite nicht gefunden' : undefined));
 
   // While paging, the previous entry stays visible until the next one has loaded – otherwise the page jumps.
@@ -147,38 +104,7 @@ export default function Detail() {
     }
   }
 
-  function openFlagDialog() {
-    setNote(entry.review?.note ?? '');
-    setFlagDialogOpen(true);
-  }
-
-  async function handleFlag() {
-    setReviewBusy(true);
-    try {
-      const updated = await flagForReview(id, note);
-      setSuccess(entry.review ? 'Hinweis geändert.' : 'Eintrag ist jetzt zur Kontrolle markiert.');
-      setEntry(updated);
-      setFlagDialogOpen(false);
-    } catch (err) {
-      setError(err.message);
-      setFlagDialogOpen(false);
-    } finally {
-      setReviewBusy(false);
-    }
-  }
-
-  async function handleReviewDone(unflagOnly = false) {
-    setReviewBusy(true);
-    setError('');
-    try {
-      setEntry(await (unflagOnly ? clearReview(id) : completeReview(id)));
-      setSuccess(unflagOnly ? 'Markierung aufgehoben.' : 'Kontrolle erledigt – die Markierung wurde entfernt.');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setReviewBusy(false);
-    }
-  }
+  const review = useEntryReview({ entry, setEntry, setError, setSuccess });
 
   const backLink = (
     <Link to={returnTo ?? (searchText ? `/?q=${encodeURIComponent(searchText)}` : (homePage ?? '/'))} className="back">
@@ -213,32 +139,7 @@ export default function Detail() {
       <Message kind="success">{success || message}</Message>
       <Message>{error}</Message>
 
-      <header className="detail-head detail-head-entry">
-        <Box className="detail-title-block">
-          <Link to={`/?category=${encodeURIComponent(entry.category)}`} className="category-label-link">
-            <CategoryLabel name={entry.category} />
-          </Link>
-          <Typography variant="h1">
-            <Highlighted text={entry.title} terms={terms} anywhere />
-          </Typography>
-          <Typography className="detail-date">
-            Erstellt {formatDate(entry.created)}
-            {entry.updated !== entry.created && <> · geändert {formatDate(entry.updated)}</>}
-            {entry.lastReviewed && <> · zuletzt kontrolliert {formatDate(entry.lastReviewed)}</>}
-          </Typography>
-          {entry.tags.length > 0 && (
-            <List className="tags" aria-label="Tags">
-              {sortAlphabetically(entry.tags).map((t) => (
-                <ListItem key={t}>
-                  <Link to={`/?tag=${encodeURIComponent(t)}`} title={`Alle Einträge mit dem Tag „${t}“`}>
-                    <Highlighted text={t} terms={terms} />
-                  </Link>
-                </ListItem>
-              ))}
-            </List>
-          )}
-        </Box>
-      </header>
+      <EntryHeader entry={entry} terms={terms} />
 
       <Stack direction="row" className="detail-actions" role="group" aria-label="Aktionen zum Eintrag">
         <Button
@@ -258,7 +159,7 @@ export default function Detail() {
           Als PDF speichern
         </SecondaryButton>
         {!entry.review && (
-          <SecondaryButton onClick={openFlagDialog} startIcon={<Flag aria-hidden="true" size={16} />}>
+          <SecondaryButton onClick={review.openFlagDialog} startIcon={<Flag aria-hidden="true" size={16} />}>
             Zur Kontrolle markieren
           </SecondaryButton>
         )}
@@ -271,48 +172,7 @@ export default function Detail() {
         </DangerButton>
       </Stack>
 
-      {entry.review && (
-        <section className="review-notice" aria-labelledby="review-title">
-          <Box className="review-content">
-            <Typography variant="h2" id="review-title" className="review-title">
-              <Flag aria-hidden="true" size={18} />
-              Zur Kontrolle markiert
-              {entry.review.flaggedAt && <span className="review-date">seit {formatDate(entry.review.flaggedAt)}</span>}
-            </Typography>
-            <Typography className="review-text">
-              {entry.review.note || 'Bitte prüfen, ob die Angaben in diesem Eintrag noch stimmen.'}
-            </Typography>
-          </Box>
-          <ButtonRow>
-            <Button
-              variant="contained"
-              size="small"
-              startIcon={<CheckCheck aria-hidden="true" size={16} />}
-              onClick={() => handleReviewDone()}
-              disabled={reviewBusy}
-            >
-              {reviewBusy ? 'Wird gespeichert …' : 'Kontrolle erledigt'}
-            </Button>
-            <SecondaryButton
-              size="small"
-              startIcon={<Pencil aria-hidden="true" size={14} />}
-              onClick={openFlagDialog}
-              disabled={reviewBusy}
-            >
-              Hinweis ändern
-            </SecondaryButton>
-            <SecondaryButton
-              size="small"
-              startIcon={<FlagOff aria-hidden="true" size={14} />}
-              onClick={() => handleReviewDone(true)}
-              disabled={reviewBusy}
-              title="Markierung entfernen, ohne den Eintrag als kontrolliert zu vermerken"
-            >
-              Markierung aufheben
-            </SecondaryButton>
-          </ButtonRow>
-        </section>
-      )}
+      {review.notice}
 
       <Box className={photoCount ? 'split-layout detail-split' : 'split-layout detail-split no-photo'}>
         {photoCount > 0 && (
@@ -374,62 +234,15 @@ export default function Detail() {
 
       {terms.length > 0 && <HitNavigator key={searchText} containerRef={articleRef} searchText={searchText} />}
 
-      <ConfirmDialog
-        isOpen={flagDialogOpen}
-        title={entry.review ? 'Hinweis zur Kontrolle ändern' : 'Zur Kontrolle markieren'}
-        Icon={Flag}
-        confirmText={entry.review ? 'Hinweis speichern' : 'Markieren'}
-        tone="primary"
-        initialFocus={noteRef}
-        busy={reviewBusy}
-        onConfirm={handleFlag}
-        onCancel={() => setFlagDialogOpen(false)}
-      >
-        <Typography>
-          Der Eintrag wird für alle sichtbar als <strong>„Zu kontrollieren“</strong> gekennzeichnet und lässt sich auf
-          der Startseite herausfiltern. Wer ihn geprüft hat, klickt auf „Kontrolle erledigt“.
-        </Typography>
-        <TextField
-          id="review-notice"
-          label="Was soll geprüft werden? (optional)"
-          inputRef={noteRef}
-          multiline
-          minRows={3}
-          fullWidth
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          placeholder="z. B. Telefonnummer noch aktuell?"
-          slotProps={{ htmlInput: { maxLength: 500 } }}
-          sx={{ mt: 1 }}
-        />
-      </ConfirmDialog>
+      {review.dialog}
 
-      <ConfirmDialog
+      <DeleteEntryDialog
+        entry={entry}
         isOpen={confirmDelete}
-        title={`„${entry.title}“ löschen?`}
-        Icon={Trash2}
-        confirmText="In den Papierkorb verschieben"
         busy={deleting}
         onConfirm={handleDelete}
         onCancel={() => setConfirmDelete(false)}
-      >
-        <Typography>Folgendes wird in den Papierkorb verschoben:</Typography>
-        <List className="confirm-list">
-          <ListItem>der Eintrag mit Titel, Tags, Beschreibung und Text</ListItem>
-          {photoCount > 0 && <ListItem>{photoCount === 1 ? 'das Foto' : `die ${photoCount} Fotos`}</ListItem>}
-          {entry.attachments.length > 0 && (
-            <ListItem>
-              {entry.attachments.length === 1 ? 'der PDF-Anhang' : `die ${entry.attachments.length} PDF-Anhänge`}:{' '}
-              {entry.attachments.map((a) => a.name).join(', ')}
-            </ListItem>
-          )}
-        </List>
-        <Typography>
-          Der Eintrag ist danach nicht mehr in der Suche zu finden. Die Dateien werden aber{' '}
-          <strong>nicht endgültig gelöscht</strong>: Sie liegen im Ordner <code>data/trash</code> und lassen sich bei
-          Bedarf wiederherstellen.
-        </Typography>
-      </ConfirmDialog>
+      />
     </article>
   );
 }
