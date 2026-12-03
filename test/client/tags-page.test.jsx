@@ -210,9 +210,9 @@ describe('tags page', () => {
     renderPage();
     const dialog = await openDialog('Gruppe „Geräte & Wartung“ löschen');
     fireEvent.click(within(dialog).getByLabelText(/Ebenfalls löschen/));
-    expect(
-      await within(dialog).findByText(/aus 4 Einträgen entfernt.*Ein Eintrag hätte danach keinen Tag/),
-    ).toBeTruthy();
+    const title = await within(dialog).findByText('Die Tags werden aus 4 Einträgen entfernt.');
+    const impact = title.closest('[role="status"]');
+    expect(impact.textContent).toMatch(/Dieser Eintrag hätte danach aber keinen Tag mehr/);
     expect(loadTagGroupImpact).toHaveBeenCalledWith('Geräte & Wartung');
     const orphans = within(dialog).getByRole('list', { name: /keinen Tag mehr/ });
     expect(orphans.textContent).toBe('Spülmaschinehat nur die Tags „Küche“ und „Wartung“');

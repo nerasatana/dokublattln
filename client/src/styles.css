@@ -1571,16 +1571,22 @@ a.category-item-count:hover {
 .group-delete-choice .MuiFormControlLabel-label {
   margin: 0;
 }
-/* Entries that would be left without a tag */
+/* What deleting a group's tags does to the entries */
+.group-delete-impact {
+  margin-top: 0.75rem;
+}
+.group-delete-impact + .MuiTypography-root {
+  margin-top: 1rem;
+}
 .orphan-list {
   display: grid;
   gap: 0.35rem;
-  margin: 0.75rem 0 0;
+  margin: 0.6rem 0 0;
   padding: 0.6rem 0.8rem;
   list-style: none;
-  border: 1px solid var(--border);
+  border: 1px solid var(--warning-border);
   border-radius: var(--radius-small);
-  background: var(--surface-2);
+  background: var(--surface);
   font-size: var(--font-sm);
 }
 .orphan-list li {
@@ -1593,6 +1599,7 @@ a.category-item-count:hover {
 .orphan-tags,
 .orphan-more {
   color: var(--text-muted);
+  font-weight: 400;
 }
 .tag-section-empty {
   margin: 0;

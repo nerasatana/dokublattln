@@ -21,6 +21,8 @@ import ReplacementTagField from '../components/ReplacementTagField.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import TagDialog from '../components/TagDialog.jsx';
 import TagGroupDialog from '../components/TagGroupDialog.jsx';
+import Alert from '@mui/material/Alert';
+import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -393,32 +395,53 @@ export default function Tags() {
               <Loading>Betroffene Einträge werden gezählt …</Loading>
             )}
             {deleteGroupTags && groupImpact && (
-              <Typography>
-                {groupImpact.entries === 0
-                  ? 'Kein Eintrag verwendet diese Tags.'
-                  : groupImpact.entries === 1
-                    ? 'Die Tags werden aus einem Eintrag entfernt, der Eintrag selbst bleibt erhalten.'
-                    : `Die Tags werden aus ${groupImpact.entries} Einträgen entfernt, die Einträge selbst bleiben erhalten.`}
-                {groupImpact.orphans > 0 &&
-                  (groupImpact.orphans === 1
-                    ? ' Ein Eintrag hätte danach keinen Tag mehr. Welchen soll er stattdessen bekommen?'
-                    : ` ${groupImpact.orphans} Einträge hätten danach keinen Tag mehr. Welchen sollen sie stattdessen bekommen?`)}
-              </Typography>
+              <Alert
+                severity={groupImpact.entries === 0 ? 'info' : 'warning'}
+                role="status"
+                className="group-delete-impact"
+              >
+                {groupImpact.entries === 0 ? (
+                  'Kein Eintrag verwendet diese Tags.'
+                ) : (
+                  <>
+                    <AlertTitle>
+                      {groupImpact.entries === 1
+                        ? 'Die Tags werden aus einem Eintrag entfernt.'
+                        : `Die Tags werden aus ${groupImpact.entries} Einträgen entfernt.`}
+                    </AlertTitle>
+                    {groupImpact.entries === 1
+                      ? 'Der Eintrag selbst bleibt erhalten.'
+                      : 'Die Einträge selbst bleiben erhalten.'}
+                    {groupImpact.orphans > 0 && (
+                      <>
+                        {groupImpact.orphans === 1
+                          ? ' Dieser Eintrag hätte danach aber keinen Tag mehr:'
+                          : ` Diese ${groupImpact.orphans} Einträge hätten danach aber keinen Tag mehr:`}
+                        <ul className="orphan-list" aria-label="Einträge, die danach keinen Tag mehr hätten">
+                          {groupImpact.orphanEntries.slice(0, MAX_LISTED_ENTRIES).map((e) => (
+                            <li key={e.id}>
+                              <span className="orphan-title">{e.title}</span>
+                              <span className="orphan-tags">
+                                {e.tags.length === 1 ? 'hat nur den Tag' : 'hat nur die Tags'} {quotedList(e.tags)}
+                              </span>
+                            </li>
+                          ))}
+                          {groupImpact.orphans > MAX_LISTED_ENTRIES && (
+                            <li className="orphan-more">… und {groupImpact.orphans - MAX_LISTED_ENTRIES} weitere</li>
+                          )}
+                        </ul>
+                      </>
+                    )}
+                  </>
+                )}
+              </Alert>
             )}
             {deleteGroupTags && groupImpact?.orphans > 0 && (
-              <ul className="orphan-list" aria-label="Einträge, die danach keinen Tag mehr hätten">
-                {groupImpact.orphanEntries.slice(0, MAX_LISTED_ENTRIES).map((e) => (
-                  <li key={e.id}>
-                    <span className="orphan-title">{e.title}</span>
-                    <span className="orphan-tags">
-                      {e.tags.length === 1 ? 'hat nur den Tag' : 'hat nur die Tags'} {quotedList(e.tags)}
-                    </span>
-                  </li>
-                ))}
-                {groupImpact.orphans > MAX_LISTED_ENTRIES && (
-                  <li className="orphan-more">… und {groupImpact.orphans - MAX_LISTED_ENTRIES} weitere</li>
-                )}
-              </ul>
+              <Typography>
+                {groupImpact.orphans === 1
+                  ? 'Welchen Tag soll er stattdessen bekommen?'
+                  : 'Welchen Tag sollen sie stattdessen bekommen?'}
+              </Typography>
             )}
             {deleteGroupTags && groupImpact?.orphans > 0 && (
               <ReplacementTagField
