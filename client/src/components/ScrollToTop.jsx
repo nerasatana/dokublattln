@@ -1,0 +1,41 @@
+import { useEffect, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
+import IconButton from '@mui/material/IconButton';
+
+/** Round "Nach oben" button; shows up after scrolling down more than one screen height. */
+export default function ScrollToTop() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const update = () => setVisible(window.scrollY > window.innerHeight);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  function toTop() {
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    // Keyboard and screen reader users continue at the page title
+    const title = document.querySelector('main h1');
+    if (title) {
+      title.setAttribute('tabindex', '-1');
+      title.focus({ preventScroll: true });
+    }
+  }
+
+  return (
+    <IconButton
+      className={visible ? 'scroll-top scroll-top-visible' : 'scroll-top'}
+      onClick={toTop}
+      aria-label="Nach oben"
+      title="Nach oben"
+    >
+      <ArrowUp aria-hidden="true" size={22} />
+    </IconButton>
+  );
+}

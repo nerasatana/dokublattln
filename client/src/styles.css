@@ -2429,6 +2429,62 @@ a.category-item-count:hover {
   }
 }
 
+/* ---------- "Nach oben" button ---------- */
+
+/* Hidden = visibility too, so it can't be reached with Tab; the delay keeps the fade-out visible */
+.scroll-top.MuiIconButton-root {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 16;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.5rem);
+  transition:
+    opacity 0.2s,
+    transform 0.2s,
+    visibility 0s 0.2s;
+}
+.scroll-top.MuiIconButton-root:hover {
+  background: var(--primary-hover);
+}
+.scroll-top.MuiIconButton-root:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.scroll-top.scroll-top-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+/* Above the search hit bar, which sits centred at the bottom */
+body:has(.hit-bar) .scroll-top.MuiIconButton-root {
+  bottom: 4.75rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-top.MuiIconButton-root,
+  .scroll-top.scroll-top-visible {
+    transition: none;
+  }
+}
+@media print {
+  .scroll-top.MuiIconButton-root {
+    display: none;
+  }
+}
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
 /* ---------- 404 page ---------- */
 
 .not-found {
