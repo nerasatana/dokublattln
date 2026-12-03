@@ -210,6 +210,12 @@ mark.mark-current {
   .main-nav {
     gap: 0;
   }
+  .main-nav .theme-toggle {
+    width: 2rem;
+  }
+  .main-nav .nav-action {
+    padding: 0 0.5rem;
+  }
 }
 .nav-link {
   display: inline-flex;
@@ -262,6 +268,12 @@ mark.mark-current {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+}
+/* After the 760 px block, which sets the same property. Icon links stay ≥ 24 px wide (WCAG 2.5.8). */
+@media (max-width: 359px) {
+  .main-nav .nav-link {
+    padding: 0 0.35rem;
   }
 }
 
@@ -2479,6 +2491,16 @@ button.photo-tile-image:disabled {
   align-items: center;
   gap: 0.5rem;
 }
+/* Very narrow: "Schreiben | Vorschau" without icons and with less padding, so it fits the form */
+@media (max-width: 359px) {
+  .md-toolbar .MuiToggleButton-root {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+  .md-toolbar .MuiToggleButton-root svg {
+    display: none;
+  }
+}
 /* Preview: same frame and minimum height as the textarea, so nothing jumps */
 .md-preview {
   min-height: 18.5rem;
@@ -2512,6 +2534,9 @@ button.photo-tile-image:disabled {
   padding: 0.3rem 0.75rem 0.3rem 0;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
+  /* Long code samples like "| --- | --- |" would otherwise widen the form on phones, even while
+     the help is collapsed (its min-content width still counts) */
+  overflow-wrap: anywhere;
 }
 .md-help p {
   margin: 0.5rem 0 0;
