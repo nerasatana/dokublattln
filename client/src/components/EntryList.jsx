@@ -7,7 +7,7 @@ import Message from './Message.jsx';
 import PageNav from './PageNav.jsx';
 import ResultCard from './ResultCard.jsx';
 import ViewToggle from './ViewToggle.jsx';
-import { useEntryView } from '../entryView.js';
+import { useViewPreference } from '../viewPreference.js';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
@@ -28,7 +28,7 @@ export default function EntryList() {
   const requestedPage = Math.max(Number.parseInt(searchParams.get('page'), 10) || 1, 1);
   const sort = searchParams.get('sort') === 'oldest' ? 'oldest' : 'newest';
   const location = useLocation();
-  const view = useEntryView();
+  const view = useViewPreference('entry');
   const listTop = useRef(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -109,7 +109,7 @@ export default function EntryList() {
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
-          <ViewToggle />
+          <ViewToggle page="entry" />
         </Stack>
       </Stack>
       <List

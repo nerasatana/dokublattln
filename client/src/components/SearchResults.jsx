@@ -5,7 +5,7 @@ import { search } from '../api.js';
 import Message from './Message.jsx';
 import ResultCard from './ResultCard.jsx';
 import ViewToggle from './ViewToggle.jsx';
-import { useEntryView } from '../entryView.js';
+import { useViewPreference } from '../viewPreference.js';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
@@ -18,7 +18,7 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
-  const view = useEntryView();
+  const view = useViewPreference('entry');
 
   useEffect(() => {
     // Ignore responses to older requests, otherwise a slow result overwrites the newer one.
@@ -59,7 +59,7 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
           )}{' '}
           {resultsText(results.length, truncated, searched, category, tags, reviewOnly)}
         </Typography>
-        {results.length > 0 && <ViewToggle />}
+        {results.length > 0 && <ViewToggle page="entry" />}
       </Stack>
 
       {results.length === 0 ? (

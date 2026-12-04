@@ -1,21 +1,21 @@
 import { LayoutGrid, List } from 'lucide-react';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import { setEntryView, useEntryView } from '../entryView.js';
+import { setViewPreference, useViewPreference } from '../viewPreference.js';
 
 const VIEWS = [
   { value: 'cards', label: 'Kacheln', Icon: LayoutGrid },
   { value: 'list', label: 'Liste', Icon: List },
 ];
 
-/** Switches the entries between tiles and a list (for all lists on the start page). */
-export default function ViewToggle() {
-  const view = useEntryView();
+/** Switches a page's items between tiles and a list; page: 'entry', 'category' or 'tag'. */
+export default function ViewToggle({ page }) {
+  const view = useViewPreference(page);
   return (
     <ToggleButtonGroup
       exclusive
       value={view}
-      onChange={(_, value) => value && setEntryView(value)}
+      onChange={(_, value) => value && setViewPreference(page, value)}
       aria-label="Ansicht"
       className="view-toggle"
     >

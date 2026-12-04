@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import EntryList from '../../client/src/components/EntryList.jsx';
 import { loadEntryPage } from '../../client/src/api.js';
-import { setEntryView } from '../../client/src/entryView.js';
+import { setViewPreference } from '../../client/src/viewPreference.js';
 
 vi.mock('../../client/src/api.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -27,7 +27,7 @@ beforeEach(() => {
   loadEntryPage.mockResolvedValue({ entries: [ENTRY], page: 1, pageSize: 12, pageCount: 1, total: 1, sort: 'newest' });
 });
 afterEach(() => {
-  setEntryView('cards');
+  setViewPreference('entry', 'cards');
   localStorage.clear();
 });
 
@@ -53,7 +53,7 @@ describe('entry view', () => {
   });
 
   it('puts the review badge next to the category in the list, not on the picture', async () => {
-    setEntryView('list');
+    setViewPreference('entry', 'list');
     await renderList();
     const badge = screen.getByText('Zu kontrollieren');
     expect(badge.closest('.card-labels')).toBeTruthy();

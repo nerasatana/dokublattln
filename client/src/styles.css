@@ -1501,6 +1501,30 @@ button.photo-tile-image:disabled {
   background: var(--tone-bg);
   color: var(--tone-text);
 }
+.page-head-actions {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* List view: icon, name and count, buttons in one row */
+.category-list.list-view {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.list-view .category-item {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'icon text actions';
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.75rem 0.6rem 0.9rem;
+}
+.list-view .category-item-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.list-view .category-item-actions {
+  margin: 0;
+}
 .category-item-actions {
   grid-area: actions;
   display: flex;
@@ -1534,10 +1558,29 @@ a.category-item-count:hover {
 
 /* ---------- Tag management ---------- */
 
-.tag-page-search {
-  width: 100%;
-  max-width: 22rem;
+.tag-page-bar {
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 1.25rem;
+}
+.tag-page-search {
+  flex: 1 1 auto;
+  max-width: 22rem;
+}
+/* List view: one tag per row, name and count on one line */
+.tag-list.list-view {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+}
+.list-view .tag-item {
+  padding-block: 0.35rem;
+}
+.list-view .tag-item .category-item-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.75rem;
 }
 .tag-page-search .MuiInputBase-root {
   border-radius: var(--radius-pill);
