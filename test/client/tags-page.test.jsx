@@ -13,6 +13,7 @@ import {
   loadTagGroups,
   updateTag,
 } from '../../client/src/api.js';
+import { setViewPreference } from '../../client/src/viewPreference.js';
 
 const GROUPS = [
   {
@@ -227,5 +228,16 @@ describe('tags page', () => {
       expect(deleteTagGroup).toHaveBeenCalledWith('Geräte & Wartung', { deleteTags: true, replaceWith: 'Lager' }),
     );
     expect(await screen.findByText('Die Gruppe „Geräte & Wartung“ wurde mit ihren 2 Tags gelöscht.')).toBeTruthy();
+  });
+
+  it('switches the tags of every group between tiles and a list', async () => {
+    renderPage();
+    await screen.findByText('Lager');
+    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    const lists = [...document.querySelectorAll('.tag-list')];
+    expect(lists.length).toBe(2);
+    expect(lists.every((l) => l.classList.contains('list-view'))).toBe(true);
+    expect(localStorage.getItem('doku-tag-view')).toBe('list');
+    setViewPreference('tag', 'cards');
   });
 });

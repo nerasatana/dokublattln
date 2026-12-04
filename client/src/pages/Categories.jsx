@@ -9,10 +9,13 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import IconAction from '../components/IconAction.jsx';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
+import ViewToggle from '../components/ViewToggle.jsx';
+import { useViewPreference } from '../viewPreference.js';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -21,6 +24,7 @@ const entriesText = (count) => (count === 1 ? '1 Eintrag' : `${count} Einträge`
 
 export default function Categories() {
   usePageTitle('Kategorien');
+  const view = useViewPreference('category');
   const categories = useCategories();
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
@@ -96,13 +100,16 @@ export default function Categories() {
             Jeder Eintrag gehört zu genau einer Kategorie. Umbenennen ändert alle betroffenen Einträge mit.
           </Typography>
         </Box>
-        <Button
-          variant="contained"
-          startIcon={<Plus aria-hidden="true" size={16} />}
-          onClick={() => setEditing({ category: null, key: Date.now() })}
-        >
-          Neue Kategorie
-        </Button>
+        <Stack direction="row" className="page-head-actions">
+          <ViewToggle page="category" />
+          <Button
+            variant="contained"
+            startIcon={<Plus aria-hidden="true" size={16} />}
+            onClick={() => setEditing({ category: null, key: Date.now() })}
+          >
+            Neue Kategorie
+          </Button>
+        </Stack>
       </header>
 
       <Message kind="success">{success}</Message>
@@ -110,7 +117,7 @@ export default function Categories() {
 
       {!loaded && categories.length === 0 && <Loading>Kategorien werden geladen …</Loading>}
 
-      <List className="category-list">
+      <List className={view === 'list' ? 'category-list list-view' : 'category-list'}>
         {categories.map((c) => {
           const { Icon, tone } = categoryStyle(c.name, categories);
           return (

@@ -8,11 +8,21 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import TagChips from './TagChips.jsx';
 
-/** entry.snippet is HTML escaped by the server with only <mark> tags – so dangerouslySetInnerHTML is safe. */
-export default function ResultCard({ entry, searchText = '', activeTags = [], linkState }) {
+/**
+ * view: 'cards' (tile) or 'list' (row with a small picture).
+ * entry.snippet is HTML escaped by the server with only <mark> tags – so dangerouslySetInnerHTML is safe.
+ */
+export default function ResultCard({ entry, view = 'cards', searchText = '', activeTags = [], linkState }) {
   const active = new Set(activeTags.map((t) => t.toLocaleLowerCase('de')));
   const target = searchText ? `/entry/${entry.id}?q=${encodeURIComponent(searchText)}` : `/entry/${entry.id}`;
   const { Icon, tone } = categoryStyle(entry.category, useCategories());
+  const isList = view === 'list';
+  const reviewBadge = entry.needsReview && (
+    <span className="review-badge">
+      <Flag aria-hidden="true" size={14} strokeWidth={2.5} />
+      Zu kontrollieren
+    </span>
+  );
 
   return (
     <ListItem className="card">
@@ -23,22 +33,20 @@ export default function ResultCard({ entry, searchText = '', activeTags = [], li
           ) : (
             <span className={`card-no-photo ${tone}`} aria-hidden="true">
               {entry.attachmentCount > 0 ? (
-                <FileText size={40} strokeWidth={1.5} />
+                <FileText size={isList ? 28 : 40} strokeWidth={1.5} />
               ) : (
-                <Icon size={40} strokeWidth={1.5} />
+                <Icon size={isList ? 28 : 40} strokeWidth={1.5} />
               )}
             </span>
           )}
-          {entry.needsReview && (
-            <span className="review-badge">
-              <Flag aria-hidden="true" size={14} strokeWidth={2.5} />
-              Zu kontrollieren
-            </span>
-          )}
+          {!isList && reviewBadge}
         </Box>
         <Box className="card-text">
           <Stack direction="row" className="card-head">
-            <CategoryLabel name={entry.category} />
+            <span className="card-labels">
+              <CategoryLabel name={entry.category} />
+              {isList && reviewBadge}
+            </span>
             <span className="card-counts">
               {entry.photoCount > 1 && (
                 <span className="card-pdfs">

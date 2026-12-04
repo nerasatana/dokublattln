@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import Categories from '../../client/src/pages/Categories.jsx';
 import { createCategory, deleteCategory, loadCategories } from '../../client/src/api.js';
+import { setViewPreference } from '../../client/src/viewPreference.js';
 
 const LIST = [
   { name: 'Gerät', icon: 'wrench', tone: 'blue', isDefault: false, count: 3 },
@@ -87,5 +88,16 @@ describe('categories page', () => {
     fireEvent.click(await screen.findByLabelText('„Kontakt“ löschen'));
     fireEvent.click(within(await screen.findByRole('dialog')).getByText('Kategorie löschen'));
     await waitFor(() => expect(deleteCategory).toHaveBeenCalledWith('Kontakt', undefined));
+  });
+
+  it('switches between tiles and a list', async () => {
+    renderPage();
+    await screen.findByText('3 Einträge');
+    const list = document.querySelector('.category-list');
+    expect(list.classList.contains('list-view')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    expect(list.classList.contains('list-view')).toBe(true);
+    expect(localStorage.getItem('doku-category-view')).toBe('list');
+    setViewPreference('category', 'cards');
   });
 });

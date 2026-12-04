@@ -21,6 +21,8 @@ import ReplacementTagField from '../components/ReplacementTagField.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import TagDialog from '../components/TagDialog.jsx';
 import TagGroupDialog from '../components/TagGroupDialog.jsx';
+import ViewToggle from '../components/ViewToggle.jsx';
+import { useViewPreference } from '../viewPreference.js';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
@@ -46,6 +48,7 @@ const MAX_LISTED_ENTRIES = 8;
 
 export default function Tags() {
   usePageTitle('Tags');
+  const view = useViewPreference('tag');
   const [groups, setGroups] = useState(null);
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
@@ -246,26 +249,31 @@ export default function Tags() {
         <Typography className="hint">Noch keine Tags und Gruppen vorhanden.</Typography>
       )}
 
-      {allTags.length > 0 && (
-        <TextField
-          type="search"
-          size="small"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tags durchsuchen …"
-          autoComplete="off"
-          className="tag-page-search"
-          slotProps={{
-            htmlInput: { 'aria-label': 'Tags durchsuchen' },
-            input: {
-              startAdornment: (
-                <InputAdornment position="start" sx={{ color: 'var(--text-muted)' }}>
-                  <Search aria-hidden="true" size={16} />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
+      {groups?.length > 0 && (
+        <Stack direction="row" className="tag-page-bar">
+          {allTags.length > 0 && (
+            <TextField
+              type="search"
+              size="small"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Tags durchsuchen …"
+              autoComplete="off"
+              className="tag-page-search"
+              slotProps={{
+                htmlInput: { 'aria-label': 'Tags durchsuchen' },
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start" sx={{ color: 'var(--text-muted)' }}>
+                      <Search aria-hidden="true" size={16} />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+          )}
+          <ViewToggle page="tag" />
+        </Stack>
       )}
       {searchText && visibleGroups.length === 0 && (
         <Typography className="hint">Kein Tag passt zu „{query.trim()}“.</Typography>
@@ -309,7 +317,7 @@ export default function Tags() {
                   Noch keine Tags. Beim Bearbeiten eines Tags lässt sich seine Gruppe wählen.
                 </Typography>
               )}
-              <List className="tag-list">
+              <List className={view === 'list' ? 'tag-list list-view' : 'tag-list'}>
                 {g.tags.map((t) => (
                   <ListItem key={t.tag} className="tag-item">
                     <Box className="category-item-text">
