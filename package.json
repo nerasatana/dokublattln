@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Local web app for storing, searching and exporting notes and documents as Markdown, with photos, OCR, full-text search and PDF export",
+  "imports": {
+    "#shared/*": "./shared/*"
+  },
   "engines": {
     "node": ">=22.13"
   },

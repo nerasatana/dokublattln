@@ -5,7 +5,7 @@ import { Box, Button, Typography } from '@mui/material';
 import { analyze, saveEntry, uploadPhotoOnly } from '../api.js';
 import { prepareImageForOcr } from '../prepareImage.js';
 import { imageFileError, usePageTitle } from '../helpers.js';
-import { MAX_PHOTOS, MAX_PHOTO_BYTES } from '../../../shared/limits.js';
+import { MAX_PHOTOS, MAX_PHOTO_BYTES } from '#shared/limits.js';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
 import EntryForm from '../components/EntryForm.jsx';

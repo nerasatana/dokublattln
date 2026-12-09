@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, TriangleAlert, Upload, 
 import { Box, Button, FormControl, FormLabel, List, ListItem, Stack, Typography } from '@mui/material';
 import { photoUrl, uploadPhotoOnly } from '../api.js';
 import { imageFileError } from '../helpers.js';
-import { MAX_PHOTOS, MAX_PHOTO_BYTES } from '../../../shared/limits.js';
+import { MAX_PHOTOS, MAX_PHOTO_BYTES } from '#shared/limits.js';
 import PhotoViewer from './PhotoViewer.jsx';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';

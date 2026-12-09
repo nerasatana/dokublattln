@@ -16,7 +16,7 @@ import DeleteEntryDialog from '../components/DeleteEntryDialog.jsx';
 import { useEntryReview } from '../components/EntryReview.jsx';
 import { useEntryPrint } from '../components/useEntryPrint.js';
 import MarkdownText from '../components/MarkdownText.jsx';
-import { setTask } from '../../../shared/markdown.js';
+import { setTask } from '#shared/markdown.js';
 import NotFound from './NotFound.jsx';
 import HitNavigator from '../components/HitNavigator.jsx';
 import { PagerBar, PagerBottom, usePager } from '../components/Pager.jsx';

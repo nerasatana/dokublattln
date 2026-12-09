@@ -7,7 +7,7 @@ import ButtonRow from './ButtonRow.jsx';
 import Message from './Message.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { CATEGORY_ICON_COMPONENTS, CATEGORY_ICON_LABELS, CATEGORY_TONE_LABELS } from '../categoryStyle.jsx';
-import { CATEGORY_ICONS, CATEGORY_TONES, MAX_CATEGORY_NAME_LENGTH } from '../../../shared/categories.js';
+import { CATEGORY_ICONS, CATEGORY_TONES, MAX_CATEGORY_NAME_LENGTH } from '#shared/categories.js';
 
 /**
  * Add (category = null) or change a category. onSave({ name, icon, tone }) returns an error text or ''.

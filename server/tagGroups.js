@@ -6,7 +6,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { config } from './config.js';
 import { UserError } from './errors.js';
-import { MAX_TAG_GROUP_NAME_LENGTH, OTHER_TAG_GROUP, TAG_GROUP_ICONS } from '../shared/tagGroups.js';
+import { MAX_TAG_GROUP_NAME_LENGTH, OTHER_TAG_GROUP, TAG_GROUP_ICONS } from '#shared/tagGroups.js';
 
 const TAG_GROUPS_FILE = path.join(config.dataPath, 'tag-groups.yaml');
 

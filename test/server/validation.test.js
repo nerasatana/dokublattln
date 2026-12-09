@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validateInput, validateLinks } from '../../server/entries.js';
-import { normalizeUrl } from '../../shared/links.js';
+import { normalizeUrl } from '#shared/links.js';
 import { entryInput } from '../helpers/factories.js';
 
 describe('validateInput', () => {

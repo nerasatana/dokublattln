@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Box, FormControl, FormLabel, List, ListItem } from '@mui/material';
-import { MAX_LINKS, normalizeUrl } from '../../../shared/links.js';
+import { MAX_LINKS, normalizeUrl } from '#shared/links.js';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { LinkLabelField, UrlField } from './LinkInputs.jsx';

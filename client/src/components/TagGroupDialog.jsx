@@ -7,7 +7,7 @@ import ButtonRow from './ButtonRow.jsx';
 import Message from './Message.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { groupStyle } from '../tagGroupStyle.js';
-import { MAX_TAG_GROUP_NAME_LENGTH, TAG_GROUP_ICONS } from '../../../shared/tagGroups.js';
+import { MAX_TAG_GROUP_NAME_LENGTH, TAG_GROUP_ICONS } from '#shared/tagGroups.js';
 
 /**
  * Add (group = null) or change a tag group. onSave({ name, icon }) returns an error text or ''.

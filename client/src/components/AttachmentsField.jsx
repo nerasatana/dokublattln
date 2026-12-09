@@ -3,7 +3,7 @@ import { Box, FormControl, FormLabel, Link, List, ListItem } from '@mui/material
 import { uploadAttachment, attachmentUrl } from '../api.js';
 import DropZone from './DropZone.jsx';
 import { formatSize } from '../helpers.js';
-import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '../../../shared/limits.js';
+import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '#shared/limits.js';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
 import { newKey, useUploadList } from './useUploadList.js';

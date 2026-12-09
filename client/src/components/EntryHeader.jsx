@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Box, List, ListItem, Typography } from '@mui/material';
 import { formatDate } from '../helpers.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
-import { sortAlphabetically } from '../../../shared/categories.js';
+import { sortAlphabetically } from '#shared/categories.js';
 import Highlighted from './Highlighted.jsx';
 
 /** Category, title, dates and tags of an entry on the detail page. */

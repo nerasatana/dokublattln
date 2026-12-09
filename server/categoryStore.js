@@ -10,7 +10,7 @@ import {
   DEFAULT_CATEGORIES,
   DEFAULT_CATEGORY,
   sortAlphabetically,
-} from '../shared/categories.js';
+} from '#shared/categories.js';
 
 const filePath = () => path.join(config.dataPath, 'categories.json');
 

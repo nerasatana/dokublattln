@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAX_PHOTO_BYTES, MAX_PDF_BYTES, MAX_ATTACHMENTS, MAX_PHOTOS } from '../shared/limits.js';
+import { MAX_PHOTO_BYTES, MAX_PDF_BYTES, MAX_ATTACHMENTS, MAX_PHOTOS } from '#shared/limits.js';
 
 export const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

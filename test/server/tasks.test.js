@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setTask, taskPositions } from '../../shared/markdown.js';
+import { setTask, taskPositions } from '#shared/markdown.js';
 import { startTestServer } from '../helpers/testServer.js';
 import { dataDir } from '../helpers/dataFolder.js';
 import { entryInput } from '../helpers/factories.js';

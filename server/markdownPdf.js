@@ -1,7 +1,7 @@
 // Renders the Markdown of an entry's text field into a pdfkit document, with the same parser
 // configuration as the browser (shared/markdown.js).
 
-import { markdownTokens } from '../shared/markdown.js';
+import { markdownTokens } from '#shared/markdown.js';
 
 const FONT_SIZE = 10.5;
 const LINE_GAP = 2.5;

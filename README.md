@@ -136,7 +136,7 @@ server/
   pdfPhotos.js    downscaled photos for the PDF exports (sharp, cache)
   tagGroups.js    parent groups for the tag filter
   stopwords.js    filler words for "similar entries"
-shared/           used by server and browser: categories, limits, link rules, Markdown settings
+shared/           used by server and browser: categories, limits, link rules, Markdown settings, imported as `#shared/…`
 client/src/
   pages/          Home (search), NewChoice, NewEntry, Detail, Edit, Trash, Export, Categories
   components/     form, photos, links, result card, dialogs …
