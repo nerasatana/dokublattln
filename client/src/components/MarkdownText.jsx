@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import DOMPurify from 'dompurify';
 import { Box, Typography } from '@mui/material';
-import { markdown } from '../../../shared/markdown.js';
+import { markdown } from '#shared/markdown.js';
 import { highlightRanges } from './Highlighted.jsx';
 
 /** Wraps search hits in <mark> – per text node, so the HTML structure stays intact. */

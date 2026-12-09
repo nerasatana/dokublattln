@@ -7,7 +7,7 @@ import Highlighted from './Highlighted.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { LinkLabelField, UrlField } from './LinkInputs.jsx';
-import { MAX_LINKS } from '../../../shared/links.js';
+import { MAX_LINKS } from '#shared/links.js';
 import IconAction from './IconAction.jsx';
 
 function shortUrl(url) {

@@ -1,5 +1,5 @@
 import { List, ListItem } from '@mui/material';
-import { sortAlphabetically } from '../../../shared/categories.js';
+import { sortAlphabetically } from '#shared/categories.js';
 
 export default function TagChips({ tags, isActive }) {
   if (!tags.length) return null;

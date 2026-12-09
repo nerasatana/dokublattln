@@ -17,8 +17,8 @@ import {
   setTagGroup,
   updateGroup,
 } from './tagGroups.js';
-import { MAX_TAG_LENGTH } from '../shared/limits.js';
-import { sortAlphabetically } from '../shared/categories.js';
+import { MAX_TAG_LENGTH } from '#shared/limits.js';
+import { sortAlphabetically } from '#shared/categories.js';
 
 const MAX_KEPT_TAGS = 1000;
 const key = (t) => t.toLocaleLowerCase('de');

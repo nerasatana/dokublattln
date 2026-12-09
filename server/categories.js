@@ -4,7 +4,7 @@ import { UserError } from './errors.js';
 import { countCategories } from './db.js';
 import { moveCategory } from './entries.js';
 import { readCategories, sameName, writeCategories } from './categoryStore.js';
-import { CATEGORY_ICONS, CATEGORY_TONES, MAX_CATEGORIES, MAX_CATEGORY_NAME_LENGTH } from '../shared/categories.js';
+import { CATEGORY_ICONS, CATEGORY_TONES, MAX_CATEGORIES, MAX_CATEGORY_NAME_LENGTH } from '#shared/categories.js';
 
 // One change at a time – a rename touches many files
 let queue = Promise.resolve();

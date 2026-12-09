@@ -1,5 +1,5 @@
 import { TextField } from '@mui/material';
-import { MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH } from '../../../shared/links.js';
+import { MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH } from '#shared/links.js';
 
 export function UrlField({ ariaLabel, ...rest }) {
   return (

@@ -12,9 +12,9 @@ import { entryToMarkdown, markdownToEntry, tagsAsList } from './markdown.js';
 import { readPdfText } from './pdf.js';
 import { writeToIndex, removeFromIndex } from './db.js';
 import { categoryNames, defaultCategory, isCategory } from './categoryStore.js';
-import { MAX_LINKS, MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH, normalizeUrl } from '../shared/links.js';
-import { setTask } from '../shared/markdown.js';
-import { MAX_TAG_LENGTH } from '../shared/limits.js';
+import { MAX_LINKS, MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH, normalizeUrl } from '#shared/links.js';
+import { setTask } from '#shared/markdown.js';
+import { MAX_TAG_LENGTH } from '#shared/limits.js';
 
 const LIMITS = {
   title: 200,

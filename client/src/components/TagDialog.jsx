@@ -5,7 +5,7 @@ import AppDialog from './AppDialog.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import Message from './Message.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
-import { MAX_TAG_LENGTH } from '../../../shared/limits.js';
+import { MAX_TAG_LENGTH } from '#shared/limits.js';
 
 const sameKey = (t) => t.toLocaleLowerCase('de');
 

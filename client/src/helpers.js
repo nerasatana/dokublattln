@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { MAX_PHOTO_BYTES } from '../../shared/limits.js';
+import { MAX_PHOTO_BYTES } from '#shared/limits.js';
 
 export function formatDate(iso) {
   const date = new Date(iso);

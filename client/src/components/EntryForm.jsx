@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Check, ClipboardList, FileText, Link2, Paperclip } from 'lucide-react';
 import { Alert, Box, Button, MenuItem, TextField } from '@mui/material';
 import { useCategories } from '../categoryStyle.jsx';
-import { setTask, TABLE_TEMPLATE } from '../../../shared/markdown.js';
+import { setTask, TABLE_TEMPLATE } from '#shared/markdown.js';
 import AttachmentsField, { attachmentsForServer } from './AttachmentsField.jsx';
 import LinksField, { linkErrors, linksForForm, linksForServer } from './LinksField.jsx';
 import SimilarEntries from './SimilarEntries.jsx';
