@@ -877,6 +877,12 @@ textarea {
   width: 100%;
   min-width: 0;
 }
+/* Group headings (MUI FormLabel as <legend>): plain text colour, also while a field inside has focus */
+legend.MuiFormLabel-root,
+legend.MuiFormLabel-root.Mui-focused {
+  color: var(--text);
+  line-height: inherit;
+}
 /* ">": not the hidden legend inside MUI's outlined fields */
 .photos-field legend,
 .attachments-field > legend {
@@ -1672,10 +1678,7 @@ a.category-item-count:hover {
   margin: 0;
   min-width: 0;
 }
-.choice-field legend,
-.choice-field legend.Mui-focused {
-  color: var(--text);
-  line-height: inherit;
+.choice-field legend {
   font-weight: 600;
   font-size: var(--font-md);
   padding: 0;

@@ -14,6 +14,8 @@ import SecondaryButton from './SecondaryButton.jsx';
 import { newKey, usePreviewUrls, useUploadList } from './useUploadList.js';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import FormControl from '@mui/material/FormControl';
+import FormLabel from '@mui/material/FormLabel';
 
 // Items: { file } = saved, { inboxId } = newly uploaded. The first photo is the card image.
 export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
@@ -65,8 +67,8 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
   const label = (i) => `Foto ${i + 1}${title ? ` zu „${title}“` : ''}`;
 
   return (
-    <fieldset className="photos-field">
-      <legend>Fotos</legend>
+    <FormControl component="fieldset" className="photos-field">
+      <FormLabel component="legend">Fotos</FormLabel>
       <HelpText id="photos-help">
         Das erste Foto erscheint in der Übersicht. Bis zu {MAX_PHOTOS} Fotos (JPG, PNG oder WebP), je max.{' '}
         {MAX_PHOTO_BYTES / 1024 / 1024} MB.
@@ -181,7 +183,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
         onIndexChange={setViewerIndex}
         onClose={() => setViewerIndex(null)}
       />
-    </fieldset>
+    </FormControl>
   );
 }
 

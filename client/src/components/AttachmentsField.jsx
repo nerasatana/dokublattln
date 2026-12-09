@@ -10,6 +10,8 @@ import IconAction from './IconAction.jsx';
 import { newKey, useUploadList } from './useUploadList.js';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
+import FormControl from '@mui/material/FormControl';
+import FormLabel from '@mui/material/FormLabel';
 
 function pdfFileError(file) {
   if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return 'Keine PDF-Datei.';
@@ -31,8 +33,10 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
   });
 
   return (
-    <fieldset className="attachments-field">
-      <legend className={hideLegend ? 'sr-only' : undefined}>PDF-Anhänge</legend>
+    <FormControl component="fieldset" className="attachments-field">
+      <FormLabel component="legend" className={hideLegend ? 'sr-only' : undefined}>
+        PDF-Anhänge
+      </FormLabel>
       <HelpText id="attachments-help">
         Z. B. Bedienungsanleitung oder Prüfbericht. Bis zu {MAX_ATTACHMENTS} PDFs, je max. {MAX_PDF_BYTES / 1024 / 1024}{' '}
         MB. Der Text in den PDFs wird durchsuchbar.
@@ -94,7 +98,7 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
         aria-describedby="attachments-help"
       />
       {full && <LimitHint max={MAX_ATTACHMENTS} what="PDFs" />}
-    </fieldset>
+    </FormControl>
   );
 }
 
