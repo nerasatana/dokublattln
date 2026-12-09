@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Tags } from 'lucide-react';
 import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 import ChoiceField, { IconLabel } from './ChoiceField.jsx';
@@ -6,7 +7,7 @@ import AppDialog from './AppDialog.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import Message from './Message.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
-import { CATEGORY_ICON_COMPONENTS, CATEGORY_ICON_LABELS, CATEGORY_TONE_LABELS } from '../categoryStyle.jsx';
+import { CATEGORY_ICON_COMPONENTS } from '../categoryStyle.jsx';
 import { CATEGORY_ICONS, CATEGORY_TONES, MAX_CATEGORY_NAME_LENGTH } from '#shared/categories.js';
 
 /**
@@ -14,6 +15,7 @@ import { CATEGORY_ICONS, CATEGORY_TONES, MAX_CATEGORY_NAME_LENGTH } from '#share
  * Mount it with a new key for every opening so it starts from the given values.
  */
 export default function CategoryDialog({ open, category, onSave, onClose }) {
+  const { t } = useTranslation();
   const id = useId();
   const nameRef = useRef(null);
   const [values, setValues] = useState({
@@ -30,7 +32,7 @@ export default function CategoryDialog({ open, category, onSave, onClose }) {
   async function submit(event) {
     event.preventDefault();
     if (!values.name.trim()) {
-      setError('Bitte einen Namen für die Kategorie eingeben.');
+      setError(t('categories.dialog.nameMissing'));
       nameRef.current?.focus();
       return;
     }
@@ -55,36 +57,34 @@ export default function CategoryDialog({ open, category, onSave, onClose }) {
             <Tags size={22} />
           </Box>
           <Typography variant="h2" id={`${id}-title`}>
-            {category ? 'Kategorie bearbeiten' : 'Neue Kategorie'}
+            {category ? t('categories.dialog.editTitle') : t('categories.dialog.newTitle')}
           </Typography>
         </Stack>
 
         <Message>{error}</Message>
 
         <TextField
-          label="Name"
+          label={t('common.name')}
           required
           value={values.name}
           onChange={set('name')}
           inputRef={nameRef}
           error={Boolean(error) && !values.name.trim()}
           helperText={
-            renamed && category.count > 0
-              ? `${category.count === 1 ? 'Der Eintrag wird' : `Alle ${category.count} Einträge werden`} auf den neuen Namen umgestellt.`
-              : ' '
+            renamed && category.count > 0 ? t('categories.dialog.renameHint', { count: category.count }) : ' '
           }
           slotProps={{ htmlInput: { maxLength: MAX_CATEGORY_NAME_LENGTH } }}
         />
 
         <ChoiceField
-          label="Symbol"
+          label={t('common.icon')}
           name={`${id}-icon`}
           value={values.icon}
           onChange={set('icon')}
           className="icon-choices"
           options={CATEGORY_ICONS.map((key) => {
             const Icon = CATEGORY_ICON_COMPONENTS[key];
-            const label = CATEGORY_ICON_LABELS[key];
+            const label = t(`icons.${key}`);
             return {
               value: key,
               label: <IconLabel Icon={Icon} label={label} />,
@@ -95,34 +95,34 @@ export default function CategoryDialog({ open, category, onSave, onClose }) {
         />
 
         <ChoiceField
-          label="Farbe"
+          label={t('common.colour')}
           name={`${id}-tone`}
           value={values.tone}
           onChange={set('tone')}
           className="tone-choices"
           options={CATEGORY_TONES.map((tone) => ({
             value: tone,
-            label: CATEGORY_TONE_LABELS[tone],
+            label: t(`tones.${tone}`),
             className: `tone-choice tone-${tone}`,
           }))}
         />
 
         <Stack direction="row" className="category-preview">
           <Box component="span" className="hint">
-            Vorschau:
+            {t('categories.dialog.preview')}
           </Box>
           <Box component="span" className={`category-label tone-${values.tone}`}>
             <PreviewIcon aria-hidden="true" size={14} strokeWidth={2.25} />
-            {values.name.trim() || 'Name'}
+            {values.name.trim() || t('common.name')}
           </Box>
         </Stack>
 
         <ButtonRow className="confirm-buttons">
           <SecondaryButton onClick={onClose} disabled={busy}>
-            Abbrechen
+            {t('common.cancel')}
           </SecondaryButton>
           <Button type="submit" variant="contained" loading={busy}>
-            {category ? 'Änderungen speichern' : 'Kategorie anlegen'}
+            {category ? t('common.saveChanges') : t('categories.dialog.create')}
           </Button>
         </ButtonRow>
       </Box>

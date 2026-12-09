@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { loadTags } from '../api.js';
 
@@ -19,6 +20,7 @@ export const tagList = (text) =>
  * so the server API and the unsaved-changes check stay as they are.
  */
 export default function TagInput({ id, label, value, onChange, error, helperText, inputRef, required }) {
+  const { t } = useTranslation();
   const [known, setKnown] = useState([]);
   const [input, setInput] = useState('');
   const [announcement, setAnnouncement] = useState('');
@@ -34,13 +36,14 @@ export default function TagInput({ id, label, value, onChange, error, helperText
   function commit(next) {
     const seen = new Set();
     const list = next
-      .flatMap((t) => tagList(t))
-      .map((t) => known.find((k) => sameKey(k.tag) === sameKey(t))?.tag ?? t)
-      .filter((t) => !seen.has(sameKey(t)) && seen.add(sameKey(t)));
-    const added = list.filter((t) => !chosen.some((c) => sameKey(c) === sameKey(t)));
-    const removed = chosen.filter((c) => !list.some((t) => sameKey(c) === sameKey(t)));
-    if (added.length) setAnnouncement(`Tag ${added.map((t) => `„${t}“`).join(', ')} hinzugefügt.`);
-    else if (removed.length) setAnnouncement(`Tag ${removed.map((t) => `„${t}“`).join(', ')} entfernt.`);
+      .flatMap((tag) => tagList(tag))
+      .map((tag) => known.find((k) => sameKey(k.tag) === sameKey(tag))?.tag ?? tag)
+      .filter((tag) => !seen.has(sameKey(tag)) && seen.add(sameKey(tag)));
+    const added = list.filter((tag) => !chosen.some((c) => sameKey(c) === sameKey(tag)));
+    const removed = chosen.filter((c) => !list.some((tag) => sameKey(c) === sameKey(tag)));
+    const quoted = (tags) => tags.map((tag) => t('search.quoted', { text: tag })).join(', ');
+    if (added.length) setAnnouncement(t('tagInput.added', { tags: quoted(added) }));
+    else if (removed.length) setAnnouncement(t('tagInput.removed', { tags: quoted(removed) }));
     onChange(list.join(', '));
   }
 
@@ -53,7 +56,7 @@ export default function TagInput({ id, label, value, onChange, error, helperText
   function filterOptions(options, { inputValue }) {
     const typed = inputValue.trim();
     const shown = options.filter((o) => fold(o.tag).includes(fold(typed)));
-    const exists = typed && [...known.map((k) => k.tag), ...chosen].some((t) => sameKey(t) === sameKey(typed));
+    const exists = typed && [...known.map((k) => k.tag), ...chosen].some((tag) => sameKey(tag) === sameKey(typed));
     return typed && !exists && !typed.includes(',') ? [...shown, { tag: typed, isNew: true }] : shown;
   }
 
@@ -80,7 +83,7 @@ export default function TagInput({ id, label, value, onChange, error, helperText
         renderOption={({ key, ...props }, o) => (
           <li key={key} {...props}>
             {o.isNew ? (
-              `„${o.tag}“ als neuen Tag hinzufügen`
+              t('tagInput.addNew', { tag: o.tag })
             ) : (
               <>
                 {o.tag}

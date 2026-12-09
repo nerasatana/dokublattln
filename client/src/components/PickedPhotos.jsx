@@ -1,19 +1,21 @@
+import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Box, List, ListItem, Stack } from '@mui/material';
 import IconAction from './IconAction.jsx';
 
 /** Photos chosen for a new entry, before they are uploaded. The first one becomes the cover. */
 export default function PickedPhotos({ picked, onRemove, disabled }) {
+  const { t } = useTranslation();
   if (picked.length === 0) return null;
   return (
-    <List className="photo-grid" aria-label="Ausgewählte Fotos">
+    <List className="photo-grid" aria-label={t('photos.picked')}>
       {picked.map((p, i) => (
         <ListItem key={p.key} className="photo-tile">
           <Box component="span" className="photo-tile-image">
-            <Box component="img" src={p.src} alt={`Foto ${i + 1}: ${p.file.name}`} />
+            <Box component="img" src={p.src} alt={t('photos.pickedAlt', { n: i + 1, name: p.file.name })} />
             {i === 0 && (
               <Box component="span" className="photo-tile-badge">
-                Titelbild
+                {t('photos.cover')}
               </Box>
             )}
           </Box>
@@ -23,8 +25,8 @@ export default function PickedPhotos({ picked, onRemove, disabled }) {
             </Box>
             <IconAction
               tone="danger"
-              label={`„${p.file.name}“ entfernen`}
-              title="Entfernen"
+              label={t('common.removeNamed', { name: p.file.name })}
+              title={t('common.remove')}
               onClick={() => onRemove(p.key)}
               disabled={disabled}
             >

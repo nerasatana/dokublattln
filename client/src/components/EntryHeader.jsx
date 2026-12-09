@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Box, List, ListItem, Typography } from '@mui/material';
 import { formatDate } from '../helpers.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
@@ -7,6 +8,7 @@ import Highlighted from './Highlighted.jsx';
 
 /** Category, title, dates and tags of an entry on the detail page. */
 export default function EntryHeader({ entry, terms }) {
+  const { t } = useTranslation();
   return (
     <header className="detail-head detail-head-entry">
       <Box className="detail-title-block">
@@ -17,16 +19,16 @@ export default function EntryHeader({ entry, terms }) {
           <Highlighted text={entry.title} terms={terms} anywhere />
         </Typography>
         <Typography className="detail-date">
-          Erstellt {formatDate(entry.created)}
-          {entry.updated !== entry.created && <> · geändert {formatDate(entry.updated)}</>}
-          {entry.lastReviewed && <> · zuletzt kontrolliert {formatDate(entry.lastReviewed)}</>}
+          {t('entry.created', { date: formatDate(entry.created) })}
+          {entry.updated !== entry.created && <> · {t('entry.updated', { date: formatDate(entry.updated) })}</>}
+          {entry.lastReviewed && <> · {t('entry.lastReviewed', { date: formatDate(entry.lastReviewed) })}</>}
         </Typography>
         {entry.tags.length > 0 && (
-          <List className="tags" aria-label="Tags">
-            {sortAlphabetically(entry.tags).map((t) => (
-              <ListItem key={t}>
-                <Link to={`/?tag=${encodeURIComponent(t)}`} title={`Alle Einträge mit dem Tag „${t}“`}>
-                  <Highlighted text={t} terms={terms} />
+          <List className="tags" aria-label={t('tags.label')}>
+            {sortAlphabetically(entry.tags).map((tag) => (
+              <ListItem key={tag}>
+                <Link to={`/?tag=${encodeURIComponent(tag)}`} title={t('entry.tagLink', { tag })}>
+                  <Highlighted text={tag} terms={terms} />
                 </Link>
               </ListItem>
             ))}

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { CheckCheck, Flag, FlagOff, Pencil } from 'lucide-react';
 import { Box, Button, TextField, Typography } from '@mui/material';
 import { clearReview, completeReview, flagForReview } from '../api.js';
@@ -8,10 +9,11 @@ import ConfirmDialog from './ConfirmDialog.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 
 /**
- * "Zur Kontrolle markieren" on the detail page: returns the action that opens the dialog,
+ * "Flag for review" on the detail page: returns the action that opens the dialog,
  * the notice shown while an entry is flagged, and the dialog itself.
  */
 export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
+  const { t } = useTranslation();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -27,7 +29,7 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
     setBusy(true);
     try {
       const updated = await flagForReview(id, note);
-      setSuccess(entry.review ? 'Hinweis geändert.' : 'Eintrag ist jetzt zur Kontrolle markiert.');
+      setSuccess(entry.review ? t('review.noteChanged') : t('review.flagged'));
       setEntry(updated);
       setDialogOpen(false);
     } catch (err) {
@@ -43,7 +45,7 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
     setError('');
     try {
       setEntry(await (unflagOnly ? clearReview(id) : completeReview(id)));
-      setSuccess(unflagOnly ? 'Markierung aufgehoben.' : 'Kontrolle erledigt – die Markierung wurde entfernt.');
+      setSuccess(unflagOnly ? t('review.unflagged') : t('review.done'));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,16 +58,14 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
       <Box className="review-content">
         <Typography variant="h2" id="review-title" className="review-title">
           <Flag aria-hidden="true" size={18} />
-          Zur Kontrolle markiert
+          {t('review.noticeTitle')}
           {entry.review.flaggedAt && (
             <Box component="span" className="review-date">
-              seit {formatDate(entry.review.flaggedAt)}
+              {t('review.since', { date: formatDate(entry.review.flaggedAt) })}
             </Box>
           )}
         </Typography>
-        <Typography className="review-text">
-          {entry.review.note || 'Bitte prüfen, ob die Angaben in diesem Eintrag noch stimmen.'}
-        </Typography>
+        <Typography className="review-text">{entry.review.note || t('review.defaultNote')}</Typography>
       </Box>
       <ButtonRow>
         <Button
@@ -75,7 +75,7 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
           onClick={() => handleReviewDone()}
           loading={busy}
         >
-          Kontrolle erledigt
+          {t('review.markDone')}
         </Button>
         <SecondaryButton
           size="small"
@@ -83,16 +83,16 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
           onClick={openFlagDialog}
           disabled={busy}
         >
-          Hinweis ändern
+          {t('review.editNote')}
         </SecondaryButton>
         <SecondaryButton
           size="small"
           startIcon={<FlagOff aria-hidden="true" size={14} />}
           onClick={() => handleReviewDone(true)}
           disabled={busy}
-          title="Markierung entfernen, ohne den Eintrag als kontrolliert zu vermerken"
+          title={t('review.unflagHint')}
         >
-          Markierung aufheben
+          {t('review.unflag')}
         </SecondaryButton>
       </ButtonRow>
     </section>
@@ -101,9 +101,9 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
   const dialog = entry && (
     <ConfirmDialog
       isOpen={dialogOpen}
-      title={entry.review ? 'Hinweis zur Kontrolle ändern' : 'Zur Kontrolle markieren'}
+      title={entry.review ? t('review.editTitle') : t('review.flag')}
       Icon={Flag}
-      confirmText={entry.review ? 'Hinweis speichern' : 'Markieren'}
+      confirmText={entry.review ? t('review.saveNote') : t('review.flagShort')}
       tone="primary"
       initialFocus={noteRef}
       busy={busy}
@@ -111,19 +111,18 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
       onCancel={() => setDialogOpen(false)}
     >
       <Typography>
-        Der Eintrag wird für alle sichtbar als <strong>„Zu kontrollieren“</strong> gekennzeichnet und lässt sich auf der
-        Startseite herausfiltern. Wer ihn geprüft hat, klickt auf „Kontrolle erledigt“.
+        <Trans i18nKey="review.explain" components={{ strong: <strong /> }} />
       </Typography>
       <TextField
         id="review-notice"
-        label="Was soll geprüft werden? (optional)"
+        label={t('review.noteLabel')}
         inputRef={noteRef}
         multiline
         minRows={3}
         fullWidth
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        placeholder="z. B. Telefonnummer noch aktuell?"
+        placeholder={t('review.notePlaceholder')}
         slotProps={{ htmlInput: { maxLength: 500 } }}
         sx={{ mt: 1 }}
       />

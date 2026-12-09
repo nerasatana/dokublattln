@@ -36,36 +36,36 @@ function renderPage() {
 describe('categories page', () => {
   it('lists the categories with their counts; the default one cannot be deleted', async () => {
     renderPage();
-    expect(await screen.findByText('3 Einträge')).toBeTruthy();
-    expect(screen.getByText('Keine Einträge')).toBeTruthy();
-    expect(screen.getByText('Standard')).toBeTruthy();
-    expect(screen.getByLabelText('„Gerät“ löschen')).toBeTruthy();
-    expect(screen.queryByLabelText('„Sonstiges“ löschen')).toBeNull();
-    expect(screen.getByLabelText('„Sonstiges“ bearbeiten')).toBeTruthy();
+    expect(await screen.findByText('3 entries')).toBeTruthy();
+    expect(screen.getByText('No entries')).toBeTruthy();
+    expect(screen.getByText('Default')).toBeTruthy();
+    expect(screen.getByLabelText('Delete “Gerät”')).toBeTruthy();
+    expect(screen.queryByLabelText('Delete “Sonstiges”')).toBeNull();
+    expect(screen.getByLabelText('Edit “Sonstiges”')).toBeTruthy();
   });
 
   it('adds a category with the chosen icon and colour', async () => {
     createCategory.mockResolvedValue([...LIST, { name: 'Labor', icon: 'syringe', tone: 'green', count: 0 }]);
     renderPage();
-    fireEvent.click(await screen.findByText('Neue Kategorie'));
+    fireEvent.click(await screen.findByText('New category'));
     const dialog = await screen.findByRole('dialog');
 
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: ' Labor ' } });
-    fireEvent.click(within(dialog).getByLabelText('Spritze'));
-    fireEvent.click(within(dialog).getByLabelText('Grün'));
-    fireEvent.click(within(dialog).getByText('Kategorie anlegen'));
+    fireEvent.click(within(dialog).getByLabelText('Syringe'));
+    fireEvent.click(within(dialog).getByLabelText('Green'));
+    fireEvent.click(within(dialog).getByText('Add category'));
 
     await waitFor(() => expect(createCategory).toHaveBeenCalledWith({ name: 'Labor', icon: 'syringe', tone: 'green' }));
-    expect(await screen.findByText('Die Kategorie „Labor“ wurde angelegt.')).toBeTruthy();
+    expect(await screen.findByText('The category “Labor” was created.')).toBeTruthy();
   });
 
   it('shows the server message, e.g. for a duplicate name, and keeps the dialog open', async () => {
     createCategory.mockRejectedValue(new Error('Die Kategorie „Gerät“ gibt es schon.'));
     renderPage();
-    fireEvent.click(await screen.findByText('Neue Kategorie'));
+    fireEvent.click(await screen.findByText('New category'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: 'gerät' } });
-    fireEvent.click(within(dialog).getByText('Kategorie anlegen'));
+    fireEvent.click(within(dialog).getByText('Add category'));
 
     expect(await within(dialog).findByText('Die Kategorie „Gerät“ gibt es schon.')).toBeTruthy();
   });
@@ -73,29 +73,29 @@ describe('categories page', () => {
   it('asks where the entries go and moves them to the default category unless changed', async () => {
     deleteCategory.mockResolvedValue(LIST.filter((c) => c.name !== 'Gerät'));
     renderPage();
-    fireEvent.click(await screen.findByLabelText('„Gerät“ löschen'));
+    fireEvent.click(await screen.findByLabelText('Delete “Gerät”'));
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(/3 Einträge gehören zu dieser Kategorie/)).toBeTruthy();
+    expect(within(dialog).getByText(/3 entries belong to this category/)).toBeTruthy();
 
-    fireEvent.click(within(dialog).getByText('Verschieben und löschen'));
+    fireEvent.click(within(dialog).getByText('Move and delete'));
     await waitFor(() => expect(deleteCategory).toHaveBeenCalledWith('Gerät', 'Sonstiges'));
-    expect(await screen.findByText('„Gerät“ wurde gelöscht, 3 Einträge sind jetzt in „Sonstiges“.')).toBeTruthy();
+    expect(await screen.findByText('“Gerät” was deleted, 3 entries are now in “Sonstiges”.')).toBeTruthy();
   });
 
   it('deletes an unused category without a target', async () => {
     deleteCategory.mockResolvedValue(LIST.filter((c) => c.name !== 'Kontakt'));
     renderPage();
-    fireEvent.click(await screen.findByLabelText('„Kontakt“ löschen'));
-    fireEvent.click(within(await screen.findByRole('dialog')).getByText('Kategorie löschen'));
+    fireEvent.click(await screen.findByLabelText('Delete “Kontakt”'));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByText('Delete category'));
     await waitFor(() => expect(deleteCategory).toHaveBeenCalledWith('Kontakt', undefined));
   });
 
   it('switches between tiles and a list', async () => {
     renderPage();
-    await screen.findByText('3 Einträge');
+    await screen.findByText('3 entries');
     const list = document.querySelector('.category-list');
     expect(list.classList.contains('list-view')).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    fireEvent.click(screen.getByRole('button', { name: 'List' }));
     expect(list.classList.contains('list-view')).toBe(true);
     expect(localStorage.getItem('doku-category-view')).toBe('list');
     setViewPreference('category', 'cards');

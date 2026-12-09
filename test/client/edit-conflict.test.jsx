@@ -25,8 +25,8 @@ function renderEdit() {
 }
 
 async function saveWithTitle(title) {
-  fireEvent.change(await screen.findByLabelText(/^Titel/), { target: { value: title } });
-  fireEvent.click(screen.getByRole('button', { name: 'Änderungen speichern' }));
+  fireEvent.change(await screen.findByLabelText(/^Title/), { target: { value: title } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
 }
 
 beforeEach(() => {
@@ -51,11 +51,11 @@ describe('Edit page with conflicting changes', () => {
     await saveWithTitle('Meine Änderung');
 
     expect((await screen.findByRole('alert')).textContent).toContain(CONFLICT);
-    expect(screen.getByLabelText(/^Titel/).value).toBe('Meine Änderung');
-    expect(screen.getByRole('link', { name: 'In neuem Tab ansehen' }).getAttribute('target')).toBe('_blank');
+    expect(screen.getByLabelText(/^Title/).value).toBe('Meine Änderung');
+    expect(screen.getByRole('link', { name: 'View in a new tab' }).getAttribute('target')).toBe('_blank');
 
     loadEntry.mockResolvedValue(storedEntry({ title: 'Aus dem anderen Tab', version: 'v2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Aktuelle Version laden' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Load current version' }));
 
     expect(await screen.findByDisplayValue('Aus dem anderen Tab')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
@@ -71,6 +71,6 @@ describe('Edit page with conflicting changes', () => {
     await saveWithTitle('X');
 
     expect(await screen.findByText('Bitte einen Titel eingeben.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Aktuelle Version laden' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Load current version' })).toBeNull();
   });
 });

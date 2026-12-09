@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Box } from '@mui/material';
 import { loadNeighbors } from '../api.js';
@@ -9,6 +10,7 @@ import SecondaryButton from './SecondaryButton.jsx';
 // entries in the start page's order. Arrow keys ← / → too.
 
 export function usePager(id, searchText) {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const pager = location.state?.pager;
@@ -37,10 +39,10 @@ export function usePager(id, searchText) {
       next: list[index + 1] ?? null,
       position: index + 1,
       total: list.length,
-      source: 'in den Suchergebnissen',
+      source: t('pager.inResults'),
     };
   } else if (fromServer?.position) {
-    info = { ...fromServer, source: `aller Einträge, ${sort === 'oldest' ? 'älteste' : 'neueste'} zuerst` };
+    info = { ...fromServer, source: t(sort === 'oldest' ? 'pager.allOldest' : 'pager.allNewest') };
   }
 
   const target = (entry) => ({
@@ -69,16 +71,17 @@ export function usePager(id, searchText) {
 }
 
 export function PagerBar({ info }) {
+  const { t } = useTranslation();
   if (!info || info.total < 2) return null;
   return (
-    <nav className="pager" aria-label="Zwischen Einträgen wechseln">
+    <nav className="pager" aria-label={t('pager.label')}>
       <NeighborLink info={info} entry={info.previous} direction="back" />
       <Box
         component="span"
         className="pager-position"
-        title={`Eintrag ${info.position} von ${info.total} ${info.source}`}
+        title={t('pager.positionTitle', { position: info.position, total: info.total, source: info.source })}
       >
-        {info.position} von {info.total}
+        {t('pager.position', { position: info.position, total: info.total })}
         <Box component="span" className="sr-only">
           {' '}
           {info.source}
@@ -90,14 +93,15 @@ export function PagerBar({ info }) {
 }
 
 export function PagerBottom({ info }) {
+  const { t } = useTranslation();
   if (!info || (!info.previous && !info.next)) return null;
   return (
-    <nav className="pager-bottom" aria-label="Zwischen Einträgen wechseln (unten)">
+    <nav className="pager-bottom" aria-label={t('pager.labelBottom')}>
       {info.previous ? (
         <Link to={info.target(info.previous)} state={info.state} className="pager-card">
           <Box component="span" className="pager-direction">
             <ChevronLeft aria-hidden="true" size={16} />
-            Vorheriger Eintrag
+            {t('pager.previousEntry')}
           </Box>
           <Box component="span" className="pager-title">
             {info.previous.title}
@@ -109,7 +113,7 @@ export function PagerBottom({ info }) {
       {info.next && (
         <Link to={info.target(info.next)} state={info.state} className="pager-card pager-card-next">
           <Box component="span" className="pager-direction">
-            Nächster Eintrag
+            {t('pager.nextEntry')}
             <ChevronRight aria-hidden="true" size={16} />
           </Box>
           <Box component="span" className="pager-title">
@@ -122,9 +126,10 @@ export function PagerBottom({ info }) {
 }
 
 function NeighborLink({ info, entry, direction }) {
+  const { t } = useTranslation();
   const backLink = direction === 'back';
   const Icon = backLink ? ChevronLeft : ChevronRight;
-  const text = backLink ? 'Vorheriger' : 'Nächster';
+  const text = backLink ? t('pager.previous') : t('pager.next');
   const content = (
     <>
       {backLink && <Icon aria-hidden="true" size={18} />}
@@ -155,8 +160,8 @@ function NeighborLink({ info, entry, direction }) {
       state={info.state}
       size="small"
       className="pager-button"
-      aria-label={`${text} Eintrag: ${entry.title}`}
-      title={`${entry.title} (Pfeiltaste ${backLink ? '←' : '→'})`}
+      aria-label={t(backLink ? 'pager.previousLabel' : 'pager.nextLabel', { title: entry.title })}
+      title={t('pager.arrowKey', { title: entry.title, key: backLink ? '←' : '→' })}
       aria-keyshortcuts={backLink ? 'ArrowLeft' : 'ArrowRight'}
       sx={sx}
     >

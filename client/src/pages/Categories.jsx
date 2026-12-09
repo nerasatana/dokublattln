@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Box, Button, List, ListItem, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { createCategory, deleteCategory, updateCategory } from '../api.js';
@@ -13,10 +14,9 @@ import Message from '../components/Message.jsx';
 import ViewToggle from '../components/ViewToggle.jsx';
 import { useViewPreference } from '../viewPreference.js';
 
-const entriesText = (count) => (count === 1 ? '1 Eintrag' : `${count} Einträge`);
-
 export default function Categories() {
-  usePageTitle('Kategorien');
+  const { t } = useTranslation();
+  usePageTitle(t('nav.categories'));
   const view = useViewPreference('category');
   const categories = useCategories();
   const [loaded, setLoaded] = useState(false);
@@ -46,10 +46,10 @@ export default function Categories() {
     setError('');
     setSuccess(
       !before
-        ? `Die Kategorie „${values.name}“ wurde angelegt.`
+        ? t('categories.created', { name: values.name })
         : before.name !== values.name
-          ? `„${before.name}“ heißt jetzt „${values.name}“.`
-          : `„${values.name}“ wurde gespeichert.`,
+          ? t('categories.renamed', { from: before.name, to: values.name })
+          : t('categories.saved', { name: values.name }),
     );
     return '';
   }
@@ -66,9 +66,7 @@ export default function Categories() {
       setCategories(await deleteCategory(name, count > 0 ? moveTo : undefined));
       setError('');
       setSuccess(
-        count > 0
-          ? `„${name}“ wurde gelöscht, ${entriesText(count)} ${count === 1 ? 'ist' : 'sind'} jetzt in „${moveTo}“.`
-          : `„${name}“ wurde gelöscht.`,
+        count > 0 ? t('categories.deletedMoved', { name, count, target: moveTo }) : t('categories.deleted', { name }),
       );
     } catch (err) {
       setSuccess('');
@@ -83,15 +81,13 @@ export default function Categories() {
     <section>
       <Link to="/" className="back">
         <ArrowLeft aria-hidden="true" size={18} />
-        Zur Startseite
+        {t('notFound.home')}
       </Link>
 
       <header className="detail-head">
         <Box className="detail-title-block">
-          <Typography variant="h1">Kategorien</Typography>
-          <Typography className="detail-date">
-            Jeder Eintrag gehört zu genau einer Kategorie. Umbenennen ändert alle betroffenen Einträge mit.
-          </Typography>
+          <Typography variant="h1">{t('nav.categories')}</Typography>
+          <Typography className="detail-date">{t('categories.intro')}</Typography>
         </Box>
         <Stack direction="row" className="page-head-actions">
           <ViewToggle page="category" />
@@ -100,7 +96,7 @@ export default function Categories() {
             startIcon={<Plus aria-hidden="true" size={16} />}
             onClick={() => setEditing({ category: null, key: Date.now() })}
           >
-            Neue Kategorie
+            {t('categories.new')}
           </Button>
         </Stack>
       </header>
@@ -108,7 +104,7 @@ export default function Categories() {
       <Message kind="success">{success}</Message>
       <Message>{error}</Message>
 
-      {!loaded && categories.length === 0 && <Loading>Kategorien werden geladen …</Loading>}
+      {!loaded && categories.length === 0 && <Loading>{t('categories.loading')}</Loading>}
 
       <List className={view === 'list' ? 'category-list list-view' : 'category-list'}>
         {categories.map((c) => {
@@ -123,30 +119,35 @@ export default function Categories() {
                   {c.name}
                   {c.isDefault && (
                     <Box component="span" className="category-default">
-                      Standard
+                      {t('categories.default')}
                     </Box>
                   )}
                 </Box>
                 {c.count > 0 ? (
                   <Link to={`/?category=${encodeURIComponent(c.name)}`} className="category-item-count">
-                    {entriesText(c.count)}
+                    {t('tags.entryCount', { count: c.count })}
                   </Link>
                 ) : (
                   <Box component="span" className="category-item-count">
-                    Keine Einträge
+                    {t('categories.noEntries')}
                   </Box>
                 )}
               </Box>
               <Box component="span" className="category-item-actions">
                 <IconAction
-                  label={`„${c.name}“ bearbeiten`}
-                  title="Bearbeiten"
+                  label={t('common.editNamed', { name: c.name })}
+                  title={t('common.edit')}
                   onClick={() => setEditing({ category: c, key: Date.now() })}
                 >
                   <Pencil aria-hidden="true" size={18} />
                 </IconAction>
                 {!c.isDefault && (
-                  <IconAction tone="danger" label={`„${c.name}“ löschen`} title="Löschen" onClick={() => askRemove(c)}>
+                  <IconAction
+                    tone="danger"
+                    label={t('common.deleteNamed', { name: c.name })}
+                    title={t('common.delete')}
+                    onClick={() => askRemove(c)}
+                  >
                     <Trash2 aria-hidden="true" size={18} />
                   </IconAction>
                 )}
@@ -168,22 +169,19 @@ export default function Categories() {
 
       <ConfirmDialog
         isOpen={Boolean(removing)}
-        title={`„${removing?.name ?? ''}“ löschen?`}
+        title={t('categories.deleteTitle', { name: removing?.name ?? '' })}
         Icon={Trash2}
-        confirmText={removing?.count > 0 ? 'Verschieben und löschen' : 'Kategorie löschen'}
+        confirmText={removing?.count > 0 ? t('categories.moveAndDelete') : t('categories.delete')}
         busy={busy}
         onConfirm={remove}
         onCancel={() => setRemoving(null)}
       >
         {removing?.count > 0 ? (
           <>
-            <Typography>
-              {entriesText(removing.count)} {removing.count === 1 ? 'gehört' : 'gehören'} zu dieser Kategorie. Wohin
-              sollen sie verschoben werden?
-            </Typography>
+            <Typography>{t('categories.moveQuestion', { count: removing.count })}</Typography>
             <TextField
               select
-              label="Verschieben nach"
+              label={t('categories.moveTo')}
               value={moveTo}
               onChange={(e) => setMoveTo(e.target.value)}
               fullWidth
@@ -199,7 +197,7 @@ export default function Categories() {
             </TextField>
           </>
         ) : (
-          <Typography>Die Kategorie wird von keinem Eintrag verwendet.</Typography>
+          <Typography>{t('categories.unused')}</Typography>
         )}
       </ConfirmDialog>
     </section>

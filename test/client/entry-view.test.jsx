@@ -45,9 +45,9 @@ describe('entry view', () => {
   it('shows tiles by default and switches to the list', async () => {
     const list = await renderList();
     expect(list.classList.contains('list-view')).toBe(false);
-    expect(screen.getByRole('button', { name: 'Kacheln' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Tiles' }).getAttribute('aria-pressed')).toBe('true');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    fireEvent.click(screen.getByRole('button', { name: 'List' }));
     expect(list.classList.contains('list-view')).toBe(true);
     expect(localStorage.getItem('doku-entry-view')).toBe('list');
   });
@@ -55,7 +55,7 @@ describe('entry view', () => {
   it('puts the review badge next to the category in the list, not on the picture', async () => {
     setViewPreference('entry', 'list');
     await renderList();
-    const badge = screen.getByText('Zu kontrollieren');
+    const badge = screen.getByText('To review');
     expect(badge.closest('.card-labels')).toBeTruthy();
     expect(badge.closest('.card-image')).toBeNull();
   });

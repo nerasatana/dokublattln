@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Maximize2 } from 'lucide-react';
 import { Box, Button, List, ListItem } from '@mui/material';
 import PhotoViewer from './PhotoViewer.jsx';
 
 export default function PhotoGallery({ photos }) {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState(0);
   const [viewerIndex, setViewerIndex] = useState(null);
   const current = photos[selected] ?? photos[0];
@@ -17,13 +19,13 @@ export default function PhotoGallery({ photos }) {
         <Box component="span" className="photo-button-hint">
           <Maximize2 aria-hidden="true" size={14} />
           <Box component="span" className="sr-only">
-            {multiple ? `Foto ${selected + 1} von ${photos.length} vergrößern` : 'Foto vergrößern'}
+            {multiple ? t('photos.enlargeNumbered', { n: selected + 1, count: photos.length }) : t('photos.enlarge')}
           </Box>
         </Box>
       </Button>
 
       {multiple && (
-        <List className="thumbs" aria-label="Alle Fotos">
+        <List className="thumbs" aria-label={t('photos.all')}>
           {photos.map((p, i) => (
             <ListItem key={p.src}>
               <Button
@@ -31,7 +33,7 @@ export default function PhotoGallery({ photos }) {
                 className="thumb"
                 onClick={() => setSelected(i)}
                 aria-current={i === selected ? 'true' : undefined}
-                aria-label={`Foto ${i + 1} von ${photos.length} anzeigen`}
+                aria-label={t('photos.show', { n: i + 1, count: photos.length })}
               >
                 <Box component="img" src={p.src} alt="" loading="lazy" decoding="async" />
               </Button>

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowUp } from 'lucide-react';
 import { IconButton } from '@mui/material';
 
-/** Round "Nach oben" button; shows up after scrolling down more than one screen height. */
+/** Round "back to top" button; shows up after scrolling down more than one screen height. */
 export default function ScrollToTop() {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -32,8 +34,8 @@ export default function ScrollToTop() {
     <IconButton
       className={visible ? 'scroll-top scroll-top-visible' : 'scroll-top'}
       onClick={toTop}
-      aria-label="Nach oben"
-      title="Nach oben"
+      aria-label={t('common.toTop')}
+      title={t('common.toTop')}
     >
       <ArrowUp aria-hidden="true" size={22} />
     </IconButton>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArchiveRestore, Trash2, X } from 'lucide-react';
 import { Box, Button, Link, List, ListItem, Stack, Typography } from '@mui/material';
 import { trashFileUrl, loadTrashEntry } from '../api.js';
@@ -15,6 +16,7 @@ import IconAction from './IconAction.jsx';
 import DangerButton from './DangerButton.jsx';
 
 export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }) {
+  const { t } = useTranslation();
   const closeRef = useRef(null);
   const [fullEntry, setFullEntry] = useState(null);
   const [error, setError] = useState('');
@@ -56,19 +58,19 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                 {entry.title}
               </Typography>
               <Typography className="detail-date">
-                Im Papierkorb
-                {entry.deletedAt && <> · gelöscht {formatDate(entry.deletedAt)}</>}
-                {fullEntry?.created && <> · erstellt {formatDate(fullEntry.created)}</>}
+                {t('trashPreview.inTrash')}
+                {entry.deletedAt && <> · {t('trashPreview.deleted', { date: formatDate(entry.deletedAt) })}</>}
+                {fullEntry?.created && <> · {t('trashPreview.created', { date: formatDate(fullEntry.created) })}</>}
               </Typography>
             </Box>
-            <IconAction ref={closeRef} label="Vorschau schließen" onClick={onClose} disabled={busy}>
+            <IconAction ref={closeRef} label={t('trashPreview.close')} onClick={onClose} disabled={busy}>
               <X aria-hidden="true" size={20} />
             </IconAction>
           </Stack>
 
           <Box className="preview-content">
             <Message>{error}</Message>
-            {!fullEntry && !error && <Loading>Eintrag wird geladen …</Loading>}
+            {!fullEntry && !error && <Loading>{t('trashPreview.loading')}</Loading>}
             {fullEntry && (
               <>
                 <TagChips tags={fullEntry.tags} />
@@ -81,9 +83,13 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                     {fullEntry.photos.map((file, i) => (
                       <ListItem key={file}>
                         <Link href={trashFileUrl(file)} target="_blank" rel="noreferrer" className="preview-photo">
-                          <img
+                          <Box
+                            component="img"
                             src={trashFileUrl(file)}
-                            alt={`Foto ${fullEntry.photos.length > 1 ? `${i + 1} ` : ''}zu „${fullEntry.title}“ (in neuem Tab öffnen)`}
+                            alt={t(fullEntry.photos.length > 1 ? 'trashPreview.photoNumbered' : 'trashPreview.photo', {
+                              n: i + 1,
+                              title: fullEntry.title,
+                            })}
                           />
                         </Link>
                       </ListItem>
@@ -93,21 +99,21 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                 {fullEntry.attachments.length > 0 && (
                   <section className="panel" aria-labelledby="preview-attachments">
                     <Typography variant="h3" id="preview-attachments">
-                      PDF-Anhänge
+                      {t('attachments.label')}
                     </Typography>
                     <AttachmentList attachments={fullEntry.attachments} urlFor={trashFileUrl} />
                   </section>
                 )}
                 <section className="panel" aria-labelledby="preview-description">
                   <Typography variant="h3" id="preview-description">
-                    Beschreibung
+                    {t('entryForm.description')}
                   </Typography>
                   <Typography className="body-text">{fullEntry.description || '–'}</Typography>
                 </section>
                 {fullEntry.ocrText && (
                   <section className="panel" aria-labelledby="preview-text">
                     <Typography variant="h3" id="preview-text">
-                      {fullEntry.photos.length ? 'Text von den Fotos' : 'Weitere Inhalte'}
+                      {fullEntry.photos.length ? t('entryText.fromPhotos') : t('entryText.more')}
                     </Typography>
                     <MarkdownText text={fullEntry.ocrText} />
                   </section>
@@ -123,14 +129,14 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
               onClick={() => onRestore(entry)}
               disabled={busy}
             >
-              Wiederherstellen
+              {t('trash.restore')}
             </Button>
             <DangerButton
               startIcon={<Trash2 aria-hidden="true" size={16} />}
               onClick={() => onDelete(entry)}
               disabled={busy}
             >
-              Endgültig löschen
+              {t('trashConfirm.confirm')}
             </DangerButton>
           </ButtonRow>
         </Stack>

@@ -344,3 +344,19 @@ function build(mode) {
 }
 
 export const muiThemes = { light: build('light'), dark: build('dark') };
+
+/** MUI's built-in texts in the current language; merged into the theme with createTheme(theme, …). */
+export const muiTexts = (t) => ({
+  components: {
+    MuiAutocomplete: {
+      defaultProps: {
+        noOptionsText: t('mui.noOptions'),
+        loadingText: t('mui.loading'),
+        openText: t('mui.open'),
+        closeText: t('mui.close'),
+        clearText: t('mui.clear'),
+      },
+    },
+    MuiAlert: { defaultProps: { closeText: t('mui.close') } },
+  },
+});

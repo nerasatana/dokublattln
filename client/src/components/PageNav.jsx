@@ -1,11 +1,12 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Pagination, PaginationItem } from '@mui/material';
 
-const PAGE_LABELS = { previous: 'Vorherige Seite', next: 'Nächste Seite', first: 'Erste Seite', last: 'Letzte Seite' };
-
 export default function PageNav({ page, pageCount }) {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
+  const pageLabel = (type) => t(`pageNav.${type}`);
   if (pageCount < 2) return null;
 
   const pageLink = (n) => {
@@ -19,12 +20,12 @@ export default function PageNav({ page, pageCount }) {
   return (
     <Pagination
       className="page-nav"
-      aria-label="Seiten der Einträge"
+      aria-label={t('pageNav.label')}
       page={page}
       count={pageCount}
       siblingCount={1}
       boundaryCount={1}
-      getItemAriaLabel={(type, n) => (type === 'page' ? `Seite ${n}` : PAGE_LABELS[type])}
+      getItemAriaLabel={(type, n) => (type === 'page' ? t('pageNav.page', { n }) : pageLabel(type))}
       renderItem={(item) =>
         item.type.endsWith('ellipsis') ? (
           <PaginationItem {...item} />
@@ -34,7 +35,7 @@ export default function PageNav({ page, pageCount }) {
             component={Link}
             to={pageLink(item.page)}
             slots={{ previous: ChevronLeft, next: ChevronRight }}
-            title={item.type === 'page' ? undefined : PAGE_LABELS[item.type]}
+            title={item.type === 'page' ? undefined : pageLabel(item.type)}
           />
         )
       }

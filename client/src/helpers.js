@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { MAX_PHOTO_BYTES } from '#shared/limits.js';
+import i18n, { currentLocale } from './i18n.js';
 
 export function formatDate(iso) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '–';
-  return date.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+  return date.toLocaleString(currentLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 export function formatSize(bytes) {
   if (bytes == null) return '';
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / 1024 / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB`;
+  return `${(bytes / 1024 / 1024).toLocaleString(currentLocale(), { maximumFractionDigits: 1 })} MB`;
 }
 
 export function usePageTitle(title) {
@@ -58,7 +59,7 @@ export function pdfFileName(title, date = new Date()) {
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function imageFileError(file) {
-  if (!IMAGE_TYPES.includes(file.type)) return 'Kein Bild im Format JPG, PNG oder WebP.';
-  if (file.size > MAX_PHOTO_BYTES) return `Zu groß (maximal ${MAX_PHOTO_BYTES / 1024 / 1024} MB).`;
+  if (!IMAGE_TYPES.includes(file.type)) return i18n.t('files.notAnImage');
+  if (file.size > MAX_PHOTO_BYTES) return i18n.t('files.tooLarge', { mb: MAX_PHOTO_BYTES / 1024 / 1024 });
   return '';
 }

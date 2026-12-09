@@ -1,4 +1,5 @@
-// Thin wrapper around fetch: on failure it always throws an Error with a German message.
+// Thin wrapper around fetch: on failure it always throws an Error with a readable message.
+import i18n from './i18n.js';
 
 // The dev proxy did not reach the API server (connection reset, server restarting).
 const GATEWAY_ERRORS = new Set([502, 503, 504]);
@@ -27,7 +28,7 @@ async function request(url, options = {}) {
   try {
     response = await fetchWithRetry(url, options);
   } catch {
-    throw new Error('Der Server ist nicht erreichbar. Läuft „npm run dev“?');
+    throw new Error(i18n.t('errors.serverUnreachable'));
   }
 
   const isJson = response.headers.get('content-type')?.includes('application/json');
@@ -35,9 +36,9 @@ async function request(url, options = {}) {
 
   if (!response.ok) {
     if (!data?.error && GATEWAY_ERRORS.has(response.status)) {
-      throw new Error('Der Server antwortet gerade nicht. Bitte kurz warten und die Seite neu laden.');
+      throw new Error(i18n.t('errors.serverNotResponding'));
     }
-    throw Object.assign(new Error(data?.error ?? `Unerwarteter Fehler (Status ${response.status}).`), {
+    throw Object.assign(new Error(data?.error ?? i18n.t('errors.unexpected', { status: response.status })), {
       status: response.status,
     });
   }
@@ -128,8 +129,10 @@ export const deleteTagGroup = (name, options = {}) => request(tagGroupUrl(name),
 export const photoUrl = (file) => `/api/photos/${encodeURIComponent(file)}`;
 export const printPhotoUrl = (file) => `/api/photos/${encodeURIComponent(file)}/print`;
 
-export const loadExportInfo = () => request('/api/export/info');
-export const startExport = () => request('/api/export', { method: 'POST' });
+// The PDF is laid out in the UI language
+const languageQuery = () => `language=${encodeURIComponent(i18n.resolvedLanguage)}`;
+export const loadExportInfo = () => request(`/api/export/info?${languageQuery()}`);
+export const startExport = () => request(`/api/export?${languageQuery()}`, { method: 'POST' });
 export const loadExportStatus = (id) => request(`/api/export/${encodeURIComponent(id)}`);
 export const cancelExport = (id) => request(`/api/export/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const exportFileUrl = (id) => `/api/export/${encodeURIComponent(id)}/file`;

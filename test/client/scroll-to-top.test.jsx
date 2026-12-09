@@ -16,7 +16,7 @@ function renderPage() {
       <ScrollToTop />
     </main>,
   );
-  return screen.getByRole('button', { name: 'Nach oben', hidden: true });
+  return screen.getByRole('button', { name: 'Back to top', hidden: true });
 }
 
 const isVisible = (button) => button.classList.contains('scroll-top-visible');

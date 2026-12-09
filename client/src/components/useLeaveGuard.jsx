@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useBlocker } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { TriangleAlert } from 'lucide-react';
 import { Typography } from '@mui/material';
 import ConfirmDialog from './ConfirmDialog.jsx';
 
 // Asks before leaving with unsaved changes (text: what would be lost): in-app dialog, browser question
 // on reload or closing. Call allowLeave(true) right before a navigation that must go through.
-export function useLeaveGuard(active, text = 'Deine Änderungen sind noch nicht gespeichert.') {
+export function useLeaveGuard(active, text) {
+  const { t } = useTranslation();
   const activeRef = useRef(active);
   const allowed = useRef(false);
   useEffect(() => {
@@ -35,14 +37,16 @@ export function useLeaveGuard(active, text = 'Deine Änderungen sind noch nicht 
   const dialog = (
     <ConfirmDialog
       isOpen={blocker.state === 'blocked'}
-      title="Änderungen verwerfen?"
+      title={t('leave.title')}
       Icon={TriangleAlert}
-      confirmText="Verwerfen"
-      cancelText="Weiter bearbeiten"
+      confirmText={t('leave.discard')}
+      cancelText={t('leave.keepEditing')}
       onConfirm={() => blocker.proceed?.()}
       onCancel={() => blocker.reset?.()}
     >
-      <Typography>{text} Wenn du die Seite verlässt, gehen sie verloren.</Typography>
+      <Typography>
+        {text ?? t('leave.unsaved')} {t('leave.lost')}
+      </Typography>
     </ConfirmDialog>
   );
 

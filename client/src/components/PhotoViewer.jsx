@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, ExternalLink, RotateCcw, RotateCw, X } from 'lucide-react';
 import { Box, Button, Stack } from '@mui/material';
 import AppDialog from './AppDialog.jsx';
@@ -7,6 +8,7 @@ import SecondaryButton from './SecondaryButton.jsx';
 
 // index = null → closed. ← / → switch photos; R / Shift+R rotate the view (the file stays unchanged).
 export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
+  const { t } = useTranslation();
   const closeRef = useRef(null);
   const photo = index == null ? null : photos[index];
   const count = photos.length;
@@ -49,26 +51,26 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
           <Stack direction="row" className="photo-dialog-bar">
             {count > 1 && (
               <Box className="photo-dialog-nav">
-                <IconAction label="Vorheriges Foto" onClick={() => go(-1)}>
+                <IconAction label={t('photos.previous')} onClick={() => go(-1)}>
                   <ChevronLeft aria-hidden="true" size={20} />
                 </IconAction>
                 <Box component="span" aria-live="polite">
-                  Foto {index + 1} von {count}
+                  {t('photos.position', { n: index + 1, count })}
                 </Box>
-                <IconAction label="Nächstes Foto" onClick={() => go(1)}>
+                <IconAction label={t('photos.next')} onClick={() => go(1)}>
                   <ChevronRight aria-hidden="true" size={20} />
                 </IconAction>
               </Box>
             )}
             <Box className="photo-dialog-rotate">
-              <IconAction
-                label="Foto nach links drehen"
-                title="Nach links drehen (Umschalt+R)"
-                onClick={() => rotate(-90)}
-              >
+              <IconAction label={t('photos.rotateLeft')} title={t('photos.rotateLeftHint')} onClick={() => rotate(-90)}>
                 <RotateCcw aria-hidden="true" size={20} />
               </IconAction>
-              <IconAction label="Foto nach rechts drehen" title="Nach rechts drehen (R)" onClick={() => rotate(90)}>
+              <IconAction
+                label={t('photos.rotateRight')}
+                title={t('photos.rotateRightHint')}
+                onClick={() => rotate(90)}
+              >
                 <RotateCw aria-hidden="true" size={20} />
               </IconAction>
             </Box>
@@ -79,7 +81,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
               rel="noreferrer"
               startIcon={<ExternalLink aria-hidden="true" size={16} />}
             >
-              In neuem Tab öffnen
+              {t('common.openInNewTab')}
             </SecondaryButton>
             <Button
               ref={closeRef}
@@ -88,7 +90,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
               startIcon={<X aria-hidden="true" size={16} />}
               onClick={close}
             >
-              Schließen
+              {t('common.close')}
             </Button>
           </Stack>
           <RotatedImage photo={photo} rotation={rotation} />

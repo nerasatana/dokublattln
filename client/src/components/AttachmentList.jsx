@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Download, ExternalLink, FileText } from 'lucide-react';
 import { Box, List, ListItem } from '@mui/material';
 import { attachmentUrl } from '../api.js';
@@ -5,6 +6,7 @@ import Highlighted from './Highlighted.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 
 export default function AttachmentList({ attachments, terms, urlFor = attachmentUrl }) {
+  const { t } = useTranslation();
   return (
     <List className="attachment-list">
       {attachments.map((a) => (
@@ -25,10 +27,10 @@ export default function AttachmentList({ attachments, terms, urlFor = attachment
               rel="noreferrer"
               startIcon={<ExternalLink aria-hidden="true" size={16} />}
             >
-              Öffnen
+              {t('common.open')}
               <Box component="span" className="sr-only">
                 {' '}
-                {a.name} (neuer Tab)
+                {t('attachments.openHidden', { name: a.name })}
               </Box>
             </SecondaryButton>
             <SecondaryButton
@@ -37,7 +39,7 @@ export default function AttachmentList({ attachments, terms, urlFor = attachment
               download={a.name}
               startIcon={<Download aria-hidden="true" size={16} />}
             >
-              Herunterladen
+              {t('common.download')}
               <Box component="span" className="sr-only">
                 {' '}
                 {a.name}

@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { Autocomplete, TextField } from '@mui/material';
 
 /** Tag for entries that would otherwise be left without any: pick one of `options` or type a new one. */
 export default function ReplacementTagField({ options, value, onChange, error }) {
+  const { t } = useTranslation();
   return (
     <Autocomplete
       freeSolo
@@ -11,10 +13,10 @@ export default function ReplacementTagField({ options, value, onChange, error })
       renderInput={(params) => (
         <TextField
           {...params}
-          label="Ersatz-Tag"
+          label={t('tags.replacement')}
           required
           error={Boolean(error)}
-          helperText={error || 'Vorhandenen Tag wählen oder einen neuen eintippen.'}
+          helperText={error || t('tags.replacementHelp')}
         />
       )}
       sx={{ mt: '1rem' }}

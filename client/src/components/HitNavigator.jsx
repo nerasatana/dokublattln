@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import { Box, IconButton, Paper, Typography } from '@mui/material';
 
@@ -10,6 +11,7 @@ function visibleMarks(root) {
 }
 
 export default function HitNavigator({ containerRef, searchText }) {
+  const { t } = useTranslation();
   const [marks, setMarks] = useState([]);
   const [current, setCurrent] = useState(-1);
   const [closed, setClosed] = useState(false);
@@ -47,18 +49,23 @@ export default function HitNavigator({ containerRef, searchText }) {
   return (
     <>
       <Box aria-hidden="true" className="hit-bar-spacer" />
-      <Paper component="nav" aria-label="Suchtreffer in diesem Eintrag" elevation={0} className="hit-bar">
+      <Paper component="nav" aria-label={t('hits.label')} elevation={0} className="hit-bar">
         <Search aria-hidden="true" size={16} style={{ flex: 'none', color: 'var(--text-muted)' }} />
-        <Typography component="span" role="status" className="hit-bar-count" title={`Gesucht: „${searchText}“`}>
-          {current < 0 ? `${count} Treffer` : `Treffer ${current + 1} von ${count}`}
+        <Typography
+          component="span"
+          role="status"
+          className="hit-bar-count"
+          title={t('hits.searchedFor', { text: searchText })}
+        >
+          {current < 0 ? t('hits.count', { count }) : t('hits.position', { current: current + 1, count })}
         </Typography>
-        <IconButton onClick={() => go(-1)} aria-label="Vorheriger Treffer" title="Vorheriger Treffer">
+        <IconButton onClick={() => go(-1)} aria-label={t('hits.previous')} title={t('hits.previous')}>
           <ChevronUp aria-hidden="true" size={18} />
         </IconButton>
-        <IconButton onClick={() => go(1)} aria-label="Nächster Treffer" title="Nächster Treffer">
+        <IconButton onClick={() => go(1)} aria-label={t('hits.next')} title={t('hits.next')}>
           <ChevronDown aria-hidden="true" size={18} />
         </IconButton>
-        <IconButton onClick={() => setClosed(true)} aria-label="Trefferleiste schließen" title="Leiste schließen">
+        <IconButton onClick={() => setClosed(true)} aria-label={t('hits.close')} title={t('hits.closeShort')}>
           <X aria-hidden="true" size={16} />
         </IconButton>
       </Paper>

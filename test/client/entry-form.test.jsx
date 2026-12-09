@@ -39,18 +39,18 @@ describe('leaving the form', () => {
     expect(await screen.findByText('Andere Seite')).toBeTruthy();
   });
 
-  it('asks after a change – "Weiter bearbeiten" stays, "Verwerfen" leaves', async () => {
+  it('asks after a change – "Keep editing" stays, "Discard" leaves', async () => {
     renderForm();
     type(titleField(), 'Kühlschrank neu');
 
     leave();
-    expect(await screen.findByRole('dialog', { name: 'Änderungen verwerfen?' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Weiter bearbeiten' }));
+    expect(await screen.findByRole('dialog', { name: 'Discard changes?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
     await waitFor(() => expect(dialog()).toBeNull());
     expect(titleField().value).toBe('Kühlschrank neu');
 
     leave();
-    fireEvent.click(await screen.findByRole('button', { name: 'Verwerfen' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard' }));
     expect(await screen.findByText('Andere Seite')).toBeTruthy();
   });
 
@@ -76,7 +76,7 @@ describe('leaving the form', () => {
       },
     });
     type(titleField(), 'Kühlschrank neu');
-    fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Andere Seite')).toBeTruthy();
     expect(dialog()).toBeNull();
   });
@@ -85,7 +85,7 @@ describe('leaving the form', () => {
     const onSave = vi.fn(async () => undefined); // the page shows the error and stays
     renderForm({ onSave });
     type(titleField(), 'Kühlschrank neu');
-    fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onSave).toHaveBeenCalled());
 
     leave();

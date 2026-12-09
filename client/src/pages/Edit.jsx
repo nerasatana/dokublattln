@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { Box, Button, Typography } from '@mui/material';
 import { isNotFoundError, updateEntry, loadEntry } from '../api.js';
@@ -12,13 +13,16 @@ import { attachmentsForForm } from '../components/AttachmentsField.jsx';
 import PhotosField, { photosForForm, photosForServer } from '../components/PhotosField.jsx';
 
 export default function Edit() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { state: origin, search } = useLocation();
   const returnTo = `/entry/${id}${search}`; // keep ?q=… (highlighting, paging)
   const [entry, setEntry] = useState(null);
   const [missing, setMissing] = useState(false);
-  usePageTitle(entry ? `Bearbeiten: ${entry.title}` : missing ? 'Seite nicht gefunden' : 'Eintrag bearbeiten');
+  usePageTitle(
+    entry ? t('edit.pageTitle', { title: entry.title }) : missing ? t('notFound.pageTitle') : t('edit.title'),
+  );
   const [photos, setPhotos] = useState([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -57,7 +61,7 @@ export default function Edit() {
     setSaving(true);
     try {
       await updateEntry(id, { ...values, photos: photosForServer(photos), version: entry.version });
-      navigate(returnTo, { state: { ...origin, message: 'Änderungen gespeichert.' } });
+      navigate(returnTo, { state: { ...origin, message: t('edit.saved') } });
       return true;
     } catch (err) {
       setError(err.message);
@@ -71,11 +75,11 @@ export default function Edit() {
     return (
       <section>
         <Message>{error}</Message>
-        <Link to="/">Zur Startseite</Link>
+        <Link to="/">{t('notFound.home')}</Link>
       </section>
     );
   }
-  if (!entry) return <Loading>Eintrag wird geladen …</Loading>;
+  if (!entry) return <Loading>{t('trashPreview.loading')}</Loading>;
 
   const hasPhotos = entry.photos.length > 0;
   const photosChanged =
@@ -86,9 +90,9 @@ export default function Edit() {
     <section>
       <Link to={returnTo} state={origin} className="back">
         <ArrowLeft aria-hidden="true" size={18} />
-        Zurück zum Eintrag
+        {t('edit.backToEntry')}
       </Link>
-      <Typography variant="h1">Eintrag bearbeiten</Typography>
+      <Typography variant="h1">{t('edit.title')}</Typography>
       <Message>{conflict ? <ConflictMessage error={error} id={id} onReload={() => load()} /> : error}</Message>
 
       <Box className="form-column">
@@ -104,14 +108,10 @@ export default function Edit() {
           onCancel={() => navigate(returnTo, { state: origin })}
           changedOutside={photosChanged}
           saving={saving}
-          waitingFor={photos.some((p) => p.status === 'loading') ? 'Foto wird noch hochgeladen …' : ''}
-          buttonText="Änderungen speichern"
-          ocrLabel={hasPhotos ? 'Text von den Fotos' : 'Weitere Inhalte'}
-          ocrHelp={
-            hasPhotos
-              ? 'Was auf den Fotos steht. Abgeschriebener Text macht den Eintrag über die Suche auffindbar.'
-              : 'Z. B. längere Anleitungen oder abgeschriebene Listen – alles, was über die Beschreibung hinausgeht.'
-          }
+          waitingFor={photos.some((p) => p.status === 'loading') ? t('edit.photoUploading') : ''}
+          buttonText={t('common.saveChanges')}
+          ocrLabel={hasPhotos ? t('entryText.fromPhotos') : t('entryText.more')}
+          ocrHelp={hasPhotos ? t('entryText.photosHelp') : t('entryText.moreHelp')}
         />
       </Box>
     </section>
@@ -119,15 +119,16 @@ export default function Edit() {
 }
 
 function ConflictMessage({ error, id, onReload }) {
+  const { t } = useTranslation();
   return (
     <>
-      {error} „Aktuelle Version laden“ ersetzt den Inhalt des Formulars – kopiere wichtige Texte vorher.
+      {error} {t('edit.conflictHint')}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
         <Button variant="outlined" color="inherit" size="small" onClick={onReload}>
-          Aktuelle Version laden
+          {t('edit.reload')}
         </Button>
         <Button color="inherit" size="small" href={`/entry/${encodeURIComponent(id)}`} target="_blank" rel="noopener">
-          In neuem Tab ansehen
+          {t('edit.viewInNewTab')}
         </Button>
       </Box>
     </>

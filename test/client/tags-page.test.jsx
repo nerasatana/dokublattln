@@ -69,40 +69,40 @@ describe('tags page', () => {
     renderPage();
     const group = await screen.findByRole('region', { name: 'Geräte & Wartung' });
     expect(within(group).getByText('Küche')).toBeTruthy();
-    expect(within(group).getByRole('link', { name: '3 Einträge' }).getAttribute('href')).toBe('/?tag=K%C3%BCche');
-    expect(screen.getByRole('region', { name: 'Weitere Tags' })).toBeTruthy();
+    expect(within(group).getByRole('link', { name: '3 entries' }).getAttribute('href')).toBe('/?tag=K%C3%BCche');
+    expect(screen.getByRole('region', { name: 'Other tags' })).toBeTruthy();
   });
 
   it('shows tags without entries without a link', async () => {
     renderPage();
     expect(await screen.findByText('Labor')).toBeTruthy();
-    expect(screen.getByText('Keine Einträge').tagName).toBe('SPAN');
+    expect(screen.getByText('No entries').tagName).toBe('SPAN');
   });
 
   it('adds a new tag', async () => {
     createTag.mockResolvedValue(GROUPS);
     renderPage();
-    fireEvent.click(await screen.findByText('Neuer Tag'));
+    fireEvent.click(await screen.findByText('New tag'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: ' Hygieneplan ' } });
-    fireEvent.click(within(dialog).getByText('Tag anlegen'));
+    fireEvent.click(within(dialog).getByText('Create tag'));
     await waitFor(() => expect(createTag).toHaveBeenCalledWith({ name: 'Hygieneplan' }));
-    expect(await screen.findByText('Der Tag „Hygieneplan“ wurde angelegt.')).toBeTruthy();
+    expect(await screen.findByText('The tag “Hygieneplan” was created.')).toBeTruthy();
   });
 
   it('does not add a tag that already exists', async () => {
     renderPage();
-    fireEvent.click(await screen.findByText('Neuer Tag'));
+    fireEvent.click(await screen.findByText('New tag'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: 'lager' } });
-    fireEvent.click(within(dialog).getByText('Tag anlegen'));
-    expect(await within(dialog).findByText('Den Tag „Lager“ gibt es schon.')).toBeTruthy();
+    fireEvent.click(within(dialog).getByText('Create tag'));
+    expect(await within(dialog).findByText('The tag “Lager” already exists.')).toBeTruthy();
     expect(createTag).not.toHaveBeenCalled();
   });
 
   it('filters by the search text and hides empty groups', async () => {
     renderPage();
-    fireEvent.change(await screen.findByLabelText('Tags durchsuchen'), { target: { value: 'lage' } });
+    fireEvent.change(await screen.findByLabelText('Search tags'), { target: { value: 'lage' } });
     expect(screen.getByText('Lager')).toBeTruthy();
     expect(screen.queryByText('Küche')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Geräte & Wartung' })).toBeNull();
@@ -111,91 +111,91 @@ describe('tags page', () => {
   it('renames a tag', async () => {
     updateTag.mockResolvedValue(GROUPS);
     renderPage();
-    const dialog = await openDialog('„Lager“ bearbeiten');
+    const dialog = await openDialog('Edit “Lager”');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: ' Lagerraum ' } });
-    expect(within(dialog).getByText('Alle 2 Einträge werden auf den neuen Namen umgestellt.')).toBeTruthy();
-    fireEvent.click(within(dialog).getByText('Speichern'));
+    expect(within(dialog).getByText('All 2 entries will be switched to the new name.')).toBeTruthy();
+    fireEvent.click(within(dialog).getByText('Save'));
     await waitFor(() => expect(updateTag).toHaveBeenCalledWith('Lager', { name: 'Lagerraum' }));
-    expect(await screen.findByText('„Lager“ heißt jetzt „Lagerraum“.')).toBeTruthy();
+    expect(await screen.findByText('“Lager” is now called “Lagerraum”.')).toBeTruthy();
   });
 
   it('says when the new name merges two tags', async () => {
     updateTag.mockResolvedValue(GROUPS);
     renderPage();
-    const dialog = await openDialog('„Lager“ bearbeiten');
+    const dialog = await openDialog('Edit “Lager”');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: 'küche' } });
-    expect(within(dialog).getByText(/„Küche“ gibt es schon/)).toBeTruthy();
-    fireEvent.click(within(dialog).getByText('Zusammenführen'));
-    expect(await screen.findByText('„Lager“ wurde mit „küche“ zusammengeführt.')).toBeTruthy();
+    expect(within(dialog).getByText(/“Küche” already exists/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByText('Merge'));
+    expect(await screen.findByText('“Lager” was merged with “küche”.')).toBeTruthy();
   });
 
   it('rejects a comma in the name without asking the server', async () => {
     renderPage();
-    const dialog = await openDialog('„Lager“ bearbeiten');
+    const dialog = await openDialog('Edit “Lager”');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: 'a, b' } });
-    fireEvent.click(within(dialog).getByText('Speichern'));
-    expect(await within(dialog).findByText('Ein Tag darf kein Komma enthalten.')).toBeTruthy();
+    fireEvent.click(within(dialog).getByText('Save'));
+    expect(await within(dialog).findByText('A tag must not contain a comma.')).toBeTruthy();
     expect(updateTag).not.toHaveBeenCalled();
   });
 
   it('deletes a tag that every entry can lose', async () => {
     deleteTag.mockResolvedValue(GROUPS);
     renderPage();
-    const dialog = await openDialog('„Küche“ löschen');
-    expect(within(dialog).queryByLabelText(/Ersatz-Tag/)).toBeNull();
-    fireEvent.click(within(dialog).getByText('Tag löschen'));
+    const dialog = await openDialog('Delete “Küche”');
+    expect(within(dialog).queryByLabelText(/Replacement tag/)).toBeNull();
+    fireEvent.click(within(dialog).getByText('Delete tag'));
     await waitFor(() => expect(deleteTag).toHaveBeenCalledWith('Küche', undefined));
-    expect(await screen.findByText('„Küche“ wurde aus 3 Einträgen entfernt.')).toBeTruthy();
+    expect(await screen.findByText('“Küche” was removed from 3 entries.')).toBeTruthy();
   });
 
   it('asks for a replacement when an entry would be left without a tag', async () => {
     deleteTag.mockResolvedValue(GROUPS);
     renderPage();
-    const dialog = await openDialog('„Wartung“ löschen');
-    expect(within(dialog).getByText(/Ein Eintrag hat sonst keinen Tag/)).toBeTruthy();
+    const dialog = await openDialog('Delete “Wartung”');
+    expect(within(dialog).getByText(/One entry has no other tag/)).toBeTruthy();
 
-    fireEvent.click(within(dialog).getByText('Tag löschen'));
-    expect(await within(dialog).findByText('Bitte einen Ersatz-Tag wählen oder eingeben.')).toBeTruthy();
+    fireEvent.click(within(dialog).getByText('Delete tag'));
+    expect(await within(dialog).findByText('Please choose or enter a replacement tag.')).toBeTruthy();
     expect(deleteTag).not.toHaveBeenCalled();
 
-    fireEvent.change(within(dialog).getByLabelText(/Ersatz-Tag/), { target: { value: 'Geräte' } });
-    fireEvent.click(within(dialog).getByText('Tag löschen'));
+    fireEvent.change(within(dialog).getByLabelText(/Replacement tag/), { target: { value: 'Geräte' } });
+    fireEvent.click(within(dialog).getByText('Delete tag'));
     await waitFor(() => expect(deleteTag).toHaveBeenCalledWith('Wartung', 'Geräte'));
   });
 
   it('moves a tag into another group', async () => {
     updateTag.mockResolvedValue(GROUPS);
     renderPage();
-    const dialog = await openDialog('„Lager“ bearbeiten');
-    fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: /Gruppe/ }));
+    const dialog = await openDialog('Edit “Lager”');
+    fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: /Group/ }));
     fireEvent.click(await screen.findByRole('option', { name: 'Geräte & Wartung' }));
-    fireEvent.click(within(dialog).getByText('Speichern'));
+    fireEvent.click(within(dialog).getByText('Save'));
     await waitFor(() => expect(updateTag).toHaveBeenCalledWith('Lager', { name: 'Lager', group: 'Geräte & Wartung' }));
-    expect(await screen.findByText('„Lager“ ist jetzt in der Gruppe „Geräte & Wartung“.')).toBeTruthy();
+    expect(await screen.findByText('“Lager” is now in the group “Geräte & Wartung”.')).toBeTruthy();
   });
 
-  it('adds a group with the chosen icon; "Weitere Tags" cannot be edited', async () => {
+  it('adds a group with the chosen icon; "Other tags" cannot be edited', async () => {
     createTagGroup.mockResolvedValue(GROUPS);
     renderPage();
     await screen.findByText('Lager');
-    expect(screen.queryByLabelText('Gruppe „Weitere Tags“ bearbeiten')).toBeNull();
+    expect(screen.queryByLabelText('Edit group “Other tags”')).toBeNull();
 
-    fireEvent.click(screen.getByText('Neue Gruppe'));
+    fireEvent.click(screen.getByText('New group'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: ' Labor ' } });
-    fireEvent.click(within(dialog).getByLabelText('Kolben'));
-    fireEvent.click(within(dialog).getByText('Gruppe anlegen'));
+    fireEvent.click(within(dialog).getByLabelText('Flask'));
+    fireEvent.click(within(dialog).getByText('Add group'));
     await waitFor(() => expect(createTagGroup).toHaveBeenCalledWith({ name: 'Labor', icon: 'flask' }));
-    expect(await screen.findByText('Die Gruppe „Labor“ wurde angelegt.')).toBeTruthy();
+    expect(await screen.findByText('The group “Labor” was created.')).toBeTruthy();
   });
 
   it('deletes a group and keeps its tags by default', async () => {
     deleteTagGroup.mockResolvedValue(GROUPS);
     renderPage();
-    const dialog = await openDialog('Gruppe „Geräte & Wartung“ löschen');
-    expect(within(dialog).getByText(/Die Gruppe enthält 2 Tags/)).toBeTruthy();
-    expect(within(dialog).getByLabelText(/Behalten/).checked).toBe(true);
-    fireEvent.click(within(dialog).getByText('Gruppe löschen'));
+    const dialog = await openDialog('Delete group “Geräte & Wartung”');
+    expect(within(dialog).getByText(/The group contains 2 tags/)).toBeTruthy();
+    expect(within(dialog).getByLabelText(/Keep/).checked).toBe(true);
+    fireEvent.click(within(dialog).getByText('Delete group'));
     await waitFor(() => expect(deleteTagGroup).toHaveBeenCalledWith('Geräte & Wartung', {}));
     expect(loadTagGroupImpact).not.toHaveBeenCalled();
   });
@@ -209,31 +209,31 @@ describe('tags page', () => {
       orphanEntries: [{ id: '20261128-100000-e1nb', title: 'Spülmaschine', tags: ['Küche', 'Wartung'] }],
     });
     renderPage();
-    const dialog = await openDialog('Gruppe „Geräte & Wartung“ löschen');
-    fireEvent.click(within(dialog).getByLabelText(/Ebenfalls löschen/));
-    const title = await within(dialog).findByText('Die Tags werden aus 4 Einträgen entfernt.');
+    const dialog = await openDialog('Delete group “Geräte & Wartung”');
+    fireEvent.click(within(dialog).getByLabelText(/Delete them too/));
+    const title = await within(dialog).findByText('The tags will be removed from 4 entries.');
     const impact = title.closest('[role="status"]');
-    expect(impact.textContent).toMatch(/Dieser Eintrag hätte danach aber keinen Tag mehr/);
+    expect(impact.textContent).toMatch(/But this entry would then have no tag left/);
     expect(loadTagGroupImpact).toHaveBeenCalledWith('Geräte & Wartung');
-    const orphans = within(dialog).getByRole('list', { name: /keinen Tag mehr/ });
-    expect(orphans.textContent).toBe('Spülmaschinehat nur die Tags „Küche“ und „Wartung“');
+    const orphans = within(dialog).getByRole('list', { name: /no tag left/ });
+    expect(orphans.textContent).toBe('Spülmaschineonly has the tags “Küche” and “Wartung”');
 
-    fireEvent.click(within(dialog).getByText('Gruppe und Tags löschen'));
-    expect(await within(dialog).findByText('Bitte einen Ersatz-Tag wählen oder eingeben.')).toBeTruthy();
+    fireEvent.click(within(dialog).getByText('Delete group and tags'));
+    expect(await within(dialog).findByText('Please choose or enter a replacement tag.')).toBeTruthy();
     expect(deleteTagGroup).not.toHaveBeenCalled();
 
-    fireEvent.change(within(dialog).getByLabelText(/Ersatz-Tag/), { target: { value: 'Lager' } });
-    fireEvent.click(within(dialog).getByText('Gruppe und Tags löschen'));
+    fireEvent.change(within(dialog).getByLabelText(/Replacement tag/), { target: { value: 'Lager' } });
+    fireEvent.click(within(dialog).getByText('Delete group and tags'));
     await waitFor(() =>
       expect(deleteTagGroup).toHaveBeenCalledWith('Geräte & Wartung', { deleteTags: true, replaceWith: 'Lager' }),
     );
-    expect(await screen.findByText('Die Gruppe „Geräte & Wartung“ wurde mit ihren 2 Tags gelöscht.')).toBeTruthy();
+    expect(await screen.findByText('The group “Geräte & Wartung” was deleted with its 2 tags.')).toBeTruthy();
   });
 
   it('switches the tags of every group between tiles and a list', async () => {
     renderPage();
     await screen.findByText('Lager');
-    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    fireEvent.click(screen.getByRole('button', { name: 'List' }));
     const lists = [...document.querySelectorAll('.tag-list')];
     expect(lists.length).toBe(2);
     expect(lists.every((l) => l.classList.contains('list-view'))).toBe(true);

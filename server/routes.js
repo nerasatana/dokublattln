@@ -331,11 +331,11 @@ router.get('/photos/:file/print', async (req, res) => {
 });
 
 router.get('/export/info', async (req, res) => {
-  res.json(await exportInfo());
+  res.json(await exportInfo(req.query.language));
 });
 
 router.post('/export', async (req, res) => {
-  res.status(202).json(await startExport());
+  res.status(202).json(await startExport(req.query.language));
 });
 
 router.get('/export/:jobId', (req, res) => {

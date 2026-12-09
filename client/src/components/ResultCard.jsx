@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { FileText, Flag, Images, Paperclip } from 'lucide-react';
 import { Box, ListItem, Stack, Typography } from '@mui/material';
 import { photoUrl } from '../api.js';
@@ -10,14 +11,15 @@ import TagChips from './TagChips.jsx';
  * entry.snippet is HTML escaped by the server with only <mark> tags – so dangerouslySetInnerHTML is safe.
  */
 export default function ResultCard({ entry, view = 'cards', searchText = '', activeTags = [], linkState }) {
-  const active = new Set(activeTags.map((t) => t.toLocaleLowerCase('de')));
+  const { t } = useTranslation();
+  const active = new Set(activeTags.map((tag) => tag.toLocaleLowerCase('de')));
   const target = searchText ? `/entry/${entry.id}?q=${encodeURIComponent(searchText)}` : `/entry/${entry.id}`;
   const { Icon, tone } = categoryStyle(entry.category, useCategories());
   const isList = view === 'list';
   const reviewBadge = entry.needsReview && (
     <Box component="span" className="review-badge">
       <Flag aria-hidden="true" size={14} strokeWidth={2.5} />
-      Zu kontrollieren
+      {t('review.badge')}
     </Box>
   );
 
@@ -48,13 +50,13 @@ export default function ResultCard({ entry, view = 'cards', searchText = '', act
               {entry.photoCount > 1 && (
                 <Box component="span" className="card-pdfs">
                   <Images aria-hidden="true" size={14} />
-                  {entry.photoCount} Fotos
+                  {t('card.photos', { count: entry.photoCount })}
                 </Box>
               )}
               {entry.attachmentCount > 0 && (
                 <Box component="span" className="card-pdfs">
                   <Paperclip aria-hidden="true" size={14} />
-                  {entry.attachmentCount} {entry.attachmentCount === 1 ? 'PDF' : 'PDFs'}
+                  {t('card.pdfs', { count: entry.attachmentCount })}
                 </Box>
               )}
             </Box>
@@ -65,11 +67,11 @@ export default function ResultCard({ entry, view = 'cards', searchText = '', act
           {entry.fromPdf && (
             <Typography className="card-source">
               <FileText aria-hidden="true" size={14} />
-              <Box component="span">Gefunden in: {entry.fromPdf}</Box>
+              <Box component="span">{t('card.foundIn', { file: entry.fromPdf })}</Box>
             </Typography>
           )}
           {entry.snippet && <Typography className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />}
-          <TagChips tags={entry.tags} isActive={(t) => active.has(t.toLocaleLowerCase('de'))} />
+          <TagChips tags={entry.tags} isActive={(tag) => active.has(tag.toLocaleLowerCase('de'))} />
         </Box>
       </Link>
     </ListItem>

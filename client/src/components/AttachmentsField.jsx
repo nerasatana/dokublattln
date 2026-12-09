@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { FileText, FileUp, LoaderCircle, TriangleAlert, X } from 'lucide-react';
 import { Box, FormControl, FormLabel, Link, List, ListItem } from '@mui/material';
 import { uploadAttachment, attachmentUrl } from '../api.js';
@@ -7,19 +8,21 @@ import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '#shared/limits.js';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
 import { newKey, useUploadList } from './useUploadList.js';
+import i18n from '../i18n.js';
 
 function pdfFileError(file) {
-  if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return 'Keine PDF-Datei.';
-  if (file.size > MAX_PDF_BYTES) return `Zu groß (maximal ${MAX_PDF_BYTES / 1024 / 1024} MB).`;
+  if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return i18n.t('files.notAPdf');
+  if (file.size > MAX_PDF_BYTES) return i18n.t('files.tooLarge', { mb: MAX_PDF_BYTES / 1024 / 1024 });
   return '';
 }
 
 export default function AttachmentsField({ attachments, setAttachments, locked, hideLegend = false }) {
+  const { t } = useTranslation();
   const { inputRef, full, handleFilesSelected, remove } = useUploadList({
     items: attachments,
     setItems: setAttachments,
     max: MAX_ATTACHMENTS,
-    tooMany: `Höchstens ${MAX_ATTACHMENTS} PDFs pro Eintrag.`,
+    tooMany: t('attachments.tooMany', { max: MAX_ATTACHMENTS }),
     check: pdfFileError,
     upload: async (file) => {
       const { inboxId, name, size, note } = await uploadAttachment(file);
@@ -30,11 +33,10 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
   return (
     <FormControl component="fieldset" className="attachments-field">
       <FormLabel component="legend" className={hideLegend ? 'sr-only' : undefined}>
-        PDF-Anhänge
+        {t('attachments.label')}
       </FormLabel>
       <HelpText id="attachments-help">
-        Z. B. Bedienungsanleitung oder Prüfbericht. Bis zu {MAX_ATTACHMENTS} PDFs, je max. {MAX_PDF_BYTES / 1024 / 1024}{' '}
-        MB. Der Text in den PDFs wird durchsuchbar.
+        {t('attachments.help', { max: MAX_ATTACHMENTS, mb: MAX_PDF_BYTES / 1024 / 1024 })}
       </HelpText>
 
       {attachments.length > 0 && (
@@ -61,15 +63,15 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
                   </Box>
                 )}
                 <Box component="span" className="attachment-info">
-                  {a.status === 'loading' && 'Wird hochgeladen und gelesen …'}
+                  {a.status === 'loading' && t('attachments.uploading')}
                   {a.status === 'error' && a.error}
                   {!a.status && [formatSize(a.size), a.note].filter(Boolean).join(' · ')}
                 </Box>
               </Box>
               <IconAction
                 tone="danger"
-                label={`„${a.name}“ entfernen`}
-                title="Entfernen"
+                label={t('common.removeNamed', { name: a.name })}
+                title={t('common.remove')}
                 onClick={() => remove(a.key)}
                 disabled={locked || a.status === 'loading'}
               >
@@ -85,14 +87,14 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
         ref={inputRef}
         Icon={FileUp}
         compact
-        title="PDF hinzufügen oder hierher ziehen"
+        title={t('attachments.drop')}
         accept="application/pdf,.pdf"
         multiple
         onChange={handleFilesSelected}
         disabled={locked || full}
         aria-describedby="attachments-help"
       />
-      {full && <LimitHint max={MAX_ATTACHMENTS} what="PDFs" />}
+      {full && <LimitHint max={MAX_ATTACHMENTS} kind="attachments" />}
     </FormControl>
   );
 }

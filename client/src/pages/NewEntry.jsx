@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Camera, ImagePlus, ScanText } from 'lucide-react';
 import { Box, Button, Typography } from '@mui/material';
 import { analyze, saveEntry, uploadPhotoOnly } from '../api.js';
@@ -17,49 +18,34 @@ import { useLeaveGuard } from '../components/useLeaveGuard.jsx';
 import { newKey, pickFiles, usePreviewUrls } from '../components/useUploadList.js';
 import ButtonRow from '../components/ButtonRow.jsx';
 
-const MODES = {
-  photo: {
-    title: 'Fotos hochladen',
-    subtitle:
-      'Die Fotos werden gespeichert, ohne dass Text ausgelesen wird. Titel und Stichworte trägst du danach selbst ein.',
-  },
-  'no-photo': {
-    title: 'Neuer Eintrag ohne Foto',
-  },
-  ocr: {
-    title: 'Text aus Foto erkennen',
-    subtitle:
-      'Fotografiere einen Aushang, ein Typenschild oder eine Anleitung – der Text wird automatisch erkannt. Bei mehreren Seiten (z. B. Vorder- und Rückseite) einfach mehrere Fotos wählen.',
-  },
-};
+// URL mode → message keys newEntry.<key>.title / .subtitle
+const MODES = { photo: 'photo', 'no-photo': 'noPhoto', ocr: 'ocr' };
 
 // Only mounted while photos are picked: the entry form brings its own guard, and the router allows one
 function PickedPhotosGuard({ count }) {
-  const { dialog } = useLeaveGuard(
-    count > 0,
-    count === 1
-      ? 'Das ausgewählte Foto ist noch nicht übernommen.'
-      : 'Die ausgewählten Fotos sind noch nicht übernommen.',
-  );
+  const { t } = useTranslation();
+  const { dialog } = useLeaveGuard(count > 0, t('newEntry.pickedNotTaken', { count }));
   return dialog;
 }
 
 export default function NewEntry() {
+  const { t } = useTranslation();
   const { mode } = useParams();
-  const modeConfig = MODES[mode];
-  usePageTitle(modeConfig?.title ?? 'Neuer Eintrag');
+  const modeKey = MODES[mode];
+  const modeTitle = modeKey ? t(`newEntry.${modeKey}.title`) : '';
+  usePageTitle(modeTitle || t('nav.newEntry'));
   const navigate = useNavigate();
 
   const [picked, setPicked] = useState([]);
   const [rejected, setRejected] = useState([]);
-  const [progress, setProgress] = useState('');
+  const [progress, setProgress] = useState(null); // { n, count } of the photo being processed
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const [photos, setPhotos] = useState([]);
   const previewUrl = usePreviewUrls();
 
-  if (!modeConfig) return <Navigate to="/new" replace />;
+  if (!modeKey) return <Navigate to="/new" replace />;
 
   const withOcr = mode === 'ocr';
   const uploading = Boolean(progress);
@@ -72,7 +58,7 @@ export default function NewEntry() {
     const checked = pickFiles(fileList, {
       room: MAX_PHOTOS - picked.length,
       check: imageFileError,
-      tooMany: `Höchstens ${MAX_PHOTOS} Fotos pro Eintrag.`,
+      tooMany: t('photos.tooMany', { max: MAX_PHOTOS }),
     });
     setRejected(checked.filter((c) => c.error).map((c) => `${c.file.name}: ${c.error}`));
     const accepted = checked
@@ -83,25 +69,23 @@ export default function NewEntry() {
 
   async function upload(event) {
     event.preventDefault();
-    if (picked.length === 0) return setError('Bitte zuerst ein Foto auswählen.');
+    if (picked.length === 0) return setError(t('newEntry.pickFirst'));
     setError('');
     const responses = [];
     const start = Date.now();
     try {
       for (const [i, p] of picked.entries()) {
-        const of = picked.length > 1 ? ` (Foto ${i + 1} von ${picked.length})` : '';
+        setProgress({ n: i + 1, count: picked.length });
         if (withOcr) {
-          setProgress(`Text wird erkannt${of} … das kann einige Sekunden dauern.`);
           const ocrImage = await prepareImageForOcr(p.file);
           responses.push({ ...(await analyze(p.file, ocrImage)), src: p.src });
         } else {
-          setProgress(`Foto wird hochgeladen${of} …`);
           responses.push({ ...(await uploadPhotoOnly(p.file)), src: p.src });
         }
       }
     } catch (err) {
       setError(err.message);
-      setProgress('');
+      setProgress(null);
       return;
     }
     const readable = responses.filter((r) => r.readable);
@@ -116,7 +100,7 @@ export default function NewEntry() {
       seconds: ((Date.now() - start) / 1000).toFixed(1),
     });
     setPhotos(uploadedPhotosForForm(responses));
-    setProgress('');
+    setProgress(null);
   }
 
   async function save(values) {
@@ -124,7 +108,7 @@ export default function NewEntry() {
     setSaving(true);
     try {
       const entry = await saveEntry({ ...values, photos: photosForServer(photos) });
-      navigate(`/entry/${entry.id}`, { state: { message: 'Eintrag gespeichert.' } });
+      navigate(`/entry/${entry.id}`, { state: { message: t('newEntry.saved') } });
       return true;
     } catch (err) {
       setError(err.message);
@@ -135,7 +119,7 @@ export default function NewEntry() {
   const otherOption = (
     <Link to="/new" className="back">
       <ArrowLeft aria-hidden="true" size={18} />
-      Andere Option wählen
+      {t('newEntry.otherOption')}
     </Link>
   );
 
@@ -143,16 +127,16 @@ export default function NewEntry() {
     return (
       <section className="no-photo">
         {otherOption}
-        <Typography variant="h1">{modeConfig.title}</Typography>
+        <Typography variant="h1">{modeTitle}</Typography>
         <Message>{error}</Message>
         <EntryForm
           onSave={save}
           onCancel={() => navigate('/')}
           saving={saving}
-          buttonText="Eintrag speichern"
+          buttonText={t('newEntry.save')}
           checkSimilar
-          ocrLabel="Weitere Inhalte"
-          ocrHelp="Z. B. längere Anleitungen oder abgeschriebene Listen – alles, was über die Beschreibung hinausgeht."
+          ocrLabel={t('entryText.more')}
+          ocrHelp={t('entryText.moreHelp')}
         />
       </section>
     );
@@ -164,7 +148,7 @@ export default function NewEntry() {
     return (
       <section>
         {otherOption}
-        <Typography variant="h1">Eintrag prüfen</Typography>
+        <Typography variant="h1">{t('newEntry.check')}</Typography>
         <Message>{error}</Message>
 
         <Box className="split-layout">
@@ -180,17 +164,15 @@ export default function NewEntry() {
               onSave={save}
               onCancel={() => navigate('/')}
               saving={saving}
-              waitingFor={photosUploading ? 'Foto wird noch hochgeladen …' : ''}
+              waitingFor={photosUploading ? t('edit.photoUploading') : ''}
               changedOutside
-              buttonText="Eintrag speichern"
+              buttonText={t('newEntry.save')}
               checkSimilar
-              ocrLabel={anyReadable ? 'Erkannter Text' : several ? 'Text von den Fotos' : 'Text vom Foto'}
-              ocrHelp={
-                anyReadable
-                  ? 'Automatisch ausgelesen – bitte kurz prüfen und Fehler korrigieren.'
-                  : 'Was auf den Fotos steht. Abgeschriebener Text macht den Eintrag über die Suche auffindbar.'
+              ocrLabel={
+                anyReadable ? t('entryForm.ocrLabel') : several ? t('entryText.fromPhotos') : t('entryText.fromPhoto')
               }
-              ocrPlaceholder={anyReadable ? '' : 'Inhalte und Stichworte von den Fotos abschreiben …'}
+              ocrHelp={anyReadable ? t('newEntry.ocrHelp') : t('entryText.photosHelp')}
+              ocrPlaceholder={anyReadable ? '' : t('newEntry.ocrPlaceholder')}
             />
           </Box>
         </Box>
@@ -201,26 +183,16 @@ export default function NewEntry() {
   return (
     <section>
       {otherOption}
-      <Typography variant="h1">{modeConfig.title}</Typography>
-      <Typography className="subtitle">{modeConfig.subtitle}</Typography>
+      <Typography variant="h1">{modeTitle}</Typography>
+      <Typography className="subtitle">{t(`newEntry.${modeKey}.subtitle`)}</Typography>
 
       <PickedPhotosGuard count={picked.length} />
       <form onSubmit={upload} className="upload-form">
         <DropZone
           id="photo"
           Icon={Camera}
-          title={
-            picked.length === 0
-              ? 'Fotos auswählen oder hierher ziehen'
-              : picked.length === 1
-                ? '1 Foto ausgewählt'
-                : `${picked.length} Fotos ausgewählt`
-          }
-          note={
-            picked.length
-              ? 'Klicken oder ziehen, um weitere Fotos hinzuzufügen'
-              : `Ein oder mehrere Fotos · JPG, PNG oder WebP, je max. ${MAX_PHOTO_BYTES / 1024 / 1024} MB`
-          }
+          title={picked.length === 0 ? t('newEntry.dropTitle') : t('newEntry.picked', { count: picked.length })}
+          note={picked.length ? t('newEntry.dropMore') : t('newEntry.dropNote', { mb: MAX_PHOTO_BYTES / 1024 / 1024 })}
           accept="image/jpeg,image/png,image/webp"
           multiple
           onChange={handleFilesSelected}
@@ -234,13 +206,10 @@ export default function NewEntry() {
         />
 
         {rejected.length > 0 && (
-          <Message>
-            {rejected.length === 1 ? 'Nicht übernommen: ' : 'Diese Dateien wurden nicht übernommen: '}
-            {rejected.join(' · ')}
-          </Message>
+          <Message>{t('newEntry.rejected', { count: rejected.length, files: rejected.join(' · ') })}</Message>
         )}
         <Message>{error}</Message>
-        {uploading && <Loading>{progress}</Loading>}
+        {uploading && <Loading>{progressText(t, progress, withOcr)}</Loading>}
 
         <ButtonRow>
           <Button
@@ -249,10 +218,15 @@ export default function NewEntry() {
             startIcon={withOcr ? <ScanText aria-hidden="true" size={18} /> : <ImagePlus aria-hidden="true" size={18} />}
             disabled={picked.length === 0 || uploading}
           >
-            {withOcr ? 'Text erkennen' : picked.length > 1 ? 'Fotos übernehmen' : 'Foto übernehmen'}
+            {withOcr ? t('newEntry.recognise') : t('newEntry.takeOver', { count: picked.length })}
           </Button>
         </ButtonRow>
       </form>
     </section>
   );
 }
+
+const progressText = (t, { n, count }, withOcr) => {
+  const of = count > 1 ? t('newEntry.ofPhotos', { n, count }) : '';
+  return t(withOcr ? 'newEntry.recognising' : 'newEntry.uploading', { of });
+};

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ExternalLink, Files } from 'lucide-react';
 import { Box, Link, List, ListItem, Typography } from '@mui/material';
 import { searchSimilar } from '../api.js';
@@ -7,6 +8,7 @@ import { CategoryLabel } from '../categoryStyle.jsx';
 const DEBOUNCE_MS = 600;
 
 export default function SimilarEntries({ title, tags, text }) {
+  const { t } = useTranslation();
   const [results, setResults] = useState([]);
 
   useEffect(() => {
@@ -22,16 +24,13 @@ export default function SimilarEntries({ title, tags, text }) {
     };
   }, [title, tags, text]);
 
-  const heading =
-    results.length === 1
-      ? 'Ein ähnlicher Eintrag ist schon vorhanden'
-      : `${results.length} ähnliche Einträge sind schon vorhanden`;
+  const heading = t('similar.heading', { count: results.length });
 
   return (
     <>
       {/* Always present so screen readers reliably announce new results */}
       <Typography className="sr-only" role="status">
-        {results.length > 0 ? `${heading}. Hinweis vor dem Speichern-Knopf.` : ''}
+        {results.length > 0 ? t('similar.announce', { heading }) : ''}
       </Typography>
 
       {results.length > 0 && (
@@ -40,9 +39,7 @@ export default function SimilarEntries({ title, tags, text }) {
             <Files aria-hidden="true" size={18} />
             {heading}
           </Typography>
-          <Typography className="similar-help">
-            Bitte kurz prüfen, ob es den Eintrag schon gibt. Speichern ist trotzdem möglich.
-          </Typography>
+          <Typography className="similar-help">{t('similar.help')}</Typography>
           <List className="similar-list">
             {results.map((e) => (
               <ListItem key={e.id}>
@@ -55,11 +52,11 @@ export default function SimilarEntries({ title, tags, text }) {
                     <ExternalLink aria-hidden="true" size={15} />
                     <Box component="span" className="sr-only">
                       {' '}
-                      (öffnet in neuem Tab)
+                      {t('common.opensInNewTab')}
                     </Box>
                   </Box>
                   <Box component="span" className="similar-shared">
-                    Gemeinsame Begriffe: {e.shared.slice(0, 6).join(', ')}
+                    {t('similar.shared', { words: e.shared.slice(0, 6).join(', ') })}
                   </Box>
                 </Link>
               </ListItem>

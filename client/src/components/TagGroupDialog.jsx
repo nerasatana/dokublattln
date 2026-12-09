@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FolderTree } from 'lucide-react';
 import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 import ChoiceField, { IconLabel } from './ChoiceField.jsx';
@@ -14,6 +15,7 @@ import { MAX_TAG_GROUP_NAME_LENGTH, TAG_GROUP_ICONS } from '#shared/tagGroups.js
  * Mount it with a new key for every opening so it starts from the given values.
  */
 export default function TagGroupDialog({ open, group, onSave, onClose }) {
+  const { t } = useTranslation();
   const id = useId();
   const nameRef = useRef(null);
   const [values, setValues] = useState({ name: group?.name ?? '', icon: group?.icon ?? 'tag' });
@@ -24,7 +26,7 @@ export default function TagGroupDialog({ open, group, onSave, onClose }) {
   async function submit(event) {
     event.preventDefault();
     if (!values.name.trim()) {
-      setError('Bitte einen Namen für die Gruppe eingeben.');
+      setError(t('tagGroups.dialog.nameMissing'));
       nameRef.current?.focus();
       return;
     }
@@ -49,31 +51,32 @@ export default function TagGroupDialog({ open, group, onSave, onClose }) {
             <FolderTree size={22} />
           </Box>
           <Typography variant="h2" id={`${id}-title`}>
-            {group ? 'Tag-Gruppe bearbeiten' : 'Neue Tag-Gruppe'}
+            {group ? t('tagGroups.dialog.editTitle') : t('tagGroups.dialog.newTitle')}
           </Typography>
         </Stack>
 
         <Message>{error}</Message>
 
         <TextField
-          label="Name"
+          label={t('common.name')}
           required
           value={values.name}
           onChange={set('name')}
           inputRef={nameRef}
           error={Boolean(error) && !values.name.trim()}
-          helperText={group?.tags.length ? 'Die Tags der Gruppe bleiben darin.' : ' '}
+          helperText={group?.tags.length ? t('tagGroups.dialog.tagsStay') : ' '}
           slotProps={{ htmlInput: { maxLength: MAX_TAG_GROUP_NAME_LENGTH } }}
         />
 
         <ChoiceField
-          label="Symbol"
+          label={t('common.icon')}
           name={`${id}-icon`}
           value={values.icon}
           onChange={set('icon')}
           className="icon-choices"
           options={TAG_GROUP_ICONS.map((key) => {
-            const { Icon, label } = groupStyle(key);
+            const { Icon } = groupStyle(key);
+            const label = t(`icons.${key}`);
             return {
               value: key,
               label: <IconLabel Icon={Icon} label={label} />,
@@ -85,10 +88,10 @@ export default function TagGroupDialog({ open, group, onSave, onClose }) {
 
         <ButtonRow className="confirm-buttons">
           <SecondaryButton onClick={onClose} disabled={busy}>
-            Abbrechen
+            {t('common.cancel')}
           </SecondaryButton>
           <Button type="submit" variant="contained" loading={busy}>
-            {group ? 'Änderungen speichern' : 'Gruppe anlegen'}
+            {group ? t('common.saveChanges') : t('tagGroups.dialog.create')}
           </Button>
         </ButtonRow>
       </Box>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, House, Search } from 'lucide-react';
 import { Box, Button, InputAdornment, Paper, TextField, Typography } from '@mui/material';
 import { usePageTitle } from '../helpers.js';
@@ -8,7 +9,8 @@ import ButtonRow from '../components/ButtonRow.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 
 export default function NotFound() {
-  usePageTitle('Seite nicht gefunden');
+  const { t } = useTranslation();
+  usePageTitle(t('notFound.pageTitle'));
   const location = useLocation();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -27,10 +29,10 @@ export default function NotFound() {
         4<Logo size={64} />4
       </Box>
       <Typography variant="h1" id="not-found-title" sx={{ mb: '0.5rem' }}>
-        Dieses Blattl gibt es nicht
+        {t('notFound.title')}
       </Typography>
       <Typography sx={{ m: '0 auto 1.5rem', maxWidth: '28rem', color: 'var(--text-muted)' }}>
-        Vielleicht ist der Link veraltet oder die Adresse hat einen Tippfehler.
+        {t('notFound.text')}
       </Typography>
 
       <Box component="form" role="search" onSubmit={handleSearch} sx={{ maxWidth: '26rem', mx: 'auto', mb: '1.25rem' }}>
@@ -39,9 +41,9 @@ export default function NotFound() {
           size="small"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Stattdessen suchen …"
+          placeholder={t('notFound.searchInstead')}
           slotProps={{
-            htmlInput: { 'aria-label': 'Einträge durchsuchen', enterKeyHint: 'search' },
+            htmlInput: { 'aria-label': t('search.label'), enterKeyHint: 'search' },
             input: {
               startAdornment: (
                 <InputAdornment position="start">
@@ -55,11 +57,11 @@ export default function NotFound() {
 
       <ButtonRow sx={{ justifyContent: 'center' }}>
         <Button component={Link} to="/" variant="contained" startIcon={<House aria-hidden="true" size={18} />}>
-          Zur Startseite
+          {t('notFound.home')}
         </Button>
         {canGoBack && (
           <SecondaryButton onClick={() => navigate(-1)} startIcon={<ArrowLeft aria-hidden="true" size={18} />}>
-            Zurück
+            {t('common.back')}
           </SecondaryButton>
         )}
       </ButtonRow>

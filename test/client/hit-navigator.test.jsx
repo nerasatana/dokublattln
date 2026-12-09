@@ -36,43 +36,43 @@ const click = (label) => fireEvent.click(screen.getByRole('button', { name: labe
 describe('HitNavigator', () => {
   it('shows how many hits there are', () => {
     render(<Page hits={['a', 'b', 'c']} />);
-    expect(status()).toBe('3 Treffer');
+    expect(status()).toBe('3 hits');
     expect(current()).toBeUndefined();
   });
 
   it('jumps forward, frames the current hit and starts again after the last', () => {
     render(<Page hits={['a', 'b', 'c']} />);
-    click('Nächster Treffer');
-    expect([status(), current()]).toEqual(['Treffer 1 von 3', 'a']);
-    click('Nächster Treffer');
-    click('Nächster Treffer');
+    click('Next hit');
+    expect([status(), current()]).toEqual(['Hit 1 of 3', 'a']);
+    click('Next hit');
+    click('Next hit');
     expect(current()).toBe('c');
-    click('Nächster Treffer');
-    expect([status(), current()]).toEqual(['Treffer 1 von 3', 'a']);
+    click('Next hit');
+    expect([status(), current()]).toEqual(['Hit 1 of 3', 'a']);
     expect(document.querySelectorAll('mark.mark-current')).toHaveLength(1);
   });
 
   it('starts at the last hit when going back first', () => {
     render(<Page hits={['a', 'b', 'c']} />);
-    click('Vorheriger Treffer');
-    expect([status(), current()]).toEqual(['Treffer 3 von 3', 'c']);
+    click('Previous hit');
+    expect([status(), current()]).toEqual(['Hit 3 of 3', 'c']);
   });
 
   it('scrolls the hit into view', () => {
     render(<Page hits={['a', 'b']} />);
-    click('Nächster Treffer');
+    click('Next hit');
     expect(document.querySelector('mark.mark-current').scrollIntoView).toHaveBeenCalled();
   });
 
   it('can be closed', () => {
     render(<Page hits={['a']} />);
-    click('Trefferleiste schließen');
+    click('Close the hit bar');
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
   it('ignores hits that are not visible', () => {
     render(<Page hits={['a']} hiddenHits={['b', 'c']} />);
-    expect(status()).toBe('1 Treffer');
+    expect(status()).toBe('1 hit');
   });
 
   it('is not shown without hits', () => {

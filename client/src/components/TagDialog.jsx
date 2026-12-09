@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Tag } from 'lucide-react';
 import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import AppDialog from './AppDialog.jsx';
@@ -14,6 +15,7 @@ const sameKey = (t) => t.toLocaleLowerCase('de');
  * the tag groups, group: the tag's group ('' = none). onSave({ name, group? }) returns an error text or ''.
  */
 export default function TagDialog({ open, tag, allTags, groups, group = '', onSave, onClose }) {
+  const { t } = useTranslation();
   const id = useId();
   const nameRef = useRef(null);
   const [name, setName] = useState(tag?.tag ?? '');
@@ -21,22 +23,21 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const trimmed = name.replace(/\s+/g, ' ').trim();
-  const mergeWith = allTags.find((t) => t !== tag && sameKey(t.tag) === sameKey(trimmed));
+  const mergeWith = allTags.find((other) => other !== tag && sameKey(other.tag) === sameKey(trimmed));
 
   let hint = ' ';
-  if (!tag) hint = mergeWith ? `„${mergeWith.tag}“ gibt es schon.` : 'Der Tag kann danach in Einträgen gewählt werden.';
-  else if (mergeWith) hint = `„${mergeWith.tag}“ gibt es schon – beide Tags werden zu einem zusammengeführt.`;
-  else if (trimmed && trimmed !== tag.tag && tag.count > 0)
-    hint = `${tag.count === 1 ? 'Der Eintrag wird' : `Alle ${tag.count} Einträge werden`} auf den neuen Namen umgestellt.`;
+  if (!tag) hint = mergeWith ? t('tagDialog.exists', { tag: mergeWith.tag }) : t('tagDialog.newHint');
+  else if (mergeWith) hint = t('tagDialog.mergeHint', { tag: mergeWith.tag });
+  else if (trimmed && trimmed !== tag.tag && tag.count > 0) hint = t('tagDialog.renameHint', { count: tag.count });
 
   async function submit(event) {
     event.preventDefault();
     const message = !trimmed
-      ? 'Bitte einen Namen für den Tag eingeben.'
+      ? t('tagDialog.nameMissing')
       : trimmed.includes(',')
-        ? 'Ein Tag darf kein Komma enthalten.'
+        ? t('tagDialog.noComma')
         : !tag && mergeWith
-          ? `Den Tag „${mergeWith.tag}“ gibt es schon.`
+          ? t('tagDialog.alreadyExists', { tag: mergeWith.tag })
           : '';
     if (message) {
       setError(message);
@@ -66,14 +67,14 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
             <Tag size={22} />
           </Box>
           <Typography variant="h2" id={`${id}-title`}>
-            {tag ? 'Tag bearbeiten' : 'Neuer Tag'}
+            {tag ? t('tagDialog.edit') : t('tagDialog.new')}
           </Typography>
         </Stack>
 
         <Message>{error}</Message>
 
         <TextField
-          label="Name"
+          label={t('common.name')}
           required
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -85,12 +86,12 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
 
         <TextField
           select
-          label="Gruppe"
+          label={t('tagDialog.group')}
           value={chosenGroup}
           onChange={(event) => setChosenGroup(event.target.value)}
-          helperText="Gruppiert die Tags auf dieser Seite und im Tag-Filter der Startseite."
+          helperText={t('tagDialog.groupHelp')}
         >
-          <MenuItem value="">Keine Gruppe (Weitere Tags)</MenuItem>
+          <MenuItem value="">{t('tagDialog.noGroup')}</MenuItem>
           {groups.map((g) => (
             <MenuItem key={g} value={g}>
               {g}
@@ -100,10 +101,10 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
 
         <ButtonRow className="confirm-buttons">
           <SecondaryButton onClick={onClose} disabled={busy}>
-            Abbrechen
+            {t('common.cancel')}
           </SecondaryButton>
           <Button type="submit" variant="contained" loading={busy}>
-            {!tag ? 'Tag anlegen' : mergeWith ? 'Zusammenführen' : 'Speichern'}
+            {!tag ? t('tagDialog.create') : mergeWith ? t('tagDialog.merge') : t('common.save')}
           </Button>
         </ButtonRow>
       </Box>

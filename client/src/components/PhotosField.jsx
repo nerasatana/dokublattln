@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, TriangleAlert, Upload, X } from 'lucide-react';
 import { Box, Button, FormControl, FormLabel, List, ListItem, Stack, Typography } from '@mui/material';
 import { photoUrl, uploadPhotoOnly } from '../api.js';
@@ -12,6 +13,7 @@ import { newKey, usePreviewUrls, useUploadList } from './useUploadList.js';
 
 // Items: { file } = saved, { inboxId } = newly uploaded. The first photo is the card image.
 export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
+  const { t } = useTranslation();
   const previewUrl = usePreviewUrls();
   const [viewerIndex, setViewerIndex] = useState(null);
   const [dragging, setDragging] = useState(false);
@@ -21,7 +23,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
     items: photos,
     setItems: setPhotos,
     max: MAX_PHOTOS,
-    tooMany: `Höchstens ${MAX_PHOTOS} Fotos pro Eintrag.`,
+    tooMany: t('photos.tooMany', { max: MAX_PHOTOS }),
     check: imageFileError,
     prepare: (file) => ({ src: previewUrl(file) }),
     upload: async (file) => ({ inboxId: (await uploadPhotoOnly(file)).inboxId }),
@@ -57,15 +59,12 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
     },
   };
 
-  const label = (i) => `Foto ${i + 1}${title ? ` zu „${title}“` : ''}`;
+  const label = (i) => (title ? t('photos.numberedOf', { n: i + 1, title }) : t('photos.numbered', { n: i + 1 }));
 
   return (
     <FormControl component="fieldset" className="photos-field">
-      <FormLabel component="legend">Fotos</FormLabel>
-      <HelpText id="photos-help">
-        Das erste Foto erscheint in der Übersicht. Bis zu {MAX_PHOTOS} Fotos (JPG, PNG oder WebP), je max.{' '}
-        {MAX_PHOTO_BYTES / 1024 / 1024} MB.
-      </HelpText>
+      <FormLabel component="legend">{t('photos.label')}</FormLabel>
+      <HelpText id="photos-help">{t('photos.help', { max: MAX_PHOTOS, mb: MAX_PHOTO_BYTES / 1024 / 1024 })}</HelpText>
 
       <Box className={dragging ? 'photo-drop photo-drop-active' : 'photo-drop'} {...dropHandlers}>
         {photos.length > 0 ? (
@@ -85,20 +84,20 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
                     className="photo-tile-image"
                     onClick={() => setViewerIndex(shown.indexOf(p))}
                     disabled={p.status === 'loading'}
-                    aria-label={`${label(i)} vergrößern`}
+                    aria-label={t('photos.enlargeNamed', { name: label(i) })}
                   >
                     <Box component="img" src={p.src} alt="" />
                     {p.status === 'loading' && (
                       <Box component="span" className="photo-tile-loading">
                         <LoaderCircle className="spinning" aria-hidden="true" size={22} />
                         <Box component="span" className="sr-only">
-                          Wird hochgeladen …
+                          {t('photos.uploading')}
                         </Box>
                       </Box>
                     )}
                     {i === 0 && (
                       <Box component="span" className="photo-tile-badge">
-                        Titelbild
+                        {t('photos.cover')}
                       </Box>
                     )}
                   </Button>
@@ -107,16 +106,16 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
                   {p.status !== 'error' && (
                     <>
                       <IconAction
-                        label={`${label(i)} nach vorne`}
-                        title="Nach vorne"
+                        label={t('photos.moveForwardNamed', { name: label(i) })}
+                        title={t('photos.moveForward')}
                         onClick={() => move(p.key, -1)}
                         disabled={locked || i === 0}
                       >
                         <ArrowLeft aria-hidden="true" size={16} />
                       </IconAction>
                       <IconAction
-                        label={`${label(i)} nach hinten`}
-                        title="Nach hinten"
+                        label={t('photos.moveBackNamed', { name: label(i) })}
+                        title={t('photos.moveBack')}
                         onClick={() => move(p.key, 1)}
                         disabled={locked || i === photos.length - 1}
                       >
@@ -126,8 +125,12 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
                   )}
                   <IconAction
                     tone="danger"
-                    label={`${p.status === 'error' ? `Hinweis zu „${p.name}“` : label(i)} entfernen`}
-                    title="Entfernen"
+                    label={
+                      p.status === 'error'
+                        ? t('photos.removeNotice', { name: p.name })
+                        : t('photos.removeNamed', { name: label(i) })
+                    }
+                    title={t('common.remove')}
                     onClick={() => remove(p.key)}
                     disabled={locked || p.status === 'loading'}
                   >
@@ -140,7 +143,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
         ) : (
           <Typography className="photo-drop-empty">
             <ImagePlus aria-hidden="true" size={28} />
-            Noch keine Fotos – hierher ziehen oder hochladen.
+            {t('photos.empty')}
           </Typography>
         )}
         <Box className="photo-drop-actions">
@@ -150,7 +153,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
             startIcon={<Upload aria-hidden="true" size={16} />}
             disabled={disabled}
           >
-            {valid.length ? 'Weitere Fotos hochladen' : 'Foto hochladen'}
+            {valid.length ? t('photos.uploadMore') : t('photos.upload')}
             <input
               id="photo-picker"
               ref={inputRef}
@@ -164,11 +167,11 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
             />
           </SecondaryButton>
           <Box component="span" className="photo-drop-hint">
-            oder Fotos in diesen Bereich ziehen
+            {t('photos.dropHint')}
           </Box>
         </Box>
       </Box>
-      {full && <LimitHint max={MAX_PHOTOS} what="Fotos" />}
+      {full && <LimitHint max={MAX_PHOTOS} kind="photos" />}
 
       <PhotoViewer
         photos={shown.map((p) => ({ src: p.src, alt: label(photos.indexOf(p)) }))}

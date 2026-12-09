@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, FileDown, Flag, Pencil, Trash2 } from 'lucide-react';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { isNotFoundError, loadEntry, deleteEntry, photoUrl, printPhotoUrl, saveTask } from '../api.js';
@@ -24,6 +25,7 @@ import SecondaryButton from '../components/SecondaryButton.jsx';
 import DangerButton from '../components/DangerButton.jsx';
 
 export default function Detail() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const searchText = searchParams.get('q') ?? '';
@@ -47,7 +49,7 @@ export default function Detail() {
   const articleRef = useRef(null);
 
   useEntryPrint(entry, printInfoRef);
-  usePageTitle(entry?.title ?? (missing ? 'Seite nicht gefunden' : undefined));
+  usePageTitle(entry?.title ?? (missing ? t('notFound.pageTitle') : undefined));
 
   // While paging, the previous entry stays visible until the next one has loaded – otherwise the page jumps.
   useEffect(() => {
@@ -94,7 +96,7 @@ export default function Detail() {
     setDeleting(true);
     try {
       await deleteEntry(id);
-      navigate('/', { state: { message: `„${entry.title}“ wurde in den Papierkorb verschoben.` } });
+      navigate('/', { state: { message: t('detail.movedToTrash', { title: entry.title }) } });
     } catch (err) {
       setConfirmDelete(false);
       setError(err.message);
@@ -108,10 +110,10 @@ export default function Detail() {
     <Link to={returnTo ?? (searchText ? `/?q=${encodeURIComponent(searchText)}` : (homePage ?? '/'))} className="back">
       <ArrowLeft aria-hidden="true" size={18} />
       {returnTo || searchText
-        ? 'Zurück zu den Suchergebnissen'
+        ? t('detail.backToResults')
         : homePage && homePage !== '/'
-          ? `Zurück zur Liste (Seite ${new URLSearchParams(homePage.split('?')[1]).get('page') ?? 1})`
-          : 'Zur Startseite'}
+          ? t('detail.backToList', { page: new URLSearchParams(homePage.split('?')[1]).get('page') ?? 1 })
+          : t('notFound.home')}
     </Link>
   );
 
@@ -124,7 +126,7 @@ export default function Detail() {
       </section>
     );
   }
-  if (!entry) return <Loading>Eintrag wird geladen …</Loading>;
+  if (!entry) return <Loading>{t('trashPreview.loading')}</Loading>;
   const switching = entry.id !== id;
   const photoCount = entry.photos.length;
 
@@ -139,7 +141,7 @@ export default function Detail() {
 
       <EntryHeader entry={entry} terms={terms} />
 
-      <Stack direction="row" className="detail-actions" role="group" aria-label="Aktionen zum Eintrag">
+      <Stack direction="row" className="detail-actions" role="group" aria-label={t('detail.actions')}>
         <Button
           component={Link}
           to={`/entry/${id}/edit${location.search}`}
@@ -147,18 +149,18 @@ export default function Detail() {
           variant="contained"
           startIcon={<Pencil aria-hidden="true" size={16} />}
         >
-          Bearbeiten
+          {t('common.edit')}
         </Button>
         <SecondaryButton
           onClick={() => window.print()}
-          title="Im Druckfenster „Als PDF speichern“ wählen"
+          title={t('detail.savePdfHint')}
           startIcon={<FileDown aria-hidden="true" size={16} />}
         >
-          Als PDF speichern
+          {t('detail.savePdf')}
         </SecondaryButton>
         {!entry.review && (
           <SecondaryButton onClick={review.openFlagDialog} startIcon={<Flag aria-hidden="true" size={16} />}>
-            Zur Kontrolle markieren
+            {t('detail.flag')}
           </SecondaryButton>
         )}
         <DangerButton
@@ -166,7 +168,7 @@ export default function Detail() {
           onClick={() => setConfirmDelete(true)}
           startIcon={<Trash2 aria-hidden="true" size={16} />}
         >
-          Löschen
+          {t('common.delete')}
         </DangerButton>
       </Stack>
 
@@ -181,7 +183,9 @@ export default function Detail() {
                 src: photoUrl(file),
                 printSrc: printPhotoUrl(file),
                 alt:
-                  photoCount > 1 ? `Foto ${i + 1} von ${photoCount} zu „${entry.title}“` : `Foto zu „${entry.title}“`,
+                  photoCount > 1
+                    ? t('detail.photoNumbered', { n: i + 1, count: photoCount, title: entry.title })
+                    : t('detail.photo', { title: entry.title }),
               }))}
             />
           </Box>
@@ -190,7 +194,7 @@ export default function Detail() {
         {entry.attachments.length > 0 && (
           <section className="panel" aria-labelledby="title-attachments">
             <Typography variant="h2" id="title-attachments">
-              PDF-Anhänge
+              {t('attachments.label')}
             </Typography>
             <AttachmentList attachments={entry.attachments} terms={terms} />
           </section>
@@ -198,7 +202,7 @@ export default function Detail() {
 
         <section className="panel" aria-labelledby="title-description">
           <Typography variant="h2" id="title-description">
-            Beschreibung
+            {t('entryForm.description')}
           </Typography>
           <Typography className="body-text">
             {entry.description ? <Highlighted text={entry.description} terms={terms} /> : '–'}
@@ -207,7 +211,7 @@ export default function Detail() {
 
         <section className="panel" aria-labelledby="title-text">
           <Typography variant="h2" id="title-text">
-            {photoCount > 1 ? 'Text von den Fotos' : photoCount ? 'Text vom Foto' : 'Weitere Inhalte'}
+            {photoCount > 1 ? t('entryText.fromPhotos') : photoCount ? t('entryText.fromPhoto') : t('entryText.more')}
           </Typography>
           <MarkdownText text={entry.ocrText} terms={terms} onToggleTask={toggleTask} />
           <Message>{taskError}</Message>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { ExternalLink, Globe, Link2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Alert, Box, Button, Link, List, ListItem, Stack, Typography } from '@mui/material';
 import { saveLinks } from '../api.js';
@@ -21,6 +22,7 @@ function shortUrl(url) {
 }
 
 export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
+  const { t } = useTranslation();
   const links = entry.links ?? [];
   const [editing, setEditing] = useState(null); // null | { index: -1 (new) | n, url, label }
   const [toRemove, setToRemove] = useState(null);
@@ -58,20 +60,20 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
     event.preventDefault();
     const item = { url: editing.url.trim(), label: editing.label.trim() };
     if (!item.url) {
-      setError('Bitte eine Adresse (URL) eingeben.');
+      setError(t('links.urlRequired'));
       urlRef.current?.focus();
       return;
     }
     const isNew = editing.index === -1;
     const next = isNew ? [...links, item] : links.map((l, i) => (i === editing.index ? item : l));
-    if (await save(next, isNew ? 'Link hinzugefügt.' : 'Link geändert.')) setEditing(null);
+    if (await save(next, isNew ? t('links.added') : t('links.changed'))) setEditing(null);
   }
 
   async function handleRemove() {
     const index = toRemove;
     await save(
       links.filter((_, i) => i !== index),
-      'Link entfernt.',
+      t('links.removed'),
     );
     setToRemove(null);
   }
@@ -86,29 +88,29 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
     <form
       className="link-form"
       onSubmit={handleSubmit}
-      aria-label={editing.index === -1 ? 'Link hinzufügen' : 'Link ändern'}
+      aria-label={editing.index === -1 ? t('links.add') : t('links.edit')}
     >
       <Box className="link-form-fields">
         <UrlField
           id={`${formId}-url`}
           inputRef={urlRef}
-          label="Adresse (URL)"
+          label={t('links.urlFull')}
           value={editing.url}
           onChange={(e) => setEditing({ ...editing, url: e.target.value })}
           error={Boolean(error)}
         />
         <LinkLabelField
           id={`${formId}-label`}
-          label="Bezeichnung (optional)"
+          label={t('links.labelOptional')}
           value={editing.label}
           onChange={(e) => setEditing({ ...editing, label: e.target.value })}
-          placeholder="z. B. Service-Seite des Herstellers"
+          placeholder={t('links.labelPlaceholder')}
         />
       </Box>
       {error && <Alert severity="error">{error}</Alert>}
       <ButtonRow>
         <Button type="submit" size="small" variant="contained" loading={busy}>
-          {editing.index === -1 ? 'Link speichern' : 'Änderung speichern'}
+          {editing.index === -1 ? t('links.save') : t('links.saveChange')}
         </Button>
         <SecondaryButton
           size="small"
@@ -119,7 +121,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
           }}
           disabled={busy}
         >
-          Abbrechen
+          {t('common.cancel')}
         </SecondaryButton>
       </ButtonRow>
     </form>
@@ -129,20 +131,16 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
     <section className="panel entry-links" aria-labelledby="title-links">
       <Stack direction="row" className="panel-head">
         <Typography variant="h2" id="title-links">
-          Links
+          {t('links.label')}
         </Typography>
         {canAdd && !editing && (
           <SecondaryButton size="small" startIcon={<Plus aria-hidden="true" size={16} />} onClick={startNew}>
-            Link hinzufügen
+            {t('links.add')}
           </SecondaryButton>
         )}
       </Stack>
 
-      {links.length === 0 && !editing && (
-        <Typography className="links-empty">
-          Noch keine Links – z. B. die Webseite eines Herstellers oder ein Online-Formular.
-        </Typography>
-      )}
+      {links.length === 0 && !editing && <Typography className="links-empty">{t('links.empty')}</Typography>}
 
       {links.length > 0 && (
         <List className="link-list">
@@ -160,7 +158,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
                     <ExternalLink aria-hidden="true" size={14} className="link-external" />
                     <Box component="span" className="sr-only">
                       {' '}
-                      (öffnet in neuem Tab)
+                      {t('common.opensInNewTab')}
                     </Box>
                   </Link>
                   {l.label && (
@@ -175,8 +173,8 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
                 {!editing && (
                   <Box component="span" className="link-actions">
                     <IconAction
-                      label={`Link „${l.label || shortUrl(l.url)}“ ändern`}
-                      title="Ändern"
+                      label={t('links.editNamed', { name: l.label || shortUrl(l.url) })}
+                      title={t('common.edit')}
                       onClick={() => {
                         setError('');
                         setEditing({ index: i, url: l.url, label: l.label });
@@ -186,8 +184,8 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
                     </IconAction>
                     <IconAction
                       tone="danger"
-                      label={`Link „${l.label || shortUrl(l.url)}“ entfernen`}
-                      title="Entfernen"
+                      label={t('links.removeNamed', { name: l.label || shortUrl(l.url) })}
+                      title={t('common.remove')}
                       onClick={() => setToRemove(i)}
                     >
                       <Trash2 size={16} aria-hidden="true" />
@@ -204,17 +202,20 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
 
       <ConfirmDialog
         isOpen={toRemove != null}
-        title="Link entfernen?"
+        title={t('links.removeTitle')}
         Icon={Link2}
-        confirmText="Entfernen"
+        confirmText={t('common.remove')}
         busy={busy}
         onConfirm={handleRemove}
         onCancel={() => setToRemove(null)}
       >
         {toRemove != null && links[toRemove] && (
           <Typography>
-            Der Link <strong>„{links[toRemove].label || shortUrl(links[toRemove].url)}“</strong> wird aus diesem Eintrag
-            entfernt. Die Webseite selbst bleibt natürlich bestehen.
+            <Trans
+              i18nKey="links.removeText"
+              values={{ name: links[toRemove].label || shortUrl(links[toRemove].url) }}
+              components={{ strong: <strong /> }}
+            />
           </Typography>
         )}
       </ConfirmDialog>

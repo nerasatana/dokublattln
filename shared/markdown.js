@@ -45,4 +45,5 @@ export function setTask(text, index, checked) {
   return normalized.slice(0, at) + (checked ? '[x]' : '[ ]') + normalized.slice(at + 3);
 }
 
-export const TABLE_TEMPLATE = '| Spalte 1 | Spalte 2 |\n| --- | --- |\n| Inhalt | Inhalt |\n';
+export const tableTemplate = (column1, column2, cell) =>
+  `| ${column1} | ${column2} |\n| --- | --- |\n| ${cell} | ${cell} |\n`;

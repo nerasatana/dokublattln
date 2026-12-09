@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Plus } from 'lucide-react';
 import { Box, Button, List, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { loadEntryPage } from '../api.js';
+import i18n from '../i18n.js';
 import Loading from './Loading.jsx';
 import Message from './Message.jsx';
 import PageNav from './PageNav.jsx';
@@ -12,12 +14,13 @@ import { useViewPreference } from '../viewPreference.js';
 
 const PAGE_SIZE = 12;
 const SORT_OPTIONS = [
-  { value: 'newest', label: 'Neueste zuerst', Icon: ArrowDownWideNarrow },
-  { value: 'oldest', label: 'Älteste zuerst', Icon: ArrowUpNarrowWide },
+  { value: 'newest', Icon: ArrowDownWideNarrow },
+  { value: 'oldest', Icon: ArrowUpNarrowWide },
 ];
 
 /** All entries, page by page – shown on the start page while nothing is searched or filtered. */
 export default function EntryList() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedPage = Math.max(Number.parseInt(searchParams.get('page'), 10) || 1, 1);
   const sort = searchParams.get('sort') === 'oldest' ? 'oldest' : 'newest';
@@ -59,20 +62,20 @@ export default function EntryList() {
 
   if (error) return <Message>{error}</Message>;
   // First load only – later page changes keep the old list visible (dimmed)
-  if (!data) return <Loading delay={200}>Einträge werden geladen …</Loading>;
+  if (!data) return <Loading delay={200}>{t('entries.loading')}</Loading>;
 
   if (data.total === 0) {
     return (
       <Box className="empty-state">
-        <Typography className="empty-title">Noch keine Einträge vorhanden.</Typography>
-        <Typography className="hint">Fotografiere einen Aushang, ein Typenschild oder eine Anleitung.</Typography>
+        <Typography className="empty-title">{t('entries.emptyTitle')}</Typography>
+        <Typography className="hint">{t('entries.emptyHint')}</Typography>
         <Button
           component={Link}
           to="/new"
           variant="contained"
           startIcon={<Plus aria-hidden="true" size={18} strokeWidth={2.5} />}
         >
-          Ersten Eintrag anlegen
+          {t('entries.createFirst')}
         </Button>
       </Box>
     );
@@ -83,7 +86,7 @@ export default function EntryList() {
       <Stack direction="row" className="list-head" ref={listTop}>
         <Stack direction="row" className="list-head-text">
           <Typography variant="h2" className="section-title">
-            Alle Einträge
+            {t('entries.all')}
           </Typography>
           <Box component="span" className="list-range" role="status">
             {rangeText(data)}
@@ -94,12 +97,12 @@ export default function EntryList() {
             exclusive
             value={sort}
             onChange={(_, value) => value && value !== sort && changeSort(value)}
-            aria-label="Sortierung"
+            aria-label={t('entries.sort')}
           >
-            {SORT_OPTIONS.map(({ value, label, Icon }) => (
+            {SORT_OPTIONS.map(({ value, Icon }) => (
               <ToggleButton key={value} value={value}>
                 <Icon aria-hidden="true" size={16} />
-                {label}
+                {t(`entries.${value}`)}
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
@@ -120,9 +123,9 @@ export default function EntryList() {
 }
 
 export function rangeText({ page, pageSize, pageCount, total, entries, sort }) {
-  const order = sort === 'oldest' ? 'älteste zuerst' : 'neueste zuerst';
-  if (pageCount < 2) return `${total} ${total === 1 ? 'Eintrag' : 'Einträge'}, ${order}`;
+  const order = i18n.t(sort === 'oldest' ? 'entries.oldestLower' : 'entries.newestLower');
+  if (pageCount < 2) return i18n.t('entries.rangeAll', { count: total, order });
   const first = (page - 1) * pageSize + 1;
   const last = first + entries.length - 1;
-  return `${first === last ? first : `${first}–${last}`} von ${total}, ${order}`;
+  return i18n.t('entries.range', { range: first === last ? first : `${first}–${last}`, total, order });
 }
