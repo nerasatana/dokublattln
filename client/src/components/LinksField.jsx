@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import { Box, FormControl, FormLabel, List, ListItem } from '@mui/material';
 import { MAX_LINKS, normalizeUrl } from '#shared/links.js';
@@ -5,6 +6,7 @@ import HelpText, { LimitHint } from './HelpText.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { LinkLabelField, UrlField } from './LinkInputs.jsx';
 import IconAction from './IconAction.jsx';
+import i18n from '../i18n.js';
 
 let nextKey = 0;
 const withKey = (l) => ({ key: `link-${nextKey++}`, url: l.url ?? '', label: l.label ?? '' });
@@ -20,8 +22,8 @@ export function linkErrors(rows) {
   const errors = {};
   for (const l of rows) {
     if (isEmpty(l)) continue;
-    if (!l.url.trim()) errors[l.key] = 'Bitte eine Adresse eingeben – oder die Zeile entfernen.';
-    else if (!normalizeUrl(l.url)) errors[l.key] = 'Keine gültige Webadresse (z. B. www.beispiel.at).';
+    if (!l.url.trim()) errors[l.key] = i18n.t('links.urlMissing');
+    else if (!normalizeUrl(l.url)) errors[l.key] = i18n.t('links.urlInvalid');
   }
   return errors;
 }
@@ -29,6 +31,7 @@ export function linkErrors(rows) {
 const PHONE = '@media (max-width: 560px)';
 
 export default function LinksField({ links, setLinks, errors = {}, onFix, locked = false, hideLegend = false }) {
+  const { t } = useTranslation();
   const update = (key, field) => (event) => {
     const value = event.target.value;
     setLinks((prev) => prev.map((l) => (l.key === key ? { ...l, [field]: value } : l)));
@@ -49,11 +52,9 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
   return (
     <FormControl component="fieldset" className="attachments-field links-field">
       <FormLabel component="legend" className={hideLegend ? 'sr-only' : undefined}>
-        Links
+        {t('links.label')}
       </FormLabel>
-      <HelpText id="links-help">
-        Webseiten zum Thema, z. B. Hersteller, Online-Formular oder Ansprechpartner. Die Bezeichnung ist optional.
-      </HelpText>
+      <HelpText id="links-help">{t('links.help')}</HelpText>
 
       {links.length > 0 && (
         <List className="links-field-list">
@@ -62,8 +63,8 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
               <Box className="links-field-inputs">
                 <UrlField
                   id={`${l.key}-url`}
-                  label="Adresse"
-                  ariaLabel={`Link ${i + 1}: Adresse`}
+                  label={t('links.url')}
+                  ariaLabel={t('links.urlNumbered', { n: i + 1 })}
                   value={l.url}
                   onChange={update(l.key, 'url')}
                   error={Boolean(errors[l.key])}
@@ -72,8 +73,8 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
                   sx={{ alignSelf: 'start' }}
                 />
                 <LinkLabelField
-                  label="Bezeichnung"
-                  ariaLabel={`Link ${i + 1}: Bezeichnung`}
+                  label={t('links.labelField')}
+                  ariaLabel={t('links.labelNumbered', { n: i + 1 })}
                   value={l.label}
                   onChange={update(l.key, 'label')}
                   disabled={locked}
@@ -81,8 +82,8 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
                 />
                 <IconAction
                   tone="danger"
-                  label={`Link ${i + 1} entfernen`}
-                  title="Entfernen"
+                  label={t('links.removeNumbered', { n: i + 1 })}
+                  title={t('common.remove')}
                   onClick={() => remove(l.key)}
                   disabled={locked}
                   sx={{ alignSelf: 'start', [PHONE]: { gridColumn: 2, gridRow: '1 / span 2', alignSelf: 'center' } }}
@@ -103,11 +104,11 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
             onClick={add}
             disabled={locked}
           >
-            Link hinzufügen
+            {t('links.add')}
           </SecondaryButton>
         </Box>
       ) : (
-        <LimitHint max={MAX_LINKS} what="Links" />
+        <LimitHint max={MAX_LINKS} kind="links" />
       )}
     </FormControl>
   );

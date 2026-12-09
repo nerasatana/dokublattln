@@ -8,6 +8,8 @@ import path from 'node:path';
 import { finished } from 'node:stream/promises';
 import PDFDocument from 'pdfkit';
 import * as fontkit from 'fontkit';
+import i18next from 'i18next';
+import { DEFAULT_LANGUAGE, LANGUAGES, i18nResources, supportedLanguage } from '#shared/i18n/index.js';
 import { config, projectRoot } from './config.js';
 import { readAllEntries } from './entries.js';
 import { randomChars } from './inbox.js';
@@ -111,21 +113,36 @@ async function photoBytes(entries) {
   return total;
 }
 
-const dateText = (iso) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? '–'
-    : d.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' });
-};
+const i18n = i18next.createInstance();
+i18n.init({
+  resources: i18nResources(),
+  fallbackLng: DEFAULT_LANGUAGE,
+  initAsync: false,
+  interpolation: { escapeValue: false },
+});
 
-function newDocument() {
+// Labels and date format of the PDF in one language; unknown codes get the default language
+export function pdfTexts(language) {
+  const lng = supportedLanguage(language) ?? DEFAULT_LANGUAGE;
+  const { locale } = LANGUAGES[lng];
+  const date = (iso) => {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime())
+      ? '–'
+      : d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  };
+  return { t: i18n.getFixedT(lng), date, locale };
+}
+
+function newDocument(texts) {
+  const { t, locale } = texts;
   const doc = new PDFDocument({
     size: PAGE.size,
     margins: PAGE.margins,
     autoFirstPage: false,
     bufferPages: true, // needed to write the TOC and the footers afterwards
-    info: { Title: 'Dokublattln – alle Einträge', Creator: 'Dokublattln' },
-    lang: 'de-AT',
+    info: { Title: t('pdf.docTitle'), Creator: 'Dokublattln' },
+    lang: locale,
     displayTitle: true,
   });
   // Every text written or measured goes through printable(), so measuring and drawing agree
@@ -137,6 +154,7 @@ function newDocument() {
   doc.registerFont('bold', FONTS.bold);
   doc.registerFont('italic', FONTS.italic);
   doc.registerFont('boldItalic', FONTS.boldItalic);
+  doc.texts = texts; // read by the layout functions below
   return doc;
 }
 
@@ -149,6 +167,7 @@ const TOC_FONT_SIZE = 9.5;
 // draw=false only counts the TOC pages (so the entries can start after them), draw=true writes
 // into them – same code, so the reserved page count always matches.
 function layoutToc(doc, entries, { draw, startPages = [], totalPages = 0, exportedAt }) {
+  const { t, date } = doc.texts;
   const left = PAGE.margins.left;
   let page = 0;
   let column = 0;
@@ -165,10 +184,12 @@ function layoutToc(doc, entries, { draw, startPages = [], totalPages = 0, export
       .font('bold')
       .fontSize(22)
       .fillColor(COLOR.text)
-      .text('Alle Einträge', left, y + 16, { lineBreak: false });
-    const meta =
-      `Inhaltsverzeichnis · exportiert am ${dateText(exportedAt)} · ${entries.length} ` +
-      `${entries.length === 1 ? 'Eintrag' : 'Einträge'} · ${totalPages} Seiten`;
+      .text(t('pdf.allEntries'), left, y + 16, { lineBreak: false });
+    const meta = t('pdf.tocMeta', {
+      date: date(exportedAt),
+      entries: t('pdf.entries', { count: entries.length }),
+      pages: t('pdf.pages', { count: totalPages }),
+    });
     doc
       .font('regular')
       .fontSize(9.5)
@@ -286,11 +307,12 @@ async function renderEntry(doc, entry, { withImages, onPhoto }) {
   doc.moveDown(0.3);
   doc.font('bold').fontSize(18).fillColor(COLOR.text).text(entry.title, { width: CONTENT_WIDTH, lineGap: 1 });
   doc.moveDown(0.3);
+  const { t, date } = doc.texts;
   const dates =
-    `Angelegt am ${dateText(entry.created)}` +
-    (entry.updated && entry.updated !== entry.created ? ` · zuletzt geändert am ${dateText(entry.updated)}` : '');
+    t('pdf.created', { date: date(entry.created) }) +
+    (entry.updated && entry.updated !== entry.created ? ` · ${t('pdf.updated', { date: date(entry.updated) })}` : '');
   doc.font('regular').fontSize(9.5).fillColor(COLOR.muted).text(dates, { width: CONTENT_WIDTH });
-  if (entry.tags?.length) doc.text(`Tags: ${entry.tags.join(', ')}`, { width: CONTENT_WIDTH });
+  if (entry.tags?.length) doc.text(t('pdf.tags', { tags: entry.tags.join(', ') }), { width: CONTENT_WIDTH });
 
   if (entry.review) {
     doc.moveDown(0.5);
@@ -298,7 +320,9 @@ async function renderEntry(doc, entry, { withImages, onPhoto }) {
       .font('bold')
       .fontSize(10)
       .fillColor(COLOR.warning)
-      .text(`Zu kontrollieren${entry.review.note ? `: ${entry.review.note}` : ''}`, { width: CONTENT_WIDTH });
+      .text(entry.review.note ? t('pdf.reviewNote', { note: entry.review.note }) : t('pdf.review'), {
+        width: CONTENT_WIDTH,
+      });
   }
 
   doc.moveDown(0.6);
@@ -309,11 +333,14 @@ async function renderEntry(doc, entry, { withImages, onPhoto }) {
     .strokeColor(COLOR.border)
     .stroke();
 
-  sectionHeading(doc, 'Beschreibung');
+  sectionHeading(doc, t('pdf.description'));
   bodyText(doc, entry.description);
 
   const photos = entry.photos ?? [];
-  sectionHeading(doc, photos.length > 1 ? 'Text von den Fotos' : photos.length ? 'Text vom Foto' : 'Weitere Inhalte');
+  sectionHeading(
+    doc,
+    photos.length > 1 ? t('entryText.fromPhotos') : photos.length ? t('entryText.fromPhoto') : t('entryText.more'),
+  );
   renderMarkdown(doc, entry.ocrText, {
     x,
     width: CONTENT_WIDTH,
@@ -323,7 +350,7 @@ async function renderEntry(doc, entry, { withImages, onPhoto }) {
   });
 
   if (entry.links?.length) {
-    sectionHeading(doc, 'Links');
+    sectionHeading(doc, t('links.label'));
     for (const link of entry.links) {
       ensureSpace(doc, 30);
       doc
@@ -342,20 +369,16 @@ async function renderEntry(doc, entry, { withImages, onPhoto }) {
   }
 
   if (entry.attachments?.length) {
-    sectionHeading(doc, 'PDF-Anhänge');
+    sectionHeading(doc, t('attachments.label'));
     doc.font('regular').fontSize(10.5).fillColor(COLOR.text);
     for (const a of entry.attachments) doc.text(`• ${a.name}`, x, doc.y, { width: CONTENT_WIDTH });
-    doc
-      .font('regular')
-      .fontSize(9)
-      .fillColor(COLOR.muted)
-      .text('Der Inhalt der Anhänge ist nicht eingebettet; sie sind in Dokublattln abrufbar.', {
-        width: CONTENT_WIDTH,
-      });
+    doc.font('regular').fontSize(9).fillColor(COLOR.muted).text(t('pdf.attachmentsNote'), {
+      width: CONTENT_WIDTH,
+    });
   }
 
   if (photos.length) {
-    sectionHeading(doc, photos.length > 1 ? 'Fotos' : 'Foto');
+    sectionHeading(doc, t('pdf.photos', { count: photos.length }));
     for (const [i, file] of photos.entries()) {
       await renderPhoto(doc, file, { index: i, count: photos.length, withImages });
       await onPhoto?.(file);
@@ -365,7 +388,8 @@ async function renderEntry(doc, entry, { withImages, onPhoto }) {
 
 async function renderPhoto(doc, file, { index, count, withImages }) {
   const x = PAGE.margins.left;
-  const caption = count > 1 ? `Foto ${index + 1} von ${count}` : '';
+  const { t } = doc.texts;
+  const caption = count > 1 ? t('photos.position', { n: index + 1, count }) : '';
   const captionSpace = caption ? 18 : 6;
   let data = null;
   // Layout only: the original is enough (same proportions); embedding: the compressed copy,
@@ -376,12 +400,14 @@ async function renderPhoto(doc, file, { index, count, withImages }) {
 
   if (!data) {
     ensureSpace(doc, 30);
-    const reason = EMBEDDABLE.test(file) ? 'Datei fehlt' : 'Format kann im PDF nicht dargestellt werden';
+    const reason = EMBEDDABLE.test(file) ? t('pdf.fileMissing') : t('pdf.formatUnsupported');
     doc
       .font('regular')
       .fontSize(9.5)
       .fillColor(COLOR.muted)
-      .text(`${caption || 'Foto'}: ${reason} – bitte in Dokublattln ansehen.`, x, doc.y, { width: CONTENT_WIDTH });
+      .text(t('pdf.photoProblem', { caption: caption || t('pdf.photos', { count: 1 }), reason }), x, doc.y, {
+        width: CONTENT_WIDTH,
+      });
     doc.moveDown(0.5);
     return;
   }
@@ -415,17 +441,18 @@ async function renderPhoto(doc, file, { index, count, withImages }) {
 }
 
 function drawFooters(doc, exportedAt) {
+  const { t, date } = doc.texts;
   const { start, count } = doc.bufferedPageRange();
   for (let i = start; i < start + count; i++) {
     doc.switchToPage(i);
     const bottom = doc.page.margins.bottom;
     doc.page.margins.bottom = 0; // writing into the margin must not create a new page
     doc.font('regular').fontSize(8).fillColor(COLOR.muted);
-    doc.text(`Dokublattln · Gesamtexport vom ${dateText(exportedAt)}`, PAGE.margins.left, FOOTER_Y, {
+    doc.text(t('pdf.footer', { date: date(exportedAt) }), PAGE.margins.left, FOOTER_Y, {
       width: CONTENT_WIDTH,
       lineBreak: false,
     });
-    doc.text(`Seite ${i + 1} von ${count}`, PAGE.margins.left, FOOTER_Y, {
+    doc.text(t('pdf.pageOf', { n: i + 1, count }), PAGE.margins.left, FOOTER_Y, {
       width: CONTENT_WIDTH,
       align: 'right',
       lineBreak: false,
@@ -439,7 +466,7 @@ function drawFooters(doc, exportedAt) {
 async function layoutExport(doc, entries, { withImages, exportedAt, onEntry, onPhoto }) {
   const tocPages = layoutToc(doc, entries, { draw: false });
   for (let i = 0; i < tocPages; i++) doc.addPage();
-  doc.outline.addItem('Inhalt', { pageNumber: 0 });
+  doc.outline.addItem(doc.texts.t('pdf.contents'), { pageNumber: 0 });
 
   const startPages = [];
   let categoryOutline = null;
@@ -465,12 +492,13 @@ async function layoutExport(doc, entries, { withImages, exportedAt, onEntry, onP
 
 let infoCache = { key: null, value: null };
 
-export async function exportInfo() {
+export async function exportInfo(language) {
   const entries = await exportEntries();
-  const key = JSON.stringify(entries.map((e) => [e.id, e.updated, e.photos]));
+  const texts = pdfTexts(language);
+  const key = JSON.stringify([texts.locale, entries.map((e) => [e.id, e.updated, e.photos])]);
   if (infoCache.key === key) return infoCache.value;
 
-  const doc = newDocument();
+  const doc = newDocument(texts);
   const { totalPages, tocPages } = await layoutExport(doc, entries, { withImages: false, exportedAt: new Date() });
   const photoCount = entries.reduce((n, e) => n + (e.photos?.length ?? 0), 0);
   const estimatedBytes = (await photoBytes(entries)) + 150_000 + entries.length * 4_000;
@@ -516,7 +544,7 @@ async function removeFile(j) {
   if (j?.file) await fsp.rm(j.file, { force: true }).catch(() => {});
 }
 
-export async function startExport() {
+export async function startExport(language) {
   if (job?.status === 'running') return publicJob(job);
   await removeFile(job);
 
@@ -535,6 +563,7 @@ export async function startExport() {
     bytes: null,
     error: null,
     cancelled: false,
+    texts: pdfTexts(language),
     file: path.join(os.tmpdir(), `${FILE_PREFIX}${id}.pdf`),
   };
   runExport(job);
@@ -567,7 +596,7 @@ async function runExport(j) {
     j.unitsTotal = photoUnits + entries.length * ENTRY_UNITS + finishUnits;
     j.phase = 'entries';
 
-    doc = newDocument();
+    doc = newDocument(j.texts);
     out = fs.createWriteStream(j.file);
     out.on('error', (err) => {
       j.writeError = err; // reported below; an unhandled stream error would stop the whole server
@@ -641,5 +670,5 @@ export function exportFile(id) {
   if (j.status !== 'done') throw new UserError('Der Export ist noch nicht fertig.', 409);
   const date = new Date(j.startedAt);
   const stamp = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
-  return { file: j.file, name: `${stamp}_dokublattln_alle_eintraege.pdf` };
+  return { file: j.file, name: `${stamp}_dokublattln_${j.texts.t('pdf.fileName')}.pdf` };
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cancelExport, exportFileUrl, loadExportStatus, startExport } from '../api.js';
-import { plural } from './exportTexts.js';
+import i18n from '../i18n.js';
 
 const POLL_MS = 400;
 // Even a very fast export shows the progress briefly, so the change of state stays understandable.
@@ -88,13 +88,13 @@ export function useExportJob(onError) {
 
   const quarter = running ? Math.floor((job.progress ?? 0) * 4) : -1;
   useEffect(() => {
-    if (quarter > 0 && quarter < 4) setAnnouncement(`${quarter * 25} Prozent erstellt.`);
+    if (quarter > 0 && quarter < 4) setAnnouncement(i18n.t('export.percentDone', { percent: quarter * 25 }));
   }, [quarter]);
 
   useEffect(() => {
     if (job?.status !== 'done') return;
     resultHeading.current?.focus();
-    setAnnouncement(`Das PDF ist fertig: ${plural(job.pages, 'Seite', 'Seiten')}.`);
+    setAnnouncement(i18n.t('export.doneAnnounce', { count: job.pages }));
     if (downloadedId.current === job.id) return;
     downloadedId.current = job.id;
     const a = document.createElement('a');
@@ -112,7 +112,7 @@ export function useExportJob(onError) {
       const j = await startExport();
       shownSince.current = Date.now();
       remember(j.id);
-      setAnnouncement('Export gestartet.');
+      setAnnouncement(i18n.t('export.started'));
       setJob(j);
     } catch (err) {
       onError(err.message);

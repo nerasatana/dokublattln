@@ -1,14 +1,15 @@
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ImagePlus, ScanText } from 'lucide-react';
 import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Typography } from '@mui/material';
 
 /** What happened to the uploaded photos: taken over, text recognised, or not readable. */
 export default function OcrResultNotice({ result }) {
+  const { t } = useTranslation();
   const several = result.total > 1;
   if (result.noOcr) {
     return (
       <Alert severity="info" role="status" icon={<ImagePlus size={18} />} sx={{ mb: '1rem' }}>
-        {several ? `${result.total} Fotos übernommen.` : 'Foto übernommen.'} Titel und Stichworte bitte selbst
-        eintragen.
+        {t('ocr.takenOver', { count: result.total })}
       </Alert>
     );
   }
@@ -16,8 +17,8 @@ export default function OcrResultNotice({ result }) {
     return (
       <Alert severity="info" role="status" icon={<ScanText size={18} />} sx={{ mb: '1rem' }}>
         {result.readableCount < result.total
-          ? `Text auf ${result.readableCount} von ${result.total} Fotos erkannt (${result.seconds} s). Bitte prüfen und die Inhalte der übrigen Fotos selbst ergänzen.`
-          : `Text erkannt in ${result.seconds} s. Bitte prüfen und bei Bedarf korrigieren.`}
+          ? t('ocr.partlyRecognised', { readable: result.readableCount, total: result.total, seconds: result.seconds })
+          : t('ocr.recognised', { seconds: result.seconds })}
       </Alert>
     );
   }
@@ -25,15 +26,11 @@ export default function OcrResultNotice({ result }) {
 }
 
 function HandwritingNotice({ rawText, several }) {
+  const { t } = useTranslation();
   return (
     <Alert severity="warning" role="status" sx={{ mb: '1rem', fontWeight: 'normal' }}>
-      <AlertTitle>
-        {several ? 'Der Text auf diesen Fotos' : 'Der Text auf diesem Foto'} konnte nicht erkannt werden.
-      </AlertTitle>
-      <Typography sx={{ m: 0 }}>
-        Handgeschriebener Text wird nicht erkannt – auch unscharfe oder schräge Fotos können die Ursache sein. Bitte
-        trag Titel, Stichworte und die wichtigsten Inhalte selbst ein, damit der Eintrag über die Suche gefunden wird.
-      </Typography>
+      <AlertTitle>{several ? t('ocr.notRecognisedMany') : t('ocr.notRecognisedOne')}</AlertTitle>
+      <Typography sx={{ m: 0 }}>{t('ocr.handwriting')}</Typography>
       {rawText && (
         <Accordion
           disableGutters
@@ -53,7 +50,7 @@ function HandwritingNotice({ rawText, several }) {
               '& .MuiAccordionSummary-content': { m: 0 },
             }}
           >
-            Unsicheres Ergebnis trotzdem ansehen
+            {t('ocr.showUncertain')}
           </AccordionSummary>
           <AccordionDetails sx={{ p: 0 }}>
             <pre className="raw-text">{rawText}</pre>

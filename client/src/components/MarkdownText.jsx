@@ -4,6 +4,7 @@ import DOMPurify from 'dompurify';
 import { Box, Typography } from '@mui/material';
 import { markdown } from '#shared/markdown.js';
 import { highlightRanges } from './Highlighted.jsx';
+import i18n from '../i18n.js';
 
 /** Wraps search hits in <mark> – per text node, so the HTML structure stays intact. */
 function highlight(root, terms) {
@@ -39,7 +40,7 @@ export function markdownToHtml(text, terms, { tasksClickable = false } = {}) {
     box.className = 'md-table';
     box.tabIndex = 0;
     box.setAttribute('role', 'region');
-    box.setAttribute('aria-label', 'Tabelle');
+    box.setAttribute('aria-label', i18n.t('markdown.table'));
     table.replaceWith(box);
     box.append(table);
   }
@@ -51,7 +52,7 @@ export function markdownToHtml(text, terms, { tasksClickable = false } = {}) {
     box.closest('li')?.classList.add('task-item');
     if (!tasksClickable) continue;
     box.removeAttribute('disabled');
-    box.setAttribute('aria-label', box.parentElement.textContent.trim().slice(0, 120) || 'Aufgabe');
+    box.setAttribute('aria-label', box.parentElement.textContent.trim().slice(0, 120) || i18n.t('markdown.task'));
   }
   highlight(root, terms);
   return root.innerHTML;

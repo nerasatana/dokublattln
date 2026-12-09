@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Plus, Search } from 'lucide-react';
 import { Box, Button, List, Stack, Typography } from '@mui/material';
 import { search } from '../api.js';
@@ -7,8 +8,10 @@ import Message from './Message.jsx';
 import ResultCard from './ResultCard.jsx';
 import ViewToggle from './ViewToggle.jsx';
 import { useViewPreference } from '../viewPreference.js';
+import i18n from '../i18n.js';
 
 export default function SearchResults({ q, category, tags, reviewOnly }) {
+  const { t } = useTranslation();
   const tagKey = JSON.stringify(tags);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -50,7 +53,7 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
         <Typography className="result-count" role="status">
           {corrected && (
             <Box component="span" className="correction-note">
-              Keine Treffer für „{q}“ – gesucht wurde stattdessen nach der ähnlichen Schreibweise.
+              {t('search.corrected', { q })}
             </Box>
           )}{' '}
           {resultsText(results.length, truncated, searched, category, tags, reviewOnly)}
@@ -61,20 +64,15 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
       {results.length === 0 ? (
         <Box className="empty-state">
           <Search className="empty-icon" aria-hidden="true" size={40} />
-          <Typography className="empty-title">Dazu gibt es noch keinen Eintrag.</Typography>
-          {q && (
-            <Typography className="hint">
-              Tipp: Kürzere Suchwörter finden mehr – „steril“ findet auch „Sterilisator“. Die Suche findet aber nur
-              Wortanfänge: „wartung“ findet nicht „Gerätewartung“.
-            </Typography>
-          )}
+          <Typography className="empty-title">{t('search.emptyTitle')}</Typography>
+          {q && <Typography className="hint">{t('search.tip')}</Typography>}
           <Button
             component={Link}
             to="/new"
             variant="contained"
             startIcon={<Plus aria-hidden="true" size={18} strokeWidth={2.5} />}
           >
-            Neuer Eintrag
+            {t('nav.newEntry')}
           </Button>
         </Box>
       ) : (
@@ -91,31 +89,29 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
           ))}
         </List>
       )}
-      {truncated && (
-        <Typography className="hint">
-          Es werden die 50 besten Treffer angezeigt. Ein genaueres Suchwort hilft.
-        </Typography>
-      )}
+      {truncated && <Typography className="hint">{t('search.truncated')}</Typography>}
     </Box>
   );
 }
 
 export function resultsText(count, truncated, q, category, tags, reviewOnly) {
+  const t = (key, options) => i18n.t(key, options);
   if (reviewOnly && !q && !category && !tags.length) {
-    if (count === 0) return 'Zurzeit ist nichts zur Kontrolle markiert.';
-    return `${count} ${count === 1 ? 'Eintrag ist' : 'Einträge sind'} zur Kontrolle markiert`;
+    return count === 0 ? t('search.reviewNone') : t('search.reviewCount', { count });
   }
+  const quotedTags = tags.map((tag) => t('search.quoted', { text: tag })).join(t('search.or'));
   const tagText =
     tags.length > 3
-      ? ` mit einem der ${tags.length} ausgewählten Tags`
+      ? t('search.withAnyTag', { count: tags.length })
       : tags.length
-        ? ` mit dem Tag ${tags.map((t) => `„${t}“`).join(' oder ')}`
+        ? t('search.withTag', { tags: quotedTags })
         : '';
-  const inCategory = (category ? ` in ${category}` : '') + tagText + (reviewOnly ? ', zur Kontrolle markiert' : '');
+  const filter =
+    (category ? t('search.inCategory', { category }) : '') + tagText + (reviewOnly ? t('search.flaggedSuffix') : '');
   if (!q) {
-    if (count === 0) return `${reviewOnly ? 'Keine' : 'Noch keine'} Einträge${inCategory}.`;
-    return `${truncated ? 'Mehr als ' : ''}${count} ${count === 1 ? 'Eintrag' : 'Einträge'}${inCategory}`;
+    if (count === 0) return t(reviewOnly ? 'search.noEntries' : 'search.noEntriesYet', { filter });
+    return t(truncated ? 'search.entriesMore' : 'search.entries', { count, filter });
   }
-  if (count === 0) return `Keine Treffer für „${q}“${inCategory}.`;
-  return `${truncated ? 'Mehr als ' : ''}${count} Treffer für „${q}“${inCategory}`;
+  if (count === 0) return t('search.noHits', { q, filter });
+  return t(truncated ? 'search.hitsMore' : 'search.hits', { count, q, filter });
 }

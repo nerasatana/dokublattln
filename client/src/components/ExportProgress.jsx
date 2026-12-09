@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Box, LinearProgress, Stack, Typography } from '@mui/material';
 import { durationText, remainingText, stepText } from './exportTexts.js';
@@ -5,6 +6,7 @@ import ButtonRow from './ButtonRow.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 
 export default function ExportProgress({ job, onCancel }) {
+  const { t } = useTranslation();
   const percent = Math.round((job.progress ?? 0) * 100);
   const remaining = remainingText(job);
   return (
@@ -16,33 +18,31 @@ export default function ExportProgress({ job, onCancel }) {
         <Box component="span" className="export-stack" />
       </Box>
 
-      <Typography variant="h2">PDF wird erstellt …</Typography>
+      <Typography variant="h2">{t('export.creating')}</Typography>
       <Typography className="export-step">{stepText(job)}</Typography>
 
       <LinearProgress
         variant="determinate"
         value={percent}
-        aria-label="Fortschritt des Exports"
+        aria-label={t('export.progress')}
         aria-valuetext={`${percent} Prozent. ${remaining}.`}
         className="export-bar"
       />
 
       <Stack direction="row" className="export-figures">
         <Box component="span" className="export-percent">
-          {percent} %
+          {t('export.percent', { percent })}
         </Box>
         <Box component="span">{remaining}</Box>
         <Box component="span" className="export-elapsed">
-          Bisher {durationText(job.elapsedMs)}
+          {t('export.elapsed', { duration: durationText(job.elapsedMs) })}
         </Box>
       </Stack>
 
-      <Typography className="hint export-note">
-        Du kannst die Seite offen lassen oder kurz woanders hinschauen – der Export läuft am Server weiter.
-      </Typography>
+      <Typography className="hint export-note">{t('export.keepsRunning')}</Typography>
       <ButtonRow className="form-actions">
         <SecondaryButton startIcon={<X aria-hidden="true" size={16} />} onClick={onCancel}>
-          Abbrechen
+          {t('common.cancel')}
         </SecondaryButton>
       </ButtonRow>
     </Box>

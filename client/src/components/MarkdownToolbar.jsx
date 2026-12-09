@@ -1,17 +1,19 @@
+import { useTranslation } from 'react-i18next';
 import { Eye, PencilLine, Table } from 'lucide-react';
 import { Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import SecondaryButton from './SecondaryButton.jsx';
 
 export default function MarkdownToolbar({ preview, onPreviewChange, onInsertTable, disabled = false }) {
+  const { t } = useTranslation();
   return (
-    <Stack direction="row" className="md-toolbar" role="group" aria-label="Textfeld">
+    <Stack direction="row" className="md-toolbar" role="group" aria-label={t('toolbar.label')}>
       <SecondaryButton
         size="small"
         startIcon={<Table aria-hidden="true" size={16} />}
         onClick={onInsertTable}
         disabled={disabled}
       >
-        Tabelle einfügen
+        {t('toolbar.insertTable')}
       </SecondaryButton>
       <ToggleButtonGroup
         size="small"
@@ -19,15 +21,15 @@ export default function MarkdownToolbar({ preview, onPreviewChange, onInsertTabl
         exclusive
         value={preview ? 'preview' : 'write'}
         onChange={(_, value) => value && onPreviewChange(value === 'preview')}
-        aria-label="Ansicht des Textfelds"
+        aria-label={t('toolbar.view')}
       >
         <ToggleButton value="write">
           <PencilLine aria-hidden="true" size={16} />
-          Schreiben
+          {t('toolbar.write')}
         </ToggleButton>
         <ToggleButton value="preview">
           <Eye aria-hidden="true" size={16} />
-          Vorschau
+          {t('toolbar.preview')}
         </ToggleButton>
       </ToggleButtonGroup>
     </Stack>

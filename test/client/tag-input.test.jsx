@@ -44,7 +44,7 @@ function type(input, text) {
 }
 
 async function savedTags() {
-  fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(onSave).toHaveBeenCalled());
   return onSave.mock.calls[0][0].tags;
 }
@@ -69,14 +69,14 @@ describe('tag chips', () => {
     const input = await renderForm({ tags: 'Wartung' });
     type(input, 'kuch');
     const options = within(await screen.findByRole('listbox')).getAllByRole('option');
-    expect(options.map((o) => o.textContent)).toEqual(['Küche(3)', '„kuch“ als neuen Tag hinzufügen']);
+    expect(options.map((o) => o.textContent)).toEqual(['Küche(3)', 'Add “kuch” as a new tag']);
 
     type(input, 'wart');
     expect(
       within(screen.getByRole('listbox'))
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['„wart“ als neuen Tag hinzufügen']);
+    ).toEqual(['Add “wart” as a new tag']);
   });
 
   it('adds new tags with Enter or a comma', async () => {
@@ -92,7 +92,7 @@ describe('tag chips', () => {
   it('offers the typed text as a new tag', async () => {
     const input = await renderForm();
     type(input, 'Labor');
-    fireEvent.click(await screen.findByText('„Labor“ als neuen Tag hinzufügen'));
+    fireEvent.click(await screen.findByText('Add “Labor” as a new tag'));
     expect(chips()).toEqual(['Labor']);
   });
 
@@ -115,7 +115,7 @@ describe('tag chips', () => {
     const input = await renderForm({ tags: 'Küche, Wartung, Lager' });
     fireEvent.click(document.querySelector('.MuiChip-deleteIcon'));
     expect(chips()).toEqual(['Wartung', 'Lager']);
-    expect(screen.getByText('Tag „Küche“ entfernt.')).toBeTruthy();
+    expect(screen.getByText('Tag “Küche” removed.')).toBeTruthy();
 
     fireEvent.keyDown(input, { key: 'Backspace' });
     expect(chips()).toEqual(['Wartung']);
@@ -131,8 +131,8 @@ describe('tag chips', () => {
 
   it('still requires at least one tag and focuses the field', async () => {
     const input = await renderForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
-    expect(await screen.findByText('Bitte mindestens einen Tag eingeben.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Please enter at least one tag.')).toBeTruthy();
     expect(document.activeElement).toBe(input);
     expect(onSave).not.toHaveBeenCalled();
   });

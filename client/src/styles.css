@@ -149,7 +149,7 @@ mark.mark-current {
   gap: 0.25rem;
 }
 .nav-link,
-.theme-toggle,
+.nav-icon-button,
 .main-nav .nav-action {
   box-sizing: border-box;
   height: 2.5rem;
@@ -186,7 +186,7 @@ mark.mark-current {
   .main-nav .nav-link {
     padding: 0 0.55rem;
   }
-  .main-nav .theme-toggle {
+  .main-nav .nav-icon-button {
     width: 2.25rem;
     padding: 0;
   }
@@ -210,7 +210,7 @@ mark.mark-current {
   .main-nav {
     gap: 0;
   }
-  .main-nav .theme-toggle {
+  .main-nav .nav-icon-button {
     width: 2rem;
   }
   .main-nav .nav-action {
@@ -237,7 +237,7 @@ mark.mark-current {
   background: var(--primary-soft);
   color: var(--primary-text);
 }
-.theme-toggle {
+.nav-icon-button {
   justify-content: center;
   width: 2.5rem;
   border: 0;
@@ -246,7 +246,7 @@ mark.mark-current {
   cursor: pointer;
   padding: 0;
 }
-/* Medium screens: page links show only their icon; "Neuer Eintrag" keeps its label longer */
+/* Medium screens: page links show only their icon; "New entry" keeps its label longer */
 @media (max-width: 980px) {
   .nav-text-page {
     position: absolute;

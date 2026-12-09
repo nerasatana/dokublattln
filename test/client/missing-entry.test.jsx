@@ -13,7 +13,7 @@ vi.mock('../../client/src/api.js', async (importOriginal) => ({
   loadNeighbors: vi.fn(() => new Promise(() => {})),
 }));
 
-const failWith = (status, message = 'Fehler vom Server') =>
+const failWith = (status, message = 'Error from the server') =>
   loadEntry.mockImplementation(() => Promise.reject(Object.assign(new Error(message), { status })));
 
 function renderPage(path) {
@@ -42,13 +42,13 @@ describe.each([
   ])('shows the 404 page for %s', async (__, status) => {
     failWith(status);
     renderPage(path);
-    expect(await screen.findByRole('heading', { name: 'Dieses Blattl gibt es nicht' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: "This page doesn't exist" })).toBeTruthy();
   });
 
   it('shows other errors as a message', async () => {
     failWith(500, 'Der Server antwortet gerade nicht.');
     renderPage(path);
     expect(await screen.findByText('Der Server antwortet gerade nicht.')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Dieses Blattl gibt es nicht' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: "This page doesn't exist" })).toBeNull();
   });
 });

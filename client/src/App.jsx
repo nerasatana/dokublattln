@@ -1,8 +1,11 @@
 import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { FileDown, Folders, Moon, Plus, Sun, Tags as TagsIcon, Trash2 } from 'lucide-react';
-import { AppBar, Box, Button, IconButton, Link as MuiLink, ThemeProvider, Toolbar } from '@mui/material';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AppBar, Box, Button, createTheme, IconButton, Link as MuiLink, ThemeProvider, Toolbar } from '@mui/material';
 import { useTheme } from './theme.js';
-import { muiThemes } from './muiTheme.js';
+import { muiTexts, muiThemes } from './muiTheme.js';
+import LanguageMenu from './components/LanguageMenu.jsx';
 import Logo from './components/Logo.jsx';
 import Home from './pages/Home.jsx';
 import NewEntry from './pages/NewEntry.jsx';
@@ -18,11 +21,14 @@ import NotFound from './pages/NotFound.jsx';
 export default function App() {
   const { currentTheme, toggle } = useTheme();
   const isDark = currentTheme === 'dark';
+  const { t } = useTranslation();
+  // MUI's own texts (e.g. "No options") follow the chosen language
+  const theme = useMemo(() => createTheme(muiThemes[currentTheme], muiTexts(t)), [currentTheme, t]);
 
   return (
-    <ThemeProvider theme={muiThemes[currentTheme]}>
+    <ThemeProvider theme={theme}>
       <MuiLink className="skip-link" href="#content">
-        Zum Inhalt springen
+        {t('nav.skipToContent')}
       </MuiLink>
       <AppBar component="header" position="sticky" color="inherit" elevation={0} className="site-header">
         {/* width: in the AppBar's flex column the auto margins of .site-header-inner would shrink it */}
@@ -39,40 +45,47 @@ export default function App() {
               Dokublattln
             </Box>
           </Link>
-          <nav aria-label="Hauptnavigation" className="main-nav">
-            <Button component={NavLink} to="/categories" variant="text" className="nav-link" title="Kategorien">
+          <nav aria-label={t('nav.label')} className="main-nav">
+            <Button
+              component={NavLink}
+              to="/categories"
+              variant="text"
+              className="nav-link"
+              title={t('nav.categories')}
+            >
               <Folders aria-hidden="true" size={18} />
               <Box component="span" className="nav-text nav-text-page">
-                Kategorien
+                {t('nav.categories')}
               </Box>
             </Button>
-            <Button component={NavLink} to="/tags" variant="text" className="nav-link" title="Tags">
+            <Button component={NavLink} to="/tags" variant="text" className="nav-link" title={t('nav.tags')}>
               <TagsIcon aria-hidden="true" size={18} />
               <Box component="span" className="nav-text nav-text-page">
-                Tags
+                {t('nav.tags')}
               </Box>
             </Button>
-            <Button component={NavLink} to="/export" variant="text" className="nav-link" title="PDF-Export">
+            <Button component={NavLink} to="/export" variant="text" className="nav-link" title={t('nav.export')}>
               <FileDown aria-hidden="true" size={18} />
               <Box component="span" className="nav-text nav-text-page">
-                PDF-Export
+                {t('nav.export')}
               </Box>
             </Button>
-            <Button component={NavLink} to="/trash" variant="text" className="nav-link" title="Papierkorb">
+            <Button component={NavLink} to="/trash" variant="text" className="nav-link" title={t('nav.trash')}>
               <Trash2 aria-hidden="true" size={18} />
               <Box component="span" className="nav-text nav-text-page">
-                Papierkorb
+                {t('nav.trash')}
               </Box>
             </Button>
             <Box component="span" className="nav-divider" aria-hidden="true" />
             <IconButton
-              className="nav-link theme-toggle"
+              className="nav-link nav-icon-button"
               onClick={toggle}
-              aria-label={isDark ? 'Helles Design einschalten' : 'Dunkles Design einschalten'}
-              title={isDark ? 'Helles Design' : 'Dunkles Design'}
+              aria-label={isDark ? t('nav.lightThemeOn') : t('nav.darkThemeOn')}
+              title={isDark ? t('nav.lightTheme') : t('nav.darkTheme')}
             >
               {isDark ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}
             </IconButton>
+            <LanguageMenu />
             <Button
               component={Link}
               to="/new"
@@ -83,7 +96,7 @@ export default function App() {
             >
               <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
               <Box component="span" className="nav-text">
-                Neuer Eintrag
+                {t('nav.newEntry')}
               </Box>
             </Button>
           </nav>

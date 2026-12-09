@@ -1,10 +1,11 @@
 import { useId, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import AppDialog from './AppDialog.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 
-// Focus deliberately starts on "Abbrechen" (configurable via initialFocus),
+// Focus deliberately starts on "Cancel" (configurable via initialFocus),
 // so an accidental Enter deletes nothing.
 export default function ConfirmDialog({
   isOpen,
@@ -12,13 +13,14 @@ export default function ConfirmDialog({
   Icon,
   children,
   confirmText,
-  cancelText = 'Abbrechen',
+  cancelText,
   busy = false,
   tone = 'danger',
   initialFocus,
   onConfirm,
   onCancel,
 }) {
+  const { t } = useTranslation();
   const cancelRef = useRef(null);
   const id = useId();
 
@@ -50,7 +52,7 @@ export default function ConfirmDialog({
 
         <ButtonRow className="confirm-buttons">
           <SecondaryButton ref={cancelRef} onClick={onCancel} disabled={busy}>
-            {cancelText}
+            {cancelText ?? t('common.cancel')}
           </SecondaryButton>
           <Button
             variant="contained"

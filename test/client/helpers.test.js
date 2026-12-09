@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatDate, formatSize, imageFileError, pdfFileName } from '../../client/src/helpers.js';
 import { isNotFoundError } from '../../client/src/api.js';
+import i18n from '../../client/src/i18n.js';
 
 describe('pdfFileName', () => {
   const date = new Date(2026, 10, 21); // 21 Nov 2026
@@ -22,9 +23,14 @@ describe('formatSize', () => {
     [undefined, ''],
     [100, '1 KB'],
     [2048, '2 KB'],
-    [1.5 * 1024 * 1024, '1,5 MB'],
+    [1.5 * 1024 * 1024, '1.5 MB'],
   ])('%s bytes → "%s"', (bytes, expected) => {
     expect(formatSize(bytes)).toBe(expected);
+  });
+
+  it('uses the decimal comma in German', () => {
+    i18n.changeLanguage('de');
+    expect(formatSize(1.5 * 1024 * 1024)).toBe('1,5 MB');
   });
 });
 
@@ -33,7 +39,9 @@ describe('formatDate', () => {
     expect(formatDate('kein Datum')).toBe('–');
   });
 
-  it('formats in German', () => {
+  it('follows the language', () => {
+    expect(formatDate('2026-11-21T10:05:00')).toMatch(/21 Nov 2026/);
+    i18n.changeLanguage('de');
     expect(formatDate('2026-11-21T10:05:00')).toMatch(/21\.11\.2026/);
   });
 });
@@ -41,8 +49,8 @@ describe('formatDate', () => {
 describe('imageFileError', () => {
   it.each([
     ['a JPG', { type: 'image/jpeg', size: 1000 }, ''],
-    ['a PDF', { type: 'application/pdf', size: 1000 }, 'Kein Bild im Format JPG, PNG oder WebP.'],
-    ['a huge image', { type: 'image/png', size: 16 * 1024 * 1024 }, 'Zu groß (maximal 15 MB).'],
+    ['a PDF', { type: 'application/pdf', size: 1000 }, 'Not an image in JPG, PNG or WebP format.'],
+    ['a huge image', { type: 'image/png', size: 16 * 1024 * 1024 }, 'Too large (at most 15 MB).'],
   ])('%s', (_, file, expected) => {
     expect(imageFileError(file)).toBe(expected);
   });

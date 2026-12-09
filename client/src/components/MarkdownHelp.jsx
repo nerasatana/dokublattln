@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from 'react-i18next';
 import { ChevronDown, Info } from 'lucide-react';
 import {
   Accordion,
@@ -15,7 +16,11 @@ import {
 
 export const MARKDOWN_HINT_ID = 'md-info';
 
+// Rows of the cheat sheet, texts in markdownHelp.<row>.write / .result
+const ROWS = ['emphasis', 'heading', 'list', 'table', 'link'];
+
 export default function MarkdownHelp() {
+  const { t } = useTranslation();
   return (
     <Accordion
       disableGutters
@@ -39,54 +44,32 @@ export default function MarkdownHelp() {
           <Info size={18} />
         </Box>
         <Box component="span" id={MARKDOWN_HINT_ID}>
-          <strong>Markdown möglich:</strong> fett, Listen, Tabellen und mehr – Kurzanleitung anzeigen
+          <Trans i18nKey="markdownHelp.summary" components={{ strong: <strong /> }} />
         </Box>
       </AccordionSummary>
       <AccordionDetails className="md-help" sx={{ pt: 0 }}>
-        <Typography>Hier kannst du mit Markdown schreiben. „Vorschau“ oben rechts zeigt das Ergebnis.</Typography>
+        <Typography>{t('markdownHelp.intro')}</Typography>
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell scope="col">Du schreibst</TableCell>
-              <TableCell scope="col">Ergebnis</TableCell>
+              <TableCell scope="col">{t('markdownHelp.youWrite')}</TableCell>
+              <TableCell scope="col">{t('markdownHelp.result')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            <TableRow>
-              <TableCell>
-                <code>**fett**</code>, <code>*kursiv*</code>
-              </TableCell>
-              <TableCell>
-                <strong>fett</strong>, <em>kursiv</em>
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell>
-                <code>## Überschrift</code>
-              </TableCell>
-              <TableCell>Zwischenüberschrift</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell>
-                <code>- Punkt</code> oder <code>1. Punkt</code>
-              </TableCell>
-              <TableCell>Aufzählung bzw. nummerierte Liste</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell>
-                <code>| A | B |</code>, darunter <code>| --- | --- |</code>
-              </TableCell>
-              <TableCell>Tabelle (Knopf „Tabelle einfügen“)</TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell>
-                <code>[Text](https://…)</code>
-              </TableCell>
-              <TableCell>Link</TableCell>
-            </TableRow>
+            {ROWS.map((row) => (
+              <TableRow key={row}>
+                <TableCell>
+                  <Trans i18nKey={`markdownHelp.${row}.write`} components={{ code: <code /> }} />
+                </TableCell>
+                <TableCell>
+                  <Trans i18nKey={`markdownHelp.${row}.result`} components={{ strong: <strong />, em: <em /> }} />
+                </TableCell>
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
-        <Typography>Zeilenumbrüche bleiben wie geschrieben erhalten.</Typography>
+        <Typography>{t('markdownHelp.lineBreaks')}</Typography>
       </AccordionDetails>
     </Accordion>
   );

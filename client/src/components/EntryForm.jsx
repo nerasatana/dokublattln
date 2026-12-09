@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, ClipboardList, FileText, Link2, Paperclip } from 'lucide-react';
 import { Alert, Box, Button, MenuItem, TextField } from '@mui/material';
 import { useCategories } from '../categoryStyle.jsx';
-import { setTask, TABLE_TEMPLATE } from '#shared/markdown.js';
+import { setTask, tableTemplate } from '#shared/markdown.js';
 import AttachmentsField, { attachmentsForServer } from './AttachmentsField.jsx';
 import LinksField, { linkErrors, linksForForm, linksForServer } from './LinksField.jsx';
 import SimilarEntries from './SimilarEntries.jsx';
@@ -25,11 +26,12 @@ const EMPTY_VALUES = {
   links: [],
 };
 
+// Error texts are message keys, translated when shown
 const REQUIRED_FIELDS = [
-  ['title', (w) => w.title.trim(), 'Bitte einen Titel eingeben.'],
-  ['category', (w) => w.category, 'Bitte eine Kategorie wählen.'],
-  ['tags', (w) => tagList(w.tags).length > 0, 'Bitte mindestens einen Tag eingeben.'],
-  ['description', (w) => w.description.trim(), 'Bitte eine Beschreibung eingeben.'],
+  ['title', (w) => w.title.trim(), 'entryForm.titleMissing'],
+  ['category', (w) => w.category, 'entryForm.categoryMissing'],
+  ['tags', (w) => tagList(w.tags).length > 0, 'entryForm.tagsMissing'],
+  ['description', (w) => w.description.trim(), 'entryForm.descriptionMissing'],
 ];
 
 const comparable = (v) =>
@@ -48,14 +50,15 @@ export default function EntryForm({
   onSave,
   onCancel,
   saving = false,
-  buttonText = 'Speichern',
-  ocrLabel = 'Erkannter Text',
+  buttonText,
+  ocrLabel,
   ocrPlaceholder = '',
   ocrHelp = '',
   checkSimilar = false,
   waitingFor = '', // blocks saving with this text
   changedOutside = false, // e.g. changed photos: counts as unsaved changes
 }) {
+  const { t } = useTranslation();
   const [start] = useState(() => {
     const v = { ...EMPTY_VALUES, ...initialValues };
     return { ...v, links: linksForForm(v.links) };
@@ -93,14 +96,16 @@ export default function EntryForm({
     const after = text.slice(at);
     const lead = before === '' || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
     const tail = after === '' || after.startsWith('\n') ? '' : '\n';
-    const next = before + lead + TABLE_TEMPLATE + tail + after;
+    const column = t('entryForm.tableColumn', { n: 1 });
+    const template = tableTemplate(column, t('entryForm.tableColumn', { n: 2 }), t('entryForm.tableCell'));
+    const next = before + lead + template + tail + after;
     setValues((prev) => ({ ...prev, ocrText: next }));
     const start = before.length + lead.length + 2;
     requestAnimationFrame(() => {
       const el = textRef.current;
       if (!el) return;
       el.focus();
-      el.setSelectionRange(start, start + 'Spalte 1'.length);
+      el.setSelectionRange(start, start + column.length);
     });
   }
 
@@ -157,21 +162,21 @@ export default function EntryForm({
     value: values[field],
     onChange: handleChange(field),
     error: Boolean(error[field]),
-    helperText: error[field] || help || undefined,
+    helperText: error[field] ? t(error[field]) : help || undefined,
   });
 
   const errorCount = Object.keys(error).length;
 
   return (
     <form className="entry-form" onSubmit={submit} noValidate>
-      <FormSection Icon={ClipboardList} title="Grunddaten" hint="Mit * markierte Felder sind Pflichtfelder.">
+      <FormSection Icon={ClipboardList} title={t('entryForm.basics')} hint={t('entryForm.requiredHint')}>
         <TextField
-          {...requiredProps('title', 'Titel')}
+          {...requiredProps('title', t('entryForm.title'))}
           inputRef={refs.title}
           slotProps={{ htmlInput: { maxLength: 200 } }}
         />
 
-        <TextField {...requiredProps('category', 'Kategorie')} ref={refs.category} select>
+        <TextField {...requiredProps('category', t('entryForm.category'))} ref={refs.category} select>
           {categoryOptions.map((k) => (
             <MenuItem key={k} value={k}>
               {k}
@@ -180,21 +185,13 @@ export default function EntryForm({
         </TextField>
 
         <TagInput
-          {...requiredProps(
-            'tags',
-            'Tags',
-            'Vorhandene Tags auswählen oder neue eintippen – Enter oder Komma fügt einen Tag hinzu.',
-          )}
+          {...requiredProps('tags', t('tags.label'), t('entryForm.tagsHelp'))}
           onChange={(tags) => handleChange('tags')({ target: { value: tags } })}
           inputRef={refs.tags}
         />
 
         <TextField
-          {...requiredProps(
-            'description',
-            'Beschreibung',
-            'In eigenen Worten: Worum geht es, wo befindet es sich, wer ist zuständig?',
-          )}
+          {...requiredProps('description', t('entryForm.description'), t('entryForm.descriptionHelp'))}
           inputRef={refs.description}
           multiline
           minRows={4}
@@ -203,7 +200,7 @@ export default function EntryForm({
 
       <FormSection
         Icon={FileText}
-        title={ocrLabel}
+        title={ocrLabel ?? t('entryForm.ocrLabel')}
         titleId="ocr-label"
         hint={ocrHelp}
         hintId="ocr-help"
@@ -246,11 +243,11 @@ export default function EntryForm({
         )}
       </FormSection>
 
-      <FormSection Icon={Paperclip} title="PDF-Anhänge">
+      <FormSection Icon={Paperclip} title={t('attachments.label')}>
         <AttachmentsField attachments={values.attachments} setAttachments={setAttachments} locked={saving} hideLegend />
       </FormSection>
 
-      <FormSection Icon={Link2} title="Links">
+      <FormSection Icon={Link2} title={t('links.label')}>
         <LinksField
           links={values.links}
           setLinks={setLinks}
@@ -263,14 +260,9 @@ export default function EntryForm({
 
       {checkSimilar && <SimilarEntries title={values.title} tags={values.tags} text={values.ocrText} />}
 
-      {errorCount > 0 && (
-        <Alert severity="error">
-          {errorCount === 1 ? 'Ein Pflichtfeld fehlt noch.' : `${errorCount} Pflichtfelder fehlen noch.`} Bitte
-          ergänzen.
-        </Alert>
-      )}
+      {errorCount > 0 && <Alert severity="error">{t('entryForm.missing', { count: errorCount })}</Alert>}
       {errorCount === 0 && Object.keys(linkError).length > 0 && (
-        <Alert severity="error">Bitte die markierten Links prüfen.</Alert>
+        <Alert severity="error">{t('entryForm.checkLinks')}</Alert>
       )}
 
       <ButtonRow className="form-actions">
@@ -280,11 +272,15 @@ export default function EntryForm({
           startIcon={<Check aria-hidden="true" size={18} strokeWidth={2.5} />}
           disabled={saving || pdfUploading || Boolean(waitingFor)}
         >
-          {saving ? 'Wird gespeichert …' : pdfUploading ? 'PDF wird noch gelesen …' : waitingFor || buttonText}
+          {saving
+            ? t('entryForm.saving')
+            : pdfUploading
+              ? t('entryForm.pdfReading')
+              : waitingFor || buttonText || t('common.save')}
         </Button>
         {onCancel && (
           <SecondaryButton onClick={onCancel} disabled={saving}>
-            Abbrechen
+            {t('common.cancel')}
           </SecondaryButton>
         )}
       </ButtonRow>

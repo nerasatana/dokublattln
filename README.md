@@ -4,7 +4,7 @@ Local web app for notes and documents (procedures, devices, notices, manuals):
 store photos and PDFs, extract text via OCR, find everything with full-text search and export it as PDF.
 Runs fully offline. Entries are Markdown files; SQLite is only used as a search index.
 
-The UI is German; code and data format are English.
+The UI is English (default) or German, switchable in the header; code and data format are English.
 
 ## Quick start
 
@@ -106,7 +106,7 @@ Markdown (GFM, line breaks are preserved), e.g. tables and lists.
 
 - Categories are managed on the page "Kategorien" and stored in `<data>/categories.json` (name, icon, colour, one
   default). Missing file = the starting set `Ablauf`, `Gerät`, `Hygiene`, `Kontakt`, `Notfall`, `Sonstiges`
-  (`shared/categories.js`). They are UI text and therefore German. Renaming or deleting one rewrites the Markdown files
+  (`shared/categories.js`). They are data, so they keep their German names in every UI language. Renaming or deleting one rewrites the Markdown files
   of the affected entries (also in the trash); the default category can only be renamed. An entry with an unknown
   category is filed under the default one.
 - Required when saving through the app: title, category, at least one tag, description.
@@ -137,10 +137,12 @@ server/
   tagGroups.js    parent groups for the tag filter
   stopwords.js    filler words for "similar entries"
 shared/           used by server and browser: categories, limits, link rules, Markdown settings, imported as `#shared/…`
+  i18n/           UI and PDF texts per language (en.json, de.json) and the list of languages
 client/src/
   pages/          Home (search), NewChoice, NewEntry, Detail, Edit, Trash, Export, Categories
   components/     form, photos, links, result card, dialogs …
-  api.js          fetch wrapper with German error messages (GET with retry)
+  i18n.js         i18next setup: start language, language switch, <html lang>
+  api.js          fetch wrapper (GET with retry); messages from the server stay German
   prepareImage.js rotate, downscale and greyscale photos in the browser for OCR
   tokens.css      design tokens: all colours, shadows, radii (light/dark)
   styles.css      global styles, layout, page and component classes
@@ -165,6 +167,20 @@ sample-data/      sample entries
 - The MUI palette and `shape.borderRadius` are read from `tokens.css` (`designTokens.js`), so a value is changed in one place.
 - Print styles (`@media print`) may use fixed colours and sizes – paper is always white.
 - `test/client/design-tokens.test.js` fails if a colour, radius or font size is written as a fixed value outside `tokens.css`.
+
+### Languages
+
+- Every UI text is a message key in `shared/i18n/<code>.json`, read with `t('…')` from `react-i18next`
+  (outside components: `i18n.t`). Plurals use `_one` / `_other` with `{ count }`.
+- Start language: the last choice (localStorage `doku-language`), else the browser language, else English.
+  Texts missing in a language fall back to English.
+- Dates and numbers follow the language (`currentLocale()` in `i18n.js`), and so do the MUI texts (`muiTexts` in
+  `muiTheme.js`) and the full PDF export (the client sends `?language=`).
+- New language: copy `en.json` to `<code>.json`, translate it and add one line to `LANGUAGES` in
+  `shared/i18n/index.js`.
+- `test/server/i18n.test.js` fails if a key used in the code is missing in `en.json` or if the languages differ in
+  keys or placeholders.
+- Not translated: messages from the server, the OCR language, and data such as category and tag names.
 
 ## API
 
@@ -199,8 +215,8 @@ Errors are always returned as `{ "error": "<German message>" }`.
 | GET / DELETE       | `/api/trash/:id`                                      | Read a deleted entry / delete it permanently                                                                                                                           |
 | POST               | `/api/trash/:id/restore`                              | Restore                                                                                                                                                                |
 | GET / DELETE       | `/api/trash/file/:file`                               | Serve / permanently delete a single removed photo or PDF                                                                                                               |
-| GET                | `/api/export/info`                                    | Size of the full PDF (entries, pages, estimated size)                                                                                                                  |
-| POST               | `/api/export`                                         | Create the full PDF in the background                                                                                                                                  |
+| GET                | `/api/export/info`                                    | Size of the full PDF (entries, pages, estimated size), `?language=` as for the PDF                                                                                     |
+| POST               | `/api/export`                                         | Create the full PDF in the background (`?language=en\|de`, default English)                                                                                            |
 | GET / DELETE       | `/api/export/:id`                                     | Progress / cancel                                                                                                                                                      |
 | GET                | `/api/export/:id/file`                                | Download the finished PDF                                                                                                                                              |
 

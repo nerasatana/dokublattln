@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Typography } from '@mui/material';
 
 export default function HelpText({ className, children, ...rest }) {
@@ -8,10 +9,8 @@ export default function HelpText({ className, children, ...rest }) {
   );
 }
 
-export function LimitHint({ max, what }) {
-  return (
-    <HelpText>
-      Die Höchstzahl von {max} {what} ist erreicht.
-    </HelpText>
-  );
+/** kind: 'photos', 'attachments' or 'links' */
+export function LimitHint({ max, kind }) {
+  const { t } = useTranslation();
+  return <HelpText>{t(`limits.${kind}`, { max })}</HelpText>;
 }

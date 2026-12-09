@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Flag, LayoutGrid, Search } from 'lucide-react';
 import { Box, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { loadReviewCount } from '../api.js';
@@ -16,6 +17,7 @@ const DEBOUNCE_MS = 200;
 
 // Search text and filters live in the URL – so "back" from the detail page returns to the same results.
 export default function Home() {
+  const { t } = useTranslation();
   const message = useFlashMessage();
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get('q') ?? '';
@@ -25,15 +27,15 @@ export default function Home() {
   const listPage = Number.parseInt(searchParams.get('page'), 10) || 1;
   usePageTitle(
     q
-      ? `Suche: ${q}`
+      ? t('home.titleSearch', { q })
       : category ||
           (tags.length
-            ? `Tags: ${tags.join(', ')}`
+            ? t('home.titleTags', { tags: tags.join(', ') })
             : reviewOnly
-              ? 'Zu kontrollieren'
+              ? t('review.badge')
               : listPage > 1
-                ? `Startseite (Seite ${listPage})`
-                : 'Startseite'),
+                ? t('home.titlePage', { page: listPage })
+                : t('home.title')),
   );
 
   const categories = useCategories();
@@ -81,13 +83,13 @@ export default function Home() {
   return (
     <section>
       <Typography variant="h1" className="sr-only">
-        Dokublattln – Suche
+        {t('home.heading')}
       </Typography>
       <Message kind="success">{message}</Message>
 
       <form className="search-area" role="search" onSubmit={searchNow}>
         <Box component="label" htmlFor="search" className="search-heading">
-          Was suchst du?
+          {t('home.searchHeading')}
         </Box>
         <TextField
           id="search"
@@ -95,7 +97,7 @@ export default function Home() {
           fullWidth
           value={inputText}
           onChange={handleInputChange}
-          placeholder="z. B. Sterilisator, Notfall, Hygieneplan …"
+          placeholder={t('home.searchPlaceholder')}
           autoComplete="off"
           autoFocus
           slotProps={{
@@ -117,14 +119,14 @@ export default function Home() {
           }}
         />
 
-        <Stack direction="row" className="chips" role="group" aria-label="Nach Kategorie oder Kontrolle filtern">
+        <Stack direction="row" className="chips" role="group" aria-label={t('home.filterLabel')}>
           {['', ...categories.map((c) => c.name)].map((k) => {
             const Icon = k ? categoryStyle(k, categories).Icon : LayoutGrid;
             return (
               <FilterChip
                 key={k || 'all'}
                 icon={<Icon aria-hidden="true" size={16} />}
-                label={k || 'Alle'}
+                label={k || t('home.all')}
                 pressed={category === k}
                 onClick={() => updateUrl({ category: k })}
               />
@@ -134,7 +136,7 @@ export default function Home() {
           <FilterChip
             tone="warning"
             icon={<Flag aria-hidden="true" size={16} />}
-            label="Zu kontrollieren"
+            label={t('review.badge')}
             count={reviewCount ?? undefined}
             pressed={reviewOnly}
             onClick={() => updateUrl({ review: reviewOnly ? '' : '1' })}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArchiveRestore, ArrowLeft, Camera, Eye, FileText, Image, Paperclip, Trash2 } from 'lucide-react';
 import { Box, Button, Link as MuiLink, List, ListItem, Typography } from '@mui/material';
 import { purgeTrashEntry, loadTrash, emptyTrash, purgeTrashFile, restoreFromTrash, trashFileUrl } from '../api.js';
@@ -14,7 +15,8 @@ import SecondaryButton from '../components/SecondaryButton.jsx';
 import DangerButton from '../components/DangerButton.jsx';
 
 export default function Trash() {
-  usePageTitle('Papierkorb');
+  const { t } = useTranslation();
+  usePageTitle(t('nav.trash'));
   const [content, setContent] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(null);
@@ -51,20 +53,20 @@ export default function Trash() {
 
   const restore = (e) =>
     perform(() => restoreFromTrash(e.id), {
-      text: `„${e.title}“ wurde wiederhergestellt.`,
+      text: t('trash.restored', { title: e.title }),
       link: `/entry/${e.id}`,
     });
 
   function confirmed() {
     if (question.kind === 'entry') {
       perform(() => purgeTrashEntry(question.target.id), {
-        text: `„${question.target.title}“ wurde endgültig gelöscht.`,
+        text: t('trash.purged', { title: question.target.title }),
       });
     } else if (question.kind === 'file') {
-      const what = question.target.kind === 'photo' ? 'Das Foto' : 'Das PDF';
-      perform(() => purgeTrashFile(question.target.file), { text: `${what} wurde endgültig gelöscht.` });
+      const text = t(question.target.kind === 'photo' ? 'trash.photoPurged' : 'trash.pdfPurged');
+      perform(() => purgeTrashFile(question.target.file), { text });
     } else {
-      perform(() => emptyTrash(), { text: 'Der Papierkorb wurde geleert.' });
+      perform(() => emptyTrash(), { text: t('trash.emptied') });
     }
   }
 
@@ -74,22 +76,20 @@ export default function Trash() {
     <section>
       <Link to="/" className="back">
         <ArrowLeft aria-hidden="true" size={18} />
-        Zur Startseite
+        {t('notFound.home')}
       </Link>
 
       <header className="detail-head">
         <Box className="detail-title-block">
-          <Typography variant="h1">Papierkorb</Typography>
-          <Typography className="detail-date">
-            Gelöschte Einträge bleiben hier, bis du sie wiederherstellst oder endgültig löschst.
-          </Typography>
+          <Typography variant="h1">{t('nav.trash')}</Typography>
+          <Typography className="detail-date">{t('trash.intro')}</Typography>
         </Box>
         {content && !isEmpty && (
           <DangerButton
             startIcon={<Trash2 aria-hidden="true" size={16} />}
             onClick={() => setQuestion({ kind: 'empty' })}
           >
-            Papierkorb leeren
+            {t('trash.empty')}
           </DangerButton>
         )}
       </header>
@@ -99,26 +99,26 @@ export default function Trash() {
           {success.text}{' '}
           {success.link && (
             <Link to={success.link} className="message-link">
-              Eintrag öffnen
+              {t('trash.openEntry')}
             </Link>
           )}
         </Message>
       )}
       <Message>{error}</Message>
 
-      {!content && !error && <Loading>Papierkorb wird geladen …</Loading>}
+      {!content && !error && <Loading>{t('trash.loading')}</Loading>}
 
       {isEmpty && (
         <Box className="empty-state">
           <Trash2 className="empty-icon" aria-hidden="true" size={40} />
-          <Typography className="empty-title">Der Papierkorb ist leer.</Typography>
+          <Typography className="empty-title">{t('trash.isEmpty')}</Typography>
         </Box>
       )}
 
       {content?.entries.length > 0 && (
         <>
           <Typography variant="h2" className="section-title">
-            Gelöschte Einträge ({content.entries.length})
+            {t('trash.deletedEntries', { count: content.entries.length })}
           </Typography>
           <List className="trash-list">
             {content.entries.map((e) => (
@@ -129,16 +129,15 @@ export default function Trash() {
                     {e.title}
                   </Button>
                   <Box component="span" className="trash-meta">
-                    {e.deletedAt && <>Gelöscht {formatDate(e.deletedAt)}</>}
+                    {e.deletedAt && t('trash.deletedOn', { date: formatDate(e.deletedAt) })}
                     {e.photoCount > 0 && (
                       <Box component="span" className="trash-symbol">
-                        <Camera aria-hidden="true" size={14} /> {e.photoCount === 1 ? 'Foto' : `${e.photoCount} Fotos`}
+                        <Camera aria-hidden="true" size={14} /> {t('trash.photos', { count: e.photoCount })}
                       </Box>
                     )}
                     {e.attachmentCount > 0 && (
                       <Box component="span" className="trash-symbol">
-                        <Paperclip aria-hidden="true" size={14} /> {e.attachmentCount}{' '}
-                        {e.attachmentCount === 1 ? 'PDF' : 'PDFs'}
+                        <Paperclip aria-hidden="true" size={14} /> {t('card.pdfs', { count: e.attachmentCount })}
                       </Box>
                     )}
                   </Box>
@@ -150,7 +149,7 @@ export default function Trash() {
                     onClick={() => setPreview(e)}
                     disabled={busy}
                   >
-                    Ansehen
+                    {t('trash.view')}
                     <Box component="span" className="sr-only">
                       {' '}
                       {e.title}
@@ -162,7 +161,7 @@ export default function Trash() {
                     onClick={() => restore(e)}
                     disabled={busy}
                   >
-                    Wiederherstellen
+                    {t('trash.restore')}
                     <Box component="span" className="sr-only">
                       {' '}
                       {e.title}
@@ -174,7 +173,7 @@ export default function Trash() {
                     onClick={() => setQuestion({ kind: 'entry', target: e })}
                     disabled={busy}
                   >
-                    Endgültig löschen
+                    {t('trashConfirm.confirm')}
                     <Box component="span" className="sr-only">
                       {' '}
                       {e.title}
@@ -190,11 +189,9 @@ export default function Trash() {
       {content?.orphanFiles.length > 0 && (
         <>
           <Typography variant="h2" className="section-title">
-            Entfernte Fotos und PDF-Anhänge ({content.orphanFiles.length})
+            {t('trash.removedFiles', { count: content.orphanFiles.length })}
           </Typography>
-          <Typography className="hint trash-explanation">
-            Diese Dateien wurden beim Bearbeiten aus einem Eintrag entfernt. Der Eintrag selbst existiert noch.
-          </Typography>
+          <Typography className="hint trash-explanation">{t('trash.removedFilesHint')}</Typography>
           <List className="trash-list">
             {content.orphanFiles.map((p) => (
               <ListItem key={p.file} className="trash-item">
@@ -213,7 +210,7 @@ export default function Trash() {
                     {p.file}
                   </MuiLink>
                   <Box component="span" className="trash-meta">
-                    {formatSize(p.size)} · entfernt {formatDate(p.deletedAt)}
+                    {formatSize(p.size)} · {t('trash.removedOn', { date: formatDate(p.deletedAt) })}
                   </Box>
                 </Box>
                 <DangerButton
@@ -222,7 +219,7 @@ export default function Trash() {
                   onClick={() => setQuestion({ kind: 'file', target: p })}
                   disabled={busy}
                 >
-                  Endgültig löschen
+                  {t('trashConfirm.confirm')}
                   <Box component="span" className="sr-only">
                     {' '}
                     {p.file}

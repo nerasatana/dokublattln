@@ -56,43 +56,6 @@ export const CATEGORY_ICON_COMPONENTS = {
   euro: Euro,
 };
 
-// Names for screen readers in the icon choice
-export const CATEGORY_ICON_LABELS = {
-  folder: 'Ordner',
-  'list-checks': 'Checkliste',
-  wrench: 'Werkzeug',
-  droplets: 'Tropfen',
-  siren: 'Sirene',
-  phone: 'Telefon',
-  'file-text': 'Dokument',
-  'clipboard-list': 'Klemmbrett',
-  'shield-check': 'Schild',
-  'heart-pulse': 'Herzschlag',
-  pill: 'Tablette',
-  stethoscope: 'Stethoskop',
-  syringe: 'Spritze',
-  thermometer: 'Thermometer',
-  building: 'Gebäude',
-  users: 'Personen',
-  calendar: 'Kalender',
-  package: 'Paket',
-  truck: 'Lieferwagen',
-  laptop: 'Laptop',
-  'key-round': 'Schlüssel',
-  'book-open': 'Buch',
-  lightbulb: 'Glühbirne',
-  euro: 'Euro',
-};
-
-export const CATEGORY_TONE_LABELS = {
-  blue: 'Blau',
-  violet: 'Violett',
-  green: 'Grün',
-  red: 'Rot',
-  orange: 'Orange',
-  gray: 'Grau',
-};
-
 // The categories are loaded once and shared by every component; reloadCategories() after changes.
 let state = { list: [], loaded: false };
 let pending = null;

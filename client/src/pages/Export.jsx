@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   Bookmark,
@@ -17,13 +18,15 @@ import { formatSize, usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
 import ExportProgress, { ExportStat } from '../components/ExportProgress.jsx';
-import { durationText, plural } from '../components/exportTexts.js';
+import { durationText } from '../components/exportTexts.js';
+import { currentLocale } from '../i18n.js';
 import { useExportJob } from '../components/useExportJob.js';
 import ButtonRow from '../components/ButtonRow.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 
 export default function Export() {
-  usePageTitle('Alle Einträge als PDF');
+  const { t } = useTranslation();
+  usePageTitle(t('exportPage.title'));
   const [info, setInfo] = useState(null);
   const [error, setError] = useState('');
   const { job, starting, announcement, resultHeading, begin, cancel, reset } = useExportJob(setError);
@@ -40,15 +43,13 @@ export default function Export() {
     <section className="export-page">
       <Link to="/" className="back">
         <ArrowLeft aria-hidden="true" size={18} />
-        Zur Startseite
+        {t('notFound.home')}
       </Link>
 
       <header className="detail-head">
         <Box className="detail-title-block">
-          <Typography variant="h1">Alle Einträge als PDF</Typography>
-          <Typography className="detail-date">
-            Erstellt ein einziges PDF mit allen Einträgen – zum Archivieren, Weitergeben oder Ausdrucken.
-          </Typography>
+          <Typography variant="h1">{t('exportPage.title')}</Typography>
+          <Typography className="detail-date">{t('exportPage.intro')}</Typography>
         </Box>
       </header>
 
@@ -57,60 +58,52 @@ export default function Export() {
       </Typography>
       <Message>{error}</Message>
 
-      {!info && !error && <Loading>Umfang wird berechnet …</Loading>}
+      {!info && !error && <Loading>{t('exportPage.calculating')}</Loading>}
 
       {info && (
-        <Box className="export-stats" aria-label="Umfang des PDFs">
+        <Box className="export-stats" aria-label={t('exportPage.size')}>
           <ExportStat
             Icon={FileStack}
-            value={info.entries.toLocaleString('de-DE')}
-            label={info.entries === 1 ? 'Eintrag' : 'Einträge'}
+            value={info.entries.toLocaleString(currentLocale())}
+            label={t('exportPage.entries', { count: info.entries })}
           />
           <ExportStat
             Icon={FileText}
-            value={info.pages.toLocaleString('de-DE')}
-            label="Seiten"
-            note={`davon ${plural(info.tocPages, 'Seite', 'Seiten')} Inhaltsverzeichnis`}
+            value={info.pages.toLocaleString(currentLocale())}
+            label={t('exportPage.pages', { count: info.pages })}
+            note={t('exportPage.tocPages', { count: info.tocPages })}
           />
           <ExportStat
             Icon={HardDrive}
-            value={`ca. ${formatSize(info.estimatedBytes)}`}
-            label="Dateigröße"
-            note="Fotos verkleinert, gut lesbar"
+            value={t('exportPage.approx', { size: formatSize(info.estimatedBytes) })}
+            label={t('exportPage.fileSize')}
+            note={t('exportPage.fileSizeNote')}
           />
         </Box>
       )}
 
-      {info && info.entries === 0 && (
-        <Typography className="hint">Es gibt noch keine Einträge, die exportiert werden könnten.</Typography>
-      )}
+      {info && info.entries === 0 && <Typography className="hint">{t('exportPage.nothing')}</Typography>}
 
       {info && info.entries > 0 && !job && (
         <Box className="panel export-panel">
-          <Typography variant="h2">Das steckt im PDF</Typography>
+          <Typography variant="h2">{t('exportPage.contents')}</Typography>
           <List className="export-features">
             <ListItem>
               <ListOrdered aria-hidden="true" size={18} />
               <Box component="span">
-                <strong>Inhaltsverzeichnis auf der ersten Seite</strong>, nach Kategorien geordnet, mit Seitenzahlen.
-                Ein Klick auf einen Titel springt zum Eintrag.
+                <Trans i18nKey="exportPage.featureToc" components={{ strong: <strong /> }} />
               </Box>
             </ListItem>
             <ListItem>
               <FileText aria-hidden="true" size={18} />
-              <Box component="span">
-                Jeder Eintrag beginnt auf einer neuen Seite: Beschreibung, Text, Links, Namen der Anhänge und alle
-                Fotos.
-              </Box>
+              <Box component="span">{t('exportPage.featureEntries')}</Box>
             </ListItem>
             <ListItem>
               <Bookmark aria-hidden="true" size={18} />
-              <Box component="span">Lesezeichen je Kategorie und Eintrag für die Seitenleiste des PDF-Programms.</Box>
+              <Box component="span">{t('exportPage.featureBookmarks')}</Box>
             </ListItem>
           </List>
-          <Typography className="hint export-note">
-            Einträge im Papierkorb sind nicht enthalten. Angehängte PDFs werden nur mit ihrem Namen aufgeführt.
-          </Typography>
+          <Typography className="hint export-note">{t('exportPage.note')}</Typography>
           <ButtonRow className="form-actions">
             <Button
               variant="contained"
@@ -118,7 +111,7 @@ export default function Export() {
               onClick={begin}
               disabled={starting}
             >
-              {starting ? 'Wird gestartet …' : 'PDF erstellen'}
+              {starting ? t('exportPage.starting') : t('exportPage.create')}
             </Button>
           </ButtonRow>
         </Box>
@@ -132,12 +125,15 @@ export default function Export() {
             <CircleCheck size={30} />
           </Box>
           <Typography variant="h2" ref={resultHeading} tabIndex={-1}>
-            Das PDF ist fertig
+            {t('exportPage.done')}
           </Typography>
           <Typography>
-            {plural(job.entriesTotal, 'Eintrag', 'Einträge')} auf {plural(job.pages, 'Seite', 'Seiten')},{' '}
-            {formatSize(job.bytes)}, erstellt in {durationText(job.elapsedMs)}. Der Download sollte bereits begonnen
-            haben – sonst hier herunterladen:
+            {t('exportPage.doneText', {
+              entries: t('exportPage.entryCount', { count: job.entriesTotal }),
+              pages: t('exportPage.pageCount', { count: job.pages }),
+              size: formatSize(job.bytes),
+              duration: durationText(job.elapsedMs),
+            })}
           </Typography>
           <ButtonRow>
             <Button
@@ -146,24 +142,24 @@ export default function Export() {
               download
               startIcon={<Download aria-hidden="true" size={18} strokeWidth={2.5} />}
             >
-              PDF herunterladen
+              {t('exportPage.download')}
             </Button>
             <SecondaryButton startIcon={<RotateCcw aria-hidden="true" size={16} />} onClick={reset}>
-              Neu erstellen
+              {t('exportPage.again')}
             </SecondaryButton>
           </ButtonRow>
-          <Typography className="hint export-note">Die Datei liegt 30 Minuten zum Herunterladen bereit.</Typography>
+          <Typography className="hint export-note">{t('exportPage.kept')}</Typography>
         </Box>
       )}
 
       {(job?.status === 'cancelled' || job?.status === 'error') && (
         <Box className="panel export-panel">
           <Message kind={job.status === 'error' ? 'error' : 'success'}>
-            {job.status === 'error' ? job.error : 'Der Export wurde abgebrochen.'}
+            {job.status === 'error' ? job.error : t('exportPage.cancelled')}
           </Message>
           <ButtonRow>
             <Button variant="contained" startIcon={<RotateCcw aria-hidden="true" size={16} />} onClick={reset}>
-              Zurück
+              {t('common.back')}
             </Button>
           </ButtonRow>
         </Box>
