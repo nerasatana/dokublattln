@@ -1,11 +1,8 @@
 import { X } from 'lucide-react';
+import { Box, LinearProgress, Stack, Typography } from '@mui/material';
 import { durationText, remainingText, stepText } from './exportTexts.js';
 import ButtonRow from './ButtonRow.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
-import Box from '@mui/material/Box';
-import LinearProgress from '@mui/material/LinearProgress';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 
 export default function ExportProgress({ job, onCancel }) {
   const percent = Math.round((job.progress ?? 0) * 100);

@@ -1,6 +1,6 @@
 import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { FileDown, Folders, Moon, Plus, Sun, Tags as TagsIcon, Trash2 } from 'lucide-react';
-import { ThemeProvider } from '@mui/material/styles';
+import { AppBar, Box, Button, IconButton, Link as MuiLink, ThemeProvider, Toolbar } from '@mui/material';
 import { useTheme } from './theme.js';
 import { muiThemes } from './muiTheme.js';
 import Logo from './components/Logo.jsx';
@@ -14,12 +14,6 @@ import Export from './pages/Export.jsx';
 import Categories from './pages/Categories.jsx';
 import Tags from './pages/Tags.jsx';
 import NotFound from './pages/NotFound.jsx';
-import AppBar from '@mui/material/AppBar';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import Toolbar from '@mui/material/Toolbar';
-import Box from '@mui/material/Box';
-import MuiLink from '@mui/material/Link';
 
 export default function App() {
   const { currentTheme, toggle } = useTheme();

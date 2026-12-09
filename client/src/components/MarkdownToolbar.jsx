@@ -1,7 +1,5 @@
 import { Eye, PencilLine, Table } from 'lucide-react';
-import Stack from '@mui/material/Stack';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import { Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import SecondaryButton from './SecondaryButton.jsx';
 
 export default function MarkdownToolbar({ preview, onPreviewChange, onInsertTable, disabled = false }) {

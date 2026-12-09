@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import IconButton from '@mui/material/IconButton';
+import { IconButton } from '@mui/material';
 
 /** Round "Nach oben" button; shows up after scrolling down more than one screen height. */
 export default function ScrollToTop() {

@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { Maximize2 } from 'lucide-react';
+import { Box, Button, List, ListItem } from '@mui/material';
 import PhotoViewer from './PhotoViewer.jsx';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 
 export default function PhotoGallery({ photos }) {
   const [selected, setSelected] = useState(0);

@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
+import { Box, Button, List, Stack, Typography } from '@mui/material';
 import { search } from '../api.js';
 import Message from './Message.jsx';
 import ResultCard from './ResultCard.jsx';
 import ViewToggle from './ViewToggle.jsx';
 import { useViewPreference } from '../viewPreference.js';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import List from '@mui/material/List';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 
 export default function SearchResults({ q, category, tags, reviewOnly }) {
   const tagKey = JSON.stringify(tags);

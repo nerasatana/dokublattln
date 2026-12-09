@@ -1,10 +1,5 @@
 import { ChevronDown, ImagePlus, ScanText } from 'lucide-react';
-import Accordion from '@mui/material/Accordion';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import Alert from '@mui/material/Alert';
-import AlertTitle from '@mui/material/AlertTitle';
-import Typography from '@mui/material/Typography';
+import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Typography } from '@mui/material';
 
 /** What happened to the uploaded photos: taken over, text recognised, or not readable. */
 export default function OcrResultNotice({ result }) {

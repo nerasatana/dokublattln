@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Box from '@mui/material/Box';
+import { Box } from '@mui/material';
 
 // The real <input type="file"> lies invisibly over the area: click, drag and keyboard work
 // without extra logic, and screen readers see a normal file input.

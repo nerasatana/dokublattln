@@ -1,14 +1,11 @@
 import { useRef, useState } from 'react';
 import { CheckCheck, Flag, FlagOff, Pencil } from 'lucide-react';
+import { Box, Button, TextField, Typography } from '@mui/material';
 import { clearReview, completeReview, flagForReview } from '../api.js';
 import { formatDate } from '../helpers.js';
 import ButtonRow from './ButtonRow.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 
 /**
  * "Zur Kontrolle markieren" on the detail page: returns the action that opens the dialog,

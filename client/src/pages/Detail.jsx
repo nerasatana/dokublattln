@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, FileDown, Flag, Pencil, Trash2 } from 'lucide-react';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import { isNotFoundError, loadEntry, deleteEntry, photoUrl, printPhotoUrl, saveTask } from '../api.js';
 import { useFlashMessage, usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
@@ -19,10 +20,6 @@ import { setTask } from '../../../shared/markdown.js';
 import NotFound from './NotFound.jsx';
 import HitNavigator from '../components/HitNavigator.jsx';
 import { PagerBar, PagerBottom, usePager } from '../components/Pager.jsx';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import Button from '@mui/material/Button';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import DangerButton from '../components/DangerButton.jsx';
 

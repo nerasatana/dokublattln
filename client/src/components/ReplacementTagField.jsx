@@ -1,5 +1,4 @@
-import Autocomplete from '@mui/material/Autocomplete';
-import TextField from '@mui/material/TextField';
+import { Autocomplete, TextField } from '@mui/material';
 
 /** Tag for entries that would otherwise be left without any: pick one of `options` or type a new one. */
 export default function ReplacementTagField({ options, value, onChange, error }) {

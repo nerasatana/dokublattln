@@ -1,12 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, House, Search } from 'lucide-react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import InputAdornment from '@mui/material/InputAdornment';
-import Paper from '@mui/material/Paper';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
+import { Box, Button, InputAdornment, Paper, TextField, Typography } from '@mui/material';
 import { usePageTitle } from '../helpers.js';
 import Logo from '../components/Logo.jsx';
 import ButtonRow from '../components/ButtonRow.jsx';

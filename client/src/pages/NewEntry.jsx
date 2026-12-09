@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Camera, ImagePlus, ScanText } from 'lucide-react';
+import { Box, Button, Typography } from '@mui/material';
 import { analyze, saveEntry, uploadPhotoOnly } from '../api.js';
 import { prepareImageForOcr } from '../prepareImage.js';
 import { imageFileError, usePageTitle } from '../helpers.js';
@@ -14,10 +15,7 @@ import PickedPhotos from '../components/PickedPhotos.jsx';
 import PhotosField, { photosForServer, uploadedPhotosForForm } from '../components/PhotosField.jsx';
 import { useLeaveGuard } from '../components/useLeaveGuard.jsx';
 import { newKey, pickFiles, usePreviewUrls } from '../components/useUploadList.js';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
-import Button from '@mui/material/Button';
 
 const MODES = {
   photo: {

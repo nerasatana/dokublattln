@@ -1,7 +1,7 @@
 // Colours come from tokens.css only: MUI's palette needs real values, so they are read from there.
 import { createElement } from 'react';
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
-import { createTheme } from '@mui/material/styles';
+import { createTheme } from '@mui/material';
 import { tokens } from './designTokens.js';
 
 export function paletteFor(mode) {

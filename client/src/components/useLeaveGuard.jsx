@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useBlocker } from 'react-router-dom';
 import { TriangleAlert } from 'lucide-react';
-import Typography from '@mui/material/Typography';
+import { Typography } from '@mui/material';
 import ConfirmDialog from './ConfirmDialog.jsx';
 
 // Asks before leaving with unsaved changes (text: what would be lost): in-app dialog, browser question

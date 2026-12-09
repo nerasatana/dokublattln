@@ -1,11 +1,8 @@
 import { Link } from 'react-router-dom';
 import { FileText, Flag, Images, Paperclip } from 'lucide-react';
+import { Box, ListItem, Stack, Typography } from '@mui/material';
 import { photoUrl } from '../api.js';
 import { CategoryLabel, categoryStyle, useCategories } from '../categoryStyle.jsx';
-import Box from '@mui/material/Box';
-import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import TagChips from './TagChips.jsx';
 
 /**

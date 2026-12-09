@@ -1,12 +1,9 @@
 import { Link } from 'react-router-dom';
+import { Box, List, ListItem, Typography } from '@mui/material';
 import { formatDate } from '../helpers.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
 import { sortAlphabetically } from '../../../shared/categories.js';
 import Highlighted from './Highlighted.jsx';
-import Box from '@mui/material/Box';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import Typography from '@mui/material/Typography';
 
 /** Category, title, dates and tags of an entry on the detail page. */
 export default function EntryHeader({ entry, terms }) {

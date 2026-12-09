@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react';
+import { Typography } from '@mui/material';
 import ConfirmDialog from './ConfirmDialog.jsx';
-import Typography from '@mui/material/Typography';
 
 /**
  * Asks before something is deleted for good. question.kind: 'empty' (whole trash),

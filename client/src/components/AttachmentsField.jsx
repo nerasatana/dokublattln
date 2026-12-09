@@ -1,17 +1,12 @@
 import { FileText, FileUp, LoaderCircle, TriangleAlert, X } from 'lucide-react';
+import { Box, FormControl, FormLabel, Link, List, ListItem } from '@mui/material';
 import { uploadAttachment, attachmentUrl } from '../api.js';
 import DropZone from './DropZone.jsx';
 import { formatSize } from '../helpers.js';
 import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '../../../shared/limits.js';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
 import { newKey, useUploadList } from './useUploadList.js';
-import Box from '@mui/material/Box';
-import Link from '@mui/material/Link';
-import FormControl from '@mui/material/FormControl';
-import FormLabel from '@mui/material/FormLabel';
 
 function pdfFileError(file) {
   if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return 'Keine PDF-Datei.';

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import Alert from '@mui/material/Alert';
+import { Alert } from '@mui/material';
 
 // kind="error" → role="alert" plus focus so it isn't missed; kind="success" → role="status".
 export default function Message({ kind = 'error', children }) {
