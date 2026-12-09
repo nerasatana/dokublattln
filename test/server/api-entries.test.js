@@ -100,4 +100,10 @@ describe('list', () => {
     expect(data.total).toBeGreaterThanOrEqual(2);
     expect(data.pageCount).toBe(data.total);
   });
+
+  it('returns the first page when no page is given', async () => {
+    const { data } = await api.get('/entries');
+    expect(data).toMatchObject({ page: 1, pageSize: 12, sort: 'newest' });
+    expect(Array.isArray(data.entries)).toBe(true);
+  });
 });
