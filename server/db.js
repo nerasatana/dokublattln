@@ -168,13 +168,6 @@ function rowToSummary(z) {
 
 const SUMMARY_COLUMNS = 'id, title, category, tags, photo, photo_count, attachment_count, needs_review, created';
 
-export function latestEntries(count) {
-  return db()
-    .prepare(`SELECT ${SUMMARY_COLUMNS} FROM entries ORDER BY created DESC LIMIT ?`)
-    .all(count)
-    .map(rowToSummary);
-}
-
 function orderClause(sort) {
   return sort === 'oldest' ? 'created ASC, id ASC' : 'created DESC, id DESC';
 }

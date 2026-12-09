@@ -40,7 +40,7 @@ import {
   purgeTrashFile,
   emptyTrash,
 } from './entries.js';
-import { latestEntries, entryPage, search, similarEntries, getNeighbors, countNeedingReview } from './db.js';
+import { entryPage, search, similarEntries, getNeighbors, countNeedingReview } from './db.js';
 import { reindex } from './reindex.js';
 import { isCategory } from './categoryStore.js';
 import { listCategories, createCategory, updateCategory, deleteCategory } from './categories.js';
@@ -134,13 +134,9 @@ router.get('/attachments/:file', (req, res) => {
 });
 
 router.get('/entries', (req, res) => {
-  if (req.query.page !== undefined) {
-    const page = Number.parseInt(req.query.page, 10) || 1;
-    const pageSize = Math.min(Math.max(Number.parseInt(req.query.pageSize, 10) || 12, 1), 100);
-    return res.json(entryPage(page, pageSize, req.query.sort));
-  }
-  const count = Math.min(Math.max(Number.parseInt(req.query.latest, 10) || 10, 1), 100);
-  res.json(latestEntries(count));
+  const page = Number.parseInt(req.query.page, 10) || 1;
+  const pageSize = Math.min(Math.max(Number.parseInt(req.query.pageSize, 10) || 12, 1), 100);
+  res.json(entryPage(page, pageSize, req.query.sort));
 });
 
 router.post('/entries', async (req, res) => {
