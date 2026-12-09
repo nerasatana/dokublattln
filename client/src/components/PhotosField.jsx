@@ -1,21 +1,14 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, TriangleAlert, Upload, X } from 'lucide-react';
+import { Box, Button, FormControl, FormLabel, List, ListItem, Stack, Typography } from '@mui/material';
 import { photoUrl, uploadPhotoOnly } from '../api.js';
 import { imageFileError } from '../helpers.js';
 import { MAX_PHOTOS, MAX_PHOTO_BYTES } from '../../../shared/limits.js';
 import PhotoViewer from './PhotoViewer.jsx';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { newKey, usePreviewUrls, useUploadList } from './useUploadList.js';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl';
-import FormLabel from '@mui/material/FormLabel';
 
 // Items: { file } = saved, { inboxId } = newly uploaded. The first photo is the card image.
 export default function PhotosField({ photos, setPhotos, locked, title = '' }) {

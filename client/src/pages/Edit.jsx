@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { Box, Button, Typography } from '@mui/material';
 import { isNotFoundError, updateEntry, loadEntry } from '../api.js';
 import { usePageTitle } from '../helpers.js';
 import Loading from '../components/Loading.jsx';
@@ -9,9 +10,6 @@ import NotFound from './NotFound.jsx';
 import EntryForm from '../components/EntryForm.jsx';
 import { attachmentsForForm } from '../components/AttachmentsField.jsx';
 import PhotosField, { photosForForm, photosForServer } from '../components/PhotosField.jsx';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
 
 export default function Edit() {
   const { id } = useParams();

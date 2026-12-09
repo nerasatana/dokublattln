@@ -1,6 +1,5 @@
 import { LayoutGrid, List } from 'lucide-react';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import { ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { setViewPreference, useViewPreference } from '../viewPreference.js';
 
 const VIEWS = [

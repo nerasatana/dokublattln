@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Box, Button, List, ListItem, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { createCategory, deleteCategory, updateCategory } from '../api.js';
 import { categoryStyle, reloadCategories, setCategories, useCategories } from '../categoryStyle.jsx';
 import { usePageTitle } from '../helpers.js';
@@ -11,14 +12,6 @@ import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
 import ViewToggle from '../components/ViewToggle.jsx';
 import { useViewPreference } from '../viewPreference.js';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
-import MenuItem from '@mui/material/MenuItem';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 
 const entriesText = (count) => (count === 1 ? '1 Eintrag' : `${count} Einträge`);
 

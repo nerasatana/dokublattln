@@ -1,10 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight, FilePlus, ImagePlus, ScanText } from 'lucide-react';
+import { Box, List, ListItem, Typography } from '@mui/material';
 import { usePageTitle } from '../helpers.js';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
 
 const OPTIONS = [
   {

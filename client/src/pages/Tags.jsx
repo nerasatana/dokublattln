@@ -2,6 +2,21 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import {
+  Alert,
+  AlertTitle,
+  Box,
+  Button,
+  FormControlLabel,
+  InputAdornment,
+  List,
+  ListItem,
+  Radio,
+  RadioGroup,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
+import {
   createTag,
   createTagGroup,
   deleteTag,
@@ -23,19 +38,6 @@ import TagDialog from '../components/TagDialog.jsx';
 import TagGroupDialog from '../components/TagGroupDialog.jsx';
 import ViewToggle from '../components/ViewToggle.jsx';
 import { useViewPreference } from '../viewPreference.js';
-import Alert from '@mui/material/Alert';
-import AlertTitle from '@mui/material/AlertTitle';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import InputAdornment from '@mui/material/InputAdornment';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
-import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 
 const entriesText = (count) => (count === 1 ? '1 Eintrag' : `${count} Einträge`);
 const lower = (s) => s.toLocaleLowerCase('de');

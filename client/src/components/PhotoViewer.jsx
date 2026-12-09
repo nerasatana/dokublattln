@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, RotateCcw, RotateCw, X } from 'lucide-react';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
+import { Box, Button, Stack } from '@mui/material';
 import AppDialog from './AppDialog.jsx';
 import IconAction from './IconAction.jsx';
 import SecondaryButton from './SecondaryButton.jsx';

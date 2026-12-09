@@ -1,14 +1,16 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown, Search, Tags, X } from 'lucide-react';
-import Accordion from '@mui/material/Accordion';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import InputAdornment from '@mui/material/InputAdornment';
-import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Box,
+  Button,
+  InputAdornment,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
 import { loadTagGroups } from '../api.js';
 import FilterChip from './FilterChip.jsx';
 import { groupStyle } from '../tagGroupStyle.js';

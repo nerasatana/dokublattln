@@ -1,14 +1,10 @@
 import { Plus, Trash2 } from 'lucide-react';
-import Box from '@mui/material/Box';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
+import { Box, FormControl, FormLabel, List, ListItem } from '@mui/material';
 import { MAX_LINKS, normalizeUrl } from '../../../shared/links.js';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { LinkLabelField, UrlField } from './LinkInputs.jsx';
 import IconAction from './IconAction.jsx';
-import FormControl from '@mui/material/FormControl';
-import FormLabel from '@mui/material/FormLabel';
 
 let nextKey = 0;
 const withKey = (l) => ({ key: `link-${nextKey++}`, url: l.url ?? '', label: l.label ?? '' });

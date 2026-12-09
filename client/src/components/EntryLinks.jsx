@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ExternalLink, Globe, Link2, Pencil, Plus, Trash2, X } from 'lucide-react';
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
+import { Alert, Box, Button, Link, List, ListItem, Stack, Typography } from '@mui/material';
 import { saveLinks } from '../api.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import Highlighted from './Highlighted.jsx';
@@ -9,13 +8,7 @@ import ButtonRow from './ButtonRow.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { LinkLabelField, UrlField } from './LinkInputs.jsx';
 import { MAX_LINKS } from '../../../shared/links.js';
-import Box from '@mui/material/Box';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import IconAction from './IconAction.jsx';
-import Link from '@mui/material/Link';
 
 function shortUrl(url) {
   try {

@@ -1,10 +1,9 @@
 // Safe: HTML in the text is escaped by the parser and everything is cleaned by DOMPurify.
 import { useMemo } from 'react';
 import DOMPurify from 'dompurify';
+import { Box, Typography } from '@mui/material';
 import { markdown } from '../../../shared/markdown.js';
 import { highlightRanges } from './Highlighted.jsx';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 
 /** Wraps search hits in <mark> – per text node, so the HTML structure stays intact. */
 function highlight(root, terms) {

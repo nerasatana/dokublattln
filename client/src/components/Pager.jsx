@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Box } from '@mui/material';
 import { loadNeighbors } from '../api.js';
 import SecondaryButton from './SecondaryButton.jsx';
-import Box from '@mui/material/Box';
 
 // From a search: through the passed result list (location.state.pager); otherwise through all
 // entries in the start page's order. Arrow keys ← / → too.

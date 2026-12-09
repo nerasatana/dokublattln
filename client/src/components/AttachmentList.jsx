@@ -1,10 +1,8 @@
 import { Download, ExternalLink, FileText } from 'lucide-react';
+import { Box, List, ListItem } from '@mui/material';
 import { attachmentUrl } from '../api.js';
 import Highlighted from './Highlighted.jsx';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 import SecondaryButton from './SecondaryButton.jsx';
-import Box from '@mui/material/Box';
 
 export default function AttachmentList({ attachments, terms, urlFor = attachmentUrl }) {
   return (

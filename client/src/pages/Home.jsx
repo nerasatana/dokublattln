@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Flag, LayoutGrid, Search } from 'lucide-react';
+import { Box, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { loadReviewCount } from '../api.js';
 import { categoryStyle, useCategories } from '../categoryStyle.jsx';
 import { useFlashMessage, usePageTitle } from '../helpers.js';
@@ -10,11 +11,6 @@ import FilterChip from '../components/FilterChip.jsx';
 import SearchResults from '../components/SearchResults.jsx';
 import EntryList from '../components/EntryList.jsx';
 import ScrollToTop from '../components/ScrollToTop.jsx';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import InputAdornment from '@mui/material/InputAdornment';
-import TextField from '@mui/material/TextField';
-import Box from '@mui/material/Box';
 
 const DEBOUNCE_MS = 200;
 

@@ -1,4 +1,4 @@
-import Dialog from '@mui/material/Dialog';
+import { Dialog } from '@mui/material';
 
 // Focus starts on initialFocusRef once the dialog is visible; while busy it cannot be closed.
 export default function AppDialog({

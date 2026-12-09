@@ -1,11 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { Tag } from 'lucide-react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import MenuItem from '@mui/material/MenuItem';
-import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
+import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import AppDialog from './AppDialog.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import Message from './Message.jsx';

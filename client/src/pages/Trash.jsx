@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArchiveRestore, ArrowLeft, Camera, Eye, FileText, Image, Paperclip, Trash2 } from 'lucide-react';
+import { Box, Button, Link as MuiLink, List, ListItem, Typography } from '@mui/material';
 import { purgeTrashEntry, loadTrash, emptyTrash, purgeTrashFile, restoreFromTrash, trashFileUrl } from '../api.js';
 import { formatDate, formatSize, usePageTitle } from '../helpers.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
@@ -8,15 +9,9 @@ import Loading from '../components/Loading.jsx';
 import Message from '../components/Message.jsx';
 import TrashConfirmDialog from '../components/TrashConfirmDialog.jsx';
 import TrashPreview from '../components/TrashPreview.jsx';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import DangerButton from '../components/DangerButton.jsx';
-import MuiLink from '@mui/material/Link';
 
 export default function Trash() {
   usePageTitle('Papierkorb');

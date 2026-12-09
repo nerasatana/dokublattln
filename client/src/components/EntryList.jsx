@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Plus } from 'lucide-react';
+import { Box, Button, List, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { loadEntryPage } from '../api.js';
 import Loading from './Loading.jsx';
 import Message from './Message.jsx';
@@ -8,13 +9,6 @@ import PageNav from './PageNav.jsx';
 import ResultCard from './ResultCard.jsx';
 import ViewToggle from './ViewToggle.jsx';
 import { useViewPreference } from '../viewPreference.js';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import List from '@mui/material/List';
-import Stack from '@mui/material/Stack';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import Typography from '@mui/material/Typography';
 
 const PAGE_SIZE = 12;
 const SORT_OPTIONS = [

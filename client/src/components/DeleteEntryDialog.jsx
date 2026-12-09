@@ -1,8 +1,6 @@
 import { Trash2 } from 'lucide-react';
+import { List, ListItem, Typography } from '@mui/material';
 import ConfirmDialog from './ConfirmDialog.jsx';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import Typography from '@mui/material/Typography';
 
 /** Asks before an entry with its photos and PDFs goes to the trash. */
 export default function DeleteEntryDialog({ entry, isOpen, busy, onConfirm, onCancel }) {

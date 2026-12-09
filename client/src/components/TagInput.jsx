@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import Autocomplete from '@mui/material/Autocomplete';
-import TextField from '@mui/material/TextField';
+import { Autocomplete, Box, TextField } from '@mui/material';
 import { loadTags } from '../api.js';
-import Box from '@mui/material/Box';
 
 // Same duplicate rule as tagsAsList on the server; filtering also ignores accents, like the search.
 const sameKey = (t) => t.toLocaleLowerCase('de');
