@@ -6,7 +6,8 @@ import ConfirmDialog from './ConfirmDialog.jsx';
 
 // Asks before leaving with unsaved changes: a dialog inside the app, the browser's own question on
 // reload or closing the tab. Call allowLeave(true) right before a navigation that must go through.
-export function useLeaveGuard(active) {
+// text: what would be lost (optional).
+export function useLeaveGuard(active, text = 'Deine Änderungen sind noch nicht gespeichert.') {
   const activeRef = useRef(active);
   const allowed = useRef(false);
   useEffect(() => {
@@ -42,9 +43,7 @@ export function useLeaveGuard(active) {
       onConfirm={() => blocker.proceed?.()}
       onCancel={() => blocker.reset?.()}
     >
-      <Typography>
-        Deine Änderungen sind noch nicht gespeichert. Wenn du die Seite verlässt, gehen sie verloren.
-      </Typography>
+      <Typography>{text} Wenn du die Seite verlässt, gehen sie verloren.</Typography>
     </ConfirmDialog>
   );
 

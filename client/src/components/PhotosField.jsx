@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, TriangleAlert, Upload, X } from 'lucide-react';
 import { photoUrl, uploadPhotoOnly } from '../api.js';
 import { imageFileError } from '../helpers.js';
@@ -10,16 +10,14 @@ import Stack from '@mui/material/Stack';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
-import { newKey, useUploadList } from './useUploadList.js';
+import { newKey, usePreviewUrls, useUploadList } from './useUploadList.js';
 
 // Items: { file } = saved, { inboxId } = newly uploaded. The first photo is the card image.
 export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
-  const objectUrls = useRef([]);
+  const previewUrl = usePreviewUrls();
   const [viewerIndex, setViewerIndex] = useState(null);
   const [dragging, setDragging] = useState(false);
   const shown = photos.filter((p) => !p.status);
-
-  useEffect(() => () => objectUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
   const { inputRef, valid, full, handleFilesSelected, remove } = useUploadList({
     items: photos,
@@ -27,11 +25,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
     max: MAX_PHOTOS,
     tooMany: `Höchstens ${MAX_PHOTOS} Fotos pro Eintrag.`,
     check: imageFileError,
-    prepare: (file) => {
-      const src = URL.createObjectURL(file);
-      objectUrls.current.push(src);
-      return { src };
-    },
+    prepare: (file) => ({ src: previewUrl(file) }),
     upload: async (file) => ({ inboxId: (await uploadPhotoOnly(file)).inboxId }),
   });
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Camera, ImagePlus, ScanText } from 'lucide-react';
 import { analyze, saveEntry, uploadPhotoOnly } from '../api.js';
@@ -12,6 +12,8 @@ import DropZone from '../components/DropZone.jsx';
 import OcrResultNotice from '../components/OcrResultNotice.jsx';
 import PickedPhotos from '../components/PickedPhotos.jsx';
 import PhotosField, { photosForServer, uploadedPhotosForForm } from '../components/PhotosField.jsx';
+import { useLeaveGuard } from '../components/useLeaveGuard.jsx';
+import { newKey, pickFiles, usePreviewUrls } from '../components/useUploadList.js';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
@@ -33,7 +35,16 @@ const MODES = {
   },
 };
 
-let nextKey = 1;
+// Only mounted while photos are picked: the entry form brings its own guard, and the router allows one
+function PickedPhotosGuard({ count }) {
+  const { dialog } = useLeaveGuard(
+    count > 0,
+    count === 1
+      ? 'Das ausgewählte Foto ist noch nicht übernommen.'
+      : 'Die ausgewählten Fotos sind noch nicht übernommen.',
+  );
+  return dialog;
+}
 
 export default function NewEntry() {
   const { mode } = useParams();
@@ -48,9 +59,7 @@ export default function NewEntry() {
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const [photos, setPhotos] = useState([]);
-  const objectUrls = useRef([]);
-
-  useEffect(() => () => objectUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  const previewUrl = usePreviewUrls();
 
   if (!modeConfig) return <Navigate to="/new" replace />;
 
@@ -62,21 +71,15 @@ export default function NewEntry() {
     const fileList = [...(event.target.files ?? [])];
     event.target.value = '';
     setError('');
-    let remaining = MAX_PHOTOS - picked.length;
-    const accepted = [];
-    const problems = [];
-    for (const file of fileList) {
-      const problem = imageFileError(file) || (remaining <= 0 && `Höchstens ${MAX_PHOTOS} Fotos pro Eintrag.`);
-      if (problem) {
-        problems.push(`${file.name}: ${problem}`);
-        continue;
-      }
-      remaining--;
-      const src = URL.createObjectURL(file);
-      objectUrls.current.push(src);
-      accepted.push({ key: nextKey++, file, src });
-    }
-    setRejected(problems);
+    const checked = pickFiles(fileList, {
+      room: MAX_PHOTOS - picked.length,
+      check: imageFileError,
+      tooMany: `Höchstens ${MAX_PHOTOS} Fotos pro Eintrag.`,
+    });
+    setRejected(checked.filter((c) => c.error).map((c) => `${c.file.name}: ${c.error}`));
+    const accepted = checked
+      .filter((c) => !c.error)
+      .map(({ file }) => ({ key: newKey(), file, src: previewUrl(file) }));
     setPicked((prev) => [...prev, ...accepted]);
   }
 
@@ -203,6 +206,7 @@ export default function NewEntry() {
       <Typography variant="h1">{modeConfig.title}</Typography>
       <Typography className="subtitle">{modeConfig.subtitle}</Typography>
 
+      <PickedPhotosGuard count={picked.length} />
       <form onSubmit={upload} className="upload-form">
         <DropZone
           id="photo"
