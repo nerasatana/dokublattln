@@ -7,10 +7,13 @@ import PhotoViewer from './PhotoViewer.jsx';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { newKey, usePreviewUrls, useUploadList } from './useUploadList.js';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 
 // Items: { file } = saved, { inboxId } = newly uploaded. The first photo is the card image.
 export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
@@ -69,35 +72,41 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
         {MAX_PHOTO_BYTES / 1024 / 1024} MB.
       </HelpText>
 
-      <div className={dragging ? 'photo-drop photo-drop-active' : 'photo-drop'} {...dropHandlers}>
+      <Box className={dragging ? 'photo-drop photo-drop-active' : 'photo-drop'} {...dropHandlers}>
         {photos.length > 0 ? (
           <List className="photo-grid" aria-live="polite">
             {photos.map((p, i) => (
               <ListItem key={p.key} className={p.status === 'error' ? 'photo-tile photo-tile-error' : 'photo-tile'}>
                 {p.status === 'error' ? (
-                  <span className="photo-tile-message">
+                  <Box component="span" className="photo-tile-message">
                     <TriangleAlert aria-hidden="true" size={18} />
-                    <span>
+                    <Box component="span">
                       <strong>{p.name}</strong>: {p.error}
-                    </span>
-                  </span>
+                    </Box>
+                  </Box>
                 ) : (
-                  <button
-                    type="button"
+                  <Button
+                    variant="plain"
                     className="photo-tile-image"
                     onClick={() => setViewerIndex(shown.indexOf(p))}
                     disabled={p.status === 'loading'}
                     aria-label={`${label(i)} vergrößern`}
                   >
-                    <img src={p.src} alt="" />
+                    <Box component="img" src={p.src} alt="" />
                     {p.status === 'loading' && (
-                      <span className="photo-tile-loading">
+                      <Box component="span" className="photo-tile-loading">
                         <LoaderCircle className="spinning" aria-hidden="true" size={22} />
-                        <span className="sr-only">Wird hochgeladen …</span>
-                      </span>
+                        <Box component="span" className="sr-only">
+                          Wird hochgeladen …
+                        </Box>
+                      </Box>
                     )}
-                    {i === 0 && <span className="photo-tile-badge">Titelbild</span>}
-                  </button>
+                    {i === 0 && (
+                      <Box component="span" className="photo-tile-badge">
+                        Titelbild
+                      </Box>
+                    )}
+                  </Button>
                 )}
                 <Stack direction="row" className="photo-tile-actions">
                   {p.status !== 'error' && (
@@ -134,12 +143,12 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
             ))}
           </List>
         ) : (
-          <p className="photo-drop-empty">
+          <Typography className="photo-drop-empty">
             <ImagePlus aria-hidden="true" size={28} />
             Noch keine Fotos – hierher ziehen oder hochladen.
-          </p>
+          </Typography>
         )}
-        <div className="photo-drop-actions">
+        <Box className="photo-drop-actions">
           <SecondaryButton
             component="label"
             className="photo-upload-button"
@@ -159,9 +168,11 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
               aria-describedby="photos-help"
             />
           </SecondaryButton>
-          <span className="photo-drop-hint">oder Fotos in diesen Bereich ziehen</span>
-        </div>
-      </div>
+          <Box component="span" className="photo-drop-hint">
+            oder Fotos in diesen Bereich ziehen
+          </Box>
+        </Box>
+      </Box>
       {full && <LimitHint max={MAX_PHOTOS} what="Fotos" />}
 
       <PhotoViewer

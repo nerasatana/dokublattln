@@ -89,7 +89,28 @@ function build(mode) {
             },
           },
           { props: { variant: 'text' }, style: { '&, &:hover, &:active': { boxShadow: 'none' } } },
+          // Clickable areas like photos or titles: no button look, the classes in styles.css style them
+          {
+            props: { variant: 'plain' },
+            style: {
+              display: 'block',
+              padding: 0,
+              font: 'inherit',
+              color: 'inherit',
+              textAlign: 'inherit',
+              lineHeight: 'inherit',
+              borderRadius: 0,
+              '&, &:hover, &:active': { boxShadow: 'none' },
+            },
+          },
         ],
+      },
+      // Looks like the plain <a> in styles.css; classes there still win
+      MuiLink: {
+        defaultProps: { underline: 'always' },
+        styleOverrides: {
+          root: { color: 'var(--primary-text)', textDecorationColor: 'currentColor', textUnderlineOffset: 2 },
+        },
       },
       MuiButtonBase: {
         styleOverrides: { root: { '&.Mui-focusVisible': { outline: '3px solid var(--focus)', outlineOffset: 2 } } },

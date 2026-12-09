@@ -54,9 +54,9 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
                 <IconAction label="Vorheriges Foto" onClick={() => go(-1)}>
                   <ChevronLeft aria-hidden="true" size={20} />
                 </IconAction>
-                <span aria-live="polite">
+                <Box component="span" aria-live="polite">
                   Foto {index + 1} von {count}
-                </span>
+                </Box>
                 <IconAction label="Nächstes Foto" onClick={() => go(1)}>
                   <ChevronRight aria-hidden="true" size={20} />
                 </IconAction>
@@ -121,7 +121,7 @@ function RotatedImage({ photo, rotation }) {
     setNatural({ src: photo.src, w: event.currentTarget.naturalWidth, h: event.currentTarget.naturalHeight });
 
   if (rotation === 0 || natural?.src !== photo.src) {
-    return <img src={photo.src} alt={photo.alt} onLoad={onLoad} />;
+    return <Box component="img" src={photo.src} alt={photo.alt} onLoad={onLoad} />;
   }
 
   const sideways = rotation % 180 !== 0;

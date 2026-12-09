@@ -18,6 +18,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import IconAction from './IconAction.jsx';
 import DangerButton from './DangerButton.jsx';
+import Link from '@mui/material/Link';
 
 export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }) {
   const closeRef = useRef(null);
@@ -85,12 +86,12 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                   >
                     {fullEntry.photos.map((file, i) => (
                       <ListItem key={file}>
-                        <a href={trashFileUrl(file)} target="_blank" rel="noreferrer" className="preview-photo">
+                        <Link href={trashFileUrl(file)} target="_blank" rel="noreferrer" className="preview-photo">
                           <img
                             src={trashFileUrl(file)}
                             alt={`Foto ${fullEntry.photos.length > 1 ? `${i + 1} ` : ''}zu „${fullEntry.title}“ (in neuem Tab öffnen)`}
                           />
-                        </a>
+                        </Link>
                       </ListItem>
                     ))}
                   </List>

@@ -67,9 +67,9 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
     >
       <Box component="form" className="confirm-body tag-dialog" onSubmit={submit} noValidate>
         <Stack direction="row" className="confirm-head">
-          <span className="confirm-icon confirm-icon-neutral" aria-hidden="true">
+          <Box component="span" className="confirm-icon confirm-icon-neutral" aria-hidden="true">
             <Tag size={22} />
-          </span>
+          </Box>
           <Typography variant="h2" id={`${id}-title`}>
             {tag ? 'Tag bearbeiten' : 'Neuer Tag'}
           </Typography>

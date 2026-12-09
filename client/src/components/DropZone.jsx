@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Box from '@mui/material/Box';
 
 // The real <input type="file"> lies invisibly over the area: click, drag and keyboard work
 // without extra logic, and screen readers see a normal file input.
@@ -15,12 +16,18 @@ export default function DropZone({ id, Icon, title, note, compact = false, disab
     .join(' ');
 
   return (
-    <label className={classes} htmlFor={id}>
+    <Box component="label" className={classes} htmlFor={id}>
       <Icon className="drop-zone-icon" aria-hidden="true" size={compact ? 22 : 32} />
-      <span className="drop-zone-text">
-        <span className="drop-zone-title">{title}</span>
-        {note && <span className="drop-zone-hint">{note}</span>}
-      </span>
+      <Box component="span" className="drop-zone-text">
+        <Box component="span" className="drop-zone-title">
+          {title}
+        </Box>
+        {note && (
+          <Box component="span" className="drop-zone-hint">
+            {note}
+          </Box>
+        )}
+      </Box>
       <input
         id={id}
         type="file"
@@ -31,6 +38,6 @@ export default function DropZone({ id, Icon, title, note, compact = false, disab
         onDrop={() => setDragging(false)}
         {...inputProps}
       />
-    </label>
+    </Box>
   );
 }

@@ -122,23 +122,29 @@ export default function Categories() {
           const { Icon, tone } = categoryStyle(c.name, categories);
           return (
             <ListItem key={c.name} className="category-item">
-              <span className={`category-item-icon ${tone}`} aria-hidden="true">
+              <Box component="span" className={`category-item-icon ${tone}`} aria-hidden="true">
                 <Icon size={24} />
-              </span>
+              </Box>
               <Box className="category-item-text">
-                <span className="category-item-name">
+                <Box component="span" className="category-item-name">
                   {c.name}
-                  {c.isDefault && <span className="category-default">Standard</span>}
-                </span>
+                  {c.isDefault && (
+                    <Box component="span" className="category-default">
+                      Standard
+                    </Box>
+                  )}
+                </Box>
                 {c.count > 0 ? (
                   <Link to={`/?category=${encodeURIComponent(c.name)}`} className="category-item-count">
                     {entriesText(c.count)}
                   </Link>
                 ) : (
-                  <span className="category-item-count">Keine Einträge</span>
+                  <Box component="span" className="category-item-count">
+                    Keine Einträge
+                  </Box>
                 )}
               </Box>
-              <span className="category-item-actions">
+              <Box component="span" className="category-item-actions">
                 <IconAction
                   label={`„${c.name}“ bearbeiten`}
                   title="Bearbeiten"
@@ -151,7 +157,7 @@ export default function Categories() {
                     <Trash2 aria-hidden="true" size={18} />
                   </IconAction>
                 )}
-              </span>
+              </Box>
             </ListItem>
           );
         })}

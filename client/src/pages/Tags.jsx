@@ -285,14 +285,16 @@ export default function Tags() {
           <section key={g.name} className="tag-section" aria-label={g.name}>
             <Stack direction="row" className="tag-section-bar">
               <Typography variant="h2" className="tag-section-head">
-                <span className={`tag-group-icon ${tone}`} aria-hidden="true">
+                <Box component="span" className={`tag-group-icon ${tone}`} aria-hidden="true">
                   <Icon size={18} />
-                </span>
+                </Box>
                 {g.name}
-                <span className="tag-section-count">{tagsText(g.tags.length)}</span>
+                <Box component="span" className="tag-section-count">
+                  {tagsText(g.tags.length)}
+                </Box>
               </Typography>
               {!g.isOther && (
-                <span className="tag-item-actions">
+                <Box component="span" className="tag-item-actions">
                   <IconAction
                     label={`Gruppe „${g.name}“ bearbeiten`}
                     title="Gruppe bearbeiten"
@@ -308,7 +310,7 @@ export default function Tags() {
                   >
                     <Trash2 aria-hidden="true" size={18} />
                   </IconAction>
-                </span>
+                </Box>
               )}
             </Stack>
             <Box className="tag-section-body">
@@ -321,16 +323,20 @@ export default function Tags() {
                 {g.tags.map((t) => (
                   <ListItem key={t.tag} className="tag-item">
                     <Box className="category-item-text">
-                      <span className="category-item-name">{t.tag}</span>
+                      <Box component="span" className="category-item-name">
+                        {t.tag}
+                      </Box>
                       {t.count > 0 ? (
                         <Link to={`/?tag=${encodeURIComponent(t.tag)}`} className="category-item-count">
                           {entriesText(t.count)}
                         </Link>
                       ) : (
-                        <span className="category-item-count">Keine Einträge</span>
+                        <Box component="span" className="category-item-count">
+                          Keine Einträge
+                        </Box>
                       )}
                     </Box>
-                    <span className="tag-item-actions">
+                    <Box component="span" className="tag-item-actions">
                       <IconAction
                         label={`„${t.tag}“ bearbeiten`}
                         title="Bearbeiten"
@@ -346,7 +352,7 @@ export default function Tags() {
                       >
                         <Trash2 aria-hidden="true" size={18} />
                       </IconAction>
-                    </span>
+                    </Box>
                   </ListItem>
                 ))}
               </List>
@@ -432,19 +438,23 @@ export default function Tags() {
                         {groupImpact.orphans === 1
                           ? ' Dieser Eintrag hätte danach aber keinen Tag mehr:'
                           : ` Diese ${groupImpact.orphans} Einträge hätten danach aber keinen Tag mehr:`}
-                        <ul className="orphan-list" aria-label="Einträge, die danach keinen Tag mehr hätten">
+                        <List className="orphan-list" aria-label="Einträge, die danach keinen Tag mehr hätten">
                           {groupImpact.orphanEntries.slice(0, MAX_LISTED_ENTRIES).map((e) => (
-                            <li key={e.id}>
-                              <span className="orphan-title">{e.title}</span>
-                              <span className="orphan-tags">
+                            <ListItem key={e.id}>
+                              <Box component="span" className="orphan-title">
+                                {e.title}
+                              </Box>
+                              <Box component="span" className="orphan-tags">
                                 {e.tags.length === 1 ? 'hat nur den Tag' : 'hat nur die Tags'} {quotedList(e.tags)}
-                              </span>
-                            </li>
+                              </Box>
+                            </ListItem>
                           ))}
                           {groupImpact.orphans > MAX_LISTED_ENTRIES && (
-                            <li className="orphan-more">… und {groupImpact.orphans - MAX_LISTED_ENTRIES} weitere</li>
+                            <ListItem className="orphan-more">
+                              … und {groupImpact.orphans - MAX_LISTED_ENTRIES} weitere
+                            </ListItem>
                           )}
-                        </ul>
+                        </List>
                       </>
                     )}
                   </>

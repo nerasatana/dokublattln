@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import ChoiceField, { IconLabel } from './ChoiceField.jsx';
 import AppDialog from './AppDialog.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import Message from './Message.jsx';
@@ -48,9 +49,9 @@ export default function TagGroupDialog({ open, group, onSave, onClose }) {
     >
       <Box component="form" className="confirm-body category-dialog" onSubmit={submit} noValidate>
         <Stack direction="row" className="confirm-head">
-          <span className="confirm-icon confirm-icon-neutral" aria-hidden="true">
+          <Box component="span" className="confirm-icon confirm-icon-neutral" aria-hidden="true">
             <FolderTree size={22} />
-          </span>
+          </Box>
           <Typography variant="h2" id={`${id}-title`}>
             {group ? 'Tag-Gruppe bearbeiten' : 'Neue Tag-Gruppe'}
           </Typography>
@@ -69,28 +70,22 @@ export default function TagGroupDialog({ open, group, onSave, onClose }) {
           slotProps={{ htmlInput: { maxLength: MAX_TAG_GROUP_NAME_LENGTH } }}
         />
 
-        <fieldset className="choice-field">
-          <legend>Symbol</legend>
-          <div className="icon-choices">
-            {TAG_GROUP_ICONS.map((key) => {
-              const { Icon, label } = groupStyle(key);
-              return (
-                <label key={key} className="icon-choice" title={label}>
-                  <input
-                    type="radio"
-                    name={`${id}-icon`}
-                    value={key}
-                    checked={values.icon === key}
-                    onChange={set('icon')}
-                    className="sr-only"
-                  />
-                  <Icon aria-hidden="true" size={20} />
-                  <span className="sr-only">{label}</span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
+        <ChoiceField
+          label="Symbol"
+          name={`${id}-icon`}
+          value={values.icon}
+          onChange={set('icon')}
+          className="icon-choices"
+          options={TAG_GROUP_ICONS.map((key) => {
+            const { Icon, label } = groupStyle(key);
+            return {
+              value: key,
+              label: <IconLabel Icon={Icon} label={label} />,
+              className: 'icon-choice',
+              title: label,
+            };
+          })}
+        />
 
         <ButtonRow className="confirm-buttons">
           <SecondaryButton onClick={onClose} disabled={busy}>

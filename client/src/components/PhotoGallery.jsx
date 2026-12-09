@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import PhotoViewer from './PhotoViewer.jsx';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 
@@ -14,29 +15,29 @@ export default function PhotoGallery({ photos }) {
 
   return (
     <Box className={multiple ? 'gallery gallery-multiple' : 'gallery'}>
-      <button type="button" className="photo-button" onClick={() => setViewerIndex(selected)}>
-        <img src={current.src} alt={current.alt} />
-        <span className="photo-button-hint">
+      <Button variant="plain" className="photo-button" onClick={() => setViewerIndex(selected)}>
+        <Box component="img" src={current.src} alt={current.alt} />
+        <Box component="span" className="photo-button-hint">
           <Maximize2 aria-hidden="true" size={14} />
-          <span className="sr-only">
+          <Box component="span" className="sr-only">
             {multiple ? `Foto ${selected + 1} von ${photos.length} vergrößern` : 'Foto vergrößern'}
-          </span>
-        </span>
-      </button>
+          </Box>
+        </Box>
+      </Button>
 
       {multiple && (
         <List className="thumbs" aria-label="Alle Fotos">
           {photos.map((p, i) => (
             <ListItem key={p.src}>
-              <button
-                type="button"
+              <Button
+                variant="plain"
                 className="thumb"
                 onClick={() => setSelected(i)}
                 aria-current={i === selected ? 'true' : undefined}
                 aria-label={`Foto ${i + 1} von ${photos.length} anzeigen`}
               >
-                <img src={p.src} alt="" loading="lazy" decoding="async" />
-              </button>
+                <Box component="img" src={p.src} alt="" loading="lazy" decoding="async" />
+              </Button>
             </ListItem>
           ))}
         </List>
@@ -45,7 +46,7 @@ export default function PhotoGallery({ photos }) {
       {/* Printing: all photos one below the other, as smaller copies so the PDF stays small */}
       <Box className="print-only print-photos">
         {photos.map((p) => (
-          <img key={p.src} src={p.printSrc ?? p.src} alt={p.alt} />
+          <Box component="img" key={p.src} src={p.printSrc ?? p.src} alt={p.alt} />
         ))}
       </Box>
 

@@ -18,6 +18,8 @@ import AppBar from '@mui/material/AppBar';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Toolbar from '@mui/material/Toolbar';
+import Box from '@mui/material/Box';
+import MuiLink from '@mui/material/Link';
 
 export default function App() {
   const { currentTheme, toggle } = useTheme();
@@ -25,9 +27,9 @@ export default function App() {
 
   return (
     <ThemeProvider theme={muiThemes[currentTheme]}>
-      <a className="skip-link" href="#content">
+      <MuiLink className="skip-link" href="#content">
         Zum Inhalt springen
-      </a>
+      </MuiLink>
       <AppBar component="header" position="sticky" color="inherit" elevation={0} className="site-header">
         {/* width: in the AppBar's flex column the auto margins of .site-header-inner would shrink it */}
         <Toolbar
@@ -36,29 +38,39 @@ export default function App() {
           sx={{ width: '100%', minHeight: { xs: 'auto', sm: 'auto' } }}
         >
           <Link to="/" className="brand">
-            <span className="brand-icon" aria-hidden="true">
+            <Box component="span" className="brand-icon" aria-hidden="true">
               <Logo />
-            </span>
-            <span className="brand-text">Dokublattln</span>
+            </Box>
+            <Box component="span" className="brand-text">
+              Dokublattln
+            </Box>
           </Link>
           <nav aria-label="Hauptnavigation" className="main-nav">
             <Button component={NavLink} to="/categories" variant="text" className="nav-link" title="Kategorien">
               <Folders aria-hidden="true" size={18} />
-              <span className="nav-text nav-text-page">Kategorien</span>
+              <Box component="span" className="nav-text nav-text-page">
+                Kategorien
+              </Box>
             </Button>
             <Button component={NavLink} to="/tags" variant="text" className="nav-link" title="Tags">
               <TagsIcon aria-hidden="true" size={18} />
-              <span className="nav-text nav-text-page">Tags</span>
+              <Box component="span" className="nav-text nav-text-page">
+                Tags
+              </Box>
             </Button>
             <Button component={NavLink} to="/export" variant="text" className="nav-link" title="PDF-Export">
               <FileDown aria-hidden="true" size={18} />
-              <span className="nav-text nav-text-page">PDF-Export</span>
+              <Box component="span" className="nav-text nav-text-page">
+                PDF-Export
+              </Box>
             </Button>
             <Button component={NavLink} to="/trash" variant="text" className="nav-link" title="Papierkorb">
               <Trash2 aria-hidden="true" size={18} />
-              <span className="nav-text nav-text-page">Papierkorb</span>
+              <Box component="span" className="nav-text nav-text-page">
+                Papierkorb
+              </Box>
             </Button>
-            <span className="nav-divider" aria-hidden="true" />
+            <Box component="span" className="nav-divider" aria-hidden="true" />
             <IconButton
               className="nav-link theme-toggle"
               onClick={toggle}
@@ -76,7 +88,9 @@ export default function App() {
               sx={{ gap: '0.45rem' }}
             >
               <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
-              <span className="nav-text">Neuer Eintrag</span>
+              <Box component="span" className="nav-text">
+                Neuer Eintrag
+              </Box>
             </Button>
           </nav>
         </Toolbar>

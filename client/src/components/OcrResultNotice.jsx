@@ -1,7 +1,9 @@
-import { ImagePlus, ScanText } from 'lucide-react';
+import { ChevronDown, ImagePlus, ScanText } from 'lucide-react';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
-import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
 /** What happened to the uploaded photos: taken over, text recognised, or not readable. */
@@ -38,13 +40,30 @@ function HandwritingNotice({ rawText, several }) {
         trag Titel, Stichworte und die wichtigsten Inhalte selbst ein, damit der Eintrag über die Suche gefunden wird.
       </Typography>
       {rawText && (
-        <Box
-          component="details"
-          sx={{ mt: '0.5rem', '& summary': { cursor: 'pointer', fontWeight: 600, color: 'var(--primary-text)' } }}
+        <Accordion
+          disableGutters
+          elevation={0}
+          slotProps={{ region: { id: 'raw-text-content', 'aria-labelledby': 'raw-text-summary' } }}
+          sx={{ mt: '0.5rem', background: 'none', '&::before': { display: 'none' } }}
         >
-          <summary>Unsicheres Ergebnis trotzdem ansehen</summary>
-          <pre className="raw-text">{rawText}</pre>
-        </Box>
+          <AccordionSummary
+            id="raw-text-summary"
+            aria-controls="raw-text-content"
+            expandIcon={<ChevronDown aria-hidden="true" size={18} />}
+            sx={{
+              p: 0,
+              minHeight: 0,
+              fontWeight: 600,
+              color: 'var(--primary-text)',
+              '& .MuiAccordionSummary-content': { m: 0 },
+            }}
+          >
+            Unsicheres Ergebnis trotzdem ansehen
+          </AccordionSummary>
+          <AccordionDetails sx={{ p: 0 }}>
+            <pre className="raw-text">{rawText}</pre>
+          </AccordionDetails>
+        </Accordion>
       )}
     </Alert>
   );

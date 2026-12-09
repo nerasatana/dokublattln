@@ -95,21 +95,21 @@ export default function Export() {
           <List className="export-features">
             <ListItem>
               <ListOrdered aria-hidden="true" size={18} />
-              <span>
+              <Box component="span">
                 <strong>Inhaltsverzeichnis auf der ersten Seite</strong>, nach Kategorien geordnet, mit Seitenzahlen.
                 Ein Klick auf einen Titel springt zum Eintrag.
-              </span>
+              </Box>
             </ListItem>
             <ListItem>
               <FileText aria-hidden="true" size={18} />
-              <span>
+              <Box component="span">
                 Jeder Eintrag beginnt auf einer neuen Seite: Beschreibung, Text, Links, Namen der Anhänge und alle
                 Fotos.
-              </span>
+              </Box>
             </ListItem>
             <ListItem>
               <Bookmark aria-hidden="true" size={18} />
-              <span>Lesezeichen je Kategorie und Eintrag für die Seitenleiste des PDF-Programms.</span>
+              <Box component="span">Lesezeichen je Kategorie und Eintrag für die Seitenleiste des PDF-Programms.</Box>
             </ListItem>
           </List>
           <Typography className="hint export-note">

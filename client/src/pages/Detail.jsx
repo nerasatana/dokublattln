@@ -177,7 +177,7 @@ export default function Detail() {
 
       <Box className="detail-blocks">
         {photoCount > 0 && (
-          <figure className="photo-column">
+          <Box component="figure" className="photo-column">
             <PhotoGallery
               key={entry.id}
               photos={entry.photos.map((file, i) => ({
@@ -187,7 +187,7 @@ export default function Detail() {
                   photoCount > 1 ? `Foto ${i + 1} von ${photoCount} zu „${entry.title}“` : `Foto zu „${entry.title}“`,
               }))}
             />
-          </figure>
+          </Box>
         )}
 
         {entry.attachments.length > 0 && (

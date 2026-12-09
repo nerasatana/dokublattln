@@ -15,6 +15,7 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import IconAction from './IconAction.jsx';
+import Link from '@mui/material/Link';
 
 function shortUrl(url) {
   try {
@@ -157,24 +158,29 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
               <ListItem key={i}>{form}</ListItem>
             ) : (
               <ListItem key={i} className="link-item">
-                <span className="link-icon" aria-hidden="true">
+                <Box component="span" className="link-icon" aria-hidden="true">
                   <Globe size={18} />
-                </span>
-                <span className="link-text">
-                  <a href={l.url} target="_blank" rel="noopener noreferrer" className="link-title">
+                </Box>
+                <Box component="span" className="link-text">
+                  <Link href={l.url} target="_blank" rel="noopener noreferrer" className="link-title">
                     <Highlighted text={l.label || shortUrl(l.url)} terms={terms} />
                     <ExternalLink aria-hidden="true" size={14} className="link-external" />
-                    <span className="sr-only"> (öffnet in neuem Tab)</span>
-                  </a>
+                    <Box component="span" className="sr-only">
+                      {' '}
+                      (öffnet in neuem Tab)
+                    </Box>
+                  </Link>
                   {l.label && (
-                    <span className="link-url" title={l.url}>
+                    <Box component="span" className="link-url" title={l.url}>
                       {shortUrl(l.url)}
-                    </span>
+                    </Box>
                   )}
-                  <span className="link-url-print print-only">{l.url}</span>
-                </span>
+                  <Box component="span" className="link-url-print print-only">
+                    {l.url}
+                  </Box>
+                </Box>
                 {!editing && (
-                  <span className="link-actions">
+                  <Box component="span" className="link-actions">
                     <IconAction
                       label={`Link „${l.label || shortUrl(l.url)}“ ändern`}
                       title="Ändern"
@@ -193,7 +199,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
                     >
                       <Trash2 size={16} aria-hidden="true" />
                     </IconAction>
-                  </span>
+                  </Box>
                 )}
               </ListItem>
             ),

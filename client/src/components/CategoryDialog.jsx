@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import ChoiceField, { IconLabel } from './ChoiceField.jsx';
 import AppDialog from './AppDialog.jsx';
 import ButtonRow from './ButtonRow.jsx';
 import Message from './Message.jsx';
@@ -54,9 +55,9 @@ export default function CategoryDialog({ open, category, onSave, onClose }) {
     >
       <Box component="form" className="confirm-body category-dialog" onSubmit={submit} noValidate>
         <Stack direction="row" className="confirm-head">
-          <span className="confirm-icon confirm-icon-neutral" aria-hidden="true">
+          <Box component="span" className="confirm-icon confirm-icon-neutral" aria-hidden="true">
             <Tags size={22} />
-          </span>
+          </Box>
           <Typography variant="h2" id={`${id}-title`}>
             {category ? 'Kategorie bearbeiten' : 'Neue Kategorie'}
           </Typography>
@@ -79,54 +80,45 @@ export default function CategoryDialog({ open, category, onSave, onClose }) {
           slotProps={{ htmlInput: { maxLength: MAX_CATEGORY_NAME_LENGTH } }}
         />
 
-        <fieldset className="choice-field">
-          <legend>Symbol</legend>
-          <div className="icon-choices">
-            {CATEGORY_ICONS.map((key) => {
-              const Icon = CATEGORY_ICON_COMPONENTS[key];
-              return (
-                <label key={key} className="icon-choice" title={CATEGORY_ICON_LABELS[key]}>
-                  <input
-                    type="radio"
-                    name={`${id}-icon`}
-                    value={key}
-                    checked={values.icon === key}
-                    onChange={set('icon')}
-                    className="sr-only"
-                  />
-                  <Icon aria-hidden="true" size={20} />
-                  <span className="sr-only">{CATEGORY_ICON_LABELS[key]}</span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
+        <ChoiceField
+          label="Symbol"
+          name={`${id}-icon`}
+          value={values.icon}
+          onChange={set('icon')}
+          className="icon-choices"
+          options={CATEGORY_ICONS.map((key) => {
+            const Icon = CATEGORY_ICON_COMPONENTS[key];
+            const label = CATEGORY_ICON_LABELS[key];
+            return {
+              value: key,
+              label: <IconLabel Icon={Icon} label={label} />,
+              className: 'icon-choice',
+              title: label,
+            };
+          })}
+        />
 
-        <fieldset className="choice-field">
-          <legend>Farbe</legend>
-          <div className="tone-choices">
-            {CATEGORY_TONES.map((tone) => (
-              <label key={tone} className={`tone-choice tone-${tone}`}>
-                <input
-                  type="radio"
-                  name={`${id}-tone`}
-                  value={tone}
-                  checked={values.tone === tone}
-                  onChange={set('tone')}
-                  className="sr-only"
-                />
-                {CATEGORY_TONE_LABELS[tone]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <ChoiceField
+          label="Farbe"
+          name={`${id}-tone`}
+          value={values.tone}
+          onChange={set('tone')}
+          className="tone-choices"
+          options={CATEGORY_TONES.map((tone) => ({
+            value: tone,
+            label: CATEGORY_TONE_LABELS[tone],
+            className: `tone-choice tone-${tone}`,
+          }))}
+        />
 
         <Stack direction="row" className="category-preview">
-          <span className="hint">Vorschau:</span>
-          <span className={`category-label tone-${values.tone}`}>
+          <Box component="span" className="hint">
+            Vorschau:
+          </Box>
+          <Box component="span" className={`category-label tone-${values.tone}`}>
             <PreviewIcon aria-hidden="true" size={14} strokeWidth={2.25} />
             {values.name.trim() || 'Name'}
-          </span>
+          </Box>
         </Stack>
 
         <ButtonRow className="confirm-buttons">

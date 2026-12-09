@@ -13,10 +13,10 @@ export default function ExportProgress({ job, onCancel }) {
   return (
     <Box className="panel export-panel export-progress" aria-busy="true">
       <Box className="export-animation" aria-hidden="true">
-        <span className="export-sheet sheet-1" />
-        <span className="export-sheet sheet-2" />
-        <span className="export-sheet sheet-3" />
-        <span className="export-stack" />
+        <Box component="span" className="export-sheet sheet-1" />
+        <Box component="span" className="export-sheet sheet-2" />
+        <Box component="span" className="export-sheet sheet-3" />
+        <Box component="span" className="export-stack" />
       </Box>
 
       <Typography variant="h2">PDF wird erstellt …</Typography>
@@ -31,9 +31,13 @@ export default function ExportProgress({ job, onCancel }) {
       />
 
       <Stack direction="row" className="export-figures">
-        <span className="export-percent">{percent} %</span>
-        <span>{remaining}</span>
-        <span className="export-elapsed">Bisher {durationText(job.elapsedMs)}</span>
+        <Box component="span" className="export-percent">
+          {percent} %
+        </Box>
+        <Box component="span">{remaining}</Box>
+        <Box component="span" className="export-elapsed">
+          Bisher {durationText(job.elapsedMs)}
+        </Box>
       </Stack>
 
       <Typography className="hint export-note">
@@ -51,16 +55,23 @@ export default function ExportProgress({ job, onCancel }) {
 export function ExportStat({ Icon, value, label, note }) {
   return (
     <Stack direction="row" className="export-stat">
-      <span className="export-stat-icon" aria-hidden="true">
+      <Box component="span" className="export-stat-icon" aria-hidden="true">
         <Icon size={20} />
-      </span>
-      <span className="export-stat-text">
-        <span className="export-stat-value">{value}</span>
-        <span className="export-stat-label">
+      </Box>
+      <Box component="span" className="export-stat-text">
+        <Box component="span" className="export-stat-value">
+          {value}
+        </Box>
+        <Box component="span" className="export-stat-label">
           {label}
-          {note && <span className="export-stat-note"> · {note}</span>}
-        </span>
-      </span>
+          {note && (
+            <Box component="span" className="export-stat-note">
+              {' '}
+              · {note}
+            </Box>
+          )}
+        </Box>
+      </Box>
     </Stack>
   );
 }

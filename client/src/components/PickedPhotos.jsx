@@ -3,6 +3,7 @@ import IconAction from './IconAction.jsx';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Box from '@mui/material/Box';
 
 /** Photos chosen for a new entry, before they are uploaded. The first one becomes the cover. */
 export default function PickedPhotos({ picked, onRemove, disabled }) {
@@ -11,12 +12,18 @@ export default function PickedPhotos({ picked, onRemove, disabled }) {
     <List className="photo-grid" aria-label="Ausgewählte Fotos">
       {picked.map((p, i) => (
         <ListItem key={p.key} className="photo-tile">
-          <span className="photo-tile-image">
-            <img src={p.src} alt={`Foto ${i + 1}: ${p.file.name}`} />
-            {i === 0 && <span className="photo-tile-badge">Titelbild</span>}
-          </span>
+          <Box component="span" className="photo-tile-image">
+            <Box component="img" src={p.src} alt={`Foto ${i + 1}: ${p.file.name}`} />
+            {i === 0 && (
+              <Box component="span" className="photo-tile-badge">
+                Titelbild
+              </Box>
+            )}
+          </Box>
           <Stack direction="row" className="photo-tile-actions">
-            <span className="photo-tile-name">{p.file.name}</span>
+            <Box component="span" className="photo-tile-name">
+              {p.file.name}
+            </Box>
             <IconAction
               tone="danger"
               label={`„${p.file.name}“ entfernen`}

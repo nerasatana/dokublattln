@@ -14,6 +14,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
+import Box from '@mui/material/Box';
 
 const DEBOUNCE_MS = 200;
 
@@ -89,9 +90,9 @@ export default function Home() {
       <Message kind="success">{message}</Message>
 
       <form className="search-area" role="search" onSubmit={searchNow}>
-        <label htmlFor="search" className="search-heading">
+        <Box component="label" htmlFor="search" className="search-heading">
           Was suchst du?
-        </label>
+        </Box>
         <TextField
           id="search"
           type="search"
@@ -133,7 +134,7 @@ export default function Home() {
               />
             );
           })}
-          <span className="chips-divider" aria-hidden="true" />
+          <Box component="span" className="chips-divider" aria-hidden="true" />
           <FilterChip
             tone="warning"
             icon={<Flag aria-hidden="true" size={16} />}

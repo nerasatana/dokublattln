@@ -508,23 +508,6 @@ textarea {
   margin: -0.25rem 0 1.5rem;
   max-width: 42rem;
 }
-
-.warning {
-  margin-bottom: 1rem;
-  padding: 0.9rem 1rem;
-  border-radius: var(--radius);
-  background: var(--warning-soft);
-  border: 1px solid var(--warning-border);
-  color: var(--text);
-}
-.warning p {
-  margin: 0 0 0.5rem;
-}
-.warning summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--primary-text);
-}
 .raw-text {
   white-space: pre-wrap;
   font-size: var(--font-sm);
@@ -973,10 +956,10 @@ textarea {
   overflow: hidden;
   background: var(--surface-2);
 }
-button.photo-tile-image {
+.photo-tile-image.MuiButton-root {
   cursor: zoom-in;
 }
-button.photo-tile-image:disabled {
+.photo-tile-image.Mui-disabled {
   cursor: progress;
 }
 .photo-tile-image img {
@@ -1689,7 +1672,10 @@ a.category-item-count:hover {
   margin: 0;
   min-width: 0;
 }
-.choice-field legend {
+.choice-field legend,
+.choice-field legend.Mui-focused {
+  color: var(--text);
+  line-height: inherit;
   font-weight: 600;
   font-size: var(--font-md);
   padding: 0;
@@ -1702,6 +1688,7 @@ a.category-item-count:hover {
 }
 .icon-choice,
 .tone-choice {
+  margin: 0;
   display: grid;
   place-items: center;
   border: 2px solid var(--border);
@@ -2383,7 +2370,8 @@ a.category-item-count:hover {
     color: inherit;
   }
 
-  a {
+  a,
+  .MuiLink-root {
     color: inherit;
     text-decoration: none;
   }
@@ -3007,22 +2995,17 @@ h1[tabindex='-1']:focus {
   font-size: var(--font-sm);
   color: var(--text-muted);
 }
-.md-help summary {
-  cursor: pointer;
-  width: fit-content;
-}
-.md-help summary:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-tiny);
-}
 .md-help table {
+  width: auto;
   margin-top: 0.5rem;
   border-collapse: collapse;
   font-size: var(--font-sm);
 }
 .md-help th,
 .md-help td {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
   text-align: left;
   padding: 0.3rem 0.75rem 0.3rem 0;
   border-bottom: 1px solid var(--border);
@@ -3030,6 +3013,9 @@ h1[tabindex='-1']:focus {
   /* Long code samples like "| --- | --- |" would otherwise widen the form on phones, even while
      the help is collapsed (its min-content width still counts) */
   overflow-wrap: anywhere;
+}
+.md-help th {
+  font-weight: 700;
 }
 .md-help p {
   margin: 0.5rem 0 0;

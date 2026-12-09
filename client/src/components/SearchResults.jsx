@@ -53,9 +53,9 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
       <Stack direction="row" className="results-head">
         <Typography className="result-count" role="status">
           {corrected && (
-            <span className="correction-note">
+            <Box component="span" className="correction-note">
               Keine Treffer für „{q}“ – gesucht wurde stattdessen nach der ähnlichen Schreibweise.
-            </span>
+            </Box>
           )}{' '}
           {resultsText(results.length, truncated, searched, category, tags, reviewOnly)}
         </Typography>
