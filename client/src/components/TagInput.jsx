@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Autocomplete, Box, TextField } from '@mui/material';
+import Autocomplete from '@mui/material/Autocomplete';
+import Box from '@mui/material/Box';
+import TextField from '@mui/material/TextField';
 import { loadTags } from '../api.js';
 
 // Same duplicate rule as tagsAsList on the server; filtering also ignores accents, like the search.

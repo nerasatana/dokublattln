@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { List, ListItem } from '@mui/material';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 import { sortAlphabetically } from '#shared/categories.js';
 
 export default function TagChips({ tags, isActive }) {

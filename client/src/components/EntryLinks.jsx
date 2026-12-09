@@ -1,7 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { ExternalLink, Globe, Link2, Pencil, Plus, Trash2, X } from 'lucide-react';
-import { Alert, Box, Button, Link, List, ListItem, Stack, Typography } from '@mui/material';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { saveLinks } from '../api.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import Highlighted from './Highlighted.jsx';

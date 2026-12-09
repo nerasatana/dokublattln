@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { TextField } from '@mui/material';
+import TextField from '@mui/material/TextField';
 import { MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH } from '#shared/links.js';
 
 export function UrlField({ ariaLabel, ...rest }) {

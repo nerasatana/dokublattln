@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Box } from '@mui/material';
+import Box from '@mui/material/Box';
 import { loadNeighbors } from '../api.js';
 import SecondaryButton from './SecondaryButton.jsx';
 

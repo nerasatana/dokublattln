@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { TriangleAlert } from 'lucide-react';
-import { Typography } from '@mui/material';
+import Typography from '@mui/material/Typography';
 import ConfirmDialog from './ConfirmDialog.jsx';
 
 /**

@@ -1,4 +1,4 @@
-import { Stack } from '@mui/material';
+import Stack from '@mui/material/Stack';
 
 export default function ButtonRow({ className, children, ...rest }) {
   return (

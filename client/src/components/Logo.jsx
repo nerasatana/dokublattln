@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import Box from '@mui/material/Box';
 
 // Same shape as public/favicon.svg – change both together.
 export default function Logo({ size = 32 }) {

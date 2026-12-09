@@ -1,7 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ClipboardList, FileText, Link2, Paperclip } from 'lucide-react';
-import { Alert, Box, Button, MenuItem, TextField } from '@mui/material';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
 import { useCategories } from '../categoryStyle.jsx';
 import { setTask, tableTemplate } from '#shared/markdown.js';
 import AttachmentsField, { attachmentsForServer } from './AttachmentsField.jsx';

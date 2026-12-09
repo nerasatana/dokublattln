@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
-import { Box, List, ListItem, Stack } from '@mui/material';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
 import IconAction from './IconAction.jsx';
 
 /** Photos chosen for a new entry, before they are uploaded. The first one becomes the cover. */
