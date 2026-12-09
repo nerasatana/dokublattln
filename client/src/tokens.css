@@ -1,6 +1,5 @@
-/* Design tokens – the only place where colours are defined. muiTheme.js derives the MUI palette
- from these values, everything else uses var(--…). Dark theme: data-theme is set by index.html and theme.js.
- Contrast per WCAG 2.2 AA: text ≥ 4.5:1, borders of controls and focus ≥ 3:1. */
+/* The only place for colours; muiTheme.js derives the MUI palette, the rest uses var(--…).
+ Dark theme via data-theme (index.html, theme.js). WCAG 2.2 AA: text ≥ 4.5:1, controls and focus ≥ 3:1. */
 
 :root {
   color-scheme: light;

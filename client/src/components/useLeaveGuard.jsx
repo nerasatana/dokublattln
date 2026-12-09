@@ -4,9 +4,8 @@ import { TriangleAlert } from 'lucide-react';
 import Typography from '@mui/material/Typography';
 import ConfirmDialog from './ConfirmDialog.jsx';
 
-// Asks before leaving with unsaved changes: a dialog inside the app, the browser's own question on
-// reload or closing the tab. Call allowLeave(true) right before a navigation that must go through.
-// text: what would be lost (optional).
+// Asks before leaving with unsaved changes (text: what would be lost): in-app dialog, browser question
+// on reload or closing. Call allowLeave(true) right before a navigation that must go through.
 export function useLeaveGuard(active, text = 'Deine Änderungen sind noch nicht gespeichert.') {
   const activeRef = useRef(active);
   const allowed = useRef(false);
