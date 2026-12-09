@@ -1,6 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { FileText, FileUp, LoaderCircle, TriangleAlert, X } from 'lucide-react';
-import { Box, FormControl, FormLabel, Link, List, ListItem } from '@mui/material';
+import Box from '@mui/material/Box';
+import FormControl from '@mui/material/FormControl';
+import FormLabel from '@mui/material/FormLabel';
+import Link from '@mui/material/Link';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 import { uploadAttachment, attachmentUrl } from '../api.js';
 import DropZone from './DropZone.jsx';
 import { formatSize } from '../helpers.js';

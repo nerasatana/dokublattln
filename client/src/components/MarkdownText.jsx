@@ -1,7 +1,8 @@
 // Safe: HTML in the text is escaped by the parser and everything is cleaned by DOMPurify.
 import { useMemo } from 'react';
 import DOMPurify from 'dompurify';
-import { Box, Typography } from '@mui/material';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import { markdown } from '#shared/markdown.js';
 import { highlightRanges } from './Highlighted.jsx';
 import i18n from '../i18n.js';

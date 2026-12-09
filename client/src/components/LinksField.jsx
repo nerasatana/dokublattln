@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
-import { Box, FormControl, FormLabel, List, ListItem } from '@mui/material';
+import Box from '@mui/material/Box';
+import FormControl from '@mui/material/FormControl';
+import FormLabel from '@mui/material/FormLabel';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 import { MAX_LINKS, normalizeUrl } from '#shared/links.js';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import SecondaryButton from './SecondaryButton.jsx';

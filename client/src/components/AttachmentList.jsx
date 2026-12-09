@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Download, ExternalLink, FileText } from 'lucide-react';
-import { Box, List, ListItem } from '@mui/material';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 import { attachmentUrl } from '../api.js';
 import Highlighted from './Highlighted.jsx';
 import SecondaryButton from './SecondaryButton.jsx';

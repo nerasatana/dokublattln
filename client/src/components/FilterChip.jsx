@@ -1,4 +1,5 @@
-import { Box, Chip } from '@mui/material';
+import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
 
 const PRESSED = {
   primary: { background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--on-primary)' },

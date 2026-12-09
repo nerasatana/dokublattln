@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
-import { Box, LinearProgress, Stack, Typography } from '@mui/material';
+import Box from '@mui/material/Box';
+import LinearProgress from '@mui/material/LinearProgress';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { durationText, remainingText, stepText } from './exportTexts.js';
 import ButtonRow from './ButtonRow.jsx';
 import SecondaryButton from './SecondaryButton.jsx';

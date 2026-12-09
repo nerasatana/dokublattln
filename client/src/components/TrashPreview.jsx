@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArchiveRestore, Trash2, X } from 'lucide-react';
-import { Box, Button, Link, List, ListItem, Stack, Typography } from '@mui/material';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { trashFileUrl, loadTrashEntry } from '../api.js';
 import { formatDate } from '../helpers.js';
 import { CategoryLabel } from '../categoryStyle.jsx';

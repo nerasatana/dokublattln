@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, List, ListItem, Typography } from '@mui/material';
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Typography from '@mui/material/Typography';
 import { formatDate } from '../helpers.js';
 import { CategoryLabel } from '../categoryStyle.jsx';
 import { sortAlphabetically } from '#shared/categories.js';

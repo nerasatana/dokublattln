@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { CheckCheck, Flag, FlagOff, Pencil } from 'lucide-react';
-import { Box, Button, TextField, Typography } from '@mui/material';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { clearReview, completeReview, flagForReview } from '../api.js';
 import { formatDate } from '../helpers.js';
 import ButtonRow from './ButtonRow.jsx';

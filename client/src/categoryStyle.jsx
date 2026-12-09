@@ -25,7 +25,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react';
-import { Box } from '@mui/material';
+import Box from '@mui/material/Box';
 import { loadCategories } from './api.js';
 
 // Keys as in CATEGORY_ICONS (shared/categories.js)
