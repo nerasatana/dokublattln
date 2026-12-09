@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { loadNeighbors } from '../api.js';
 import SecondaryButton from './SecondaryButton.jsx';
+import Box from '@mui/material/Box';
 
 // From a search: through the passed result list (location.state.pager); otherwise through all
 // entries in the start page's order. Arrow keys ← / → too.
@@ -72,10 +73,17 @@ export function PagerBar({ info }) {
   return (
     <nav className="pager" aria-label="Zwischen Einträgen wechseln">
       <NeighborLink info={info} entry={info.previous} direction="back" />
-      <span className="pager-position" title={`Eintrag ${info.position} von ${info.total} ${info.source}`}>
+      <Box
+        component="span"
+        className="pager-position"
+        title={`Eintrag ${info.position} von ${info.total} ${info.source}`}
+      >
         {info.position} von {info.total}
-        <span className="sr-only"> {info.source}</span>
-      </span>
+        <Box component="span" className="sr-only">
+          {' '}
+          {info.source}
+        </Box>
+      </Box>
       <NeighborLink info={info} entry={info.next} direction="next" />
     </nav>
   );
@@ -87,22 +95,26 @@ export function PagerBottom({ info }) {
     <nav className="pager-bottom" aria-label="Zwischen Einträgen wechseln (unten)">
       {info.previous ? (
         <Link to={info.target(info.previous)} state={info.state} className="pager-card">
-          <span className="pager-direction">
+          <Box component="span" className="pager-direction">
             <ChevronLeft aria-hidden="true" size={16} />
             Vorheriger Eintrag
-          </span>
-          <span className="pager-title">{info.previous.title}</span>
+          </Box>
+          <Box component="span" className="pager-title">
+            {info.previous.title}
+          </Box>
         </Link>
       ) : (
-        <span className="pager-empty" />
+        <Box component="span" className="pager-empty" />
       )}
       {info.next && (
         <Link to={info.target(info.next)} state={info.state} className="pager-card pager-card-next">
-          <span className="pager-direction">
+          <Box component="span" className="pager-direction">
             Nächster Eintrag
             <ChevronRight aria-hidden="true" size={16} />
-          </span>
-          <span className="pager-title">{info.next.title}</span>
+          </Box>
+          <Box component="span" className="pager-title">
+            {info.next.title}
+          </Box>
         </Link>
       )}
     </nav>
@@ -116,7 +128,9 @@ function NeighborLink({ info, entry, direction }) {
   const content = (
     <>
       {backLink && <Icon aria-hidden="true" size={18} />}
-      <span className="pager-text">{text}</span>
+      <Box component="span" className="pager-text">
+        {text}
+      </Box>
       {!backLink && <Icon aria-hidden="true" size={18} />}
     </>
   );

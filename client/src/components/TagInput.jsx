@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import { loadTags } from '../api.js';
+import Box from '@mui/material/Box';
 
 // Same duplicate rule as tagsAsList on the server; filtering also ignores accents, like the search.
 const sameKey = (t) => t.toLocaleLowerCase('de');
@@ -85,7 +86,9 @@ export default function TagInput({ id, label, value, onChange, error, helperText
             ) : (
               <>
                 {o.tag}
-                <span className="tag-option-count">({o.count})</span>
+                <Box component="span" className="tag-option-count">
+                  ({o.count})
+                </Box>
               </>
             )}
           </li>
@@ -115,9 +118,9 @@ export default function TagInput({ id, label, value, onChange, error, helperText
           />
         )}
       />
-      <span className="sr-only" role="status">
+      <Box component="span" className="sr-only" role="status">
         {announcement}
-      </span>
+      </Box>
     </>
   );
 }

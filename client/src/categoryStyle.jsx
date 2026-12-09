@@ -26,6 +26,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { loadCategories } from './api.js';
+import Box from '@mui/material/Box';
 
 // Keys as in CATEGORY_ICONS (shared/categories.js)
 export const CATEGORY_ICON_COMPONENTS = {
@@ -140,9 +141,9 @@ export function categoryStyle(name, list = state.list) {
 export function CategoryLabel({ name }) {
   const { Icon, tone } = categoryStyle(name, useCategories());
   return (
-    <span className={`category-label ${tone}`}>
+    <Box component="span" className={`category-label ${tone}`}>
       <Icon aria-hidden="true" size={14} strokeWidth={2.25} />
       {name}
-    </span>
+    </Box>
   );
 }

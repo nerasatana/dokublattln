@@ -91,9 +91,9 @@ export default function EntryList() {
           <Typography variant="h2" className="section-title">
             Alle Einträge
           </Typography>
-          <span className="list-range" role="status">
+          <Box component="span" className="list-range" role="status">
             {rangeText(data)}
-          </span>
+          </Box>
         </Stack>
         <Stack direction="row" className="list-controls">
           <ToggleButtonGroup

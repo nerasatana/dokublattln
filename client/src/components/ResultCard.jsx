@@ -18,10 +18,10 @@ export default function ResultCard({ entry, view = 'cards', searchText = '', act
   const { Icon, tone } = categoryStyle(entry.category, useCategories());
   const isList = view === 'list';
   const reviewBadge = entry.needsReview && (
-    <span className="review-badge">
+    <Box component="span" className="review-badge">
       <Flag aria-hidden="true" size={14} strokeWidth={2.5} />
       Zu kontrollieren
-    </span>
+    </Box>
   );
 
   return (
@@ -29,38 +29,38 @@ export default function ResultCard({ entry, view = 'cards', searchText = '', act
       <Link to={target} state={linkState} className="card-link">
         <Box className="card-image">
           {entry.photo ? (
-            <img src={photoUrl(entry.photo)} alt="" loading="lazy" decoding="async" />
+            <Box component="img" src={photoUrl(entry.photo)} alt="" loading="lazy" decoding="async" />
           ) : (
-            <span className={`card-no-photo ${tone}`} aria-hidden="true">
+            <Box component="span" className={`card-no-photo ${tone}`} aria-hidden="true">
               {entry.attachmentCount > 0 ? (
                 <FileText size={isList ? 28 : 40} strokeWidth={1.5} />
               ) : (
                 <Icon size={isList ? 28 : 40} strokeWidth={1.5} />
               )}
-            </span>
+            </Box>
           )}
           {!isList && reviewBadge}
         </Box>
         <Box className="card-text">
           <Stack direction="row" className="card-head">
-            <span className="card-labels">
+            <Box component="span" className="card-labels">
               <CategoryLabel name={entry.category} />
               {isList && reviewBadge}
-            </span>
-            <span className="card-counts">
+            </Box>
+            <Box component="span" className="card-counts">
               {entry.photoCount > 1 && (
-                <span className="card-pdfs">
+                <Box component="span" className="card-pdfs">
                   <Images aria-hidden="true" size={14} />
                   {entry.photoCount} Fotos
-                </span>
+                </Box>
               )}
               {entry.attachmentCount > 0 && (
-                <span className="card-pdfs">
+                <Box component="span" className="card-pdfs">
                   <Paperclip aria-hidden="true" size={14} />
                   {entry.attachmentCount} {entry.attachmentCount === 1 ? 'PDF' : 'PDFs'}
-                </span>
+                </Box>
               )}
-            </span>
+            </Box>
           </Stack>
           <Typography variant="h3" className="card-title">
             {entry.title}
@@ -68,7 +68,7 @@ export default function ResultCard({ entry, view = 'cards', searchText = '', act
           {entry.fromPdf && (
             <Typography className="card-source">
               <FileText aria-hidden="true" size={14} />
-              <span>Gefunden in: {entry.fromPdf}</span>
+              <Box component="span">Gefunden in: {entry.fromPdf}</Box>
             </Typography>
           )}
           {entry.snippet && <Typography className="card-snippet" dangerouslySetInnerHTML={{ __html: entry.snippet }} />}

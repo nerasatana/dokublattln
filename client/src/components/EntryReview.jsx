@@ -60,7 +60,11 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
         <Typography variant="h2" id="review-title" className="review-title">
           <Flag aria-hidden="true" size={18} />
           Zur Kontrolle markiert
-          {entry.review.flaggedAt && <span className="review-date">seit {formatDate(entry.review.flaggedAt)}</span>}
+          {entry.review.flaggedAt && (
+            <Box component="span" className="review-date">
+              seit {formatDate(entry.review.flaggedAt)}
+            </Box>
+          )}
         </Typography>
         <Typography className="review-text">
           {entry.review.note || 'Bitte prüfen, ob die Angaben in diesem Eintrag noch stimmen.'}

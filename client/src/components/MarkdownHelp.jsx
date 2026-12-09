@@ -3,6 +3,11 @@ import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import Box from '@mui/material/Box';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 
@@ -31,54 +36,54 @@ export default function MarkdownHelp() {
         <Box component="span" aria-hidden="true" sx={{ display: 'flex', color: 'info.main' }}>
           <Info size={18} />
         </Box>
-        <span id={MARKDOWN_HINT_ID}>
+        <Box component="span" id={MARKDOWN_HINT_ID}>
           <strong>Markdown möglich:</strong> fett, Listen, Tabellen und mehr – Kurzanleitung anzeigen
-        </span>
+        </Box>
       </AccordionSummary>
       <AccordionDetails className="md-help" sx={{ pt: 0 }}>
         <Typography>Hier kannst du mit Markdown schreiben. „Vorschau“ oben rechts zeigt das Ergebnis.</Typography>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Du schreibst</th>
-              <th scope="col">Ergebnis</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell scope="col">Du schreibst</TableCell>
+              <TableCell scope="col">Ergebnis</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            <TableRow>
+              <TableCell>
                 <code>**fett**</code>, <code>*kursiv*</code>
-              </td>
-              <td>
+              </TableCell>
+              <TableCell>
                 <strong>fett</strong>, <em>kursiv</em>
-              </td>
-            </tr>
-            <tr>
-              <td>
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>
                 <code>## Überschrift</code>
-              </td>
-              <td>Zwischenüberschrift</td>
-            </tr>
-            <tr>
-              <td>
+              </TableCell>
+              <TableCell>Zwischenüberschrift</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>
                 <code>- Punkt</code> oder <code>1. Punkt</code>
-              </td>
-              <td>Aufzählung bzw. nummerierte Liste</td>
-            </tr>
-            <tr>
-              <td>
+              </TableCell>
+              <TableCell>Aufzählung bzw. nummerierte Liste</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>
                 <code>| A | B |</code>, darunter <code>| --- | --- |</code>
-              </td>
-              <td>Tabelle (Knopf „Tabelle einfügen“)</td>
-            </tr>
-            <tr>
-              <td>
+              </TableCell>
+              <TableCell>Tabelle (Knopf „Tabelle einfügen“)</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell>
                 <code>[Text](https://…)</code>
-              </td>
-              <td>Link</td>
-            </tr>
-          </tbody>
-        </table>
+              </TableCell>
+              <TableCell>Link</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
         <Typography>Zeilenumbrüche bleiben wie geschrieben erhalten.</Typography>
       </AccordionDetails>
     </Accordion>

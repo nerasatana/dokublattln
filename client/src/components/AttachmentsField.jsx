@@ -8,6 +8,10 @@ import ListItem from '@mui/material/ListItem';
 import HelpText, { LimitHint } from './HelpText.jsx';
 import IconAction from './IconAction.jsx';
 import { newKey, useUploadList } from './useUploadList.js';
+import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
+import FormControl from '@mui/material/FormControl';
+import FormLabel from '@mui/material/FormLabel';
 
 function pdfFileError(file) {
   if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return 'Keine PDF-Datei.';
@@ -29,8 +33,10 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
   });
 
   return (
-    <fieldset className="attachments-field">
-      <legend className={hideLegend ? 'sr-only' : undefined}>PDF-Anhänge</legend>
+    <FormControl component="fieldset" className="attachments-field">
+      <FormLabel component="legend" className={hideLegend ? 'sr-only' : undefined}>
+        PDF-Anhänge
+      </FormLabel>
       <HelpText id="attachments-help">
         Z. B. Bedienungsanleitung oder Prüfbericht. Bis zu {MAX_ATTACHMENTS} PDFs, je max. {MAX_PDF_BYTES / 1024 / 1024}{' '}
         MB. Der Text in den PDFs wird durchsuchbar.
@@ -40,7 +46,7 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
         <List className="attachment-list" aria-live="polite">
           {attachments.map((a) => (
             <ListItem key={a.key} className={a.status === 'error' ? 'attachment attachment-error' : 'attachment'}>
-              <span className="attachment-icon" aria-hidden="true">
+              <Box component="span" className="attachment-icon" aria-hidden="true">
                 {a.status === 'loading' ? (
                   <LoaderCircle className="spinning" size={20} />
                 ) : a.status === 'error' ? (
@@ -48,21 +54,23 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
                 ) : (
                   <FileText size={20} />
                 )}
-              </span>
-              <span className="attachment-text">
+              </Box>
+              <Box component="span" className="attachment-text">
                 {a.file ? (
-                  <a href={attachmentUrl(a.file)} target="_blank" rel="noreferrer">
+                  <Link href={attachmentUrl(a.file)} target="_blank" rel="noreferrer">
                     {a.name}
-                  </a>
+                  </Link>
                 ) : (
-                  <span className="attachment-name">{a.name}</span>
+                  <Box component="span" className="attachment-name">
+                    {a.name}
+                  </Box>
                 )}
-                <span className="attachment-info">
+                <Box component="span" className="attachment-info">
                   {a.status === 'loading' && 'Wird hochgeladen und gelesen …'}
                   {a.status === 'error' && a.error}
                   {!a.status && [formatSize(a.size), a.note].filter(Boolean).join(' · ')}
-                </span>
-              </span>
+                </Box>
+              </Box>
               <IconAction
                 tone="danger"
                 label={`„${a.name}“ entfernen`}
@@ -90,7 +98,7 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
         aria-describedby="attachments-help"
       />
       {full && <LimitHint max={MAX_ATTACHMENTS} what="PDFs" />}
-    </fieldset>
+    </FormControl>
   );
 }
 

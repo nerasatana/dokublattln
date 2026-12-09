@@ -9,12 +9,14 @@ import Message from '../components/Message.jsx';
 import TrashConfirmDialog from '../components/TrashConfirmDialog.jsx';
 import TrashPreview from '../components/TrashPreview.jsx';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import ButtonRow from '../components/ButtonRow.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import DangerButton from '../components/DangerButton.jsx';
+import MuiLink from '@mui/material/Link';
 
 export default function Trash() {
   usePageTitle('Papierkorb');
@@ -128,23 +130,23 @@ export default function Trash() {
               <ListItem key={e.id} className="trash-item">
                 <Box className="trash-info">
                   {e.category && <CategoryLabel name={e.category} />}
-                  <button type="button" className="trash-title trash-title-button" onClick={() => setPreview(e)}>
+                  <Button variant="plain" className="trash-title trash-title-button" onClick={() => setPreview(e)}>
                     {e.title}
-                  </button>
-                  <span className="trash-meta">
+                  </Button>
+                  <Box component="span" className="trash-meta">
                     {e.deletedAt && <>Gelöscht {formatDate(e.deletedAt)}</>}
                     {e.photoCount > 0 && (
-                      <span className="trash-symbol">
+                      <Box component="span" className="trash-symbol">
                         <Camera aria-hidden="true" size={14} /> {e.photoCount === 1 ? 'Foto' : `${e.photoCount} Fotos`}
-                      </span>
+                      </Box>
                     )}
                     {e.attachmentCount > 0 && (
-                      <span className="trash-symbol">
+                      <Box component="span" className="trash-symbol">
                         <Paperclip aria-hidden="true" size={14} /> {e.attachmentCount}{' '}
                         {e.attachmentCount === 1 ? 'PDF' : 'PDFs'}
-                      </span>
+                      </Box>
                     )}
-                  </span>
+                  </Box>
                 </Box>
                 <ButtonRow>
                   <SecondaryButton
@@ -153,7 +155,11 @@ export default function Trash() {
                     onClick={() => setPreview(e)}
                     disabled={busy}
                   >
-                    Ansehen<span className="sr-only"> {e.title}</span>
+                    Ansehen
+                    <Box component="span" className="sr-only">
+                      {' '}
+                      {e.title}
+                    </Box>
                   </SecondaryButton>
                   <SecondaryButton
                     size="small"
@@ -161,7 +167,11 @@ export default function Trash() {
                     onClick={() => restore(e)}
                     disabled={busy}
                   >
-                    Wiederherstellen<span className="sr-only"> {e.title}</span>
+                    Wiederherstellen
+                    <Box component="span" className="sr-only">
+                      {' '}
+                      {e.title}
+                    </Box>
                   </SecondaryButton>
                   <DangerButton
                     size="small"
@@ -169,7 +179,11 @@ export default function Trash() {
                     onClick={() => setQuestion({ kind: 'entry', target: e })}
                     disabled={busy}
                   >
-                    Endgültig löschen<span className="sr-only"> {e.title}</span>
+                    Endgültig löschen
+                    <Box component="span" className="sr-only">
+                      {' '}
+                      {e.title}
+                    </Box>
                   </DangerButton>
                 </ButtonRow>
               </ListItem>
@@ -190,17 +204,22 @@ export default function Trash() {
             {content.orphanFiles.map((p) => (
               <ListItem key={p.file} className="trash-item">
                 <Box className="trash-info">
-                  <a href={trashFileUrl(p.file)} target="_blank" rel="noreferrer" className="trash-title trash-file">
+                  <MuiLink
+                    href={trashFileUrl(p.file)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="trash-title trash-file"
+                  >
                     {p.kind === 'photo' ? (
                       <Image aria-hidden="true" size={16} />
                     ) : (
                       <FileText aria-hidden="true" size={16} />
                     )}{' '}
                     {p.file}
-                  </a>
-                  <span className="trash-meta">
+                  </MuiLink>
+                  <Box component="span" className="trash-meta">
                     {formatSize(p.size)} · entfernt {formatDate(p.deletedAt)}
-                  </span>
+                  </Box>
                 </Box>
                 <DangerButton
                   size="small"
@@ -208,7 +227,11 @@ export default function Trash() {
                   onClick={() => setQuestion({ kind: 'file', target: p })}
                   disabled={busy}
                 >
-                  Endgültig löschen<span className="sr-only"> {p.file}</span>
+                  Endgültig löschen
+                  <Box component="span" className="sr-only">
+                    {' '}
+                    {p.file}
+                  </Box>
                 </DangerButton>
               </ListItem>
             ))}

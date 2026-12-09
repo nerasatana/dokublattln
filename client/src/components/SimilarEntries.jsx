@@ -5,6 +5,8 @@ import { CategoryLabel } from '../categoryStyle.jsx';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
+import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
 
 const DEBOUNCE_MS = 600;
 
@@ -48,15 +50,22 @@ export default function SimilarEntries({ title, tags, text }) {
           <List className="similar-list">
             {results.map((e) => (
               <ListItem key={e.id}>
-                <a href={`/entry/${e.id}`} target="_blank" rel="noreferrer" className="similar-link">
-                  <span className="similar-head">
+                <Link href={`/entry/${e.id}`} target="_blank" rel="noreferrer" className="similar-link">
+                  <Box component="span" className="similar-head">
                     <CategoryLabel name={e.category} />
-                    <span className="similar-name">{e.title}</span>
+                    <Box component="span" className="similar-name">
+                      {e.title}
+                    </Box>
                     <ExternalLink aria-hidden="true" size={15} />
-                    <span className="sr-only"> (öffnet in neuem Tab)</span>
-                  </span>
-                  <span className="similar-shared">Gemeinsame Begriffe: {e.shared.slice(0, 6).join(', ')}</span>
-                </a>
+                    <Box component="span" className="sr-only">
+                      {' '}
+                      (öffnet in neuem Tab)
+                    </Box>
+                  </Box>
+                  <Box component="span" className="similar-shared">
+                    Gemeinsame Begriffe: {e.shared.slice(0, 6).join(', ')}
+                  </Box>
+                </Link>
               </ListItem>
             ))}
           </List>

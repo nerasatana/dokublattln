@@ -38,9 +38,9 @@ export default function ConfirmDialog({
       <Box className="confirm-body">
         <Stack direction="row" className="confirm-head">
           {Icon && (
-            <span className="confirm-icon" aria-hidden="true">
+            <Box component="span" className="confirm-icon" aria-hidden="true">
               <Icon size={22} />
-            </span>
+            </Box>
           )}
           <Typography variant="h2" id={`${id}-title`}>
             {title}

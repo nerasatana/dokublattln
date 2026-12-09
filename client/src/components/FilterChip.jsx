@@ -1,4 +1,5 @@
 import Chip from '@mui/material/Chip';
+import Box from '@mui/material/Box';
 
 const PRESSED = {
   primary: { background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--on-primary)' },
@@ -33,9 +34,9 @@ export default function FilterChip({
         <>
           {label}
           {count != null && (
-            <span className="filter-chip-count" aria-label={countLabel}>
+            <Box component="span" className="filter-chip-count" aria-label={countLabel}>
               {count}
-            </span>
+            </Box>
           )}
           {endIcon}
         </>

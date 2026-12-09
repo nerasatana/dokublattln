@@ -7,6 +7,8 @@ import HelpText, { LimitHint } from './HelpText.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
 import { LinkLabelField, UrlField } from './LinkInputs.jsx';
 import IconAction from './IconAction.jsx';
+import FormControl from '@mui/material/FormControl';
+import FormLabel from '@mui/material/FormLabel';
 
 let nextKey = 0;
 const withKey = (l) => ({ key: `link-${nextKey++}`, url: l.url ?? '', label: l.label ?? '' });
@@ -49,8 +51,10 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
   }
 
   return (
-    <fieldset className="attachments-field links-field">
-      <legend className={hideLegend ? 'sr-only' : undefined}>Links</legend>
+    <FormControl component="fieldset" className="attachments-field links-field">
+      <FormLabel component="legend" className={hideLegend ? 'sr-only' : undefined}>
+        Links
+      </FormLabel>
       <HelpText id="links-help">
         Webseiten zum Thema, z. B. Hersteller, Online-Formular oder Ansprechpartner. Die Bezeichnung ist optional.
       </HelpText>
@@ -109,6 +113,6 @@ export default function LinksField({ links, setLinks, errors = {}, onFix, locked
       ) : (
         <LimitHint max={MAX_LINKS} what="Links" />
       )}
-    </fieldset>
+    </FormControl>
   );
 }

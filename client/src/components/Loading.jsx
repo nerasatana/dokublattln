@@ -1,6 +1,7 @@
 import CircularProgress from '@mui/material/CircularProgress';
 import Fade from '@mui/material/Fade';
 import Stack from '@mui/material/Stack';
+import Box from '@mui/material/Box';
 
 // delay (ms): fade in only after that long, so a fast load doesn't flash the indicator.
 export default function Loading({ children, delay = 0 }) {
@@ -16,7 +17,7 @@ export default function Loading({ children, delay = 0 }) {
           '@media (prefers-reduced-motion: reduce)': { animationDuration: '3s' },
         }}
       />
-      <span>{children}</span>
+      <Box component="span">{children}</Box>
     </Stack>
   );
   if (!delay) return indicator;

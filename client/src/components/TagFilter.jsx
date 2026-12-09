@@ -192,18 +192,24 @@ export default function TagFilter({ selected, onChange }) {
                           aria-controls={bodyId}
                           expandIcon={searchText ? null : <ChevronDown aria-hidden="true" size={18} />}
                         >
-                          <span className={`tag-group-icon ${tone}`} aria-hidden="true">
+                          <Box component="span" className={`tag-group-icon ${tone}`} aria-hidden="true">
                             <Icon size={18} />
-                          </span>
-                          <span className="tag-group-text">
-                            <span className="tag-group-name">{g.name}</span>
-                            <span className="tag-group-meta">
-                              <span className="tag-group-count">
+                          </Box>
+                          <Box component="span" className="tag-group-text">
+                            <Box component="span" className="tag-group-name">
+                              {g.name}
+                            </Box>
+                            <Box component="span" className="tag-group-meta">
+                              <Box component="span" className="tag-group-count">
                                 {g.tags.length} {g.tags.length === 1 ? 'Tag' : 'Tags'}
-                              </span>
-                              {activeCount > 0 && <span className="tag-group-active">{activeCount} ausgewählt</span>}
-                            </span>
-                          </span>
+                              </Box>
+                              {activeCount > 0 && (
+                                <Box component="span" className="tag-group-active">
+                                  {activeCount} ausgewählt
+                                </Box>
+                              )}
+                            </Box>
+                          </Box>
                         </AccordionSummary>
                         <AccordionDetails sx={{ p: '0.4rem 0.9rem 0.95rem calc(0.9rem + 2.1rem + 0.75rem)' }}>
                           <Stack direction="row" className="chips" role="group" aria-label={`Tags: ${g.name}`}>
@@ -232,7 +238,9 @@ export default function TagFilter({ selected, onChange }) {
 
       {selected.length > 0 && (
         <Stack direction="row" className="active-tags">
-          <span className="active-tags-label">Ausgewählt:</span>
+          <Box component="span" className="active-tags-label">
+            Ausgewählt:
+          </Box>
           {selected.map((tag) => (
             <FilterChip
               key={tag}

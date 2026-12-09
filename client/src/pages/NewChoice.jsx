@@ -4,6 +4,7 @@ import { usePageTitle } from '../helpers.js';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
+import Box from '@mui/material/Box';
 
 const OPTIONS = [
   {
@@ -41,13 +42,17 @@ export default function NewChoice() {
         {OPTIONS.map(({ filePath, Icon, tone, title, text }) => (
           <ListItem key={filePath}>
             <Link to={filePath} className="option">
-              <span className={`option-icon ${tone}`} aria-hidden="true">
+              <Box component="span" className={`option-icon ${tone}`} aria-hidden="true">
                 <Icon size={26} />
-              </span>
-              <span className="option-text">
-                <span className="option-title">{title}</span>
-                <span className="option-description">{text}</span>
-              </span>
+              </Box>
+              <Box component="span" className="option-text">
+                <Box component="span" className="option-title">
+                  {title}
+                </Box>
+                <Box component="span" className="option-description">
+                  {text}
+                </Box>
+              </Box>
               <ChevronRight className="option-arrow" aria-hidden="true" size={22} />
             </Link>
           </ListItem>
