@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { useUploadList } from '../../client/src/components/useUploadList.js';
+import { pickFiles, useUploadList } from '../../client/src/components/useUploadList.js';
 
 const file = (name, size = 100) => ({ name, size });
 const pick = (files) => ({ target: { files, value: 'C:\\fakepath\\x' } });
@@ -91,5 +91,22 @@ describe('useUploadList', () => {
 
     act(() => result.current.remove(1));
     expect(result.current.items.map((i) => i.file)).toEqual(['b.pdf']);
+  });
+});
+
+describe('pickFiles', () => {
+  it('checks every file and accepts only as many as fit', () => {
+    const check = (f) => (f.name.endsWith('.exe') ? 'Kein Bild.' : '');
+    const result = pickFiles([file('a.jpg'), file('b.exe'), file('c.jpg'), file('d.jpg')], {
+      room: 2,
+      check,
+      tooMany: 'Zu viele.',
+    });
+    expect(result.map((r) => [r.file.name, r.error])).toEqual([
+      ['a.jpg', ''],
+      ['b.exe', 'Kein Bild.'],
+      ['c.jpg', ''],
+      ['d.jpg', 'Zu viele.'],
+    ]);
   });
 });

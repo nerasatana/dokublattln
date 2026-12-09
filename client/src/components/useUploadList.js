@@ -1,10 +1,31 @@
-import { useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 // Shared logic of PhotosField and AttachmentsField: check picked files, upload them in parallel and
 // record the result or error per item. setItems must accept an updater (parallel uploads).
 
 let nextKey = 1;
 export const newKey = () => nextKey++;
+
+/** Checks picked files in order: [{ file, error }], error '' = accepted; room = how many more fit. */
+export function pickFiles(fileList, { room, check, tooMany }) {
+  let remaining = room;
+  return [...fileList].map((file) => {
+    const error = check(file) || (remaining <= 0 ? tooMany : '');
+    if (!error) remaining--;
+    return { file, error };
+  });
+}
+
+/** Preview URLs for picked files; all are released when the component goes away. */
+export function usePreviewUrls() {
+  const urls = useRef([]);
+  useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  return useCallback((file) => {
+    const url = URL.createObjectURL(file);
+    urls.current.push(url);
+    return url;
+  }, []);
+}
 
 // check(file): error text or ''; prepare(file): extra fields while uploading (e.g. a preview URL);
 // upload(file): the fields to store once the server accepted it (e.g. { inboxId }).
@@ -27,13 +48,10 @@ export function useUploadList({ items, setItems, max, tooMany, check, prepare = 
   function handleFilesSelected(event) {
     const fileList = [...(event.target.files ?? [])];
     event.target.value = ''; // allow picking the same file again
-    let remaining = max - valid.length;
 
-    const added = fileList.map((file) => {
+    const added = pickFiles(fileList, { room: max - valid.length, check, tooMany }).map(({ file, error }) => {
       const item = { key: newKey(), name: file.name, size: file.size };
-      const error = check(file) || (remaining <= 0 && tooMany);
       if (error) return { ...item, status: 'error', error };
-      remaining--;
       return { ...item, ...prepare(file), status: 'loading', file };
     });
 
