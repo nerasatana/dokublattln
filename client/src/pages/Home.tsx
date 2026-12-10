@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Flag, LayoutGrid, Search } from 'lucide-react';
 import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
 import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -12,7 +13,6 @@ import { categoryStyle, useCategories } from '../categoryStyle.tsx';
 import { useFlashMessage, usePageTitle } from '../helpers.ts';
 import Message from '../components/Message.tsx';
 import TagFilter from '../components/TagFilter.tsx';
-import FilterChip from '../components/FilterChip.tsx';
 import SearchResults from '../components/SearchResults.tsx';
 import EntryList from '../components/EntryList.tsx';
 import ScrollToTop from '../components/ScrollToTop.tsx';
@@ -127,22 +127,24 @@ export default function Home() {
           {['', ...categories.map((c) => c.name)].map((k) => {
             const Icon = k ? categoryStyle(k, categories).Icon : LayoutGrid;
             return (
-              <FilterChip
+              <Chip
                 key={k || 'all'}
                 icon={<Icon aria-hidden="true" size={16} />}
                 label={k || t('home.all')}
-                pressed={category === k}
+                variant={category === k ? 'filled' : 'outlined'}
+                color={category === k ? 'primary' : 'default'}
+                aria-pressed={category === k}
                 onClick={() => updateUrl({ category: k })}
               />
             );
           })}
           <Box component="span" className="chips-divider" aria-hidden="true" />
-          <FilterChip
-            tone="warning"
+          <Chip
             icon={<Flag aria-hidden="true" size={16} />}
-            label={t('review.badge')}
-            count={reviewCount ?? undefined}
-            pressed={reviewOnly}
+            label={reviewCount ? `${t('review.badge')} (${reviewCount})` : t('review.badge')}
+            variant={reviewOnly ? 'filled' : 'outlined'}
+            color={reviewOnly ? 'warning' : 'default'}
+            aria-pressed={reviewOnly}
             onClick={() => updateUrl({ review: reviewOnly ? '' : '1' })}
           />
         </Stack>

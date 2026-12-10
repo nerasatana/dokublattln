@@ -1,17 +1,17 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronsDownUp, ChevronsUpDown, Search, Tags, X } from 'lucide-react';
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown, Search, Tags } from 'lucide-react';
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { loadTagGroups } from '../api.ts';
-import FilterChip from './FilterChip.tsx';
 import { groupLabel, groupStyle } from '../tagGroupStyle.ts';
 import type { TagGroup } from '#shared/types.ts';
 
@@ -232,13 +232,14 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
                             aria-label={t('tagFilter.groupLabel', { group: groupLabel(g) })}
                           >
                             {g.tags.map(({ tag, count }) => (
-                              <FilterChip
+                              <Chip
                                 key={tag}
                                 size="small"
-                                label={tag}
-                                count={count}
-                                countLabel={t('tags.entryCount', { count })}
-                                pressed={isActive(tag)}
+                                label={`${tag} (${count})`}
+                                title={t('tags.entryCount', { count })}
+                                variant={isActive(tag) ? 'filled' : 'outlined'}
+                                color={isActive(tag) ? 'primary' : 'default'}
+                                aria-pressed={isActive(tag)}
                                 onClick={() => toggle(tag)}
                               />
                             ))}
@@ -260,12 +261,13 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
             {t('tagFilter.selected')}
           </Box>
           {selected.map((tag) => (
-            <FilterChip
+            <Chip
               key={tag}
-              remove
+              color="primary"
+              variant="outlined"
               label={displayName(tag)}
-              endIcon={<X aria-hidden="true" size={14} />}
               onClick={() => toggle(tag)}
+              onDelete={() => toggle(tag)}
               aria-label={t('tagFilter.remove', { tag: displayName(tag) })}
             />
           ))}

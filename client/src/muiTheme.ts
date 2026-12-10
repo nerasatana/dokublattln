@@ -18,6 +18,7 @@ export function paletteFor(mode: Mode): PaletteOptions {
     mode,
     primary: { main: t.primary, light: t.highlight, dark: t['primary-hover'], contrastText: t['on-primary'] },
     error: { main: t.danger, contrastText: t['on-danger'] },
+    warning: { main: t.warning, contrastText: t.bg },
     background: { default: t.bg, paper: t.surface },
     text: { primary: t.text, secondary: t['text-muted'] },
     divider: t.border,
