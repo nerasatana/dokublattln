@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <!-- Dokublattln logo "Das Blattl" – same shape as src/components/Logo.jsx -->
+  <!-- Dokublattln logo "Das Blattl" – same shape as src/components/Logo.tsx -->
   <style>
     .leaf { fill: #3b6b29; }
     @media (prefers-color-scheme: dark) { .leaf { fill: #9fcf6a; } }

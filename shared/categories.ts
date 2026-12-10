@@ -1,4 +1,4 @@
-// The categories themselves live in <data>/categories.json (server/categories.js);
+// The categories themselves live in <data>/categories.json (server/categories.ts);
 // these are the starting set and the choices for icon and colour. Values are UI text.
 
 export const DEFAULT_CATEGORY = 'Sonstiges';
@@ -14,7 +14,7 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { name: DEFAULT_CATEGORY, icon: 'folder', tone: 'gray', isDefault: true },
 ];
 
-// Keys of the Lucide icons offered for categories (mapped to components in client/src/categoryStyle.jsx)
+// Keys of the Lucide icons offered for categories (mapped to components in client/src/categoryStyle.tsx)
 export const CATEGORY_ICONS = [
   'folder',
   'list-checks',

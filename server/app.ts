@@ -1,4 +1,4 @@
-// The Express app without side effects (no listen, no OCR start) – used by index.js and by the tests.
+// The Express app without side effects (no listen, no OCR start) – used by index.ts and by the tests.
 
 import fs from 'node:fs';
 import path from 'node:path';

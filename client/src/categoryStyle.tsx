@@ -30,7 +30,7 @@ import Box from '@mui/material/Box';
 import { loadCategories } from './api.ts';
 import type { CategoryWithCount } from '#shared/types.ts';
 
-// Keys as in CATEGORY_ICONS (shared/categories.js)
+// Keys as in CATEGORY_ICONS (shared/categories.ts)
 export const CATEGORY_ICON_COMPONENTS: Record<string, LucideIcon> = {
   folder: Folder,
   'list-checks': ListChecks,

@@ -1,5 +1,5 @@
 // Precedence: environment variables (DOKU_*) > doku.config.json > defaults.
-// No side effects, so vite.config.js can import it.
+// No side effects, so vite.config.ts can import it.
 
 import fs from 'node:fs';
 import path from 'node:path';
