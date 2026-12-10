@@ -13,6 +13,7 @@ import { DEFAULT_LANGUAGE, LANGUAGES, i18nResources, supportedLanguage } from '#
 import { config, projectRoot } from './config.ts';
 import { readAllEntries } from './entries.ts';
 import { randomChars } from './inbox.ts';
+import type { ErrorCode } from '#shared/errors.ts';
 import { UserError } from './errors.ts';
 import { renderMarkdown } from './markdownPdf.ts';
 import { pdfPhotoBuffer, pdfPhotoSizeEstimate, prunePdfPhotoCache } from './pdfPhotos.ts';
@@ -564,7 +565,7 @@ interface Job {
   finishedAt: number | null;
   pages: number | null;
   bytes: number | null;
-  error: string | null;
+  error: ErrorCode | null;
   cancelled: boolean;
   texts: PdfTexts;
   file: string;
@@ -667,7 +668,7 @@ const runExport = async (j: Job) => {
     doc.pipe(out);
     const breath = () => new Promise<void>((resolve) => setImmediate(resolve)); // lets status requests through
     const checkCancel = () => {
-      if (j.cancelled) throw new UserError('Export abgebrochen.');
+      if (j.cancelled) throw new UserError('exportJob.cancelled');
     };
 
     const { totalPages } = await layoutExport(doc, entries, {
@@ -708,7 +709,7 @@ const runExport = async (j: Job) => {
     } else {
       console.error('PDF export failed:', err);
       j.status = 'error';
-      j.error = 'Der Export ist fehlgeschlagen. Details stehen im Server-Log.';
+      j.error = 'exportJob.failed';
     }
   } finally {
     j.finishedAt = Date.now();
@@ -716,8 +717,7 @@ const runExport = async (j: Job) => {
 };
 
 const findJob = (id: string): Job => {
-  if (!JOB_ID.test(String(id)) || !job || job.id !== id)
-    throw new UserError('Diesen Export gibt es nicht (mehr).', 404);
+  if (!JOB_ID.test(String(id)) || !job || job.id !== id) throw new UserError('exportJob.notFound', {}, 404);
   return job;
 };
 
@@ -731,7 +731,7 @@ export const cancelExport = (id: string): ExportJob => {
 
 export const exportFile = (id: string): { file: string; name: string } => {
   const j = findJob(id);
-  if (j.status !== 'done') throw new UserError('Der Export ist noch nicht fertig.', 409);
+  if (j.status !== 'done') throw new UserError('exportJob.notReady', {}, 409);
   const date = new Date(j.startedAt);
   const stamp = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
   return { file: j.file, name: `${stamp}_dokublattln_${j.texts.t('pdf.fileName')}.pdf` };

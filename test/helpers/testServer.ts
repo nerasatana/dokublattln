@@ -14,9 +14,10 @@ import type {
   TagInfo,
   TrashContents,
 } from '#shared/types.ts';
+import type { ServerError } from '#shared/errors.ts';
 
-/** Success body with the error text an error answer has instead. */
-export type ApiData<T> = T & { error?: string };
+/** Success body with the error code an error answer has instead. */
+export type ApiData<T> = T & { error?: ServerError };
 
 type Deleted = { deletedFiles: number };
 

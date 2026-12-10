@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { validateInput, validateLinks } from '../../server/entries.ts';
 import { normalizeUrl } from '#shared/links.ts';
 import { entryInput } from '../helpers/factories.ts';
+import { errorOf } from '../helpers/errors.ts';
 
 describe('validateInput', () => {
   it('accepts valid data and tidies it up', () => {
@@ -23,26 +24,46 @@ describe('validateInput', () => {
   });
 
   it.each([
-    ['missing title', { title: '' }, /Titel eingeben/],
-    ['title only spaces', { title: '   ' }, /Titel eingeben/],
-    ['title too long', { title: 'x'.repeat(201) }, /Titel.*zu lang/],
-    ['title not text', { title: 42 }, /ungültiges Format/],
-    ['missing category', { category: '' }, /Kategorie wählen/],
-    ['unknown category', { category: 'Erfunden' }, /gültige Kategorie/],
-    ['no tags', { tags: [] }, /mindestens einen Tag/],
-    ['too many tags', { tags: Array.from({ length: 31 }, (_, i) => `t${i}`) }, /höchstens 30 Tags/],
-    ['tag too long', { tags: ['x'.repeat(51)] }, /Tag .* zu lang/],
-    ['tags in a wrong format', { tags: { a: 1 } }, /Tags haben ein ungültiges Format/],
-    ['missing description', { description: '' }, /Beschreibung eingeben/],
-    ['description too long', { description: 'x'.repeat(20_001) }, /Beschreibung.*zu lang/],
-    ['text too long', { ocrText: 'x'.repeat(100_001) }, /Text.*zu lang/],
-    ['photos not a list', { photos: 'a.jpg' }, /Fotos haben ein ungültiges Format/],
-    ['a photo with a forged file name', { photos: [{ file: '../../etc/passwd' }] }, /Ungültiges Foto/],
-    ['too many photos', { photos: Array.from({ length: 21 }, () => ({ file: 'x.jpg' })) }, /Höchstens 20 Fotos/],
-    ['an attachment with a forged file name', { attachments: [{ file: 'x.pdf', name: 'x' }] }, /Ungültiger Anhang/],
-    ['too many attachments', { attachments: Array.from({ length: 11 }, () => ({})) }, /Höchstens 10 PDF/],
-  ])('rejects %s', (_, override, message) => {
-    expect(() => validateInput(entryInput(override))).toThrow(message);
+    ['missing title', { title: '' }, { code: 'entry.titleMissing' }],
+    ['title only spaces', { title: '   ' }, { code: 'entry.titleMissing' }],
+    ['title too long', { title: 'x'.repeat(201) }, { code: 'field.tooLong', params: { field: 'title', max: 200 } }],
+    ['title not text', { title: 42 }, { code: 'field.invalidFormat', params: { field: 'title' } }],
+    ['missing category', { category: '' }, { code: 'entry.categoryMissing' }],
+    ['unknown category', { category: 'Erfunden' }, { code: 'entry.categoryInvalid' }],
+    ['no tags', { tags: [] }, { code: 'entry.tagsMissing' }],
+    [
+      'too many tags',
+      { tags: Array.from({ length: 31 }, (_, i) => `t${i}`) },
+      { code: 'entry.tooManyTags', params: { max: 30 } },
+    ],
+    ['tag too long', { tags: ['x'.repeat(51)] }, { code: 'entry.tagTooLong', params: { max: 50 } }],
+    ['tags in a wrong format', { tags: { a: 1 } }, { code: 'entry.tagsInvalidFormat' }],
+    ['missing description', { description: '' }, { code: 'entry.descriptionMissing' }],
+    [
+      'description too long',
+      { description: 'x'.repeat(20_001) },
+      { code: 'field.tooLong', params: { field: 'description' } },
+    ],
+    ['text too long', { ocrText: 'x'.repeat(100_001) }, { code: 'field.tooLong', params: { field: 'ocrText' } }],
+    ['photos not a list', { photos: 'a.jpg' }, { code: 'photo.invalidFormat' }],
+    ['a photo with a forged file name', { photos: [{ file: '../../etc/passwd' }] }, { code: 'photo.invalid' }],
+    [
+      'too many photos',
+      { photos: Array.from({ length: 21 }, () => ({ file: 'x.jpg' })) },
+      { code: 'photo.tooMany', params: { max: 20 } },
+    ],
+    [
+      'an attachment with a forged file name',
+      { attachments: [{ file: 'x.pdf', name: 'x' }] },
+      { code: 'attachment.invalid' },
+    ],
+    [
+      'too many attachments',
+      { attachments: Array.from({ length: 11 }, () => ({})) },
+      { code: 'attachment.tooMany', params: { max: 10 } },
+    ],
+  ])('rejects %s', (_, override, expected) => {
+    expect(errorOf(() => validateInput(entryInput(override)))).toMatchObject(expected);
   });
 });
 
@@ -54,12 +75,20 @@ describe('validateLinks', () => {
   });
 
   it.each([
-    ['not a list', 'https://a.at', /ungültiges Format/],
-    ['an empty address', [{ url: '' }], /Adresse \(URL\) eingeben/],
-    ['javascript:', [{ url: 'javascript:alert(1)' }], /keine gültige Webadresse/],
-    ['too many links', Array.from({ length: 21 }, () => ({ url: 'a.at' })), /Höchstens 20 Links/],
-  ])('rejects %s', (_, links, message) => {
-    expect(() => validateLinks(links)).toThrow(message);
+    ['not a list', 'https://a.at', { code: 'link.invalidFormat' }],
+    ['an empty address', [{ url: '' }], { code: 'link.urlMissing' }],
+    [
+      'javascript:',
+      [{ url: 'javascript:alert(1)' }],
+      { code: 'link.urlInvalid', params: { url: 'javascript:alert(1)' } },
+    ],
+    [
+      'too many links',
+      Array.from({ length: 21 }, () => ({ url: 'a.at' })),
+      { code: 'link.tooMany', params: { max: 20 } },
+    ],
+  ])('rejects %s', (_, links, expected) => {
+    expect(errorOf(() => validateLinks(links))).toMatchObject(expected);
   });
 });
 
