@@ -3,6 +3,7 @@
 
 import { extractText } from 'unpdf';
 import { UserError } from './errors.ts';
+import type { PdfNote } from '#shared/errors.ts';
 
 const MAX_TEXT_CHARS = 2_000_000;
 
@@ -10,15 +11,15 @@ export const isPdf = (buffer: Buffer | null | undefined): boolean => {
   return buffer != null && buffer.subarray(0, 1024).includes('%PDF-');
 };
 
-export const readPdfText = async (buffer: Buffer): Promise<{ text: string; pages: number; note: string }> => {
+export const readPdfText = async (buffer: Buffer): Promise<{ text: string; pages: number; note: PdfNote }> => {
   let result;
   try {
     result = await extractText(new Uint8Array(buffer), { mergePages: false });
   } catch (err) {
     if (err instanceof Error && err.name === 'PasswordException') {
-      return { text: '', pages: 0, note: 'Das PDF ist passwortgeschützt – sein Inhalt ist nicht durchsuchbar.' };
+      return { text: '', pages: 0, note: 'encrypted' };
     }
-    throw new UserError('Die Datei ist kein lesbares PDF (beschädigt?).');
+    throw new UserError('upload.pdfUnreadable');
   }
 
   const text = result.text
@@ -29,6 +30,6 @@ export const readPdfText = async (buffer: Buffer): Promise<{ text: string; pages
   return {
     text,
     pages: result.totalPages,
-    note: text ? '' : 'Im PDF wurde kein Text gefunden (eingescannt?) – sein Inhalt ist nicht durchsuchbar.',
+    note: text ? '' : 'noText',
   };
 };

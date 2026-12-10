@@ -2,6 +2,7 @@
 // (a foreign domain pointed at 127.0.0.1); checking Origin stops other websites from changing data.
 
 import type { NextFunction, Request, Response } from 'express';
+import { errorBody } from './errors.ts';
 
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -25,12 +26,12 @@ const sameOrigin = (origin: string, host: string): boolean => {
 export const localOnly = (req: Request, res: Response, next: NextFunction) => {
   const host = req.headers.host;
   if (!host || !LOCAL_HOSTNAMES.has(hostnameOf(host) ?? '')) {
-    return res.status(403).json({ error: 'Zugriff nur über localhost erlaubt.' });
+    return res.status(403).json(errorBody('request.localhostOnly'));
   }
   const origin = req.headers.origin;
   // Requests without Origin don't come from another website (curl, same-origin GET).
   if (!SAFE_METHODS.has(req.method) && origin !== undefined && !sameOrigin(origin, host)) {
-    return res.status(403).json({ error: 'Anfragen von anderen Websites sind nicht erlaubt.' });
+    return res.status(403).json(errorBody('request.otherOrigin'));
   }
   next();
 };

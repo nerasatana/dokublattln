@@ -17,7 +17,7 @@ import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
-import { exportFileUrl, loadExportInfo } from '../api.ts';
+import { exportFileUrl, loadExportInfo, serverErrorText } from '../api.ts';
 import { errorMessage, formatSize, usePageTitle } from '../helpers.ts';
 import Loading from '../components/Loading.tsx';
 import Message from '../components/Message.tsx';
@@ -164,7 +164,7 @@ const Export = () => {
       {(job?.status === 'cancelled' || job?.status === 'error') && (
         <Box className='panel export-panel'>
           <Message kind={job.status === 'error' ? 'error' : 'success'}>
-            {job.status === 'error' ? job.error : t('exportPage.cancelled')}
+            {job.status === 'error' && job.error ? serverErrorText({ code: job.error }) : t('exportPage.cancelled')}
           </Message>
           <ButtonRow>
             <Button variant='contained' startIcon={<RotateCcw aria-hidden='true' size={16} />} onClick={reset}>

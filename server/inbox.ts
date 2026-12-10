@@ -48,7 +48,7 @@ export const newId = (now = new Date()) => {
 export const saveToInbox = async (buffer: Buffer) => {
   const ext = detectImageType(buffer);
   if (!ext) {
-    throw new UserError('Die Datei ist kein unterstütztes Bild. Erlaubt sind JPG, PNG und WebP.', 415);
+    throw new UserError('upload.notAnImage', {}, 415);
   }
   const inboxId = `${newId()}.${ext}`;
   await fs.writeFile(path.join(config.dirs.inbox, inboxId), buffer);
@@ -71,7 +71,7 @@ export const textPath = (pdfPath: string): string => {
 export const inboxPath = (inboxId: unknown, kind: 'image' | 'pdf' = 'image'): string => {
   const pattern = kind === 'pdf' ? PDF_INBOX_PATTERN : IMAGE_FILE_PATTERN;
   if (typeof inboxId !== 'string' || !pattern.test(inboxId)) {
-    throw new UserError(kind === 'pdf' ? 'Ungültige PDF-Referenz.' : 'Ungültige Bild-Referenz.');
+    throw new UserError(kind === 'pdf' ? 'attachment.invalidReference' : 'photo.invalidReference');
   }
   return path.join(config.dirs.inbox, inboxId);
 };

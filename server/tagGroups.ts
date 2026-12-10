@@ -81,8 +81,7 @@ const norm = (t: string) => t.toLocaleLowerCase('de');
 const editFile = (change: (doc: Document, groups: GroupNode[]) => boolean | void) => {
   ensureFile();
   const doc = YAML.parseDocument(fs.readFileSync(TAG_GROUPS_FILE, 'utf8'));
-  if (doc.errors.length)
-    throw new UserError('Die Datei tag-groups.yaml ist fehlerhaft und kann nicht geändert werden.');
+  if (doc.errors.length) throw new UserError('tagGroup.fileBroken');
   if (!YAML.isSeq(doc.contents)) doc.contents = doc.createNode([]) as typeof doc.contents;
   const groups = (doc.contents as YAMLSeq).items.filter((g): g is GroupNode => YAML.isMap(g) && Boolean(g.get('name')));
   if (change(doc, groups) === false) return;
@@ -150,13 +149,13 @@ export const setTagGroup = (tag: string, groupName: string) => {
 /** Throws unless the group exists ('' = no group is fine). */
 export const checkGroup = (name: unknown) => {
   if (name !== '' && (typeof name !== 'string' || !readGroups().some((g) => g.name === name))) {
-    throw new UserError('Diese Tag-Gruppe gibt es nicht (mehr).', 404);
+    throw new UserError('tagGroup.notFound', {}, 404);
   }
 };
 
 const findGroup = (groups: GroupNode[], name: unknown): GroupNode => {
   const found = groups.find((g) => String(g.get('name')).trim() === name);
-  if (!found) throw new UserError('Diese Tag-Gruppe gibt es nicht (mehr).', 404);
+  if (!found) throw new UserError('tagGroup.notFound', {}, 404);
   return found;
 };
 
@@ -165,22 +164,21 @@ const cleanGroup = (
   groups: GroupNode[],
   current: GroupNode | null = null,
 ): { name: string; icon: string } => {
-  if (raw.name != null && typeof raw.name !== 'string') throw new UserError('Der Name hat ein ungültiges Format.');
+  if (raw.name != null && typeof raw.name !== 'string') throw new UserError('name.invalidFormat');
   const name = ((raw.name as string | undefined) ?? (current ? String(current.get('name')) : ''))
     .replace(/[\p{Cc}\p{Cf}]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!name) throw new UserError('Bitte einen Namen für die Gruppe eingeben.');
+  if (!name) throw new UserError('tagGroup.nameMissing');
   if (name.length > MAX_TAG_GROUP_NAME_LENGTH) {
-    throw new UserError(`Der Name ist zu lang (maximal ${MAX_TAG_GROUP_NAME_LENGTH} Zeichen).`);
+    throw new UserError('name.tooLong', { max: MAX_TAG_GROUP_NAME_LENGTH });
   }
-  if (norm(name) === norm(OTHER_TAG_GROUP))
-    throw new UserError(`„${OTHER_TAG_GROUP}“ ist für Tags ohne Gruppe reserviert.`);
+  if (norm(name) === norm(OTHER_TAG_GROUP)) throw new UserError('tagGroup.nameReserved', { name: OTHER_TAG_GROUP });
   const other = groups.find((g) => g !== current && norm(String(g.get('name')).trim()) === norm(name));
-  if (other) throw new UserError(`Die Gruppe „${String(other.get('name')).trim()}“ gibt es schon.`, 409);
+  if (other) throw new UserError('tagGroup.exists', { name: String(other.get('name')).trim() }, 409);
   const icon = raw.icon ?? (current ? String(current.get('icon') ?? 'tag') : 'tag');
   if (typeof icon !== 'string' || !(TAG_GROUP_ICONS as readonly string[]).includes(icon))
-    throw new UserError('Bitte ein Symbol aus der Auswahl wählen.');
+    throw new UserError('name.iconInvalid');
   return { name, icon };
 };
 

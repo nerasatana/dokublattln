@@ -44,7 +44,7 @@ describe('PUT /api/entries/:id with a version', () => {
     const { status, data } = await api.put(`/entries/${id}`, entryInput({ title: 'Aus Tab 2', version }));
 
     expect(status).toBe(409);
-    expect(data.error).toMatch(/inzwischen/);
+    expect(data.error?.code).toBe('entry.changedElsewhere');
     expect(await fs.readFile(file(id), 'utf8')).toBe(before);
   });
 

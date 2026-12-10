@@ -47,7 +47,7 @@ export const validateInput = (raw: unknown = {}): EntryInput => {
 };
 
 const mdPath = (id: unknown): string => {
-  if (typeof id !== 'string' || !ID_PATTERN.test(id)) throw new UserError('Ungültige Eintrags-ID.');
+  if (typeof id !== 'string' || !ID_PATTERN.test(id)) throw new UserError('entry.invalidId');
   return path.join(config.dirs.entries, `${id}.md`);
 };
 
@@ -86,7 +86,7 @@ const applyAttachments = async (id: string, requested: AttachmentRequest[], exis
 
   for (const a of requested) {
     if ('file' in a) {
-      if (!existingFiles.has(a.file)) throw new UserError('Ein Anhang gehört nicht zu diesem Eintrag.');
+      if (!existingFiles.has(a.file)) throw new UserError('attachment.notOwned');
       attachments.push({ file: a.file, name: a.name });
       continue;
     }
@@ -94,7 +94,7 @@ const applyAttachments = async (id: string, requested: AttachmentRequest[], exis
     try {
       await fs.access(source);
     } catch {
-      throw new UserError(`Das PDF „${a.name}“ ist nicht mehr vorhanden. Bitte erneut hinzufügen.`, 410);
+      throw new UserError('attachment.gone', { name: a.name }, 410);
     }
     const file = `${id}-${randomChars(6)}.pdf`;
     await fs.rename(source, attachmentPath(file));
@@ -122,7 +122,7 @@ const applyPhotos = async (
   try {
     for (const f of requested) {
       if ('file' in f) {
-        if (!existing.includes(f.file)) throw new UserError('Ein Foto gehört nicht zu diesem Eintrag.');
+        if (!existing.includes(f.file)) throw new UserError('photo.notOwned');
         if (!photos.includes(f.file)) photos.push(f.file);
         continue;
       }
@@ -130,7 +130,7 @@ const applyPhotos = async (
       try {
         await fs.access(source);
       } catch {
-        throw new UserError('Ein Foto ist nicht mehr vorhanden. Bitte lade es erneut hoch.', 410);
+        throw new UserError('photo.gone', {}, 410);
       }
       const { ext } = inboxIdParts(f.inboxId);
       const file = moved.length === 0 && firstName ? firstName : `${id}-${randomChars(6)}.${ext}`;
@@ -196,7 +196,7 @@ export const readEntry = async (id: unknown): Promise<Entry> => {
   try {
     content = await fs.readFile(mdPath(id), 'utf8');
   } catch (err) {
-    if (errorCode(err) === 'ENOENT') throw new UserError('Diesen Eintrag gibt es nicht (mehr).', 404);
+    if (errorCode(err) === 'ENOENT') throw new UserError('entry.notFound', {}, 404);
     throw err;
   }
   return { ...markdownToEntry(content), version: versionOf(content) };
@@ -207,7 +207,7 @@ export const createEntry = async (raw: unknown = {}): Promise<Entry> => {
   const { attachments: requested, photos: requestedPhotos, ...data } = validateInput(raw);
   const now = new Date().toISOString();
 
-  if (requestedPhotos.some((f) => 'file' in f)) throw new UserError('Ein Foto gehört nicht zu diesem Eintrag.');
+  if (requestedPhotos.some((f) => 'file' in f)) throw new UserError('photo.notOwned');
   const firstUpload = requestedPhotos[0];
   const parts = firstUpload && 'inboxId' in firstUpload ? inboxIdParts(firstUpload.inboxId) : null;
   const id = parts ? parts.id : newId();
@@ -239,10 +239,7 @@ export const createEntry = async (raw: unknown = {}): Promise<Entry> => {
 export const updateEntry = async (id: unknown, raw: Raw = {}): Promise<Entry> => {
   const prev = await readEntry(id);
   if (raw.version !== undefined && raw.version !== prev.version) {
-    throw new UserError(
-      'Der Eintrag wurde inzwischen an anderer Stelle geändert (z. B. in einem anderen Tab). Deine Änderungen wurden nicht gespeichert.',
-      409,
-    );
+    throw new UserError('entry.changedElsewhere', {}, 409);
   }
   const { attachments: requested, photos: requestedPhotos, ...data } = validateInput(raw);
   const { photos, removed: removedPhotos, undo } = await applyPhotos(prev.id, requestedPhotos, prev.photos);
@@ -266,7 +263,7 @@ export const setTaskChecked = async (id: unknown, index: unknown, checked: unkno
   const task = parseOrThrow(taskSchema, { index, checked });
   const prev = await readEntry(id);
   const ocrText = setTask(prev.ocrText, task.index, task.checked);
-  if (ocrText === null) throw new UserError('Diese Checkbox gibt es nicht mehr. Bitte lade die Seite neu.', 409);
+  if (ocrText === null) throw new UserError('task.gone', {}, 409);
   const entry = { ...prev, ocrText, updated: new Date().toISOString() };
   await writeEntryFile(entry);
   writeToIndex(entry, await readAttachmentTexts(entry));
@@ -285,7 +282,7 @@ export const setLinks = async (id: unknown, rawLinks: unknown): Promise<Entry> =
 // Only changes the flag; "updated" stays because the content did not change.
 
 export const flagForReview = async (id: unknown, rawNote: unknown): Promise<Entry> => {
-  const note = parseOrThrow(text('Hinweis', LIMITS.reviewNote), rawNote);
+  const note = parseOrThrow(text('reviewNote', LIMITS.reviewNote), rawNote);
   const prev = await readEntry(id);
   const entry = { ...prev, review: { flaggedAt: prev.review?.flaggedAt || new Date().toISOString(), note } };
   await writeEntryFile(entry);
@@ -295,7 +292,7 @@ export const flagForReview = async (id: unknown, rawNote: unknown): Promise<Entr
 
 export const completeReview = async (id: unknown): Promise<Entry> => {
   const prev = await readEntry(id);
-  if (!prev.review) throw new UserError('Dieser Eintrag ist nicht zur Kontrolle markiert.', 409);
+  if (!prev.review) throw new UserError('entry.notFlagged', {}, 409);
   const entry = { ...prev, review: null, lastReviewed: new Date().toISOString() };
   await writeEntryFile(entry);
   writeToIndex(entry, await readAttachmentTexts(entry));
@@ -304,7 +301,7 @@ export const completeReview = async (id: unknown): Promise<Entry> => {
 
 export const clearReview = async (id: unknown): Promise<Entry> => {
   const prev = await readEntry(id);
-  if (!prev.review) throw new UserError('Dieser Eintrag ist nicht zur Kontrolle markiert.', 409);
+  if (!prev.review) throw new UserError('entry.notFlagged', {}, 409);
   const entry = { ...prev, review: null };
   await writeEntryFile(entry);
   writeToIndex(entry, await readAttachmentTexts(entry));
@@ -332,11 +329,11 @@ const trashFiles = async () => {
 };
 
 const readTrashEntry = async (id: unknown): Promise<Entry> => {
-  if (typeof id !== 'string' || !ID_PATTERN.test(id)) throw new UserError('Ungültige Eintrags-ID.');
+  if (typeof id !== 'string' || !ID_PATTERN.test(id)) throw new UserError('entry.invalidId');
   try {
     return markdownToEntry(await fs.readFile(trashPath(`${id}.md`), 'utf8'));
   } catch (err) {
-    if (errorCode(err) === 'ENOENT') throw new UserError('Dieser Eintrag liegt nicht (mehr) im Papierkorb.', 404);
+    if (errorCode(err) === 'ENOENT') throw new UserError('trashed.entryNotFound', {}, 404);
     throw err;
   }
 };
@@ -396,7 +393,7 @@ export const trashFilePath = (file: unknown): string | null => {
 export const restoreFromTrash = async (id: string): Promise<Entry> => {
   const entry = await readTrashEntry(id);
   if (await exists(mdPath(id))) {
-    throw new UserError('Ein Eintrag mit derselben ID ist bereits vorhanden – Wiederherstellen nicht möglich.', 409);
+    throw new UserError('trashed.idExists', {}, 409);
   }
 
   // Move the Markdown file back last – it is the source of truth
@@ -436,8 +433,8 @@ export const purgeTrashEntry = async (id: unknown) => {
 };
 
 export const purgeTrashFile = async (file: unknown) => {
-  if (typeof file !== 'string' || !trashFilePath(file)) throw new UserError('Ungültiger Dateiname.');
-  if (!(await exists(trashPath(file)))) throw new UserError('Diese Datei liegt nicht im Papierkorb.', 404);
+  if (typeof file !== 'string' || !trashFilePath(file)) throw new UserError('trashed.invalidFileName');
+  if (!(await exists(trashPath(file)))) throw new UserError('trashed.fileNotFound', {}, 404);
   await fs.unlink(trashPath(file));
   await fs.unlink(trashPath(file.replace(/\.pdf$/, '.txt'))).catch(() => {});
 };

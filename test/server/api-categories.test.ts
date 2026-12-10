@@ -49,16 +49,16 @@ describe('create', () => {
   });
 
   it.each([
-    [{ name: '' }, 400, /Namen/],
-    [{ name: '   ' }, 400, /Namen/],
-    [{ name: 'x'.repeat(41) }, 400, /zu lang/],
-    [{ name: 'gerät' }, 409, /„Gerät“ gibt es schon/],
-    [{ name: 'Neu', icon: 'rocket' }, 400, /Symbol/],
-    [{ name: 'Neu', tone: 'pink' }, 400, /Farbe/],
-  ])('rejects %j', async (body, status, message) => {
+    [{ name: '' }, 400, { code: 'category.nameMissing' }],
+    [{ name: '   ' }, 400, { code: 'category.nameMissing' }],
+    [{ name: 'x'.repeat(41) }, 400, { code: 'name.tooLong', params: { max: 40 } }],
+    [{ name: 'gerät' }, 409, { code: 'category.exists', params: { name: 'Gerät' } }],
+    [{ name: 'Neu', icon: 'rocket' }, 400, { code: 'name.iconInvalid' }],
+    [{ name: 'Neu', tone: 'pink' }, 400, { code: 'name.toneInvalid' }],
+  ])('rejects %j', async (body, status, error) => {
     const response = await api.post('/categories', body);
     expect(response.status).toBe(status);
-    expect(response.data.error).toMatch(message);
+    expect(response.data.error).toEqual(error);
   });
 });
 
@@ -112,7 +112,7 @@ describe('delete', () => {
 
     const refused = await api.delete(categoryUrl('Alt'));
     expect(refused.status).toBe(400);
-    expect(refused.data.error).toMatch(/verschoben/);
+    expect(refused.data.error).toEqual({ code: 'category.moveTargetMissing' });
     expect((await api.delete(categoryUrl('Alt', 'Alt'))).status).toBe(400);
     expect((await api.delete(categoryUrl('Alt', 'Gibtsnicht'))).status).toBe(400);
 
@@ -125,7 +125,7 @@ describe('delete', () => {
   it('never deletes the default category', async () => {
     const response = await api.delete(categoryUrl('Sonstiges'));
     expect(response.status).toBe(400);
-    expect(response.data.error).toMatch(/Standardkategorie/);
+    expect(response.data.error).toEqual({ code: 'category.defaultNotDeletable' });
     expect(await names()).toContain('Sonstiges');
   });
 

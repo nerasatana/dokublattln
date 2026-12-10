@@ -37,7 +37,7 @@ describe('createApp with a built frontend', () => {
   it('keeps answering unknown API addresses with JSON 404', async () => {
     const response = await fetch(`${url}/api/gibtsnicht`);
     expect(response.status).toBe(404);
-    expect(((await response.json()) as { error?: string }).error).toBeTruthy();
+    expect(await response.json()).toEqual({ error: { code: 'request.notFound' } });
   });
 
   it('does not reveal the framework', async () => {

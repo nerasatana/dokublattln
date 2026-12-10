@@ -229,7 +229,11 @@
     "label": "PDF attachments",
     "help": "E.g. a user manual or a test report. Up to {{max}} PDFs, each up to {{mb}} MB. The text in the PDFs becomes searchable.",
     "uploading": "Uploading and reading …",
-    "drop": "Add a PDF or drag it here"
+    "drop": "Add a PDF or drag it here",
+    "pdfNote": {
+      "encrypted": "The PDF is password-protected – its content is not searchable.",
+      "noText": "No text was found in the PDF (scanned?) – its content is not searchable."
+    }
   },
   "review": {
     "noteChanged": "Note changed.",
@@ -576,7 +580,8 @@
     "savePdf": "Save as PDF",
     "flag": "Flag for review",
     "photo": "Photo of “{{title}}”",
-    "photoNumbered": "Photo {{n}} of {{count}} of “{{title}}”"
+    "photoNumbered": "Photo {{n}} of {{count}} of “{{title}}”",
+    "printInfo": "Exported on {{date}} from Dokublattln"
   },
   "edit": {
     "pageTitle": "Edit: {{title}}",
@@ -731,5 +736,135 @@
     "pageOf": "Page {{n}} of {{count}}",
     "contents": "Contents",
     "fileName": "all_entries"
+  },
+  "serverErrors": {
+    "request": {
+      "invalid": "Invalid input.",
+      "notFound": "This address does not exist.",
+      "localhostOnly": "Access is only allowed via localhost.",
+      "otherOrigin": "Requests from other websites are not allowed.",
+      "internal": "Internal server error. Details are in the server log."
+    },
+    "field": {
+      "invalidFormat": "The field “{{field}}” has an invalid format.",
+      "tooLong": "The field “{{field}}” is too long (at most {{max}} characters)."
+    },
+    "name": {
+      "invalidFormat": "The name has an invalid format.",
+      "tooLong": "The name is too long (at most {{max}} characters).",
+      "iconInvalid": "Please choose a symbol from the list.",
+      "toneInvalid": "Please choose a colour from the list."
+    },
+    "entry": {
+      "invalidId": "Invalid entry ID.",
+      "notFound": "This entry does not exist (any more).",
+      "changedElsewhere": "The entry has been changed elsewhere in the meantime (e.g. in another tab). Your changes were not saved.",
+      "titleMissing": "Please enter a title.",
+      "categoryMissing": "Please choose a category.",
+      "categoryInvalid": "Please choose a valid category.",
+      "tagsInvalidFormat": "The tags have an invalid format.",
+      "tagsMissing": "Please enter at least one tag.",
+      "tooManyTags": "Please enter at most {{max}} tags.",
+      "tagTooLong": "The tag “{{tag}}…” is too long (at most {{max}} characters).",
+      "descriptionMissing": "Please enter a description.",
+      "notFlagged": "This entry is not flagged for review."
+    },
+    "attachment": {
+      "invalidFormat": "The attachments have an invalid format.",
+      "tooMany": "At most {{max}} PDF attachments per entry.",
+      "invalid": "Invalid attachment.",
+      "invalidReference": "Invalid PDF reference.",
+      "notOwned": "An attachment does not belong to this entry.",
+      "gone": "The PDF “{{name}}” no longer exists. Please add it again.",
+      "notFound": "PDF not found."
+    },
+    "photo": {
+      "invalidFormat": "The photos have an invalid format.",
+      "tooMany": "At most {{max}} photos per entry.",
+      "invalid": "Invalid photo.",
+      "invalidReference": "Invalid image reference.",
+      "notOwned": "A photo does not belong to this entry.",
+      "gone": "A photo no longer exists. Please upload it again.",
+      "notFound": "Photo not found."
+    },
+    "link": {
+      "invalidFormat": "The links have an invalid format.",
+      "tooMany": "At most {{max}} links per entry.",
+      "urlMissing": "Please enter an address (URL).",
+      "urlInvalid": "“{{url}}” is not a valid web address (e.g. https://www.example.com)."
+    },
+    "task": {
+      "invalid": "Invalid checkbox.",
+      "checkedInvalid": "“checked” must be true or false.",
+      "gone": "This checkbox no longer exists. Please reload the page."
+    },
+    "trashed": {
+      "entryNotFound": "This entry is not (or no longer) in the trash.",
+      "idExists": "An entry with the same ID already exists – it cannot be restored.",
+      "invalidFileName": "Invalid file name.",
+      "fileNotFound": "This file is not in the trash.",
+      "fileMissing": "File not found."
+    },
+    "upload": {
+      "photoMissing": "Please choose a photo.",
+      "notAnImage": "The file is not a supported image. Allowed are JPG, PNG and WebP.",
+      "imageInvalid": "The prepared image is invalid.",
+      "pdfMissing": "Please choose a PDF.",
+      "notAPdf": "The file is not a PDF.",
+      "pdfUnreadable": "The file is not a readable PDF (damaged?).",
+      "pdfTooLarge": "The PDF is too large (at most {{mb}} MB).",
+      "imageTooLarge": "The image is too large (at most {{mb}} MB).",
+      "tooManyFiles": "Too many files at once.",
+      "unexpectedField": "Unexpected field in the upload.",
+      "failed": "The upload failed."
+    },
+    "filter": {
+      "unknownCategory": "Unknown category.",
+      "tooManyTags": "Too many tags in the request (at most {{max}})."
+    },
+    "exportJob": {
+      "notFound": "This export does not exist (any more).",
+      "notReady": "The export is not finished yet.",
+      "cancelled": "Export cancelled.",
+      "failed": "The export failed. Details are in the server log.",
+      "fileGone": "The export file no longer exists."
+    },
+    "category": {
+      "nameMissing": "Please enter a name for the category.",
+      "notFound": "This category does not exist (any more).",
+      "exists": "The category “{{name}}” already exists.",
+      "tooMany": "At most {{max}} categories.",
+      "defaultNotDeletable": "The default category cannot be deleted, only renamed.",
+      "moveTargetMissing": "Please choose the category the entries are moved to.",
+      "moveTargetInvalid": "Please choose a valid target category."
+    },
+    "tagGroup": {
+      "fileBroken": "The file tag-groups.yaml is faulty and cannot be changed.",
+      "notFound": "This tag group does not exist (any more).",
+      "nameMissing": "Please enter a name for the group.",
+      "nameReserved": "“{{name}}” is reserved for tags without a group.",
+      "exists": "The group “{{name}}” already exists."
+    },
+    "tag": {
+      "nameMissing": "Please enter a name for the tag.",
+      "comma": "A tag must not contain a comma.",
+      "tooLong": "The tag is too long (at most {{max}} characters).",
+      "notFound": "This tag does not exist (any more).",
+      "exists": "The tag “{{tag}}” already exists.",
+      "tooManyKept": "At most {{max}} tags without entries.",
+      "replacementSame": "The replacement tag must differ from the deleted tag.",
+      "replacementDeleted": "The replacement tag must not be one of the deleted tags.",
+      "replacementMissing": "Please choose a replacement tag for the entries that would otherwise have no tag left."
+    }
+  },
+  "fieldNames": {
+    "title": "Title",
+    "description": "Description",
+    "ocrText": "Text",
+    "url": "Address",
+    "label": "Label",
+    "reviewNote": "Note",
+    "tag": "Name",
+    "replacementTag": "Replacement tag"
   }
 }

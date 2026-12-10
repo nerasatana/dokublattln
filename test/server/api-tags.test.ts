@@ -54,13 +54,13 @@ describe('create', () => {
   });
 
   it.each([
-    [{ name: '' }, 400, /Namen/],
-    [{ name: 'a,b' }, 400, /Komma/],
-    [{ name: 'LABOR' }, 409, /„Labor“ gibt es schon/],
-  ])('rejects %j', async (body, status, message) => {
+    [{ name: '' }, 400, { code: 'tag.nameMissing' }],
+    [{ name: 'a,b' }, 400, { code: 'tag.comma' }],
+    [{ name: 'LABOR' }, 409, { code: 'tag.exists', params: { tag: 'Labor' } }],
+  ])('rejects %j', async (body, status, error) => {
     const response = await api.post('/tags', body);
     expect(response.status).toBe(status);
-    expect(response.data.error).toMatch(message);
+    expect(response.data.error).toEqual(error);
   });
 
   it('renames and deletes a tag without entries', async () => {
@@ -114,14 +114,14 @@ describe('rename', () => {
   });
 
   it.each([
-    [{ name: '' }, 400, /Namen/],
-    [{ name: 'a, b' }, 400, /Komma/],
-    [{ name: 'x'.repeat(51) }, 400, /zu lang/],
-  ])('rejects %j', async (body, status, message) => {
+    [{ name: '' }, 400, { code: 'tag.nameMissing' }],
+    [{ name: 'a, b' }, 400, { code: 'tag.comma' }],
+    [{ name: 'x'.repeat(51) }, 400, { code: 'tag.tooLong', params: { max: 50 } }],
+  ])('rejects %j', async (body, status, error) => {
     await newEntry(['Bleibt']);
     const response = await api.put(tagUrl('Bleibt'), body);
     expect(response.status).toBe(status);
-    expect(response.data.error).toMatch(message);
+    expect(response.data.error).toEqual(error);
   });
 
   it('rejects unknown tags', async () => {
@@ -143,7 +143,7 @@ describe('delete', () => {
 
     const refused = await api.delete(tagUrl('Einsam'));
     expect(refused.status).toBe(400);
-    expect(refused.data.error).toMatch(/Ersatz-Tag/);
+    expect(refused.data.error?.code).toBe('tag.replacementMissing');
     expect((await api.delete(tagUrl('Einsam', 'einsam'))).status).toBe(400);
 
     expect((await api.delete(tagUrl('Einsam', 'Allgemein'))).status).toBe(200);
@@ -165,14 +165,14 @@ describe('tag groups', () => {
   });
 
   it.each([
-    [{ name: '' }, 400, /Namen/],
-    [{ name: 'labor & proben' }, 409, /gibt es schon/],
-    [{ name: 'Weitere Tags' }, 400, /reserviert/],
-    [{ name: 'Neu', icon: 'rocket' }, 400, /Symbol/],
-  ])('rejects %j', async (body, status, message) => {
+    [{ name: '' }, 400, 'tagGroup.nameMissing'],
+    [{ name: 'labor & proben' }, 409, 'tagGroup.exists'],
+    [{ name: 'Weitere Tags' }, 400, 'tagGroup.nameReserved'],
+    [{ name: 'Neu', icon: 'rocket' }, 400, 'name.iconInvalid'],
+  ])('rejects %j', async (body, status, code) => {
     const response = await api.post('/tag-groups', body);
     expect(response.status).toBe(status);
-    expect(response.data.error).toMatch(message);
+    expect(response.data.error?.code).toBe(code);
   });
 
   it('moves a tag into a group, to another one and out again', async () => {
@@ -226,8 +226,10 @@ describe('delete a tag group together with its tags', () => {
 
     const refused = await del('Altlasten', { deleteTags: true });
     expect(refused.status).toBe(400);
-    expect(refused.data.error).toMatch(/Ersatz-Tag/);
-    expect((await del('Altlasten', { deleteTags: true, replaceWith: 'telex' })).data.error).toMatch(/selbst/);
+    expect(refused.data.error?.code).toBe('tag.replacementMissing');
+    expect((await del('Altlasten', { deleteTags: true, replaceWith: 'telex' })).data.error?.code).toBe(
+      'tag.replacementDeleted',
+    );
 
     expect((await del('Altlasten', { deleteTags: true, replaceWith: 'Archiviert' })).status).toBe(200);
     expect(await tagsOf(both.id)).toEqual(['Archiviert']);

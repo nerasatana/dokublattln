@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { config } from './config.ts';
+import type { FieldName } from '#shared/errors.ts';
 import { UserError } from './errors.ts';
 import { getAllTags, tagsPerEntry } from './db.ts';
 import { rewriteEntries } from './entries.ts';
@@ -78,21 +79,21 @@ const updateKeptTags = (keys: Set<string>, to: string | null) => {
   writeKeptTags([...kept.filter((t) => !keys.has(key(t))), ...(to ? [to] : [])]);
 };
 
-const cleanTag = (raw: unknown, field = 'Name'): string => {
-  if (raw != null && typeof raw !== 'string') throw new UserError(`Das Feld „${field}“ hat ein ungültiges Format.`);
+const cleanTag = (raw: unknown, field: FieldName = 'tag'): string => {
+  if (raw != null && typeof raw !== 'string') throw new UserError('field.invalidFormat', { field });
   const tag = (raw ?? '')
     .replace(/[\p{Cc}\p{Cf}]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!tag) throw new UserError('Bitte einen Namen für den Tag eingeben.');
-  if (tag.includes(',')) throw new UserError('Ein Tag darf kein Komma enthalten.');
-  if (tag.length > MAX_TAG_LENGTH) throw new UserError(`Der Tag ist zu lang (maximal ${MAX_TAG_LENGTH} Zeichen).`);
+  if (!tag) throw new UserError('tag.nameMissing');
+  if (tag.includes(',')) throw new UserError('tag.comma');
+  if (tag.length > MAX_TAG_LENGTH) throw new UserError('tag.tooLong', { max: MAX_TAG_LENGTH });
   return tag;
 };
 
 const findTag = (name: unknown): TagInfo => {
   const found = typeof name === 'string' && allTags().find((t) => key(t.tag) === key(name));
-  if (!found) throw new UserError('Diesen Tag gibt es nicht (mehr).', 404);
+  if (!found) throw new UserError('tag.notFound', {}, 404);
   return found;
 };
 
@@ -101,10 +102,10 @@ export const createTag = (raw: Raw = {}) =>
     const name = cleanTag(raw.name);
     const tags = allTags();
     const existing = tags.find((t) => key(t.tag) === key(name));
-    if (existing) throw new UserError(`Den Tag „${existing.tag}“ gibt es schon.`, 409);
+    if (existing) throw new UserError('tag.exists', { tag: existing.tag }, 409);
     if (raw.group !== undefined) checkGroup(raw.group);
     const kept = readKeptTags();
-    if (kept.length >= MAX_KEPT_TAGS) throw new UserError(`Höchstens ${MAX_KEPT_TAGS} Tags ohne Einträge.`);
+    if (kept.length >= MAX_KEPT_TAGS) throw new UserError('tag.tooManyKept', { max: MAX_KEPT_TAGS });
     writeKeptTags([...kept, name]);
     if (typeof raw.group === 'string' && raw.group) setTagGroup(name, raw.group);
     return listTagGroups();
@@ -140,16 +141,12 @@ const removalImpact = (keys: Set<string>): RemovalImpact => {
 
 // Removes the tags with these keys everywhere; replaceWith is required if entries would be left without any
 const removeTags = async (keys: Set<string>, replaceWith: unknown) => {
-  const replacement = replaceWith ? cleanTag(replaceWith, 'Ersatz-Tag') : '';
+  const replacement = replaceWith ? cleanTag(replaceWith, 'replacementTag') : '';
   if (replacement && keys.has(key(replacement))) {
-    throw new UserError(
-      keys.size === 1
-        ? 'Der Ersatz-Tag muss sich vom gelöschten Tag unterscheiden.'
-        : 'Der Ersatz-Tag darf nicht selbst zu den gelöschten Tags gehören.',
-    );
+    throw new UserError(keys.size === 1 ? 'tag.replacementSame' : 'tag.replacementDeleted');
   }
   if (removalImpact(keys).orphans > 0 && !replacement) {
-    throw new UserError('Bitte einen Ersatz-Tag für die Einträge wählen, die sonst keinen Tag mehr hätten.');
+    throw new UserError('tag.replacementMissing');
   }
   await rewriteEntries((entry) => {
     if (!entry.tags.some((t) => keys.has(key(t)))) return null;
@@ -170,7 +167,7 @@ export const deleteTag = (name: unknown, replaceWith: unknown) =>
 
 const groupTagsOf = (name: unknown): string[] => {
   const group = listTagGroups().find((g) => g.name === name && !g.isOther);
-  if (!group) throw new UserError('Diese Tag-Gruppe gibt es nicht (mehr).', 404);
+  if (!group) throw new UserError('tagGroup.notFound', {}, 404);
   return group.tags.map((t) => t.tag);
 };
 

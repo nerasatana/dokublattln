@@ -1,4 +1,5 @@
 // Data model shared by server and client (as stored in the Markdown files and sent by the API).
+import type { ErrorCode, PdfNote } from './errors.ts';
 
 export interface Attachment {
   file: string;
@@ -140,7 +141,7 @@ export interface ExportJob {
   elapsedMs: number;
   pages: number | null;
   bytes: number | null;
-  error: string | null;
+  error: ErrorCode | null;
 }
 
 export interface TrashEntrySummary {
@@ -184,7 +185,7 @@ export interface UploadedAttachment {
   size: number;
   pages: number;
   textFound: boolean;
-  note: string;
+  note: PdfNote;
 }
 
 /** Attachment in a save request: `file` = keep, `inboxId` = newly uploaded. */

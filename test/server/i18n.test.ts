@@ -33,11 +33,24 @@ const sources = [...sourceFiles('client/src'), ...sourceFiles('server')].map((fi
   text: fs.readFileSync(file, 'utf8'),
 }));
 
+const literals = (text: string) => [...text.matchAll(/['"]([a-zA-Z]+(?:\.[a-zA-Z0-9-]+)+)['"]/g)].map((m) => m[1]);
+
+// Error codes of the server are the keys under "serverErrors", e.g. 'entry.notFound'
+const errorGroups = new Set(Object.keys(LANGUAGES.en.messages.serverErrors));
+const isErrorCode = (key: string) => english.has(`serverErrors.${key}`);
+const errorCodes = sources
+  .filter(({ file }) => file.startsWith('server'))
+  .flatMap(({ file, text }) =>
+    literals(text)
+      .filter((key) => errorGroups.has(key.split('.')[0]))
+      .map((code) => ({ file, code })),
+  );
+
 // Every string literal shaped like "namespace.key" whose namespace exists in en.json (file names aside)
 const usedKeys = sources.flatMap(({ file, text }) =>
-  [...text.matchAll(/['"]([a-zA-Z]+(?:\.[a-zA-Z0-9-]+)+)['"]/g)]
-    .map((m) => m[1])
+  literals(text)
     .filter((key) => namespaces.has(key.split('.')[0]) && !/\.(json|png|jpe?g|webp|pdf|tsx?)$/.test(key))
+    .filter((key) => !(file.startsWith('server') && isErrorCode(key)))
     .map((key) => ({ file, key })),
 );
 
@@ -59,6 +72,12 @@ describe('message keys', () => {
 
   it('has every key used in the code in en.json', () => {
     const missing = usedKeys.filter(({ key }) => !exists(key)).map(({ file, key }) => `${file}: ${key}`);
+    expect(missing).toEqual([]);
+  });
+
+  it('has a text for every error code the server sends', () => {
+    expect(errorCodes.length).toBeGreaterThan(80);
+    const missing = errorCodes.filter(({ code }) => !isErrorCode(code)).map(({ file, code }) => `${file}: ${code}`);
     expect(missing).toEqual([]);
   });
 
