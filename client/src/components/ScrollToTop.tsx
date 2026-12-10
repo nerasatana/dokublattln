@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUp } from 'lucide-react';
 import IconButton from '@mui/material/IconButton';
 
-/** Round "back to top" button; shows up after scrolling down more than one screen height. */
 const ScrollToTop = () => {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);

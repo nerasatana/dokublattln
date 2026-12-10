@@ -9,7 +9,6 @@ const VIEWS: { value: View; Icon: typeof List }[] = [
   { value: 'list', Icon: List },
 ];
 
-/** Switches a page's items between tiles and a list; page: 'entry', 'category' or 'tag'. */
 const ViewToggle = ({ page }: { page: Parameters<typeof useViewPreference>[0] }) => {
   const { t } = useTranslation();
   const view = useViewPreference(page);

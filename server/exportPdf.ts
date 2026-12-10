@@ -167,7 +167,7 @@ const newDocument = (texts: PdfTexts): Doc => {
   doc.registerFont('bold', FONTS.bold);
   doc.registerFont('italic', FONTS.italic);
   doc.registerFont('boldItalic', FONTS.boldItalic);
-  return Object.assign(doc, { texts }); // read by the layout functions below
+  return Object.assign(doc, { texts });
 };
 
 // Two columns, so that the whole list usually fits on the first page.
@@ -591,8 +591,8 @@ fsp
 const publicJob = (j: Job): ExportJob => {
   return {
     id: j.id,
-    status: j.status, // running | done | error | cancelled
-    phase: j.phase, // prepare | entries | finish
+    status: j.status,
+    phase: j.phase,
     entriesDone: j.entriesDone,
     entriesTotal: j.entriesTotal,
     progress: Math.min(j.unitsDone / j.unitsTotal, 1),

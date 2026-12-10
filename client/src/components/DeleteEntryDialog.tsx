@@ -14,7 +14,6 @@ interface DeleteEntryDialogProps {
   onCancel: () => void;
 }
 
-/** Asks before an entry with its photos and PDFs goes to the trash. */
 const DeleteEntryDialog = ({ entry, isOpen, busy, onConfirm, onCancel }: DeleteEntryDialogProps) => {
   const { t } = useTranslation();
   const photoCount = entry.photos.length;

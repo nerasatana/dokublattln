@@ -432,7 +432,6 @@ textarea {
   box-shadow: var(--shadow-1);
   padding: 1.25rem;
 }
-/* Save / cancel: separated from the last field, aligned right */
 .form-actions {
   justify-content: flex-end;
   margin-top: 0.9rem;
@@ -896,7 +895,6 @@ legend.MuiFormLabel-root.Mui-focused {
 .photos-field .field-help {
   margin: 0;
 }
-/* Drop area that holds the photo tiles and the upload button */
 .photo-drop {
   display: grid;
   gap: 0.9rem;
@@ -1422,7 +1420,6 @@ legend.MuiFormLabel-root.Mui-focused {
   border-radius: var(--radius-pill);
 }
 
-/* Number of entries behind a suggested tag */
 .tag-option-count {
   margin-left: 0.4rem;
   color: var(--text-muted);
@@ -1445,7 +1442,6 @@ legend.MuiFormLabel-root.Mui-focused {
     gap: 0.6rem;
   }
 }
-/* Tile: icon and buttons on top, name and count below */
 .category-item {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -1475,7 +1471,6 @@ legend.MuiFormLabel-root.Mui-focused {
   align-items: center;
   gap: 0.5rem;
 }
-/* List view: icon, name and count, buttons in one row */
 .category-list.list-view {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
@@ -1537,7 +1532,6 @@ a.category-item-count:hover {
   flex: 1 1 auto;
   max-width: 22rem;
 }
-/* List view: one tag per row, name and count on one line */
 .tag-list.list-view {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
@@ -1596,7 +1590,6 @@ a.category-item-count:hover {
 .group-delete-choice .MuiFormControlLabel-label {
   margin: 0;
 }
-/* What deleting a group's tags does to the entries */
 .group-delete-impact {
   margin-top: 0.75rem;
 }
@@ -1649,7 +1642,6 @@ a.category-item-count:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Compact tile: name and count, buttons on the right */
 .tag-item {
   display: flex;
   align-items: center;
@@ -2511,7 +2503,6 @@ a.category-item-count:hover {
   padding: 0.35rem 0.6rem;
 }
 
-/* List view: one entry per row, small picture on the left */
 .cards.list-view {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem;

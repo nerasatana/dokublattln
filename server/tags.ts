@@ -171,7 +171,6 @@ const groupTagsOf = (name: unknown): string[] => {
   return group.tags.map((t) => t.tag);
 };
 
-/** What deleting the group's tags would do: { tags, entries, orphans } */
 export const tagGroupImpact = (name: unknown): RemovalImpact & { tags: number } => {
   const tags = groupTagsOf(name);
   return { tags: tags.length, ...removalImpact(new Set(tags.map(key))) };

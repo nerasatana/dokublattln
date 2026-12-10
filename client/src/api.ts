@@ -25,7 +25,6 @@ import type {
 } from '#shared/types.ts';
 import type { ErrorCode, ServerError } from '#shared/errors.ts';
 
-/** Error with the HTTP status and the server's error code of the failed request (if there was an answer). */
 export type ApiError = Error & { status?: number; code?: ErrorCode };
 
 /** The text for an error code of the server; codes this client does not know get a general text. */

@@ -65,5 +65,4 @@ export const imageFileError = (file: File): string => {
   return '';
 };
 
-/** Text of a caught error (the API always throws Errors with a readable message). */
 export const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));

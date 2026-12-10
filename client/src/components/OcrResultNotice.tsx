@@ -7,7 +7,6 @@ import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Typography from '@mui/material/Typography';
 
-/** Summary of the photos analysed for a new entry. */
 export interface OcrResult {
   total: number;
   noOcr: boolean;

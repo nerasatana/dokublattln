@@ -63,7 +63,6 @@ let state: { list: CategoryWithCount[]; loaded: boolean } = { list: [], loaded: 
 let pending: Promise<CategoryWithCount[]> | null = null;
 const listeners = new Set<() => void>();
 
-/** Takes a fresh list, e.g. the answer of a change. */
 export const setCategories = (list: CategoryWithCount[]) => {
   state = { list, loaded: true };
   listeners.forEach((notify) => notify());

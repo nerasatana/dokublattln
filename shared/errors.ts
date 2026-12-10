@@ -16,7 +16,6 @@ export interface ServerError {
   params?: ErrorParams;
 }
 
-/** Body of every error answer. */
 export interface ErrorResponse {
   error: ServerError;
 }

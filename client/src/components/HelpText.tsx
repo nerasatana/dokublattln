@@ -11,7 +11,6 @@ const HelpText = ({ className, children, ...rest }: TypographyProps) => {
 
 export default HelpText;
 
-/** kind: 'photos', 'attachments' or 'links' */
 export const LimitHint = ({ max, kind }: { max: number; kind: 'photos' | 'attachments' | 'links' }) => {
   const { t } = useTranslation();
   return <HelpText>{t(`limits.${kind}`, { max })}</HelpText>;

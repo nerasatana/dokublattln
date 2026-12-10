@@ -33,7 +33,6 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-/** page: 'entry', 'category' or 'tag' */
 export const useViewPreference = (page: Page): View => {
   return useSyncExternalStore(subscribe, () => (current[page] ??= read(page)));
 };

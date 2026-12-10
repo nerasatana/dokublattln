@@ -354,7 +354,6 @@ const renderBlocks = (doc: Doc, tokens: Token[], ctx: RenderContext) => {
   });
 };
 
-// ctx: { x, width, top, bottom, colors }
 export const renderMarkdown = (doc: Doc, text: string, ctx: RenderContext) => {
   const tokens = markdownTokens(text);
   if (!tokens.some((t) => t.type !== 'space')) {
