@@ -2,15 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, House, Search } from 'lucide-react';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
-import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { usePageTitle } from '../helpers.ts';
 import Logo from '../components/Logo.tsx';
 import ButtonRow from '../components/ButtonRow.tsx';
+import { StyledNotFound, StyledNotFoundCode, StyledNotFoundSearch, StyledNotFoundText } from './StyledNotFound.tsx';
 
 const NotFound = () => {
   const { t } = useTranslation();
@@ -28,18 +27,16 @@ const NotFound = () => {
   };
 
   return (
-    <Paper component='section' elevation={0} className='not-found' aria-labelledby='not-found-title'>
-      <Box className='not-found-code' aria-hidden='true'>
+    <StyledNotFound component='section' variant='outlined' aria-labelledby='not-found-title'>
+      <StyledNotFoundCode aria-hidden='true'>
         4<Logo size={64} />4
-      </Box>
-      <Typography variant='h1' id='not-found-title' sx={{ mb: '0.5rem' }}>
+      </StyledNotFoundCode>
+      <Typography variant='h1' id='not-found-title' gutterBottom>
         {t('notFound.title')}
       </Typography>
-      <Typography sx={{ m: '0 auto 1.5rem', maxWidth: '28rem', color: 'var(--text-muted)' }}>
-        {t('notFound.text')}
-      </Typography>
+      <StyledNotFoundText>{t('notFound.text')}</StyledNotFoundText>
 
-      <Box component='form' role='search' onSubmit={handleSearch} sx={{ maxWidth: '26rem', mx: 'auto', mb: '1.25rem' }}>
+      <StyledNotFoundSearch component='form' role='search' onSubmit={handleSearch}>
         <TextField
           fullWidth
           size='small'
@@ -57,9 +54,9 @@ const NotFound = () => {
             },
           }}
         />
-      </Box>
+      </StyledNotFoundSearch>
 
-      <ButtonRow sx={{ justifyContent: 'center' }}>
+      <ButtonRow>
         <Button component={Link} to='/' variant='contained' startIcon={<House aria-hidden='true' size={18} />}>
           {t('notFound.home')}
         </Button>
@@ -74,7 +71,7 @@ const NotFound = () => {
           </Button>
         )}
       </ButtonRow>
-    </Paper>
+    </StyledNotFound>
   );
 };
 

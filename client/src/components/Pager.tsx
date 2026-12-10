@@ -2,10 +2,20 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import { loadNeighbors } from '../api.ts';
 import type { EntryRef, Neighbors } from '#shared/types.ts';
+import StyledVisuallyHidden from './shared/StyledVisuallyHidden.tsx';
+import {
+  StyledPager,
+  StyledPagerBottom,
+  StyledPagerButton,
+  StyledPagerCard,
+  StyledPagerDirection,
+  StyledPagerEmpty,
+  StyledPagerPosition,
+  StyledPagerText,
+  StyledPagerTitle,
+} from './StyledPager.tsx';
 
 // From a search: through the passed result list (location.state.pager); otherwise through all
 // entries in the start page's order. Arrow keys ← / → too.
@@ -101,21 +111,16 @@ export const PagerBar = ({ info }: { info: PagerInfo | null }) => {
   const { t } = useTranslation();
   if (!info || info.total < 2) return null;
   return (
-    <nav className='pager' aria-label={t('pager.label')}>
+    <StyledPager aria-label={t('pager.label')}>
       <NeighborLink info={info} entry={info.previous} direction='back' />
-      <Box
-        component='span'
-        className='pager-position'
+      <StyledPagerPosition
         title={t('pager.positionTitle', { position: info.position, total: info.total, source: info.source })}
       >
         {t('pager.position', { position: info.position, total: info.total })}
-        <Box component='span' className='sr-only'>
-          {' '}
-          {info.source}
-        </Box>
-      </Box>
+        <StyledVisuallyHidden component='span'> {info.source}</StyledVisuallyHidden>
+      </StyledPagerPosition>
       <NeighborLink info={info} entry={info.next} direction='next' />
-    </nav>
+    </StyledPager>
   );
 };
 
@@ -123,32 +128,28 @@ export const PagerBottom = ({ info }: { info: PagerInfo | null }) => {
   const { t } = useTranslation();
   if (!info || (!info.previous && !info.next)) return null;
   return (
-    <nav className='pager-bottom' aria-label={t('pager.labelBottom')}>
+    <StyledPagerBottom aria-label={t('pager.labelBottom')}>
       {info.previous ? (
-        <Link to={info.target(info.previous)} state={info.state} className='pager-card'>
-          <Box component='span' className='pager-direction'>
+        <StyledPagerCard to={info.target(info.previous)} state={info.state}>
+          <StyledPagerDirection>
             <ChevronLeft aria-hidden='true' size={16} />
             {t('pager.previousEntry')}
-          </Box>
-          <Box component='span' className='pager-title'>
-            {info.previous.title}
-          </Box>
-        </Link>
+          </StyledPagerDirection>
+          <StyledPagerTitle>{info.previous.title}</StyledPagerTitle>
+        </StyledPagerCard>
       ) : (
-        <Box component='span' className='pager-empty' />
+        <StyledPagerEmpty />
       )}
       {info.next && (
-        <Link to={info.target(info.next)} state={info.state} className='pager-card pager-card-next'>
-          <Box component='span' className='pager-direction'>
+        <StyledPagerCard to={info.target(info.next)} state={info.state} next>
+          <StyledPagerDirection>
             {t('pager.nextEntry')}
             <ChevronRight aria-hidden='true' size={16} />
-          </Box>
-          <Box component='span' className='pager-title'>
-            {info.next.title}
-          </Box>
-        </Link>
+          </StyledPagerDirection>
+          <StyledPagerTitle>{info.next.title}</StyledPagerTitle>
+        </StyledPagerCard>
       )}
-    </nav>
+    </StyledPagerBottom>
   );
 };
 
@@ -166,41 +167,32 @@ const NeighborLink = ({ info, entry, direction }: NeighborLinkProps) => {
   const content = (
     <>
       {backLink && <Icon aria-hidden='true' size={18} />}
-      <Box component='span' className='pager-text'>
-        {text}
-      </Box>
+      <StyledPagerText>{text}</StyledPagerText>
       {!backLink && <Icon aria-hidden='true' size={18} />}
     </>
   );
 
-  const sx = {
-    gap: '0.45rem',
-    '&.Mui-disabled': { opacity: 0.45, color: 'var(--text)', borderColor: 'var(--border-strong)' },
-  };
-
   // At the end of the list: visible but disabled – so the bar doesn't jump
   if (!entry) {
     return (
-      <Button variant='outlined' color='inherit' size='small' className='pager-button' disabled sx={sx}>
+      <StyledPagerButton variant='outlined' color='inherit' size='small' disabled>
         {content}
-      </Button>
+      </StyledPagerButton>
     );
   }
   return (
-    <Button
+    <StyledPagerButton
       variant='outlined'
       color='inherit'
       component={Link}
       to={info.target(entry)}
       state={info.state}
       size='small'
-      className='pager-button'
       aria-label={t(backLink ? 'pager.previousLabel' : 'pager.nextLabel', { title: entry.title })}
       title={t('pager.arrowKey', { title: entry.title, key: backLink ? '←' : '→' })}
       aria-keyshortcuts={backLink ? 'ArrowLeft' : 'ArrowRight'}
-      sx={sx}
     >
       {content}
-    </Button>
+    </StyledPagerButton>
   );
 };

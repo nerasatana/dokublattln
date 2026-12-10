@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArchiveRestore, Trash2, X } from 'lucide-react';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import DialogActions from '@mui/material/DialogActions';
 import Link from '@mui/material/Link';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { trashFileUrl, loadTrashEntry } from '../api.ts';
 import { errorMessage, formatDate } from '../helpers.ts';
@@ -16,10 +14,17 @@ import MarkdownText from './MarkdownText.tsx';
 import Loading from './Loading.tsx';
 import Message from './Message.tsx';
 import AppDialog from './AppDialog.tsx';
-import ButtonRow from './ButtonRow.tsx';
 import TagChips from './TagChips.tsx';
 import IconAction from './IconAction.tsx';
 import type { Entry, TrashEntrySummary } from '#shared/types.ts';
+import { StyledPageTitleBlock } from './shared/StyledPageHead.tsx';
+import { StyledBodyText, StyledPanel } from './shared/StyledPanel.tsx';
+import {
+  StyledPreviewContent,
+  StyledPreviewPhoto,
+  StyledPreviewPhotos,
+  StyledPreviewTitle,
+} from './StyledTrashPreview.tsx';
 
 interface TrashPreviewProps {
   entry: TrashEntrySummary | null;
@@ -55,50 +60,42 @@ const TrashPreview = ({ entry, onClose, onRestore, onDelete, busy }: TrashPrevie
       onClose={onClose}
       initialFocusRef={closeRef}
       aria-labelledby='preview-title'
-      paperSx={{
-        width: 'min(52rem, calc(100vw - 2rem))',
-        maxWidth: 'none',
-        maxHeight: 'calc(100vh - 2rem)',
-        m: '1rem',
-        overflow: 'hidden',
-      }}
+      maxWidth='md'
+      fullWidth
+      scroll='paper'
     >
       {entry && (
-        <Stack className='preview-frame'>
-          <Stack direction='row' className='preview-head'>
-            <Box className='preview-title-block'>
+        <>
+          <StyledPreviewTitle component='div'>
+            <StyledPageTitleBlock>
               {entry.category && <CategoryLabel name={entry.category} />}
               <Typography variant='h2' id='preview-title'>
                 {entry.title}
               </Typography>
-              <Typography className='detail-date'>
+              <Typography variant='body2' color='text.secondary'>
                 {t('trashPreview.inTrash')}
                 {entry.deletedAt && <> · {t('trashPreview.deleted', { date: formatDate(entry.deletedAt) })}</>}
                 {fullEntry?.created && <> · {t('trashPreview.created', { date: formatDate(fullEntry.created) })}</>}
               </Typography>
-            </Box>
+            </StyledPageTitleBlock>
             <IconAction ref={closeRef} label={t('trashPreview.close')} onClick={onClose} disabled={busy}>
               <X aria-hidden='true' size={20} />
             </IconAction>
-          </Stack>
+          </StyledPreviewTitle>
 
-          <Box className='preview-content'>
+          <StyledPreviewContent dividers>
             <Message>{error}</Message>
             {!fullEntry && !error && <Loading>{t('trashPreview.loading')}</Loading>}
             {fullEntry && (
               <>
                 <TagChips tags={fullEntry.tags} />
                 {fullEntry.photos.length > 0 && (
-                  <List
-                    className={
-                      fullEntry.photos.length > 1 ? 'preview-photos preview-photos-multiple' : 'preview-photos'
-                    }
-                  >
+                  <StyledPreviewPhotos>
                     {fullEntry.photos.map((file, i) => (
                       <ListItem key={file}>
-                        <Link href={trashFileUrl(file)} target='_blank' rel='noreferrer' className='preview-photo'>
-                          <Box
-                            component='img'
+                        <Link href={trashFileUrl(file)} target='_blank' rel='noreferrer'>
+                          <StyledPreviewPhoto
+                            small={fullEntry.photos.length > 1}
                             src={trashFileUrl(file)}
                             alt={t(fullEntry.photos.length > 1 ? 'trashPreview.photoNumbered' : 'trashPreview.photo', {
                               n: i + 1,
@@ -108,35 +105,35 @@ const TrashPreview = ({ entry, onClose, onRestore, onDelete, busy }: TrashPrevie
                         </Link>
                       </ListItem>
                     ))}
-                  </List>
+                  </StyledPreviewPhotos>
                 )}
                 {fullEntry.attachments.length > 0 && (
-                  <section className='panel' aria-labelledby='preview-attachments'>
-                    <Typography variant='h3' id='preview-attachments'>
+                  <StyledPanel component='section' variant='outlined' aria-labelledby='preview-attachments'>
+                    <Typography variant='subtitle1' component='h3' id='preview-attachments'>
                       {t('attachments.label')}
                     </Typography>
                     <AttachmentList attachments={fullEntry.attachments} urlFor={trashFileUrl} />
-                  </section>
+                  </StyledPanel>
                 )}
-                <section className='panel' aria-labelledby='preview-description'>
-                  <Typography variant='h3' id='preview-description'>
+                <StyledPanel component='section' variant='outlined' aria-labelledby='preview-description'>
+                  <Typography variant='subtitle1' component='h3' id='preview-description'>
                     {t('entryForm.description')}
                   </Typography>
-                  <Typography className='body-text'>{fullEntry.description || '–'}</Typography>
-                </section>
+                  <StyledBodyText>{fullEntry.description || '–'}</StyledBodyText>
+                </StyledPanel>
                 {fullEntry.ocrText && (
-                  <section className='panel' aria-labelledby='preview-text'>
-                    <Typography variant='h3' id='preview-text'>
+                  <StyledPanel component='section' variant='outlined' aria-labelledby='preview-text'>
+                    <Typography variant='subtitle1' component='h3' id='preview-text'>
                       {fullEntry.photos.length ? t('entryText.fromPhotos') : t('entryText.more')}
                     </Typography>
                     <MarkdownText text={fullEntry.ocrText} />
-                  </section>
+                  </StyledPanel>
                 )}
               </>
             )}
-          </Box>
+          </StyledPreviewContent>
 
-          <ButtonRow className='preview-buttons'>
+          <DialogActions>
             <Button
               variant='contained'
               startIcon={<ArchiveRestore aria-hidden='true' size={16} />}
@@ -154,8 +151,8 @@ const TrashPreview = ({ entry, onClose, onRestore, onDelete, busy }: TrashPrevie
             >
               {t('trashConfirm.confirm')}
             </Button>
-          </ButtonRow>
-        </Stack>
+          </DialogActions>
+        </>
       )}
     </AppDialog>
   );

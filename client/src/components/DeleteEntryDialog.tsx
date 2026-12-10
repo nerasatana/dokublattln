@@ -1,9 +1,9 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import ConfirmDialog from './ConfirmDialog.tsx';
+import { StyledDeleteList, StyledRestoreText } from './StyledDeleteEntryDialog.tsx';
 import type { Entry } from '#shared/types.ts';
 
 interface DeleteEntryDialogProps {
@@ -28,7 +28,7 @@ const DeleteEntryDialog = ({ entry, isOpen, busy, onConfirm, onCancel }: DeleteE
       onCancel={onCancel}
     >
       <Typography>{t('deleteEntry.intro')}</Typography>
-      <List className='confirm-list'>
+      <StyledDeleteList>
         <ListItem>{t('deleteEntry.entry')}</ListItem>
         {photoCount > 0 && <ListItem>{t('deleteEntry.photos', { count: photoCount })}</ListItem>}
         {entry.attachments.length > 0 && (
@@ -37,10 +37,10 @@ const DeleteEntryDialog = ({ entry, isOpen, busy, onConfirm, onCancel }: DeleteE
             {entry.attachments.map((a) => a.name).join(', ')}
           </ListItem>
         )}
-      </List>
-      <Typography>
+      </StyledDeleteList>
+      <StyledRestoreText>
         <Trans i18nKey='deleteEntry.restore' components={{ strong: <strong />, code: <code /> }} />
-      </Typography>
+      </StyledRestoreText>
     </ConfirmDialog>
   );
 };

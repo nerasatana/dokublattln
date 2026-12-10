@@ -16,7 +16,7 @@ const sourceFiles = (dir: string): string[] => {
   });
 };
 
-// Print styles may use fixed ink-on-paper colours, so @media print blocks are left out.
+// Print styles may use fixed ink-on-paper colours and sizes, so @media print blocks are left out.
 const withoutPrintBlocks = (css: string) => {
   let out = '';
   let i = 0;
@@ -71,18 +71,18 @@ describe('design tokens', () => {
   });
 });
 
-// Allowed besides var(--…): 0, 50 % (circles), inherit, 1rem / % (base size) and em (relative to the text).
+// Allowed besides var(--…) and MUI's theme.shape: 0, 50 % (circles), inherit, 1rem / % (base size) and em.
 const FIXED_SIZE = [
   /border-radius: (?!var\(--|0;|50%|inherit)[^;]+;/,
   /font-size: (?!var\(--|inherit|1rem;|[\d.]+(?:em|%);)[^;]+;/,
-  /borderRadius: (?!'var\(--|0\b|'50%'|'inherit'|parseFloat\(tokens)[^,}]+/,
+  /borderRadius: (?!'var\(--|0\b|'50%'|'inherit'|parseFloat\(tokens|theme\.shape|Number\(theme\.shape|`0 0 \$\{Number\(theme\.shape)[^,}]+/,
   /fontSize: (?!'var\(--|'inherit'|'1rem'|'[\d.]+em'|small \? 'var\(--)[^,}]+/,
 ];
 
 const linesMatching = (test: (line: string) => boolean) => {
   return sourceFiles(SRC).flatMap((file) => {
     let text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    if (file.endsWith('.css')) text = withoutPrintBlocks(text);
+    text = withoutPrintBlocks(text);
     return text
       .split('\n')
       .filter((line) => !line.trim().startsWith('//') && test(line))

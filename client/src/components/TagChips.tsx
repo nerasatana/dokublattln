@@ -1,19 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import List from '@mui/material/List';
+import Chip from '@mui/material/Chip';
 import ListItem from '@mui/material/ListItem';
 import { sortAlphabetically } from '#shared/categories.ts';
+import StyledTagChips from './shared/StyledTagChips.tsx';
 
 const TagChips = ({ tags, isActive }: { tags: string[]; isActive?: (tag: string) => boolean }) => {
   const { t } = useTranslation();
   if (!tags.length) return null;
   return (
-    <List className='card-tags' aria-label={t('tags.label')}>
+    <StyledTagChips aria-label={t('tags.label')}>
       {sortAlphabetically(tags).map((tag) => (
-        <ListItem key={tag} className={isActive?.(tag) ? 'active' : undefined}>
-          {tag}
+        <ListItem key={tag}>
+          <Chip size='small' variant='outlined' color={isActive?.(tag) ? 'primary' : 'default'} label={tag} />
         </ListItem>
       ))}
-    </List>
+    </StyledTagChips>
   );
 };
 

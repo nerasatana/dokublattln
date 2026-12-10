@@ -1,13 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
+import Chip from '@mui/material/Chip';
 import MenuItem from '@mui/material/MenuItem';
-import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { createCategory, deleteCategory, updateCategory } from '../api.ts';
@@ -21,6 +17,16 @@ import Loading from '../components/Loading.tsx';
 import Message from '../components/Message.tsx';
 import ViewToggle from '../components/ViewToggle.tsx';
 import { useViewPreference } from '../viewPreference.ts';
+import StyledBackLink from '../components/shared/StyledBackLink.tsx';
+import {
+  StyledItemCount,
+  StyledItemCountLink,
+  StyledItemName,
+  StyledItemText,
+} from '../components/shared/StyledItemText.tsx';
+import { StyledPageActions, StyledPageHead, StyledPageTitleBlock } from '../components/shared/StyledPageHead.tsx';
+import StyledToneIcon from '../components/shared/StyledToneIcon.tsx';
+import { StyledCategoryActions, StyledCategoryItem, StyledCategoryList } from './StyledCategories.tsx';
 
 const Categories = () => {
   const { t } = useTranslation();
@@ -89,17 +95,19 @@ const Categories = () => {
 
   return (
     <section>
-      <Link to='/' className='back'>
+      <StyledBackLink to='/'>
         <ArrowLeft aria-hidden='true' size={18} />
         {t('notFound.home')}
-      </Link>
+      </StyledBackLink>
 
-      <header className='detail-head'>
-        <Box className='detail-title-block'>
+      <StyledPageHead>
+        <StyledPageTitleBlock>
           <Typography variant='h1'>{t('nav.categories')}</Typography>
-          <Typography className='detail-date'>{t('categories.intro')}</Typography>
-        </Box>
-        <Stack direction='row' className='page-head-actions'>
+          <Typography variant='body2' color='text.secondary'>
+            {t('categories.intro')}
+          </Typography>
+        </StyledPageTitleBlock>
+        <StyledPageActions>
           <ViewToggle page='category' />
           <Button
             variant='contained'
@@ -108,42 +116,36 @@ const Categories = () => {
           >
             {t('categories.new')}
           </Button>
-        </Stack>
-      </header>
+        </StyledPageActions>
+      </StyledPageHead>
 
       <Message kind='success'>{success}</Message>
       <Message>{error}</Message>
 
       {!loaded && categories.length === 0 && <Loading>{t('categories.loading')}</Loading>}
 
-      <List className={view === 'list' ? 'category-list list-view' : 'category-list'}>
+      <StyledCategoryList view={view}>
         {categories.map((c) => {
           const { Icon, tone } = categoryStyle(c.name, categories);
           return (
-            <ListItem key={c.name} className='category-item'>
-              <Box component='span' className={`category-item-icon ${tone}`} aria-hidden='true'>
+            <StyledCategoryItem key={c.name} view={view}>
+              <StyledToneIcon className={tone} size={view === 'list' ? 2.25 : 3} aria-hidden='true'>
                 <Icon size={24} />
-              </Box>
-              <Box className='category-item-text'>
-                <Box component='span' className='category-item-name'>
+              </StyledToneIcon>
+              <StyledItemText>
+                <StyledItemName>
                   {c.name}
-                  {c.isDefault && (
-                    <Box component='span' className='category-default'>
-                      {t('categories.default')}
-                    </Box>
-                  )}
-                </Box>
+                  {c.isDefault && <Chip size='small' label={t('categories.default')} />}
+                </StyledItemName>
                 {c.count > 0 ? (
-                  <Link to={`/?category=${encodeURIComponent(c.name)}`} className='category-item-count'>
+                  <StyledItemCountLink to={`/?category=${encodeURIComponent(c.name)}`}>
                     {t('tags.entryCount', { count: c.count })}
-                  </Link>
+                  </StyledItemCountLink>
                 ) : (
-                  <Box component='span' className='category-item-count'>
-                    {t('categories.noEntries')}
-                  </Box>
+                  <StyledItemCount>{t('categories.noEntries')}</StyledItemCount>
                 )}
-              </Box>
-              <Box component='span' className='category-item-actions'>
+              </StyledItemText>
+              <StyledCategoryActions>
                 <IconAction
                   label={t('common.editNamed', { name: c.name })}
                   title={t('common.edit')}
@@ -161,11 +163,11 @@ const Categories = () => {
                     <Trash2 aria-hidden='true' size={18} />
                   </IconAction>
                 )}
-              </Box>
-            </ListItem>
+              </StyledCategoryActions>
+            </StyledCategoryItem>
           );
         })}
-      </List>
+      </StyledCategoryList>
 
       {editing && (
         <CategoryDialog
@@ -195,7 +197,7 @@ const Categories = () => {
               value={moveTo}
               onChange={(e) => setMoveTo(e.target.value)}
               fullWidth
-              sx={{ mt: '1rem' }}
+              margin='normal'
             >
               {categories
                 .filter((c) => c.name !== removing.name)

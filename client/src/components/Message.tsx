@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import Alert from '@mui/material/Alert';
+import StyledMessage from './StyledMessage.tsx';
 
 // kind="error" → role="alert" plus focus so it isn't missed; kind="success" → role="status".
 const Message = ({ kind = 'error', children }: { kind?: 'error' | 'success'; children?: ReactNode }) => {
@@ -11,16 +11,14 @@ const Message = ({ kind = 'error', children }: { kind?: 'error' | 'success'; chi
 
   if (!children) return null;
   return (
-    <Alert
+    <StyledMessage
       ref={ref}
       severity={kind === 'error' ? 'error' : 'success'}
       role={kind === 'error' ? 'alert' : 'status'}
       tabIndex={-1}
-      className='message'
-      sx={{ mb: '1rem' }}
     >
       {children}
-    </Alert>
+    </StyledMessage>
   );
 };
 

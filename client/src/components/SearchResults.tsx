@@ -4,8 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Search } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import List from '@mui/material/List';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { search } from '../api.ts';
 import Message from './Message.tsx';
@@ -15,6 +13,9 @@ import { useViewPreference } from '../viewPreference.ts';
 import i18n from '../i18n.ts';
 import { errorMessage } from '../helpers.ts';
 import type { SearchResponse } from '#shared/types.ts';
+import StyledCards from './shared/StyledCards.tsx';
+import StyledEmptyState from './shared/StyledEmptyState.tsx';
+import { StyledCorrectionNote, StyledResultCount, StyledResultsHead } from './StyledSearchResults.tsx';
 
 interface SearchResultsProps {
   q: string;
@@ -61,24 +62,22 @@ const SearchResults = ({ q, category, tags, reviewOnly }: SearchResultsProps) =>
     },
   };
   return (
-    <Box className={isLoading ? 'results loading' : 'results'} aria-busy={isLoading}>
-      <Stack direction='row' className='results-head'>
-        <Typography className='result-count' role='status'>
-          {corrected && (
-            <Box component='span' className='correction-note'>
-              {t('search.corrected', { q })}
-            </Box>
-          )}{' '}
+    <Box aria-busy={isLoading}>
+      <StyledResultsHead>
+        <StyledResultCount role='status'>
+          {corrected && <StyledCorrectionNote>{t('search.corrected', { q })}</StyledCorrectionNote>}{' '}
           {resultsText(results.length, truncated, searched, category, tags, reviewOnly)}
-        </Typography>
+        </StyledResultCount>
         {results.length > 0 && <ViewToggle page='entry' />}
-      </Stack>
+      </StyledResultsHead>
 
       {results.length === 0 ? (
-        <Box className='empty-state'>
-          <Search className='empty-icon' aria-hidden='true' size={40} />
-          <Typography className='empty-title'>{t('search.emptyTitle')}</Typography>
-          {q && <Typography className='hint'>{t('search.tip')}</Typography>}
+        <StyledEmptyState variant='outlined'>
+          <Search aria-hidden='true' size={40} />
+          <Typography variant='h6' component='p'>
+            {t('search.emptyTitle')}
+          </Typography>
+          {q && <Typography color='text.secondary'>{t('search.tip')}</Typography>}
           <Button
             component={Link}
             to='/new'
@@ -87,9 +86,9 @@ const SearchResults = ({ q, category, tags, reviewOnly }: SearchResultsProps) =>
           >
             {t('nav.newEntry')}
           </Button>
-        </Box>
+        </StyledEmptyState>
       ) : (
-        <List className={view === 'list' ? 'cards list-view' : 'cards'}>
+        <StyledCards list={view === 'list'} loading={isLoading}>
           {results.map((e) => (
             <ResultCard
               key={e.id}
@@ -100,9 +99,9 @@ const SearchResults = ({ q, category, tags, reviewOnly }: SearchResultsProps) =>
               linkState={linkState}
             />
           ))}
-        </List>
+        </StyledCards>
       )}
-      {truncated && <Typography className='hint'>{t('search.truncated')}</Typography>}
+      {truncated && <Typography color='text.secondary'>{t('search.truncated')}</Typography>}
     </Box>
   );
 };

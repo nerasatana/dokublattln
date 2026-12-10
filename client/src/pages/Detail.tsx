@@ -2,9 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, FileDown, Flag, Pencil, Trash2 } from 'lucide-react';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { isNotFoundError, loadEntry, deleteEntry, photoUrl, printPhotoUrl, saveTask } from '../api.ts';
 import { errorMessage, useFlashMessage, usePageTitle } from '../helpers.ts';
@@ -25,6 +23,16 @@ import NotFound from './NotFound.tsx';
 import HitNavigator from '../components/HitNavigator.tsx';
 import { PagerBar, PagerBottom, usePager, type PagerState } from '../components/Pager.tsx';
 import type { Entry } from '#shared/types.ts';
+import StyledBackLink from '../components/shared/StyledBackLink.tsx';
+import { StyledBodyText, StyledPanel } from '../components/shared/StyledPanel.tsx';
+import { StyledPhotoColumn } from '../components/shared/StyledSplitLayout.tsx';
+import {
+  StyledDetailActions,
+  StyledDetailArticle,
+  StyledDetailBar,
+  StyledDetailBlocks,
+  StyledPrintInfo,
+} from './StyledDetail.tsx';
 
 const Detail = () => {
   const { t } = useTranslation();
@@ -111,14 +119,14 @@ const Detail = () => {
   const review = useEntryReview({ entry, setEntry, setError, setSuccess });
 
   const backLink = (
-    <Link to={returnTo ?? (searchText ? `/?q=${encodeURIComponent(searchText)}` : (homePage ?? '/'))} className='back'>
+    <StyledBackLink to={returnTo ?? (searchText ? `/?q=${encodeURIComponent(searchText)}` : (homePage ?? '/'))}>
       <ArrowLeft aria-hidden='true' size={18} />
       {returnTo || searchText
         ? t('detail.backToResults')
         : homePage && homePage !== '/'
           ? t('detail.backToList', { page: new URLSearchParams(homePage.split('?')[1]).get('page') ?? 1 })
           : t('notFound.home')}
-    </Link>
+    </StyledBackLink>
   );
 
   if (missing && !entry) return <NotFound />;
@@ -135,17 +143,17 @@ const Detail = () => {
   const photoCount = entry.photos.length;
 
   return (
-    <article ref={articleRef} className={switching ? 'switching' : undefined} aria-busy={switching}>
-      <Stack direction='row' className='detail-bar'>
+    <StyledDetailArticle ref={articleRef} switching={switching} aria-busy={switching}>
+      <StyledDetailBar>
         {backLink}
         <PagerBar info={pager} />
-      </Stack>
+      </StyledDetailBar>
       <Message kind='success'>{success || message}</Message>
       <Message>{error}</Message>
 
       <EntryHeader entry={entry} terms={terms} />
 
-      <Stack direction='row' className='detail-actions' role='group' aria-label={t('detail.actions')}>
+      <StyledDetailActions role='group' aria-label={t('detail.actions')}>
         <Button
           component={Link}
           to={`/entry/${id}/edit${location.search}`}
@@ -177,19 +185,18 @@ const Detail = () => {
         <Button
           variant='outlined'
           color='error'
-          className='detail-actions-end'
           onClick={() => setConfirmDelete(true)}
           startIcon={<Trash2 aria-hidden='true' size={16} />}
         >
           {t('common.delete')}
         </Button>
-      </Stack>
+      </StyledDetailActions>
 
       {review.notice}
 
-      <Box className='detail-blocks'>
+      <StyledDetailBlocks>
         {photoCount > 0 && (
-          <Box component='figure' className='photo-column'>
+          <StyledPhotoColumn>
             <PhotoGallery
               key={entry.id}
               photos={entry.photos.map((file, i) => ({
@@ -201,34 +208,34 @@ const Detail = () => {
                     : t('detail.photo', { title: entry.title }),
               }))}
             />
-          </Box>
+          </StyledPhotoColumn>
         )}
 
         {entry.attachments.length > 0 && (
-          <section className='panel' aria-labelledby='title-attachments'>
+          <StyledPanel component='section' variant='outlined' aria-labelledby='title-attachments'>
             <Typography variant='h2' id='title-attachments'>
               {t('attachments.label')}
             </Typography>
             <AttachmentList attachments={entry.attachments} terms={terms} />
-          </section>
+          </StyledPanel>
         )}
 
-        <section className='panel' aria-labelledby='title-description'>
+        <StyledPanel component='section' variant='outlined' aria-labelledby='title-description'>
           <Typography variant='h2' id='title-description'>
             {t('entryForm.description')}
           </Typography>
-          <Typography className='body-text'>
+          <StyledBodyText>
             {entry.description ? <Highlighted text={entry.description} terms={terms} /> : '–'}
-          </Typography>
-        </section>
+          </StyledBodyText>
+        </StyledPanel>
 
-        <section className='panel' aria-labelledby='title-text'>
+        <StyledPanel component='section' variant='outlined' aria-labelledby='title-text'>
           <Typography variant='h2' id='title-text'>
             {photoCount > 1 ? t('entryText.fromPhotos') : photoCount ? t('entryText.fromPhoto') : t('entryText.more')}
           </Typography>
           <MarkdownText text={entry.ocrText} terms={terms} onToggleTask={toggleTask} />
           <Message>{taskError}</Message>
-        </section>
+        </StyledPanel>
 
         <EntryLinks
           entry={entry}
@@ -239,9 +246,9 @@ const Detail = () => {
             setSuccess(text);
           }}
         />
-      </Box>
+      </StyledDetailBlocks>
 
-      <Typography ref={printInfoRef} className='print-only print-info' />
+      <StyledPrintInfo ref={printInfoRef} />
 
       <PagerBottom info={pager} />
 
@@ -258,7 +265,7 @@ const Detail = () => {
         onConfirm={handleDelete}
         onCancel={() => setConfirmDelete(false)}
       />
-    </article>
+    </StyledDetailArticle>
   );
 };
 

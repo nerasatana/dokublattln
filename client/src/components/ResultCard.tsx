@@ -1,13 +1,24 @@
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FileText, Flag, Images, Paperclip } from 'lucide-react';
 import Box from '@mui/material/Box';
 import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { photoUrl } from '../api.ts';
 import { CategoryLabel, categoryStyle, useCategories } from '../categoryStyle.tsx';
 import TagChips from './TagChips.tsx';
+import {
+  StyledCardCount,
+  StyledCardCounts,
+  StyledCardHead,
+  StyledCardImage,
+  StyledCardLabels,
+  StyledCardLink,
+  StyledCardNoPhoto,
+  StyledCardSnippet,
+  StyledCardSource,
+  StyledCardText,
+  StyledCardTitle,
+  StyledReviewBadge,
+} from './StyledResultCard.tsx';
 import type { EntrySummary, SearchResult } from '#shared/types.ts';
 import type { View } from '../viewPreference.ts';
 
@@ -30,63 +41,66 @@ const ResultCard = ({ entry, view = 'cards', searchText = '', activeTags = [], l
   const { Icon, tone } = categoryStyle(entry.category, useCategories());
   const isList = view === 'list';
   const reviewBadge = entry.needsReview && (
-    <Box component='span' className='review-badge'>
-      <Flag aria-hidden='true' size={14} strokeWidth={2.5} />
-      {t('review.badge')}
-    </Box>
+    <StyledReviewBadge
+      floating={!isList}
+      size='small'
+      color='warning'
+      icon={<Flag aria-hidden='true' size={14} strokeWidth={2.5} />}
+      label={t('review.badge')}
+    />
   );
 
   return (
-    <ListItem className='card'>
-      <Link to={target} state={linkState} className='card-link'>
-        <Box className='card-image'>
+    <ListItem disablePadding>
+      <StyledCardLink to={target} state={linkState} list={isList}>
+        <StyledCardImage list={isList}>
           {entry.photo ? (
             <Box component='img' src={photoUrl(entry.photo)} alt='' loading='lazy' decoding='async' />
           ) : (
-            <Box component='span' className={`card-no-photo ${tone}`} aria-hidden='true'>
+            <StyledCardNoPhoto className={tone} aria-hidden='true'>
               {entry.attachmentCount > 0 ? (
                 <FileText size={isList ? 28 : 40} strokeWidth={1.5} />
               ) : (
                 <Icon size={isList ? 28 : 40} strokeWidth={1.5} />
               )}
-            </Box>
+            </StyledCardNoPhoto>
           )}
           {!isList && reviewBadge}
-        </Box>
-        <Box className='card-text'>
-          <Stack direction='row' className='card-head'>
-            <Box component='span' className='card-labels'>
+        </StyledCardImage>
+        <StyledCardText list={isList}>
+          <StyledCardHead>
+            <StyledCardLabels>
               <CategoryLabel name={entry.category} />
               {isList && reviewBadge}
-            </Box>
-            <Box component='span' className='card-counts'>
+            </StyledCardLabels>
+            <StyledCardCounts>
               {entry.photoCount > 1 && (
-                <Box component='span' className='card-pdfs'>
+                <StyledCardCount>
                   <Images aria-hidden='true' size={14} />
                   {t('card.photos', { count: entry.photoCount })}
-                </Box>
+                </StyledCardCount>
               )}
               {entry.attachmentCount > 0 && (
-                <Box component='span' className='card-pdfs'>
+                <StyledCardCount>
                   <Paperclip aria-hidden='true' size={14} />
                   {t('card.pdfs', { count: entry.attachmentCount })}
-                </Box>
+                </StyledCardCount>
               )}
-            </Box>
-          </Stack>
-          <Typography variant='h3' className='card-title'>
+            </StyledCardCounts>
+          </StyledCardHead>
+          <StyledCardTitle variant='h3' list={isList}>
             {entry.title}
-          </Typography>
+          </StyledCardTitle>
           {entry.fromPdf && (
-            <Typography className='card-source'>
+            <StyledCardSource>
               <FileText aria-hidden='true' size={14} />
               <Box component='span'>{t('card.foundIn', { file: entry.fromPdf })}</Box>
-            </Typography>
+            </StyledCardSource>
           )}
-          {entry.snippet && <Typography className='card-snippet' dangerouslySetInnerHTML={{ __html: entry.snippet }} />}
+          {entry.snippet && <StyledCardSnippet list={isList} dangerouslySetInnerHTML={{ __html: entry.snippet }} />}
           <TagChips tags={entry.tags} isActive={(tag) => active.has(tag.toLocaleLowerCase('de'))} />
-        </Box>
-      </Link>
+        </StyledCardText>
+      </StyledCardLink>
     </ListItem>
   );
 };

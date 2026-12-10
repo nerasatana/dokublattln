@@ -2,12 +2,9 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Flag, LayoutGrid, Search } from 'lucide-react';
-import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
+import Divider from '@mui/material/Divider';
 import InputAdornment from '@mui/material/InputAdornment';
-import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { loadReviewCount } from '../api.ts';
 import { categoryStyle, useCategories } from '../categoryStyle.tsx';
 import { useFlashMessage, usePageTitle } from '../helpers.ts';
@@ -16,6 +13,9 @@ import TagFilter from '../components/TagFilter.tsx';
 import SearchResults from '../components/SearchResults.tsx';
 import EntryList from '../components/EntryList.tsx';
 import ScrollToTop from '../components/ScrollToTop.tsx';
+import StyledChipRow from '../components/shared/StyledChipRow.tsx';
+import StyledVisuallyHidden from '../components/shared/StyledVisuallyHidden.tsx';
+import { StyledSearchArea, StyledSearchField, StyledSearchHeading } from './StyledHome.tsx';
 
 const DEBOUNCE_MS = 200;
 
@@ -86,16 +86,14 @@ const Home = () => {
 
   return (
     <section>
-      <Typography variant='h1' className='sr-only'>
-        {t('home.heading')}
-      </Typography>
+      <StyledVisuallyHidden variant='h1'>{t('home.heading')}</StyledVisuallyHidden>
       <Message kind='success'>{message}</Message>
 
-      <form className='search-area' role='search' onSubmit={searchNow}>
-        <Box component='label' htmlFor='search' className='search-heading'>
+      <StyledSearchArea role='search' onSubmit={searchNow}>
+        <StyledSearchHeading variant='h4' component='label' htmlFor='search'>
           {t('home.searchHeading')}
-        </Box>
-        <TextField
+        </StyledSearchHeading>
+        <StyledSearchField
           id='search'
           type='search'
           fullWidth
@@ -107,23 +105,15 @@ const Home = () => {
           slotProps={{
             input: {
               startAdornment: (
-                <InputAdornment position='start' sx={{ color: 'var(--text-muted)', ml: '0.3rem', mr: '0.85rem' }}>
+                <InputAdornment position='start'>
                   <Search aria-hidden='true' size={22} />
                 </InputAdornment>
               ),
             },
           }}
-          sx={{
-            '& .MuiInputBase-root': {
-              borderRadius: 'var(--radius)',
-              boxShadow: 'var(--shadow-2)',
-              fontSize: 'var(--font-xl)',
-            },
-            '& .MuiInputBase-input': { py: '1rem', pr: '1.2rem', height: 'auto', lineHeight: 1.55 },
-          }}
         />
 
-        <Stack direction='row' className='chips' role='group' aria-label={t('home.filterLabel')}>
+        <StyledChipRow role='group' aria-label={t('home.filterLabel')}>
           {['', ...categories.map((c) => c.name)].map((k) => {
             const Icon = k ? categoryStyle(k, categories).Icon : LayoutGrid;
             return (
@@ -138,7 +128,7 @@ const Home = () => {
               />
             );
           })}
-          <Box component='span' className='chips-divider' aria-hidden='true' />
+          <Divider orientation='vertical' flexItem aria-hidden='true' />
           <Chip
             icon={<Flag aria-hidden='true' size={16} />}
             label={reviewCount ? `${t('review.badge')} (${reviewCount})` : t('review.badge')}
@@ -147,10 +137,10 @@ const Home = () => {
             aria-pressed={reviewOnly}
             onClick={() => updateUrl({ review: reviewOnly ? '' : '1' })}
           />
-        </Stack>
+        </StyledChipRow>
 
         <TagFilter selected={tags} onChange={(tags) => updateUrl({ tag: tags })} />
-      </form>
+      </StyledSearchArea>
 
       {searchActive ? (
         <SearchResults q={q.trim()} category={category} tags={tags} reviewOnly={reviewOnly} />

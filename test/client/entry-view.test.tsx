@@ -47,25 +47,27 @@ const renderList = async () => {
     </MemoryRouter>,
   );
   await screen.findByText('Kaffeemaschine entkalken');
-  return document.querySelector('.cards')!;
+  return screen.getByText('Kaffeemaschine entkalken').closest('ul')!;
 };
+
+const columns = (list: Element) => getComputedStyle(list).gridTemplateColumns;
 
 describe('entry view', () => {
   it('shows tiles by default and switches to the list', async () => {
     const list = await renderList();
-    expect(list.classList.contains('list-view')).toBe(false);
+    expect(columns(list)).toContain('auto-fill');
     expect(screen.getByRole('button', { name: 'Tiles' }).getAttribute('aria-pressed')).toBe('true');
 
     fireEvent.click(screen.getByRole('button', { name: 'List' }));
-    expect(list.classList.contains('list-view')).toBe(true);
+    expect(columns(list)).toBe('minmax(0px, 1fr)');
     expect(localStorage.getItem('doku-entry-view')).toBe('list');
   });
 
   it('puts the review badge next to the category in the list, not on the picture', async () => {
     setViewPreference('entry', 'list');
     await renderList();
-    const badge = screen.getByText('To review');
-    expect(badge.closest('.card-labels')).toBeTruthy();
-    expect(badge.closest('.card-image')).toBeNull();
+    const badge = screen.getByText('To review').closest('.MuiChip-root')!;
+    expect(badge.parentElement!.textContent).toContain('Gerät');
+    expect(badge.closest('a')!.firstElementChild!.contains(badge)).toBe(false);
   });
 });

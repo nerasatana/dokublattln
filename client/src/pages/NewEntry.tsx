@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import type { TFunction } from 'i18next';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Camera, ImagePlus, ScanText } from 'lucide-react';
 import Box from '@mui/material/Box';
@@ -21,6 +21,10 @@ import type { AnalyzeResult } from '#shared/types.ts';
 import { useLeaveGuard } from '../components/useLeaveGuard.tsx';
 import { newKey, pickFiles, usePreviewUrls } from '../components/useUploadList.ts';
 import ButtonRow from '../components/ButtonRow.tsx';
+import StyledBackLink from '../components/shared/StyledBackLink.tsx';
+import StyledSubtitle from '../components/shared/StyledSubtitle.tsx';
+import StyledUploadForm from './StyledNewEntry.tsx';
+import { StyledFormColumn, StyledPhotoColumn, StyledSplitLayout } from '../components/shared/StyledSplitLayout.tsx';
 
 // URL mode → message keys newEntry.<key>.title / .subtitle
 const MODES = { photo: 'photo', 'no-photo': 'noPhoto', ocr: 'ocr' } as const;
@@ -123,29 +127,31 @@ const NewEntry = () => {
   };
 
   const otherOption = (
-    <Link to='/new' className='back'>
+    <StyledBackLink to='/new'>
       <ArrowLeft aria-hidden='true' size={18} />
       {t('newEntry.otherOption')}
-    </Link>
+    </StyledBackLink>
   );
 
   if (mode === 'no-photo') {
     return (
-      <section className='no-photo'>
+      <Box component='section'>
         {otherOption}
         <Typography variant='h1'>{modeTitle}</Typography>
         <Message>{error}</Message>
-        <EntryForm
-          initialValues={{}}
-          onSave={save}
-          onCancel={() => void navigate('/')}
-          saving={saving}
-          buttonText={t('newEntry.save')}
-          checkSimilar
-          ocrLabel={t('entryText.more')}
-          ocrHelp={t('entryText.moreHelp')}
-        />
-      </section>
+        <StyledFormColumn narrow>
+          <EntryForm
+            initialValues={{}}
+            onSave={save}
+            onCancel={() => void navigate('/')}
+            saving={saving}
+            buttonText={t('newEntry.save')}
+            checkSimilar
+            ocrLabel={t('entryText.more')}
+            ocrHelp={t('entryText.moreHelp')}
+          />
+        </StyledFormColumn>
+      </Box>
     );
   }
 
@@ -158,12 +164,12 @@ const NewEntry = () => {
         <Typography variant='h1'>{t('newEntry.check')}</Typography>
         <Message>{error}</Message>
 
-        <Box className='split-layout'>
-          <Box className='photo-column'>
+        <StyledSplitLayout>
+          <StyledPhotoColumn as='div'>
             <PhotosField photos={photos} setPhotos={setPhotos} locked={saving} />
-          </Box>
+          </StyledPhotoColumn>
 
-          <Box className='form-column'>
+          <StyledFormColumn>
             <OcrResultNotice result={result} />
 
             <EntryForm
@@ -181,8 +187,8 @@ const NewEntry = () => {
               ocrHelp={anyReadable ? t('newEntry.ocrHelp') : t('entryText.photosHelp')}
               ocrPlaceholder={anyReadable ? '' : t('newEntry.ocrPlaceholder')}
             />
-          </Box>
-        </Box>
+          </StyledFormColumn>
+        </StyledSplitLayout>
       </section>
     );
   }
@@ -191,10 +197,10 @@ const NewEntry = () => {
     <section>
       {otherOption}
       <Typography variant='h1'>{modeTitle}</Typography>
-      {modeKey !== 'noPhoto' && <Typography className='subtitle'>{t(`newEntry.${modeKey}.subtitle`)}</Typography>}
+      {modeKey !== 'noPhoto' && <StyledSubtitle>{t(`newEntry.${modeKey}.subtitle`)}</StyledSubtitle>}
 
       <PickedPhotosGuard count={picked.length} />
-      <form onSubmit={upload} className='upload-form'>
+      <StyledUploadForm onSubmit={upload}>
         <DropZone
           id='photo'
           Icon={Camera}
@@ -228,7 +234,7 @@ const NewEntry = () => {
             {withOcr ? t('newEntry.recognise') : t('newEntry.takeOver', { count: picked.length })}
           </Button>
         </ButtonRow>
-      </form>
+      </StyledUploadForm>
     </section>
   );
 };

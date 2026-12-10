@@ -22,12 +22,12 @@ const ReplacementTagField = ({ options, value, onChange, error }: ReplacementTag
         <TextField
           {...params}
           label={t('tags.replacement')}
+          margin='normal'
           required
           error={Boolean(error)}
           helperText={error || t('tags.replacementHelp')}
         />
       )}
-      sx={{ mt: '1rem' }}
     />
   );
 };

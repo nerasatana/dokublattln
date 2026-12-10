@@ -26,9 +26,10 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import Box from '@mui/material/Box';
+import { Link } from 'react-router-dom';
 import { loadCategories } from './api.ts';
 import type { CategoryWithCount } from '#shared/types.ts';
+import StyledCategoryLabel from './StyledCategoryLabel.tsx';
 
 // Keys as in CATEGORY_ICONS (shared/categories.ts)
 export const CATEGORY_ICON_COMPONENTS: Record<string, LucideIcon> = {
@@ -105,12 +106,17 @@ export const categoryStyle = (
   };
 };
 
-export const CategoryLabel = ({ name }: { name: string }) => {
+export const CategoryLabel = ({ name, to }: { name: string; to?: string }) => {
   const { Icon, tone } = categoryStyle(name, useCategories());
-  return (
-    <Box component='span' className={`category-label ${tone}`}>
-      <Icon aria-hidden='true' size={14} strokeWidth={2.25} />
-      {name}
-    </Box>
+  const props = {
+    size: 'small' as const,
+    className: tone,
+    icon: <Icon aria-hidden='true' size={14} strokeWidth={2.25} />,
+    label: name,
+  };
+  return to ? (
+    <StyledCategoryLabel {...props} component={Link} to={to} clickable />
+  ) : (
+    <StyledCategoryLabel {...props} />
   );
 };

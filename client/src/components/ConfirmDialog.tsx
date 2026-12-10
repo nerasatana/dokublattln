@@ -1,12 +1,11 @@
 import { useId, useRef, type ReactNode, type RefObject } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
 import AppDialog from './AppDialog.tsx';
-import ButtonRow from './ButtonRow.tsx';
+import { StyledDialogIcon, StyledDialogTitle } from './shared/StyledDialog.tsx';
 
 // Focus deliberately starts on "Cancel" (configurable via initialFocus),
 // so an accidental Enter deletes nothing.
@@ -51,36 +50,23 @@ const ConfirmDialog = ({
       aria-describedby={`${id}-text`}
       fullWidth
     >
-      <Box className='confirm-body'>
-        <Stack direction='row' className='confirm-head'>
-          {Icon && (
-            <Box component='span' className='confirm-icon' aria-hidden='true'>
-              <Icon size={22} />
-            </Box>
-          )}
-          <Typography variant='h2' id={`${id}-title`}>
-            {title}
-          </Typography>
-        </Stack>
-
-        <Box id={`${id}-text`} className='confirm-text'>
-          {children}
-        </Box>
-
-        <ButtonRow className='confirm-buttons'>
-          <Button variant='outlined' color='inherit' ref={cancelRef} onClick={onCancel} disabled={busy}>
-            {cancelText ?? t('common.cancel')}
-          </Button>
-          <Button
-            variant='contained'
-            color={tone === 'danger' ? 'error' : 'primary'}
-            onClick={onConfirm}
-            loading={busy}
-          >
-            {confirmText}
-          </Button>
-        </ButtonRow>
-      </Box>
+      <StyledDialogTitle id={`${id}-title`}>
+        {Icon && (
+          <StyledDialogIcon tone={tone === 'danger' ? 'danger' : 'neutral'} aria-hidden='true'>
+            <Icon size={22} />
+          </StyledDialogIcon>
+        )}
+        {title}
+      </StyledDialogTitle>
+      <DialogContent id={`${id}-text`}>{children}</DialogContent>
+      <DialogActions>
+        <Button variant='outlined' color='inherit' ref={cancelRef} onClick={onCancel} disabled={busy}>
+          {cancelText ?? t('common.cancel')}
+        </Button>
+        <Button variant='contained' color={tone === 'danger' ? 'error' : 'primary'} onClick={onConfirm} loading={busy}>
+          {confirmText}
+        </Button>
+      </DialogActions>
     </AppDialog>
   );
 };

@@ -1,8 +1,8 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Pagination from '@mui/material/Pagination';
 import PaginationItem from '@mui/material/PaginationItem';
+import StyledPageNav from './StyledPageNav.tsx';
 
 type NavType = 'previous' | 'next' | 'first' | 'last';
 const isNavType = (type: string): type is NavType => ['previous', 'next', 'first', 'last'].includes(type);
@@ -22,8 +22,10 @@ const PageNav = ({ page, pageCount }: { page: number; pageCount: number }) => {
   };
 
   return (
-    <Pagination
-      className='page-nav'
+    <StyledPageNav
+      variant='outlined'
+      shape='rounded'
+      color='primary'
       aria-label={t('pageNav.label')}
       page={page}
       count={pageCount}

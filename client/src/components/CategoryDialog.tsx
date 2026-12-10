@@ -3,14 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { Tags } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
+import DialogActions from '@mui/material/DialogActions';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import ChoiceField, { IconLabel } from './ChoiceField.tsx';
 import AppDialog from './AppDialog.tsx';
-import ButtonRow from './ButtonRow.tsx';
+import { StyledDialogFields, StyledDialogIcon, StyledDialogTitle } from './shared/StyledDialog.tsx';
 import Message from './Message.tsx';
 import { CATEGORY_ICON_COMPONENTS } from '../categoryStyle.tsx';
+import StyledCategoryLabel from '../StyledCategoryLabel.tsx';
+import { StyledCategoryPreview } from './StyledCategoryDialog.tsx';
 import { CATEGORY_ICONS, CATEGORY_TONES, MAX_CATEGORY_NAME_LENGTH } from '#shared/categories.ts';
 import type { Category, CategoryWithCount } from '#shared/types.ts';
 
@@ -63,80 +65,79 @@ const CategoryDialog = ({ open, category, onSave, onClose }: CategoryDialogProps
       aria-labelledby={`${id}-title`}
       fullWidth
     >
-      <Box component='form' className='confirm-body category-dialog' onSubmit={submit} noValidate>
-        <Stack direction='row' className='confirm-head'>
-          <Box component='span' className='confirm-icon confirm-icon-neutral' aria-hidden='true'>
+      <Box component='form' onSubmit={submit} noValidate>
+        <StyledDialogTitle id={`${id}-title`}>
+          <StyledDialogIcon tone='neutral' aria-hidden='true'>
             <Tags size={22} />
-          </Box>
-          <Typography variant='h2' id={`${id}-title`}>
-            {category ? t('categories.dialog.editTitle') : t('categories.dialog.newTitle')}
-          </Typography>
-        </Stack>
+          </StyledDialogIcon>
+          {category ? t('categories.dialog.editTitle') : t('categories.dialog.newTitle')}
+        </StyledDialogTitle>
+        <StyledDialogFields>
+          <Message>{error}</Message>
 
-        <Message>{error}</Message>
+          <TextField
+            label={t('common.name')}
+            required
+            value={values.name}
+            onChange={set('name')}
+            inputRef={nameRef}
+            error={Boolean(error) && !values.name.trim()}
+            helperText={
+              renamed && category.count > 0 ? t('categories.dialog.renameHint', { count: category.count }) : ' '
+            }
+            slotProps={{ htmlInput: { maxLength: MAX_CATEGORY_NAME_LENGTH } }}
+          />
 
-        <TextField
-          label={t('common.name')}
-          required
-          value={values.name}
-          onChange={set('name')}
-          inputRef={nameRef}
-          error={Boolean(error) && !values.name.trim()}
-          helperText={
-            renamed && category.count > 0 ? t('categories.dialog.renameHint', { count: category.count }) : ' '
-          }
-          slotProps={{ htmlInput: { maxLength: MAX_CATEGORY_NAME_LENGTH } }}
-        />
+          <ChoiceField
+            label={t('common.icon')}
+            name={`${id}-icon`}
+            value={values.icon}
+            onChange={set('icon')}
+            variant='icons'
+            options={CATEGORY_ICONS.map((key) => {
+              const Icon = CATEGORY_ICON_COMPONENTS[key];
+              const label = t(`icons.${key}`);
+              return {
+                value: key,
+                label: <IconLabel Icon={Icon} label={label} />,
+                title: label,
+              };
+            })}
+          />
 
-        <ChoiceField
-          label={t('common.icon')}
-          name={`${id}-icon`}
-          value={values.icon}
-          onChange={set('icon')}
-          className='icon-choices'
-          options={CATEGORY_ICONS.map((key) => {
-            const Icon = CATEGORY_ICON_COMPONENTS[key];
-            const label = t(`icons.${key}`);
-            return {
-              value: key,
-              label: <IconLabel Icon={Icon} label={label} />,
-              className: 'icon-choice',
-              title: label,
-            };
-          })}
-        />
+          <ChoiceField
+            label={t('common.colour')}
+            name={`${id}-tone`}
+            value={values.tone}
+            onChange={set('tone')}
+            variant='tones'
+            options={CATEGORY_TONES.map((tone) => ({
+              value: tone,
+              label: t(`tones.${tone}`),
+              className: `tone-${tone}`,
+            }))}
+          />
 
-        <ChoiceField
-          label={t('common.colour')}
-          name={`${id}-tone`}
-          value={values.tone}
-          onChange={set('tone')}
-          className='tone-choices'
-          options={CATEGORY_TONES.map((tone) => ({
-            value: tone,
-            label: t(`tones.${tone}`),
-            className: `tone-choice tone-${tone}`,
-          }))}
-        />
-
-        <Stack direction='row' className='category-preview'>
-          <Box component='span' className='hint'>
-            {t('categories.dialog.preview')}
-          </Box>
-          <Box component='span' className={`category-label tone-${values.tone}`}>
-            <PreviewIcon aria-hidden='true' size={14} strokeWidth={2.25} />
-            {values.name.trim() || t('common.name')}
-          </Box>
-        </Stack>
-
-        <ButtonRow className='confirm-buttons'>
+          <StyledCategoryPreview>
+            <Typography component='span' color='text.secondary'>
+              {t('categories.dialog.preview')}
+            </Typography>
+            <StyledCategoryLabel
+              size='small'
+              className={`tone-${values.tone}`}
+              icon={<PreviewIcon aria-hidden='true' size={14} strokeWidth={2.25} />}
+              label={values.name.trim() || t('common.name')}
+            />
+          </StyledCategoryPreview>
+        </StyledDialogFields>
+        <DialogActions>
           <Button variant='outlined' color='inherit' onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </Button>
           <Button type='submit' variant='contained' loading={busy}>
             {category ? t('common.saveChanges') : t('categories.dialog.create')}
           </Button>
-        </ButtonRow>
+        </DialogActions>
       </Box>
     </AppDialog>
   );

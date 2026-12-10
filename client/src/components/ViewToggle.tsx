@@ -18,7 +18,7 @@ const ViewToggle = ({ page }: { page: Parameters<typeof useViewPreference>[0] })
       value={view}
       onChange={(_, value: View | null) => value && setViewPreference(page, value)}
       aria-label={t('view.label')}
-      className='view-toggle'
+      size='small'
     >
       {VIEWS.map(({ value, Icon }) => (
         <ToggleButton key={value} value={value} aria-label={t(`view.${value}`)} title={t(`view.${value}`)}>

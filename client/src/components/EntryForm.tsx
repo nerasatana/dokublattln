@@ -2,7 +2,6 @@ import { useMemo, useRef, useState, type FormEvent, type SetStateAction } from '
 import { useTranslation } from 'react-i18next';
 import { Check, ClipboardList, FileText, Link2, Paperclip } from 'lucide-react';
 import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
@@ -16,7 +15,8 @@ import MarkdownText from './MarkdownText.tsx';
 import MarkdownToolbar from './MarkdownToolbar.tsx';
 import MarkdownHelp, { MARKDOWN_HINT_ID } from './MarkdownHelp.tsx';
 import FormSection from './FormSection.tsx';
-import ButtonRow from './ButtonRow.tsx';
+import StyledFormActions from './shared/StyledFormActions.tsx';
+import { StyledEntryForm, StyledMarkdownPreview } from './StyledEntryForm.tsx';
 import { useLeaveGuard } from './useLeaveGuard.tsx';
 import type { AttachmentRequest, Link } from '#shared/types.ts';
 
@@ -221,7 +221,7 @@ const EntryForm = ({
   const errorCount = Object.keys(error).length;
 
   return (
-    <form className='entry-form' onSubmit={submit} noValidate>
+    <StyledEntryForm component='form' variant='outlined' onSubmit={submit} noValidate>
       <FormSection Icon={ClipboardList} title={t('entryForm.basics')} hint={t('entryForm.requiredHint')}>
         <TextField
           {...requiredProps('title', t('entryForm.title'))}
@@ -268,14 +268,14 @@ const EntryForm = ({
       >
         <MarkdownHelp />
         {textPreview ? (
-          <Box className='md-preview' aria-labelledby='ocr-label' role='region'>
+          <StyledMarkdownPreview aria-labelledby='ocr-label' role='region'>
             <MarkdownText
               text={values.ocrText}
               onToggleTask={(index, checked) =>
                 setValues((prev) => ({ ...prev, ocrText: setTask(prev.ocrText, index, checked) ?? prev.ocrText }))
               }
             />
-          </Box>
+          </StyledMarkdownPreview>
         ) : (
           <TextField
             id='ocr-text'
@@ -318,7 +318,7 @@ const EntryForm = ({
         <Alert severity='error'>{t('entryForm.checkLinks')}</Alert>
       )}
 
-      <ButtonRow className='form-actions'>
+      <StyledFormActions sticky>
         <Button
           type='submit'
           variant='contained'
@@ -336,9 +336,9 @@ const EntryForm = ({
             {t('common.cancel')}
           </Button>
         )}
-      </ButtonRow>
+      </StyledFormActions>
       {guard.dialog}
-    </form>
+    </StyledEntryForm>
   );
 };
 

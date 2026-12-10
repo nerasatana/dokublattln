@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, Files } from 'lucide-react';
-import Box from '@mui/material/Box';
-import Link from '@mui/material/Link';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import { searchSimilar } from '../api.ts';
 import type { SimilarEntry } from '#shared/types.ts';
 import { CategoryLabel } from '../categoryStyle.tsx';
+import StyledVisuallyHidden from './shared/StyledVisuallyHidden.tsx';
+import {
+  StyledSimilar,
+  StyledSimilarHead,
+  StyledSimilarLink,
+  StyledSimilarList,
+  StyledSimilarShared,
+  StyledSimilarTitle,
+} from './StyledSimilarEntries.tsx';
 
 const DEBOUNCE_MS = 600;
 
@@ -34,40 +40,35 @@ const SimilarEntries = ({ title, tags, text }: { title: string; tags: string; te
   return (
     <>
       {/* Always present so screen readers reliably announce new results */}
-      <Typography className='sr-only' role='status'>
+      <StyledVisuallyHidden role='status'>
         {results.length > 0 ? t('similar.announce', { heading }) : ''}
-      </Typography>
+      </StyledVisuallyHidden>
 
       {results.length > 0 && (
-        <section className='similar' aria-labelledby='similar-title'>
-          <Typography id='similar-title' className='similar-title'>
+        <StyledSimilar aria-labelledby='similar-title'>
+          <StyledSimilarTitle id='similar-title'>
             <Files aria-hidden='true' size={18} />
             {heading}
-          </Typography>
-          <Typography className='similar-help'>{t('similar.help')}</Typography>
-          <List className='similar-list'>
+          </StyledSimilarTitle>
+          <Typography color='text.secondary'>{t('similar.help')}</Typography>
+          <StyledSimilarList>
             {results.map((e) => (
-              <ListItem key={e.id}>
-                <Link href={`/entry/${e.id}`} target='_blank' rel='noreferrer' className='similar-link'>
-                  <Box component='span' className='similar-head'>
+              <ListItem key={e.id} disablePadding>
+                <StyledSimilarLink href={`/entry/${e.id}`} target='_blank' rel='noreferrer' underline='none'>
+                  <StyledSimilarHead>
                     <CategoryLabel name={e.category} />
-                    <Box component='span' className='similar-name'>
-                      {e.title}
-                    </Box>
+                    {e.title}
                     <ExternalLink aria-hidden='true' size={15} />
-                    <Box component='span' className='sr-only'>
-                      {' '}
-                      {t('common.opensInNewTab')}
-                    </Box>
-                  </Box>
-                  <Box component='span' className='similar-shared'>
+                    <StyledVisuallyHidden component='span'> {t('common.opensInNewTab')}</StyledVisuallyHidden>
+                  </StyledSimilarHead>
+                  <StyledSimilarShared>
                     {t('similar.shared', { words: e.shared.slice(0, 6).join(', ') })}
-                  </Box>
-                </Link>
+                  </StyledSimilarShared>
+                </StyledSimilarLink>
               </ListItem>
             ))}
-          </List>
-        </section>
+          </StyledSimilarList>
+        </StyledSimilar>
       )}
     </>
   );

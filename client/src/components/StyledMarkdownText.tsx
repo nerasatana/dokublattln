@@ -1,0 +1,70 @@
+import { styled } from '@mui/material/styles';
+
+const StyledMarkdownText = styled('div')(({ theme }) => ({
+  overflowWrap: 'anywhere',
+  '& > :first-child': { marginTop: 0 },
+  '& > :last-child': { marginBottom: 0 },
+  '& p, & ul, & ol, & blockquote, & pre, & .md-table': { margin: theme.spacing(0, 0, 1.75) },
+  '& h1, & h2, & h3, & h4, & h5, & h6': { margin: theme.spacing(2.5, 0, 1), lineHeight: 1.3, fontSize: '1rem' },
+  '& h1': { fontSize: 'var(--font-xl)' },
+  '& h2': { fontSize: 'var(--font-lg)' },
+  '& ul, & ol': { paddingLeft: '1.4rem' },
+  '& li + li': { marginTop: theme.spacing(0.5) },
+  '& li.task-item': { listStyle: 'none', marginLeft: '-1.4rem' },
+  "& li.task-item input[type='checkbox']": {
+    width: '1.05em',
+    height: '1.05em',
+    margin: '0 0.45rem 0 0.1rem',
+    verticalAlign: '-0.15em',
+    accentColor: theme.palette.primary.main,
+    '&:not(:disabled)': { cursor: 'pointer' },
+    '&:focus-visible': { outline: '3px solid var(--focus)', outlineOffset: 2 },
+  },
+  '& blockquote': {
+    padding: theme.spacing(0.5, 0, 0.5, 2),
+    borderLeft: `3px solid ${theme.palette.divider}`,
+    color: theme.palette.text.secondary,
+  },
+  '& code': {
+    fontFamily: "ui-monospace, 'Cascadia Mono', Consolas, monospace",
+    fontSize: '0.9em',
+    padding: '0.1rem 0.3rem',
+    borderRadius: 'var(--radius-tiny)',
+    background: theme.palette.action.hover,
+    border: `1px solid ${theme.palette.divider}`,
+  },
+  '& pre': {
+    overflowX: 'auto',
+    padding: theme.spacing(1.5),
+    borderRadius: theme.shape.borderRadius,
+    background: theme.palette.action.hover,
+    border: `1px solid ${theme.palette.divider}`,
+  },
+  '& pre code': { padding: 0, border: 0, background: 'none' },
+  '& hr': { border: 0, borderTop: `1px solid ${theme.palette.divider}`, margin: theme.spacing(2.5, 0) },
+  '& a': { color: theme.palette.primary.main },
+  '& .md-table': {
+    overflowX: 'auto',
+    maxWidth: '100%',
+    '&:focus-visible': { outline: '2px solid var(--focus)', outlineOffset: 2 },
+  },
+  '& table': { borderCollapse: 'collapse', minWidth: '50%', fontVariantNumeric: 'tabular-nums' },
+  '& th, & td': {
+    padding: theme.spacing(0.75, 1.5),
+    border: `1px solid ${theme.palette.divider}`,
+    textAlign: 'left',
+    verticalAlign: 'top',
+  },
+  "& [align='center']": { textAlign: 'center' },
+  "& [align='right']": { textAlign: 'right' },
+  '& thead th': { background: 'var(--primary-soft)', color: theme.palette.primary.main, fontWeight: 700 },
+  '& tbody tr:nth-of-type(even)': { background: theme.palette.action.hover },
+  '@media print': {
+    '& .md-table': { overflow: 'visible' },
+    '& th, & td': { borderColor: '#999' },
+    '& thead th': { background: '#eee', color: '#000' },
+    '& tr': { breakInside: 'avoid' },
+  },
+}));
+
+export default StyledMarkdownText;

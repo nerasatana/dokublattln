@@ -3,12 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Tag } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import DialogActions from '@mui/material/DialogActions';
 import MenuItem from '@mui/material/MenuItem';
-import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import AppDialog from './AppDialog.tsx';
-import ButtonRow from './ButtonRow.tsx';
+import { StyledDialogFields, StyledDialogIcon, StyledDialogTitle } from './shared/StyledDialog.tsx';
 import Message from './Message.tsx';
 import { MAX_TAG_LENGTH } from '#shared/limits.ts';
 import type { TagInfo } from '#shared/types.ts';
@@ -76,52 +75,50 @@ const TagDialog = ({ open, tag, allTags, groups, group = '', onSave, onClose }: 
       aria-labelledby={`${id}-title`}
       fullWidth
     >
-      <Box component='form' className='confirm-body tag-dialog' onSubmit={submit} noValidate>
-        <Stack direction='row' className='confirm-head'>
-          <Box component='span' className='confirm-icon confirm-icon-neutral' aria-hidden='true'>
+      <Box component='form' onSubmit={submit} noValidate>
+        <StyledDialogTitle id={`${id}-title`}>
+          <StyledDialogIcon tone='neutral' aria-hidden='true'>
             <Tag size={22} />
-          </Box>
-          <Typography variant='h2' id={`${id}-title`}>
-            {tag ? t('tagDialog.edit') : t('tagDialog.new')}
-          </Typography>
-        </Stack>
+          </StyledDialogIcon>
+          {tag ? t('tagDialog.edit') : t('tagDialog.new')}
+        </StyledDialogTitle>
+        <StyledDialogFields>
+          <Message>{error}</Message>
 
-        <Message>{error}</Message>
+          <TextField
+            label={t('common.name')}
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            inputRef={nameRef}
+            error={Boolean(error) || (!tag && Boolean(mergeWith))}
+            helperText={hint}
+            slotProps={{ htmlInput: { maxLength: MAX_TAG_LENGTH } }}
+          />
 
-        <TextField
-          label={t('common.name')}
-          required
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          inputRef={nameRef}
-          error={Boolean(error) || (!tag && Boolean(mergeWith))}
-          helperText={hint}
-          slotProps={{ htmlInput: { maxLength: MAX_TAG_LENGTH } }}
-        />
-
-        <TextField
-          select
-          label={t('tagDialog.group')}
-          value={chosenGroup}
-          onChange={(event) => setChosenGroup(event.target.value)}
-          helperText={t('tagDialog.groupHelp')}
-        >
-          <MenuItem value=''>{t('tagDialog.noGroup')}</MenuItem>
-          {groups.map((g) => (
-            <MenuItem key={g} value={g}>
-              {g}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <ButtonRow className='confirm-buttons'>
+          <TextField
+            select
+            label={t('tagDialog.group')}
+            value={chosenGroup}
+            onChange={(event) => setChosenGroup(event.target.value)}
+            helperText={t('tagDialog.groupHelp')}
+          >
+            <MenuItem value=''>{t('tagDialog.noGroup')}</MenuItem>
+            {groups.map((g) => (
+              <MenuItem key={g} value={g}>
+                {g}
+              </MenuItem>
+            ))}
+          </TextField>
+        </StyledDialogFields>
+        <DialogActions>
           <Button variant='outlined' color='inherit' onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </Button>
           <Button type='submit' variant='contained' loading={busy}>
             {!tag ? t('tagDialog.create') : mergeWith ? t('tagDialog.merge') : t('common.save')}
           </Button>
-        </ButtonRow>
+        </DialogActions>
       </Box>
     </AppDialog>
   );

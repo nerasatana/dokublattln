@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { isNotFoundError, updateEntry, loadEntry, type ApiError } from '../api.ts';
@@ -14,6 +13,9 @@ import EntryForm, { type EntryFormResult } from '../components/EntryForm.tsx';
 import { attachmentsForForm } from '../components/AttachmentsField.tsx';
 import PhotosField, { photosForForm, photosForServer, type PhotoItem } from '../components/PhotosField.tsx';
 import type { Entry } from '#shared/types.ts';
+import StyledBackLink from '../components/shared/StyledBackLink.tsx';
+import { StyledFormColumn } from '../components/shared/StyledSplitLayout.tsx';
+import { StyledConflictActions } from './StyledEdit.tsx';
 
 const Edit = () => {
   const { t } = useTranslation();
@@ -91,14 +93,14 @@ const Edit = () => {
 
   return (
     <section>
-      <Link to={returnTo} state={origin} className='back'>
+      <StyledBackLink to={returnTo} state={origin}>
         <ArrowLeft aria-hidden='true' size={18} />
         {t('edit.backToEntry')}
-      </Link>
+      </StyledBackLink>
       <Typography variant='h1'>{t('edit.title')}</Typography>
       <Message>{conflict ? <ConflictMessage error={error} id={id} onReload={() => load()} /> : error}</Message>
 
-      <Box className='form-column'>
+      <StyledFormColumn>
         <PhotosField photos={photos} setPhotos={setPhotos} locked={saving} title={entry.title} />
         <EntryForm
           key={entry.version}
@@ -116,7 +118,7 @@ const Edit = () => {
           ocrLabel={hasPhotos ? t('entryText.fromPhotos') : t('entryText.more')}
           ocrHelp={hasPhotos ? t('entryText.photosHelp') : t('entryText.moreHelp')}
         />
-      </Box>
+      </StyledFormColumn>
     </section>
   );
 };
@@ -128,14 +130,14 @@ const ConflictMessage = ({ error, id, onReload }: { error: string; id: string; o
   return (
     <>
       {error} {t('edit.conflictHint')}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
+      <StyledConflictActions>
         <Button variant='outlined' color='inherit' size='small' onClick={onReload}>
           {t('edit.reload')}
         </Button>
         <Button color='inherit' size='small' href={`/entry/${encodeURIComponent(id)}`} target='_blank' rel='noopener'>
           {t('edit.viewInNewTab')}
         </Button>
-      </Box>
+      </StyledConflictActions>
     </>
   );
 };

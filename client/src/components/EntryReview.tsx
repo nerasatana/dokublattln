@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { CheckCheck, Flag, FlagOff, Pencil } from 'lucide-react';
-import Box from '@mui/material/Box';
+import AlertTitle from '@mui/material/AlertTitle';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { clearReview, completeReview, flagForReview } from '../api.ts';
 import { errorMessage, formatDate } from '../helpers.ts';
 import ButtonRow from './ButtonRow.tsx';
+import { StyledReviewNotice, StyledReviewText } from './StyledEntryReview.tsx';
 import ConfirmDialog from './ConfirmDialog.tsx';
 import type { Entry } from '#shared/types.ts';
 
@@ -64,52 +65,57 @@ export const useEntryReview = ({ entry, setEntry, setError, setSuccess }: EntryR
   };
 
   const notice = entry?.review && (
-    <section className='review-notice' aria-labelledby='review-title'>
-      <Box className='review-content'>
-        <Typography variant='h2' id='review-title' className='review-title'>
-          <Flag aria-hidden='true' size={18} />
-          {t('review.noticeTitle')}
-          {entry.review.flaggedAt && (
-            <Box component='span' className='review-date'>
-              {t('review.since', { date: formatDate(entry.review.flaggedAt) })}
-            </Box>
-          )}
-        </Typography>
-        <Typography className='review-text'>{entry.review.note || t('review.defaultNote')}</Typography>
-      </Box>
-      <ButtonRow>
-        <Button
-          variant='contained'
-          size='small'
-          startIcon={<CheckCheck aria-hidden='true' size={16} />}
-          onClick={() => handleReviewDone()}
-          loading={busy}
-        >
-          {t('review.markDone')}
-        </Button>
-        <Button
-          variant='outlined'
-          color='inherit'
-          size='small'
-          startIcon={<Pencil aria-hidden='true' size={14} />}
-          onClick={openFlagDialog}
-          disabled={busy}
-        >
-          {t('review.editNote')}
-        </Button>
-        <Button
-          variant='outlined'
-          color='inherit'
-          size='small'
-          startIcon={<FlagOff aria-hidden='true' size={14} />}
-          onClick={() => handleReviewDone(true)}
-          disabled={busy}
-          title={t('review.unflagHint')}
-        >
-          {t('review.unflag')}
-        </Button>
-      </ButtonRow>
-    </section>
+    <StyledReviewNotice
+      severity='warning'
+      role='region'
+      aria-labelledby='review-title'
+      icon={<Flag aria-hidden='true' size={20} />}
+      action={
+        <ButtonRow>
+          <Button
+            variant='contained'
+            size='small'
+            startIcon={<CheckCheck aria-hidden='true' size={16} />}
+            onClick={() => handleReviewDone()}
+            loading={busy}
+          >
+            {t('review.markDone')}
+          </Button>
+          <Button
+            variant='outlined'
+            color='inherit'
+            size='small'
+            startIcon={<Pencil aria-hidden='true' size={14} />}
+            onClick={openFlagDialog}
+            disabled={busy}
+          >
+            {t('review.editNote')}
+          </Button>
+          <Button
+            variant='outlined'
+            color='inherit'
+            size='small'
+            startIcon={<FlagOff aria-hidden='true' size={14} />}
+            onClick={() => handleReviewDone(true)}
+            disabled={busy}
+            title={t('review.unflagHint')}
+          >
+            {t('review.unflag')}
+          </Button>
+        </ButtonRow>
+      }
+    >
+      <AlertTitle id='review-title'>
+        {t('review.noticeTitle')}
+        {entry.review.flaggedAt && (
+          <Typography component='span' variant='body2' color='text.secondary'>
+            {' '}
+            {t('review.since', { date: formatDate(entry.review.flaggedAt) })}
+          </Typography>
+        )}
+      </AlertTitle>
+      <StyledReviewText>{entry.review.note || t('review.defaultNote')}</StyledReviewText>
+    </StyledReviewNotice>
   );
 
   const dialog = entry && (
@@ -138,7 +144,7 @@ export const useEntryReview = ({ entry, setEntry, setError, setSuccess }: EntryR
         onChange={(event) => setNote(event.target.value)}
         placeholder={t('review.notePlaceholder')}
         slotProps={{ htmlInput: { maxLength: 500 } }}
-        sx={{ mt: 1 }}
+        margin='dense'
       />
     </ConfirmDialog>
   );

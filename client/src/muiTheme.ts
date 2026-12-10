@@ -42,20 +42,8 @@ const build = (mode: Mode) =>
         // Big deviation: in dark mode MUI lightens dialogs by elevation to a light grey
         styleOverrides: { paper: { backgroundImage: 'none' } },
       },
-      // Big deviation: MUI lists are padded flex rows; the card, tag and photo layouts in styles.css
-      // expect plain <ul>/<li>. The select menu (also a List) keeps MUI's layout.
-      MuiList: {
-        styleOverrides: {
-          root: {
-            '&:where(:not(.MuiMenu-list))': {
-              margin: 'revert',
-              padding: 'revert',
-              listStyle: 'revert',
-              position: 'revert',
-            },
-          },
-        },
-      },
+      // Big deviation: MUI list items are full-width flex rows; the styled card, tag and photo
+      // lists place them as plain <li> in their own grid or flex layout.
       MuiListItem: {
         defaultProps: { disablePadding: true, disableGutters: true },
         styleOverrides: {

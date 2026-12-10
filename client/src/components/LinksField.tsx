@@ -1,15 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import Box from '@mui/material/Box';
-import FormControl from '@mui/material/FormControl';
-import FormLabel from '@mui/material/FormLabel';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 import Button from '@mui/material/Button';
 import { MAX_LINKS, normalizeUrl } from '#shared/links.ts';
 import HelpText, { LimitHint } from './HelpText.tsx';
 import { LinkLabelField, UrlField } from './LinkInputs.tsx';
 import IconAction from './IconAction.tsx';
+import { StyledFieldset, StyledHiddenLegend, StyledLegend } from './shared/StyledFieldset.tsx';
+import { StyledLinksList, StyledLinksRow } from './StyledLinksField.tsx';
 import i18n from '../i18n.ts';
 import type { Dispatch, SetStateAction, ChangeEvent } from 'react';
 import type { Link } from '#shared/types.ts';
@@ -52,8 +50,6 @@ export const linkErrors = (rows: LinkRow[]): LinkErrors => {
   return errors;
 };
 
-const PHONE = '@media (max-width: 560px)';
-
 const LinksField = ({ links, setLinks, errors = {}, onFix, locked = false, hideLegend = false }: LinksFieldProps) => {
   const { t } = useTranslation();
   const update =
@@ -74,51 +70,46 @@ const LinksField = ({ links, setLinks, errors = {}, onFix, locked = false, hideL
     if (errors[key]) onFix?.(key);
   };
 
+  const Legend = hideLegend ? StyledHiddenLegend : StyledLegend;
+
   return (
-    <FormControl component='fieldset' className='attachments-field links-field'>
-      <FormLabel component='legend' className={hideLegend ? 'sr-only' : undefined}>
-        {t('links.label')}
-      </FormLabel>
+    <StyledFieldset component='fieldset'>
+      <Legend component='legend'>{t('links.label')}</Legend>
       <HelpText id='links-help'>{t('links.help')}</HelpText>
 
       {links.length > 0 && (
-        <List className='links-field-list'>
+        <StyledLinksList>
           {links.map((l, i) => (
-            <ListItem key={l.key} className='links-field-row'>
-              <Box className='links-field-inputs'>
-                <UrlField
-                  id={`${l.key}-url`}
-                  label={t('links.url')}
-                  ariaLabel={t('links.urlNumbered', { n: i + 1 })}
-                  value={l.url}
-                  onChange={update(l.key, 'url')}
-                  error={Boolean(errors[l.key])}
-                  helperText={errors[l.key]}
-                  disabled={locked}
-                  sx={{ alignSelf: 'start' }}
-                />
-                <LinkLabelField
-                  label={t('links.labelField')}
-                  ariaLabel={t('links.labelNumbered', { n: i + 1 })}
-                  value={l.label}
-                  onChange={update(l.key, 'label')}
-                  disabled={locked}
-                  sx={{ alignSelf: 'start', [PHONE]: { gridColumn: 1, gridRow: 2 } }}
-                />
-                <IconAction
-                  tone='danger'
-                  label={t('links.removeNumbered', { n: i + 1 })}
-                  title={t('common.remove')}
-                  onClick={() => remove(l.key)}
-                  disabled={locked}
-                  sx={{ alignSelf: 'start', [PHONE]: { gridColumn: 2, gridRow: '1 / span 2', alignSelf: 'center' } }}
-                >
-                  <Trash2 size={16} aria-hidden='true' />
-                </IconAction>
-              </Box>
-            </ListItem>
+            <StyledLinksRow key={l.key}>
+              <UrlField
+                id={`${l.key}-url`}
+                label={t('links.url')}
+                ariaLabel={t('links.urlNumbered', { n: i + 1 })}
+                value={l.url}
+                onChange={update(l.key, 'url')}
+                error={Boolean(errors[l.key])}
+                helperText={errors[l.key]}
+                disabled={locked}
+              />
+              <LinkLabelField
+                label={t('links.labelField')}
+                ariaLabel={t('links.labelNumbered', { n: i + 1 })}
+                value={l.label}
+                onChange={update(l.key, 'label')}
+                disabled={locked}
+              />
+              <IconAction
+                tone='danger'
+                label={t('links.removeNumbered', { n: i + 1 })}
+                title={t('common.remove')}
+                onClick={() => remove(l.key)}
+                disabled={locked}
+              >
+                <Trash2 size={16} aria-hidden='true' />
+              </IconAction>
+            </StyledLinksRow>
           ))}
-        </List>
+        </StyledLinksList>
       )}
 
       {links.length < MAX_LINKS ? (
@@ -137,7 +128,7 @@ const LinksField = ({ links, setLinks, errors = {}, onFix, locked = false, hideL
       ) : (
         <LimitHint max={MAX_LINKS} kind='links' />
       )}
-    </FormControl>
+    </StyledFieldset>
   );
 };
 

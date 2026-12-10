@@ -1,11 +1,11 @@
 // Safe: HTML in the text is escaped by the parser and everything is cleaned by DOMPurify.
 import { useMemo, type MouseEvent } from 'react';
 import DOMPurify from 'dompurify';
-import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { markdown } from '#shared/markdown.ts';
 import { highlightRanges } from './Highlighted.tsx';
 import i18n from '../i18n.ts';
+import StyledMarkdownText from './StyledMarkdownText.tsx';
 
 /** Wraps search hits in <mark> – per text node, so the HTML structure stays intact. */
 const highlight = (root: HTMLElement, terms: string[] | null | undefined) => {
@@ -68,11 +68,10 @@ export const markdownToHtml = (
 interface MarkdownTextProps {
   text: string | null | undefined;
   terms?: string[] | null;
-  className?: string;
   onToggleTask?: (index: number, checked: boolean) => void;
 }
 
-const MarkdownText = ({ text, terms, className = '', onToggleTask }: MarkdownTextProps) => {
+const MarkdownText = ({ text, terms, onToggleTask }: MarkdownTextProps) => {
   const termKey = terms?.join('|') ?? '';
   const tasksClickable = Boolean(onToggleTask);
   const html = useMemo(
@@ -80,7 +79,7 @@ const MarkdownText = ({ text, terms, className = '', onToggleTask }: MarkdownTex
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [text, termKey, tasksClickable],
   );
-  if (!text?.trim()) return <Typography className='body-text'>–</Typography>;
+  if (!text?.trim()) return <Typography>–</Typography>;
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {
     const box = event.target;
@@ -89,13 +88,7 @@ const MarkdownText = ({ text, terms, className = '', onToggleTask }: MarkdownTex
     onToggleTask(boxes.indexOf(box), box.checked);
   };
 
-  return (
-    <Box
-      className={`markdown-body ${className}`.trim()}
-      onClick={handleClick}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
+  return <StyledMarkdownText onClick={handleClick} dangerouslySetInnerHTML={{ __html: html }} />;
 };
 
 export default MarkdownText;

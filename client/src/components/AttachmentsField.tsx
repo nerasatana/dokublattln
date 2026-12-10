@@ -1,11 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { FileText, FileUp, LoaderCircle, TriangleAlert, X } from 'lucide-react';
-import Box from '@mui/material/Box';
-import FormControl from '@mui/material/FormControl';
-import FormLabel from '@mui/material/FormLabel';
+import { FileText, FileUp, TriangleAlert, X } from 'lucide-react';
 import Link from '@mui/material/Link';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 import { uploadAttachment, attachmentUrl } from '../api.ts';
 import DropZone from './DropZone.tsx';
 import type { PdfNote } from '#shared/errors.ts';
@@ -13,6 +8,15 @@ import { formatSize } from '../helpers.ts';
 import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '#shared/limits.ts';
 import HelpText, { LimitHint } from './HelpText.tsx';
 import IconAction from './IconAction.tsx';
+import StyledSpinner from './shared/StyledSpinner.tsx';
+import { StyledFieldset, StyledHiddenLegend, StyledLegend } from './shared/StyledFieldset.tsx';
+import {
+  StyledAttachment,
+  StyledAttachmentIcon,
+  StyledAttachmentInfo,
+  StyledAttachmentList,
+  StyledAttachmentText,
+} from './shared/StyledAttachment.tsx';
 import { newKey, useUploadList, type UploadItem } from './useUploadList.ts';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Attachment, AttachmentRequest } from '#shared/types.ts';
@@ -53,45 +57,43 @@ const AttachmentsField = ({ attachments, setAttachments, locked, hideLegend = fa
     },
   });
 
+  const Legend = hideLegend ? StyledHiddenLegend : StyledLegend;
+
   return (
-    <FormControl component='fieldset' className='attachments-field'>
-      <FormLabel component='legend' className={hideLegend ? 'sr-only' : undefined}>
-        {t('attachments.label')}
-      </FormLabel>
+    <StyledFieldset component='fieldset'>
+      <Legend component='legend'>{t('attachments.label')}</Legend>
       <HelpText id='attachments-help'>
         {t('attachments.help', { max: MAX_ATTACHMENTS, mb: MAX_PDF_BYTES / 1024 / 1024 })}
       </HelpText>
 
       {attachments.length > 0 && (
-        <List className='attachment-list' aria-live='polite'>
+        <StyledAttachmentList aria-live='polite'>
           {attachments.map((a) => (
-            <ListItem key={a.key} className={a.status === 'error' ? 'attachment attachment-error' : 'attachment'}>
-              <Box component='span' className='attachment-icon' aria-hidden='true'>
+            <StyledAttachment key={a.key} failed={a.status === 'error'}>
+              <StyledAttachmentIcon aria-hidden='true'>
                 {a.status === 'loading' ? (
-                  <LoaderCircle className='spinning' size={20} />
+                  <StyledSpinner size={20} />
                 ) : a.status === 'error' ? (
                   <TriangleAlert size={20} />
                 ) : (
                   <FileText size={20} />
                 )}
-              </Box>
-              <Box component='span' className='attachment-text'>
+              </StyledAttachmentIcon>
+              <StyledAttachmentText>
                 {a.file ? (
                   <Link href={attachmentUrl(a.file)} target='_blank' rel='noreferrer'>
                     {a.name}
                   </Link>
                 ) : (
-                  <Box component='span' className='attachment-name'>
-                    {a.name}
-                  </Box>
+                  a.name
                 )}
-                <Box component='span' className='attachment-info'>
+                <StyledAttachmentInfo failed={a.status === 'error'}>
                   {a.status === 'loading' && t('attachments.uploading')}
                   {a.status === 'error' && a.error}
                   {!a.status &&
                     [formatSize(a.size), a.note && t(`attachments.pdfNote.${a.note}`)].filter(Boolean).join(' · ')}
-                </Box>
-              </Box>
+                </StyledAttachmentInfo>
+              </StyledAttachmentText>
               <IconAction
                 tone='danger'
                 label={t('common.removeNamed', { name: a.name })}
@@ -101,9 +103,9 @@ const AttachmentsField = ({ attachments, setAttachments, locked, hideLegend = fa
               >
                 <X aria-hidden='true' size={18} />
               </IconAction>
-            </ListItem>
+            </StyledAttachment>
           ))}
-        </List>
+        </StyledAttachmentList>
       )}
 
       <DropZone
@@ -119,7 +121,7 @@ const AttachmentsField = ({ attachments, setAttachments, locked, hideLegend = fa
         aria-describedby='attachments-help'
       />
       {full && <LimitHint max={MAX_ATTACHMENTS} kind='attachments' />}
-    </FormControl>
+    </StyledFieldset>
   );
 };
 

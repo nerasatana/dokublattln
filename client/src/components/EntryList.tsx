@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Plus } from 'lucide-react';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import List from '@mui/material/List';
-import Stack from '@mui/material/Stack';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
@@ -19,6 +16,10 @@ import ViewToggle from './ViewToggle.tsx';
 import { useViewPreference } from '../viewPreference.ts';
 import { errorMessage } from '../helpers.ts';
 import type { EntryPage, Sort } from '#shared/types.ts';
+import StyledCards from './shared/StyledCards.tsx';
+import StyledEmptyState from './shared/StyledEmptyState.tsx';
+import StyledSectionTitle from './shared/StyledSectionTitle.tsx';
+import { StyledListControls, StyledListHead, StyledListHeadText, StyledListRange } from './StyledEntryList.tsx';
 
 const PAGE_SIZE = 12;
 const SORT_OPTIONS = [
@@ -74,9 +75,11 @@ const EntryList = () => {
 
   if (data.total === 0) {
     return (
-      <Box className='empty-state'>
-        <Typography className='empty-title'>{t('entries.emptyTitle')}</Typography>
-        <Typography className='hint'>{t('entries.emptyHint')}</Typography>
+      <StyledEmptyState variant='outlined'>
+        <Typography variant='h6' component='p'>
+          {t('entries.emptyTitle')}
+        </Typography>
+        <Typography color='text.secondary'>{t('entries.emptyHint')}</Typography>
         <Button
           component={Link}
           to='/new'
@@ -85,22 +88,20 @@ const EntryList = () => {
         >
           {t('entries.createFirst')}
         </Button>
-      </Box>
+      </StyledEmptyState>
     );
   }
 
   return (
     <>
-      <Stack direction='row' className='list-head' ref={listTop}>
-        <Stack direction='row' className='list-head-text'>
-          <Typography variant='h2' className='section-title'>
+      <StyledListHead ref={listTop}>
+        <StyledListHeadText>
+          <StyledSectionTitle variant='overline' component='h2'>
             {t('entries.all')}
-          </Typography>
-          <Box component='span' className='list-range' role='status'>
-            {rangeText(data)}
-          </Box>
-        </Stack>
-        <Stack direction='row' className='list-controls'>
+          </StyledSectionTitle>
+          <StyledListRange role='status'>{rangeText(data)}</StyledListRange>
+        </StyledListHeadText>
+        <StyledListControls>
           <ToggleButtonGroup
             exclusive
             value={sort}
@@ -115,16 +116,13 @@ const EntryList = () => {
             ))}
           </ToggleButtonGroup>
           <ViewToggle page='entry' />
-        </Stack>
-      </Stack>
-      <List
-        className={`cards${view === 'list' ? ' list-view' : ''}${isLoading ? ' loading' : ''}`}
-        aria-busy={isLoading}
-      >
+        </StyledListControls>
+      </StyledListHead>
+      <StyledCards list={view === 'list'} loading={isLoading} aria-busy={isLoading}>
         {data.entries.map((e) => (
           <ResultCard key={e.id} entry={e} view={view} linkState={{ homePage: location.pathname + location.search }} />
         ))}
-      </List>
+      </StyledCards>
       <PageNav page={data.page} pageCount={data.pageCount} />
     </>
   );
