@@ -28,16 +28,16 @@ const key = (t: string) => t.toLocaleLowerCase('de');
 const keptFile = () => path.join(config.dataPath, 'tags.json');
 
 // Missing or broken file = no kept tags; hand edits count at once
-function readKeptTags(): string[] {
+const readKeptTags = (): string[] => {
   try {
     const data = JSON.parse(fs.readFileSync(keptFile(), 'utf8'));
     return tagsAsList(Array.isArray(data) ? data.filter((t: unknown) => typeof t === 'string') : []);
   } catch {
     return [];
   }
-}
+};
 
-function writeKeptTags(list: string[]) {
+const writeKeptTags = (list: string[]) => {
   const tmp = `${keptFile()}.tmp`;
   fs.mkdirSync(path.dirname(tmp), { recursive: true });
   fs.writeFileSync(
@@ -50,35 +50,35 @@ function writeKeptTags(list: string[]) {
     'utf8',
   );
   fs.renameSync(tmp, keptFile());
-}
+};
 
 /** Tags of the entries plus the kept ones without entries (count 0). */
-export function allTags(): TagInfo[] {
+export const allTags = (): TagInfo[] => {
   const used = getAllTags();
   const unused = readKeptTags()
     .filter((t) => !used.some((u) => key(u.tag) === key(t)))
     .map((tag) => ({ tag, count: 0, only: 0 }));
   return sortAlphabetically([...used, ...unused], (t) => t.tag);
-}
+};
 
 // One change at a time – each one touches many files
 let queue: Promise<unknown> = Promise.resolve();
-function serialized<T>(fn: () => Promise<T>): Promise<T> {
+const serialized = <T>(fn: () => Promise<T>): Promise<T> => {
   const run = queue.then(fn, fn);
   queue = run.catch(() => {});
   return run;
-}
+};
 
 export const listTagGroups = (): TagGroup[] => groupTags(allTags());
 
 // Replaces the kept tags with these keys by `to` (null = removes them)
-function updateKeptTags(keys: Set<string>, to: string | null) {
+const updateKeptTags = (keys: Set<string>, to: string | null) => {
   const kept = readKeptTags();
   if (!kept.some((t) => keys.has(key(t)))) return;
   writeKeptTags([...kept.filter((t) => !keys.has(key(t))), ...(to ? [to] : [])]);
-}
+};
 
-function cleanTag(raw: unknown, field = 'Name'): string {
+const cleanTag = (raw: unknown, field = 'Name'): string => {
   if (raw != null && typeof raw !== 'string') throw new UserError(`Das Feld „${field}“ hat ein ungültiges Format.`);
   const tag = (raw ?? '')
     .replace(/[\p{Cc}\p{Cf}]/gu, '')
@@ -88,13 +88,13 @@ function cleanTag(raw: unknown, field = 'Name'): string {
   if (tag.includes(',')) throw new UserError('Ein Tag darf kein Komma enthalten.');
   if (tag.length > MAX_TAG_LENGTH) throw new UserError(`Der Tag ist zu lang (maximal ${MAX_TAG_LENGTH} Zeichen).`);
   return tag;
-}
+};
 
-function findTag(name: unknown): TagInfo {
+const findTag = (name: unknown): TagInfo => {
   const found = typeof name === 'string' && allTags().find((t) => key(t.tag) === key(name));
   if (!found) throw new UserError('Diesen Tag gibt es nicht (mehr).', 404);
   return found;
-}
+};
 
 export const createTag = (raw: Raw = {}) =>
   serialized(async () => {
@@ -129,17 +129,17 @@ export const renameTag = (oldName: unknown, raw: Raw = {}) =>
   });
 
 // If the tags with these keys go: how many entries lose a tag, and which would be left without any
-function removalImpact(keys: Set<string>): RemovalImpact {
+const removalImpact = (keys: Set<string>): RemovalImpact => {
   const affected = tagsPerEntry().filter((e) => e.keys.some((k) => keys.has(k)));
   const orphanEntries = sortAlphabetically(
     affected.filter((e) => e.keys.every((k) => keys.has(k))),
     (e) => e.title,
   ).map(({ id, title, tags }) => ({ id, title, tags }));
   return { entries: affected.length, orphans: orphanEntries.length, orphanEntries };
-}
+};
 
 // Removes the tags with these keys everywhere; replaceWith is required if entries would be left without any
-async function removeTags(keys: Set<string>, replaceWith: unknown) {
+const removeTags = async (keys: Set<string>, replaceWith: unknown) => {
   const replacement = replaceWith ? cleanTag(replaceWith, 'Ersatz-Tag') : '';
   if (replacement && keys.has(key(replacement))) {
     throw new UserError(
@@ -157,7 +157,7 @@ async function removeTags(keys: Set<string>, replaceWith: unknown) {
     return { ...entry, tags: tags.length || !replacement ? tags : [replacement] };
   });
   updateKeptTags(keys, null);
-}
+};
 
 /** replaceWith: the tag for entries that would be left without any (required if there are some). */
 export const deleteTag = (name: unknown, replaceWith: unknown) =>
@@ -168,17 +168,17 @@ export const deleteTag = (name: unknown, replaceWith: unknown) =>
     return listTagGroups();
   });
 
-function groupTagsOf(name: unknown): string[] {
+const groupTagsOf = (name: unknown): string[] => {
   const group = listTagGroups().find((g) => g.name === name && !g.isOther);
   if (!group) throw new UserError('Diese Tag-Gruppe gibt es nicht (mehr).', 404);
   return group.tags.map((t) => t.tag);
-}
+};
 
 /** What deleting the group's tags would do: { tags, entries, orphans } */
-export function tagGroupImpact(name: unknown): RemovalImpact & { tags: number } {
+export const tagGroupImpact = (name: unknown): RemovalImpact & { tags: number } => {
   const tags = groupTagsOf(name);
   return { tags: tags.length, ...removalImpact(new Set(tags.map(key))) };
-}
+};
 
 // Tag groups: same queue, as tag changes also write the groups file
 export const createTagGroup = (raw: Raw) => serialized(async () => (createGroup(raw), listTagGroups()));

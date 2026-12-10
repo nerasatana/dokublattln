@@ -6,11 +6,11 @@ import { UserError } from './errors.ts';
 
 const MAX_TEXT_CHARS = 2_000_000;
 
-export function isPdf(buffer: Buffer | null | undefined): boolean {
+export const isPdf = (buffer: Buffer | null | undefined): boolean => {
   return buffer != null && buffer.subarray(0, 1024).includes('%PDF-');
-}
+};
 
-export async function readPdfText(buffer: Buffer): Promise<{ text: string; pages: number; note: string }> {
+export const readPdfText = async (buffer: Buffer): Promise<{ text: string; pages: number; note: string }> => {
   let result;
   try {
     result = await extractText(new Uint8Array(buffer), { mergePages: false });
@@ -31,4 +31,4 @@ export async function readPdfText(buffer: Buffer): Promise<{ text: string; pages
     pages: result.totalPages,
     note: text ? '' : 'Im PDF wurde kein Text gefunden (eingescannt?) – sein Inhalt ist nicht durchsuchbar.',
   };
-}
+};

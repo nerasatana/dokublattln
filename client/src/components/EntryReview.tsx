@@ -22,7 +22,7 @@ interface EntryReviewOptions {
  * "Flag for review" on the detail page: returns the action that opens the dialog,
  * the notice shown while an entry is flagged, and the dialog itself.
  */
-export function useEntryReview({ entry, setEntry, setError, setSuccess }: EntryReviewOptions) {
+export const useEntryReview = ({ entry, setEntry, setError, setSuccess }: EntryReviewOptions) => {
   const { t } = useTranslation();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [note, setNote] = useState('');
@@ -30,12 +30,12 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }: EntryR
   const noteRef = useRef<HTMLInputElement>(null);
   const id = entry?.id ?? '';
 
-  function openFlagDialog() {
+  const openFlagDialog = () => {
     setNote(entry?.review?.note ?? '');
     setDialogOpen(true);
-  }
+  };
 
-  async function handleFlag() {
+  const handleFlag = async () => {
     setBusy(true);
     try {
       const updated = await flagForReview(id, note);
@@ -48,9 +48,9 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }: EntryR
     } finally {
       setBusy(false);
     }
-  }
+  };
 
-  async function handleReviewDone(unflagOnly = false) {
+  const handleReviewDone = async (unflagOnly = false) => {
     setBusy(true);
     setError('');
     try {
@@ -61,47 +61,47 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }: EntryR
     } finally {
       setBusy(false);
     }
-  }
+  };
 
   const notice = entry?.review && (
-    <section className="review-notice" aria-labelledby="review-title">
-      <Box className="review-content">
-        <Typography variant="h2" id="review-title" className="review-title">
-          <Flag aria-hidden="true" size={18} />
+    <section className='review-notice' aria-labelledby='review-title'>
+      <Box className='review-content'>
+        <Typography variant='h2' id='review-title' className='review-title'>
+          <Flag aria-hidden='true' size={18} />
           {t('review.noticeTitle')}
           {entry.review.flaggedAt && (
-            <Box component="span" className="review-date">
+            <Box component='span' className='review-date'>
               {t('review.since', { date: formatDate(entry.review.flaggedAt) })}
             </Box>
           )}
         </Typography>
-        <Typography className="review-text">{entry.review.note || t('review.defaultNote')}</Typography>
+        <Typography className='review-text'>{entry.review.note || t('review.defaultNote')}</Typography>
       </Box>
       <ButtonRow>
         <Button
-          variant="contained"
-          size="small"
-          startIcon={<CheckCheck aria-hidden="true" size={16} />}
+          variant='contained'
+          size='small'
+          startIcon={<CheckCheck aria-hidden='true' size={16} />}
           onClick={() => handleReviewDone()}
           loading={busy}
         >
           {t('review.markDone')}
         </Button>
         <Button
-          variant="outlined"
-          color="inherit"
-          size="small"
-          startIcon={<Pencil aria-hidden="true" size={14} />}
+          variant='outlined'
+          color='inherit'
+          size='small'
+          startIcon={<Pencil aria-hidden='true' size={14} />}
           onClick={openFlagDialog}
           disabled={busy}
         >
           {t('review.editNote')}
         </Button>
         <Button
-          variant="outlined"
-          color="inherit"
-          size="small"
-          startIcon={<FlagOff aria-hidden="true" size={14} />}
+          variant='outlined'
+          color='inherit'
+          size='small'
+          startIcon={<FlagOff aria-hidden='true' size={14} />}
           onClick={() => handleReviewDone(true)}
           disabled={busy}
           title={t('review.unflagHint')}
@@ -118,17 +118,17 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }: EntryR
       title={entry.review ? t('review.editTitle') : t('review.flag')}
       Icon={Flag}
       confirmText={entry.review ? t('review.saveNote') : t('review.flagShort')}
-      tone="primary"
+      tone='primary'
       initialFocus={noteRef}
       busy={busy}
       onConfirm={handleFlag}
       onCancel={() => setDialogOpen(false)}
     >
       <Typography>
-        <Trans i18nKey="review.explain" components={{ strong: <strong /> }} />
+        <Trans i18nKey='review.explain' components={{ strong: <strong /> }} />
       </Typography>
       <TextField
-        id="review-notice"
+        id='review-notice'
         label={t('review.noteLabel')}
         inputRef={noteRef}
         multiline
@@ -144,4 +144,4 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }: EntryR
   );
 
   return { openFlagDialog, notice, dialog };
-}
+};

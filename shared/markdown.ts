@@ -17,7 +17,7 @@ export const markdownTokens = (text: string | null | undefined) => markdown.lexe
 
 // Positions of the task checkboxes ("[ ]" / "[x]") in display order. Tokens are searched in order,
 // so a "[ ]" in normal text or a code block is never mistaken for a checkbox.
-export function taskPositions(text: string): number[] {
+export const taskPositions = (text: string): number[] => {
   const positions: number[] = [];
   let cursor = 0;
   const walk = (tokens: Token[] = []) => {
@@ -36,14 +36,14 @@ export function taskPositions(text: string): number[] {
   };
   walk(markdown.lexer(text));
   return positions;
-}
+};
 
-export function setTask(text: string | null | undefined, index: number, checked: boolean): string | null {
+export const setTask = (text: string | null | undefined, index: number, checked: boolean): string | null => {
   const normalized = (text ?? '').replace(/\r\n?/g, '\n');
   const at = taskPositions(normalized)[index];
   if (at === undefined) return null;
   return normalized.slice(0, at) + (checked ? '[x]' : '[ ]') + normalized.slice(at + 3);
-}
+};
 
 export const tableTemplate = (column1: string, column2: string, cell: string) =>
   `| ${column1} | ${column2} |\n| --- | --- |\n| ${cell} | ${cell} |\n`;

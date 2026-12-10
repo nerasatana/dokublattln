@@ -5,12 +5,14 @@ import HitNavigator from '../../client/src/components/HitNavigator.tsx';
 
 // jsdom has no layout: simulate that everything is visible except inside [hidden].
 beforeEach(() => {
+  // Needs the element as `this`, which an arrow function does not get
+  // eslint-disable-next-line no-restricted-syntax
   vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function (this: Element) {
     return (this.closest('[hidden]') ? [] : [{}]) as unknown as DOMRectList;
   });
 });
 
-function Page({ hits, hiddenHits = [] }: { hits: string[]; hiddenHits?: string[] }) {
+const Page = ({ hits, hiddenHits = [] }: { hits: string[]; hiddenHits?: string[] }) => {
   const ref = useRef<HTMLElement>(null);
   return (
     <article ref={ref}>
@@ -24,10 +26,10 @@ function Page({ hits, hiddenHits = [] }: { hits: string[]; hiddenHits?: string[]
           <mark key={i}>{word}</mark>
         ))}
       </p>
-      <HitNavigator containerRef={ref} searchText="test" />
+      <HitNavigator containerRef={ref} searchText='test' />
     </article>
   );
-}
+};
 
 const status = () => screen.getByRole('status').textContent;
 const current = () => document.querySelector('mark.mark-current')?.textContent;

@@ -33,7 +33,7 @@ const LEGACY_HEADINGS: Record<string, string> = {
 };
 const INDEX_FILES = ['index.db', 'index.db-wal', 'index.db-shm'];
 
-export async function migrateData(): Promise<string[]> {
+export const migrateData = async (): Promise<string[]> => {
   const log: string[] = [];
 
   const legacyRoot = path.join(projectRoot, LEGACY_DATA_DIR);
@@ -67,10 +67,10 @@ export async function migrateData(): Promise<string[]> {
     for (const name of INDEX_FILES) await fs.rm(path.join(config.dataPath, name), { force: true });
   }
   return log;
-}
+};
 
 // Merges into the target, never overwriting existing files.
-async function moveDir(from: string, to: string): Promise<string[]> {
+const moveDir = async (from: string, to: string): Promise<string[]> => {
   const rel = (p: string) => path.relative(projectRoot, p) || '.';
   if (!(await exists(to))) {
     await fs.rename(from, to);
@@ -93,10 +93,10 @@ async function moveDir(from: string, to: string): Promise<string[]> {
     log.push(`moved ${rel(from)} to ${rel(to)}`);
   }
   return log;
-}
+};
 
 // Keeps the timestamps (the trash shows mtime as deletion time).
-async function convertFile(file: string): Promise<boolean> {
+const convertFile = async (file: string): Promise<boolean> => {
   const content = await fs.readFile(file, 'utf8');
   const { meta, body } = splitFrontMatter(content);
   const lines = body.split('\n');
@@ -122,4 +122,4 @@ async function convertFile(file: string): Promise<boolean> {
   await fs.rename(`${file}.tmp`, file);
   await fs.utimes(file, stat.atime, stat.mtime);
   return true;
-}
+};

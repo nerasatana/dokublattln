@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-export async function copyTree(from: string, to: string): Promise<{ copied: number; skipped: number }> {
+export const copyTree = async (from: string, to: string): Promise<{ copied: number; skipped: number }> => {
   const result = { copied: 0, skipped: 0 };
   const items = await fs.readdir(from, { withFileTypes: true }).catch(() => null);
   if (!items) return result;
@@ -24,4 +24,4 @@ export async function copyTree(from: string, to: string): Promise<{ copied: numb
     }
   }
   return result;
-}
+};

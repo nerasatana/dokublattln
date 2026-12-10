@@ -20,37 +20,39 @@ interface PickedPhotosProps {
 }
 
 /** Photos chosen for a new entry, before they are uploaded. The first one becomes the cover. */
-export default function PickedPhotos({ picked, onRemove, disabled }: PickedPhotosProps) {
+const PickedPhotos = ({ picked, onRemove, disabled }: PickedPhotosProps) => {
   const { t } = useTranslation();
   if (picked.length === 0) return null;
   return (
-    <List className="photo-grid" aria-label={t('photos.picked')}>
+    <List className='photo-grid' aria-label={t('photos.picked')}>
       {picked.map((p, i) => (
-        <ListItem key={p.key} className="photo-tile">
-          <Box component="span" className="photo-tile-image">
-            <Box component="img" src={p.src} alt={t('photos.pickedAlt', { n: i + 1, name: p.file.name })} />
+        <ListItem key={p.key} className='photo-tile'>
+          <Box component='span' className='photo-tile-image'>
+            <Box component='img' src={p.src} alt={t('photos.pickedAlt', { n: i + 1, name: p.file.name })} />
             {i === 0 && (
-              <Box component="span" className="photo-tile-badge">
+              <Box component='span' className='photo-tile-badge'>
                 {t('photos.cover')}
               </Box>
             )}
           </Box>
-          <Stack direction="row" className="photo-tile-actions">
-            <Box component="span" className="photo-tile-name">
+          <Stack direction='row' className='photo-tile-actions'>
+            <Box component='span' className='photo-tile-name'>
               {p.file.name}
             </Box>
             <IconAction
-              tone="danger"
+              tone='danger'
               label={t('common.removeNamed', { name: p.file.name })}
               title={t('common.remove')}
               onClick={() => onRemove(p.key)}
               disabled={disabled}
             >
-              <X aria-hidden="true" size={16} />
+              <X aria-hidden='true' size={16} />
             </IconAction>
           </Stack>
         </ListItem>
       ))}
     </List>
   );
-}
+};
+
+export default PickedPhotos;

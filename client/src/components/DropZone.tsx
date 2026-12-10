@@ -12,15 +12,7 @@ type DropZoneProps = ComponentPropsWithRef<'input'> & {
   compact?: boolean;
 };
 
-export default function DropZone({
-  id,
-  Icon,
-  title,
-  note,
-  compact = false,
-  disabled = false,
-  ...inputProps
-}: DropZoneProps) {
+const DropZone = ({ id, Icon, title, note, compact = false, disabled = false, ...inputProps }: DropZoneProps) => {
   const [dragging, setDragging] = useState(false);
 
   const classes = [
@@ -33,22 +25,22 @@ export default function DropZone({
     .join(' ');
 
   return (
-    <Box component="label" className={classes} htmlFor={id}>
-      <Icon className="drop-zone-icon" aria-hidden="true" size={compact ? 22 : 32} />
-      <Box component="span" className="drop-zone-text">
-        <Box component="span" className="drop-zone-title">
+    <Box component='label' className={classes} htmlFor={id}>
+      <Icon className='drop-zone-icon' aria-hidden='true' size={compact ? 22 : 32} />
+      <Box component='span' className='drop-zone-text'>
+        <Box component='span' className='drop-zone-title'>
           {title}
         </Box>
         {note && (
-          <Box component="span" className="drop-zone-hint">
+          <Box component='span' className='drop-zone-hint'>
             {note}
           </Box>
         )}
       </Box>
       <input
         id={id}
-        type="file"
-        className="drop-zone-input"
+        type='file'
+        className='drop-zone-input'
         disabled={disabled}
         onDragEnter={() => setDragging(true)}
         onDragLeave={() => setDragging(false)}
@@ -57,4 +49,6 @@ export default function DropZone({
       />
     </Box>
   );
-}
+};
+
+export default DropZone;

@@ -13,11 +13,11 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-async function createAndDelete(title: string) {
+const createAndDelete = async (title: string) => {
   const { data: entry } = await api.post('/entries', entryInput({ title, description: `Inhalt von ${title}` }));
   expect((await api.delete(`/entries/${entry.id}`)).status).toBe(204);
   return entry;
-}
+};
 
 const searchIds = async (q: string) =>
   (await api.get(`/search?q=${encodeURIComponent(q)}`)).data.results.map((r) => r.id);

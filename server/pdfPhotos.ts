@@ -18,18 +18,18 @@ sharp.cache(false);
 
 const originalPath = (file: string) => path.join(config.dirs.photos, file);
 
-function originalName(cacheName: string): string | null {
+const originalName = (cacheName: string): string | null => {
   return cacheName.match(/^(.+)-\d+-\d+\.jpg$/)?.[1] ?? null;
-}
+};
 
 // Cache name contains size and mtime of the original → a replaced original gets a new copy.
-function cachePath(file: string, stat: Stats): string {
+const cachePath = (file: string, stat: Stats): string => {
   return path.join(CACHE_DIR, `${path.parse(file).name}-${stat.size}-${Math.round(stat.mtimeMs)}.jpg`);
-}
+};
 
 const pending = new Map<string, Promise<string>>(); // two requests for the same photo build it once
 
-export async function pdfPhotoPath(file: string): Promise<string | null> {
+export const pdfPhotoPath = async (file: string): Promise<string | null> => {
   const stat = await fsp.stat(originalPath(file)).catch(() => null);
   if (!stat) return null;
   const target = cachePath(file, stat);
@@ -58,9 +58,9 @@ export async function pdfPhotoPath(file: string): Promise<string | null> {
     pending.set(target, job);
   }
   return pending.get(target) ?? null;
-}
+};
 
-export async function pdfPhotoBuffer(file: string): Promise<Buffer | null> {
+export const pdfPhotoBuffer = async (file: string): Promise<Buffer | null> => {
   try {
     const p = await pdfPhotoPath(file);
     return p ? await fsp.readFile(p) : null;
@@ -68,17 +68,17 @@ export async function pdfPhotoBuffer(file: string): Promise<Buffer | null> {
     console.error(`PDF photo ${file} could not be compressed, using the original:`, errorMessage(err));
     return fsp.readFile(originalPath(file)).catch(() => null);
   }
-}
+};
 
-export async function pdfPhotoSizeEstimate(file: string): Promise<number> {
+export const pdfPhotoSizeEstimate = async (file: string): Promise<number> => {
   const stat = await fsp.stat(originalPath(file)).catch(() => null);
   if (!stat) return 0;
   const cached = await fsp.stat(cachePath(file, stat)).catch(() => null);
   return cached ? cached.size : Math.round(stat.size * 0.14); // measured: 278 MB → 38 MB
-}
+};
 
 // Builds missing copies in the background, one at a time, so the first export is fast too.
-export async function warmPdfPhotoCache() {
+export const warmPdfPhotoCache = async () => {
   const files = await fsp.readdir(config.dirs.photos).catch(() => []);
   let built = 0;
   for (const file of files) {
@@ -93,9 +93,9 @@ export async function warmPdfPhotoCache() {
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
   if (built) console.log(`PDF photos: ${built} smaller copies prepared.`);
-}
+};
 
-export async function prunePdfPhotoCache() {
+export const prunePdfPhotoCache = async () => {
   const names = await fsp.readdir(CACHE_DIR).catch(() => []);
   const originals = new Set((await fsp.readdir(config.dirs.photos).catch(() => [])).map((f) => path.parse(f).name));
   for (const name of names) {
@@ -103,4 +103,4 @@ export async function prunePdfPhotoCache() {
     const base = originalName(name);
     if (!base || !originals.has(base)) await fsp.rm(path.join(CACHE_DIR, name), { force: true }).catch(() => {});
   }
-}
+};

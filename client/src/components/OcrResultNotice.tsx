@@ -20,19 +20,19 @@ export interface OcrResult {
 }
 
 /** What happened to the uploaded photos: taken over, text recognised, or not readable. */
-export default function OcrResultNotice({ result }: { result: OcrResult }) {
+const OcrResultNotice = ({ result }: { result: OcrResult }) => {
   const { t } = useTranslation();
   const several = result.total > 1;
   if (result.noOcr) {
     return (
-      <Alert severity="info" role="status" icon={<ImagePlus size={18} />} sx={{ mb: '1rem' }}>
+      <Alert severity='info' role='status' icon={<ImagePlus size={18} />} sx={{ mb: '1rem' }}>
         {t('ocr.takenOver', { count: result.total })}
       </Alert>
     );
   }
   if (result.readableCount > 0) {
     return (
-      <Alert severity="info" role="status" icon={<ScanText size={18} />} sx={{ mb: '1rem' }}>
+      <Alert severity='info' role='status' icon={<ScanText size={18} />} sx={{ mb: '1rem' }}>
         {result.readableCount < result.total
           ? t('ocr.partlyRecognised', { readable: result.readableCount, total: result.total, seconds: result.seconds })
           : t('ocr.recognised', { seconds: result.seconds })}
@@ -40,12 +40,14 @@ export default function OcrResultNotice({ result }: { result: OcrResult }) {
     );
   }
   return <HandwritingNotice rawText={result.rawText} several={several} />;
-}
+};
 
-function HandwritingNotice({ rawText, several }: { rawText: string; several: boolean }) {
+export default OcrResultNotice;
+
+const HandwritingNotice = ({ rawText, several }: { rawText: string; several: boolean }) => {
   const { t } = useTranslation();
   return (
-    <Alert severity="warning" role="status" sx={{ mb: '1rem', fontWeight: 'normal' }}>
+    <Alert severity='warning' role='status' sx={{ mb: '1rem', fontWeight: 'normal' }}>
       <AlertTitle>{several ? t('ocr.notRecognisedMany') : t('ocr.notRecognisedOne')}</AlertTitle>
       <Typography sx={{ m: 0 }}>{t('ocr.handwriting')}</Typography>
       {rawText && (
@@ -56,9 +58,9 @@ function HandwritingNotice({ rawText, several }: { rawText: string; several: boo
           sx={{ mt: '0.5rem', background: 'none', '&::before': { display: 'none' } }}
         >
           <AccordionSummary
-            id="raw-text-summary"
-            aria-controls="raw-text-content"
-            expandIcon={<ChevronDown aria-hidden="true" size={18} />}
+            id='raw-text-summary'
+            aria-controls='raw-text-content'
+            expandIcon={<ChevronDown aria-hidden='true' size={18} />}
             sx={{
               p: 0,
               minHeight: 0,
@@ -70,10 +72,10 @@ function HandwritingNotice({ rawText, several }: { rawText: string; several: boo
             {t('ocr.showUncertain')}
           </AccordionSummary>
           <AccordionDetails sx={{ p: 0 }}>
-            <pre className="raw-text">{rawText}</pre>
+            <pre className='raw-text'>{rawText}</pre>
           </AccordionDetails>
         </Accordion>
       )}
     </Alert>
   );
-}
+};

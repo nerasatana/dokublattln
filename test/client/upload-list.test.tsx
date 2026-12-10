@@ -17,19 +17,19 @@ interface SetupOptions {
   upload?: (file: File) => Promise<Partial<Item>>;
 }
 
-function setup({
+const setup = ({
   initial = [],
   max = 3,
   check = () => '',
   prepare,
   upload = async (f) => ({ inboxId: `in-${f.name}` }),
-}: SetupOptions = {}) {
+}: SetupOptions = {}) => {
   return renderHook(() => {
     const [items, setItems] = useState(initial);
     const list = useUploadList({ items, setItems, max, tooMany: 'Zu viele.', check, prepare, upload });
     return { items, ...list };
   });
-}
+};
 
 describe('useUploadList', () => {
   it('shows picked files at once as loading and stores the upload result', async () => {

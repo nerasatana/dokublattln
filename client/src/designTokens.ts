@@ -1,7 +1,7 @@
 import tokensCss from './tokens.css?raw';
 
 // Custom properties of one rule block in tokens.css, e.g. { primary: '#3b6b29', … }.
-function readBlock(css: string, selector: string): Record<string, string> {
+const readBlock = (css: string, selector: string): Record<string, string> => {
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const start = plain.indexOf(`${selector} {`);
   if (start < 0) throw new Error(`tokens.css: block "${selector}" is missing`);
@@ -9,7 +9,7 @@ function readBlock(css: string, selector: string): Record<string, string> {
   return Object.fromEntries(
     [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]),
   );
-}
+};
 
 const light = readBlock(tokensCss, ':root');
 

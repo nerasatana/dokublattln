@@ -51,18 +51,18 @@ beforeEach(() => {
   vi.mocked(loadTagGroups).mockResolvedValue(GROUPS);
 });
 
-function renderPage() {
+const renderPage = () => {
   render(
     <MemoryRouter>
       <Tags />
     </MemoryRouter>,
   );
-}
+};
 
-async function openDialog(label: string | RegExp) {
+const openDialog = async (label: string | RegExp) => {
   fireEvent.click(await screen.findByLabelText(label));
   return screen.findByRole('dialog');
-}
+};
 
 describe('tags page', () => {
   it('lists the tags by group with links to the filtered start page', async () => {

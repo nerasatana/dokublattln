@@ -50,7 +50,7 @@ interface TagFilterProps {
   onChange: (tags: string[]) => void;
 }
 
-export default function TagFilter({ selected, onChange }: TagFilterProps) {
+const TagFilter = ({ selected, onChange }: TagFilterProps) => {
   const { t } = useTranslation();
   const [groups, setGroups] = useState<TagGroup[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -76,7 +76,7 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
   const toggle = (tag: string) =>
     onChange(isActive(tag) ? selected.filter((a) => !equalsIgnoreCase(a, tag)) : [...selected, tag]);
 
-  function togglePanel() {
+  const togglePanel = () => {
     if (!isOpen) {
       setOpenGroups(
         (prev) =>
@@ -84,7 +84,7 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
       );
     }
     setIsOpen(!isOpen);
-  }
+  };
 
   const searchText = lower(query.trim());
   const visibleGroups = searchText
@@ -110,16 +110,16 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
   if (allTags.length === 0 && selected.length === 0) return null;
 
   return (
-    <Box className="tag-filter">
+    <Box className='tag-filter'>
       {allTags.length > 0 && (
         <>
           <Button
-            variant="text"
+            variant='text'
             aria-expanded={isOpen}
             aria-controls={`${baseId}-panel`}
             onClick={togglePanel}
-            startIcon={<Tags aria-hidden="true" size={16} />}
-            endIcon={<ChevronDown aria-hidden="true" size={16} className={isOpen ? 'chevron open' : 'chevron'} />}
+            startIcon={<Tags aria-hidden='true' size={16} />}
+            endIcon={<ChevronDown aria-hidden='true' size={16} className={isOpen ? 'chevron open' : 'chevron'} />}
             sx={{
               ...textButton,
               color: 'var(--text-muted)',
@@ -127,28 +127,28 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
             }}
           >
             {t('tagFilter.toggle')}
-            <Box component="span" sx={{ fontWeight: 400, ml: '0.4rem' }}>
+            <Box component='span' sx={{ fontWeight: 400, ml: '0.4rem' }}>
               ({allTags.length})
             </Box>
           </Button>
 
           {isOpen && (
-            <Box id={`${baseId}-panel`} className="tag-panel">
-              <Stack direction="row" className="tag-panel-bar">
+            <Box id={`${baseId}-panel`} className='tag-panel'>
+              <Stack direction='row' className='tag-panel-bar'>
                 <TextField
-                  type="search"
-                  size="small"
+                  type='search'
+                  size='small'
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
                   placeholder={t('tagFilter.searchPlaceholder')}
-                  autoComplete="off"
+                  autoComplete='off'
                   slotProps={{
                     htmlInput: { 'aria-label': t('tagFilter.search') },
                     input: {
                       startAdornment: (
-                        <InputAdornment position="start" sx={{ color: 'var(--text-muted)' }}>
-                          <Search aria-hidden="true" size={16} />
+                        <InputAdornment position='start' sx={{ color: 'var(--text-muted)' }}>
+                          <Search aria-hidden='true' size={16} />
                         </InputAdornment>
                       ),
                     },
@@ -161,14 +161,14 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
                 />
                 {!searchText && (
                   <Button
-                    variant="text"
-                    size="small"
+                    variant='text'
+                    size='small'
                     onClick={() => setOpenGroups(allOpen ? new Set() : new Set(groups.map((g) => g.name)))}
                     startIcon={
                       allOpen ? (
-                        <ChevronsDownUp aria-hidden="true" size={16} />
+                        <ChevronsDownUp aria-hidden='true' size={16} />
                       ) : (
-                        <ChevronsUpDown aria-hidden="true" size={16} />
+                        <ChevronsUpDown aria-hidden='true' size={16} />
                       )
                     }
                     sx={{ ...textButton, fontSize: 'var(--font-sm)', color: 'var(--primary-text)' }}
@@ -179,9 +179,9 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
               </Stack>
 
               {visibleGroups.length === 0 ? (
-                <Typography className="tag-empty">{t('tagFilter.noMatch', { query: query.trim() })}</Typography>
+                <Typography className='tag-empty'>{t('tagFilter.noMatch', { query: query.trim() })}</Typography>
               ) : (
-                <Box className="tag-groups">
+                <Box className='tag-groups'>
                   {visibleGroups.map((g, i) => {
                     const open = Boolean(searchText) || openGroups.has(g.name);
                     const activeCount = g.tags.filter((item) => isActive(item.tag)).length;
@@ -203,21 +203,21 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
                         <AccordionSummary
                           id={headId}
                           aria-controls={bodyId}
-                          expandIcon={searchText ? null : <ChevronDown aria-hidden="true" size={18} />}
+                          expandIcon={searchText ? null : <ChevronDown aria-hidden='true' size={18} />}
                         >
-                          <Box component="span" className={`tag-group-icon ${tone}`} aria-hidden="true">
+                          <Box component='span' className={`tag-group-icon ${tone}`} aria-hidden='true'>
                             <Icon size={18} />
                           </Box>
-                          <Box component="span" className="tag-group-text">
-                            <Box component="span" className="tag-group-name">
+                          <Box component='span' className='tag-group-text'>
+                            <Box component='span' className='tag-group-name'>
                               {groupLabel(g)}
                             </Box>
-                            <Box component="span" className="tag-group-meta">
-                              <Box component="span" className="tag-group-count">
+                            <Box component='span' className='tag-group-meta'>
+                              <Box component='span' className='tag-group-count'>
                                 {t('tags.count', { count: g.tags.length })}
                               </Box>
                               {activeCount > 0 && (
-                                <Box component="span" className="tag-group-active">
+                                <Box component='span' className='tag-group-active'>
                                   {t('tagFilter.selectedCount', { count: activeCount })}
                                 </Box>
                               )}
@@ -226,9 +226,9 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
                         </AccordionSummary>
                         <AccordionDetails sx={{ p: '0.4rem 0.9rem 0.95rem calc(0.9rem + 2.1rem + 0.75rem)' }}>
                           <Stack
-                            direction="row"
-                            className="chips"
-                            role="group"
+                            direction='row'
+                            className='chips'
+                            role='group'
                             aria-label={t('tagFilter.groupLabel', { group: groupLabel(g) })}
                           >
                             {g.tags.map(({ tag, count }) => (
@@ -255,15 +255,15 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
       )}
 
       {selected.length > 0 && (
-        <Stack direction="row" className="active-tags">
-          <Box component="span" className="active-tags-label">
+        <Stack direction='row' className='active-tags'>
+          <Box component='span' className='active-tags-label'>
             {t('tagFilter.selected')}
           </Box>
           {selected.map((tag) => (
             <Chip
               key={tag}
-              color="primary"
-              variant="outlined"
+              color='primary'
+              variant='outlined'
               label={displayName(tag)}
               onClick={() => toggle(tag)}
               onDelete={() => toggle(tag)}
@@ -272,8 +272,8 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
           ))}
           {selected.length > 1 && (
             <Button
-              variant="text"
-              size="small"
+              variant='text'
+              size='small'
               onClick={() => onChange([])}
               sx={{
                 ...textButton,
@@ -289,4 +289,6 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
       )}
     </Box>
   );
-}
+};
+
+export default TagFilter;

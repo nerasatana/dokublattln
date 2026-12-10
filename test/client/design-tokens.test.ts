@@ -8,16 +8,16 @@ import { muiThemes, paletteFor } from '../../client/src/muiTheme.ts';
 const SRC = path.resolve(import.meta.dirname, '../../client/src');
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
 
-function sourceFiles(dir: string): string[] {
+const sourceFiles = (dir: string): string[] => {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const file = path.join(dir, d.name);
     if (d.isDirectory()) return sourceFiles(file);
     return /\.(tsx?|css)$/.test(d.name) && d.name !== 'tokens.css' ? [file] : [];
   });
-}
+};
 
 // Print styles may use fixed ink-on-paper colours, so @media print blocks are left out.
-function withoutPrintBlocks(css: string) {
+const withoutPrintBlocks = (css: string) => {
   let out = '';
   let i = 0;
   for (let at = css.indexOf('@media print', i); at >= 0; at = css.indexOf('@media print', i)) {
@@ -31,7 +31,7 @@ function withoutPrintBlocks(css: string) {
     i = j + 1;
   }
   return out + css.slice(i);
-}
+};
 
 describe('design tokens', () => {
   it('reads both themes from tokens.css', () => {
@@ -79,7 +79,7 @@ const FIXED_SIZE = [
   /fontSize: (?!'var\(--|'inherit'|'1rem'|'[\d.]+em'|small \? 'var\(--)[^,}]+/,
 ];
 
-function linesMatching(test: (line: string) => boolean) {
+const linesMatching = (test: (line: string) => boolean) => {
   return sourceFiles(SRC).flatMap((file) => {
     let text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     if (file.endsWith('.css')) text = withoutPrintBlocks(text);
@@ -88,4 +88,4 @@ function linesMatching(test: (line: string) => boolean) {
       .filter((line) => !line.trim().startsWith('//') && test(line))
       .map((line) => `${path.relative(SRC, file)}: ${line.trim()}`);
   });
-}
+};

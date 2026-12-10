@@ -9,15 +9,15 @@ const current: Partial<Record<Page, View>> = {};
 
 const storageKey = (page: Page) => `doku-${page}-view`;
 
-function read(page: Page): View {
+const read = (page: Page): View => {
   try {
     return localStorage.getItem(storageKey(page)) === 'list' ? 'list' : 'cards';
   } catch {
     return 'cards'; // e.g. private mode with blocked storage
   }
-}
+};
 
-export function setViewPreference(page: Page, view: View) {
+export const setViewPreference = (page: Page, view: View) => {
   const value = view === 'list' ? 'list' : 'cards';
   current[page] = value;
   try {
@@ -26,14 +26,14 @@ export function setViewPreference(page: Page, view: View) {
     // not storable – applies until reload
   }
   for (const listener of listeners) listener();
-}
+};
 
-function subscribe(listener: () => void) {
+const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
-}
+};
 
 /** page: 'entry', 'category' or 'tag' */
-export function useViewPreference(page: Page): View {
+export const useViewPreference = (page: Page): View => {
   return useSyncExternalStore(subscribe, () => (current[page] ??= read(page)));
-}
+};

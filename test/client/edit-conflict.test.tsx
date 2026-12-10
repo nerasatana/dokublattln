@@ -14,7 +14,7 @@ vi.mock('../../client/src/api.ts', async (importOriginal) => ({
 
 const CONFLICT = 'Der Eintrag wurde inzwischen an anderer Stelle geändert.';
 
-function renderEdit() {
+const renderEdit = () => {
   const router = createMemoryRouter(
     [
       { path: '/entry/:id/edit', element: <Edit /> },
@@ -23,12 +23,12 @@ function renderEdit() {
     { initialEntries: ['/entry/20261128-090000-test/edit'] },
   );
   render(<RouterProvider router={router} />);
-}
+};
 
-async function saveWithTitle(title: string) {
+const saveWithTitle = async (title: string) => {
   fireEvent.change(await screen.findByLabelText(/^Title/), { target: { value: title } });
   fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
-}
+};
 
 beforeEach(() => {
   vi.mocked(loadEntry).mockReset();

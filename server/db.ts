@@ -89,7 +89,7 @@ const SNIPPET_COLUMNS = [
 
 let connection: DatabaseSync | null = null;
 
-function db(): DatabaseSync {
+const db = (): DatabaseSync => {
   if (!connection) {
     fs.mkdirSync(path.dirname(config.dbFile), { recursive: true });
     connection = new DatabaseSync(config.dbFile);
@@ -97,9 +97,9 @@ function db(): DatabaseSync {
     connection.exec(SCHEMA);
   }
   return connection;
-}
+};
 
-function transaction<T>(fn: () => T): T {
+const transaction = <T>(fn: () => T): T => {
   db().exec('BEGIN');
   try {
     const result = fn();
@@ -109,9 +109,9 @@ function transaction<T>(fn: () => T): T {
     db().exec('ROLLBACK');
     throw err;
   }
-}
+};
 
-function insert(e: Entry, pdfTexts: PdfText[] = []) {
+const insert = (e: Entry, pdfTexts: PdfText[] = []) => {
   const tags = e.tags.join(', ');
   // Link labels and addresses are searchable too (same low weight as PDF text)
   const linkText = (e.links ?? []).map((l) => `${l.label}\n${l.url}`).join('\n');
@@ -145,33 +145,33 @@ function insert(e: Entry, pdfTexts: PdfText[] = []) {
 
   const insertTag = db().prepare('INSERT INTO entry_tags (entry_id, tag, tag_norm) VALUES (?, ?, ?)');
   for (const t of e.tags) insertTag.run(e.id, t, normalizeTag(t));
-}
+};
 
-function normalizeTag(tag: string): string {
+const normalizeTag = (tag: string): string => {
   return String(tag).trim().toLocaleLowerCase('de');
-}
+};
 
-function remove(id: string) {
+const remove = (id: string) => {
   db().prepare('DELETE FROM entries WHERE id = ?').run(id);
   db().prepare('DELETE FROM entries_fts WHERE id = ?').run(id);
   db().prepare('DELETE FROM attachments_fts WHERE entry_id = ?').run(id);
   db().prepare('DELETE FROM entry_tags WHERE entry_id = ?').run(id);
-}
+};
 
-export function writeToIndex(entry: Entry, pdfTexts: PdfText[]) {
+export const writeToIndex = (entry: Entry, pdfTexts: PdfText[]) => {
   vocabulary = null;
   transaction(() => {
     remove(entry.id);
     insert(entry, pdfTexts);
   });
-}
+};
 
-export function removeFromIndex(id: string) {
+export const removeFromIndex = (id: string) => {
   vocabulary = null;
   transaction(() => remove(id));
-}
+};
 
-export function rebuildIndex(data: { entry: Entry; pdfTexts: PdfText[] }[]) {
+export const rebuildIndex = (data: { entry: Entry; pdfTexts: PdfText[] }[]) => {
   vocabulary = null;
   transaction(() => {
     db().exec(
@@ -180,9 +180,9 @@ export function rebuildIndex(data: { entry: Entry; pdfTexts: PdfText[] }[]) {
     db().exec(SCHEMA);
     for (const { entry, pdfTexts } of data) insert(entry, pdfTexts);
   });
-}
+};
 
-function rowToSummary(z: SummaryRow): EntrySummary {
+const rowToSummary = (z: SummaryRow): EntrySummary => {
   return {
     id: z.id,
     title: z.title,
@@ -194,15 +194,15 @@ function rowToSummary(z: SummaryRow): EntrySummary {
     needsReview: z.needs_review === 1,
     created: z.created,
   };
-}
+};
 
 const SUMMARY_COLUMNS = 'id, title, category, tags, photo, photo_count, attachment_count, needs_review, created';
 
-function orderClause(sort: unknown): string {
+const orderClause = (sort: unknown): string => {
   return sort === 'oldest' ? 'created ASC, id ASC' : 'created DESC, id DESC';
-}
+};
 
-export function entryPage(page: number, pageSize: number, sort: unknown): EntryPage {
+export const entryPage = (page: number, pageSize: number, sort: unknown): EntryPage => {
   const { count: total } = typed<{ count: number }>(db().prepare('SELECT COUNT(*) AS count FROM entries').get());
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(page, 1), pageCount);
@@ -212,9 +212,9 @@ export function entryPage(page: number, pageSize: number, sort: unknown): EntryP
       .all(pageSize, (current - 1) * pageSize),
   ).map(rowToSummary);
   return { entries, total, page: current, pageSize, pageCount, sort: sort === 'oldest' ? 'oldest' : 'newest' };
-}
+};
 
-export function getNeighbors(id: string, sort: unknown): Neighbors {
+export const getNeighbors = (id: string, sort: unknown): Neighbors => {
   const rows = typed<(EntryRef & { pos: number; total: number })[]>(
     db()
       .prepare(
@@ -241,12 +241,12 @@ export function getNeighbors(id: string, sort: unknown): Neighbors {
     previous: toShort(rows.find((z) => z.pos === center.pos - 1)),
     next: toShort(rows.find((z) => z.pos === center.pos + 1)),
   };
-}
+};
 
-export function countNeedingReview(): number {
+export const countNeedingReview = (): number => {
   return typed<{ count: number }>(db().prepare('SELECT COUNT(*) AS count FROM entries WHERE needs_review = 1').get())
     .count;
-}
+};
 
 /** Tags of every entry: [{ id, title, tags: ['Küche'], keys: ['küche'] }, …] */
 export interface EntryTags {
@@ -256,7 +256,7 @@ export interface EntryTags {
   keys: string[];
 }
 
-export function tagsPerEntry(): EntryTags[] {
+export const tagsPerEntry = (): EntryTags[] => {
   const byEntry = new Map<string, EntryTags>();
   const rows = typed<{ entry_id: string; title: string; tag: string; tag_norm: string }[]>(
     db()
@@ -270,19 +270,19 @@ export function tagsPerEntry(): EntryTags[] {
     byEntry.set(z.entry_id, item);
   }
   return [...byEntry.values()];
-}
+};
 
-export function countCategories(): Record<string, number> {
+export const countCategories = (): Record<string, number> => {
   const counts: Record<string, number> = {};
   const rows = db().prepare('SELECT category, COUNT(*) AS count FROM entries GROUP BY category').all();
   for (const z of typed<{ category: string; count: number }[]>(rows)) {
     counts[z.category] = z.count;
   }
   return counts;
-}
+};
 
 /** If a tag exists in several spellings, the most frequent one is shown. only = entries with no other tag. */
-export function getAllTags(): TagInfo[] {
+export const getAllTags = (): TagInfo[] => {
   const rows = db()
     .prepare(
       `SELECT tag_norm,
@@ -297,7 +297,7 @@ export function getAllTags(): TagInfo[] {
   const tags = typed<TagInfo[]>(rows).map((z) => ({ tag: z.tag, count: z.count, only: z.only }));
   // Sort in JavaScript, not SQL: SQLite would put umlauts at the end.
   return sortAlphabetically(tags, (t) => t.tag);
-}
+};
 
 const MAX_RESULTS = 50;
 // Control characters as placeholders for <mark> in snippet(): they never occur in text
@@ -307,24 +307,24 @@ const MARK_END = '\u0003';
 
 // 'Gerät wartu' → '"Gerät"* "wartu"*' (prefix search, all words must occur).
 // Only letters/digits are kept – so no FTS syntax can be injected.
-export function buildFtsQuery(inputText: string): string {
+export const buildFtsQuery = (inputText: string): string => {
   const words = inputText.normalize('NFC').match(/[\p{L}\p{N}]+/gu) ?? [];
   return words
     .slice(0, 10)
     .map((w) => `"${w}"*`)
     .join(' ');
-}
+};
 
 /** Escape first, then insert only our <mark> tags. */
-function snippetToHtml(text: string | null | undefined): string {
+const snippetToHtml = (text: string | null | undefined): string => {
   return escapeHtml(text ?? '')
     .replaceAll(MARK_START, '<mark>')
     .replaceAll(MARK_END, '</mark>')
     .replace(/\s+/g, ' ')
     .trim();
-}
+};
 
-function pdfSource(entryId: string, ftsQuery: string): string {
+const pdfSource = (entryId: string, ftsQuery: string): string => {
   const z = typed<{ name: string } | undefined>(
     db()
       .prepare(
@@ -335,7 +335,7 @@ function pdfSource(entryId: string, ftsQuery: string): string {
       .get(ftsQuery, entryId),
   );
   return z?.name ?? 'PDF-Anhang';
-}
+};
 
 // tagMatches: SQL counting how many selected tags an entry has (for sorting).
 interface Filter {
@@ -344,7 +344,7 @@ interface Filter {
   tagMatches: string | null;
 }
 
-function filterConditions(category: string, tags: string[], reviewOnly: boolean): Filter {
+const filterConditions = (category: string, tags: string[], reviewOnly: boolean): Filter => {
   const parts: string[] = [];
   const values: Record<string, SQLInputValue> = {};
   if (reviewOnly) parts.push('AND e.needs_review = 1');
@@ -363,13 +363,13 @@ function filterConditions(category: string, tags: string[], reviewOnly: boolean)
     tagMatches = `(SELECT COUNT(DISTINCT tag_norm) FROM entry_tags WHERE entry_id = e.id AND tag_norm IN (${list}))`;
   }
   return { sql: parts.join(' '), values, tagMatches };
-}
+};
 
 const SNIPPET_FALLBACK = "substr(CASE WHEN e.description <> '' THEN e.description ELSE e.ocr_text END, 1, 160)";
 
 // Titles containing every search word anywhere – also inside compound words, which FTS can't find.
 // Words under 3 letters only count at a word start ("m" would match almost every title).
-function titleMatchIds(q: string, filter: Filter): Map<string, number> {
+const titleMatchIds = (q: string, filter: Filter): Map<string, number> => {
   const words = (buildFtsQuery(q).match(/"[^"]+"/g) ?? []).map((w) => normalizeWord(w.slice(1, -1)));
   if (!words.length) return new Map();
   const rows = typed<EntryRef[]>(
@@ -385,7 +385,7 @@ function titleMatchIds(q: string, filter: Filter): Map<string, number> {
     result.set(z.id, words.filter((w) => titleWords.has(w)).length);
   }
   return result;
-}
+};
 
 // If nothing is found because of a typo, the search is repeated with the closest known spelling
 // (`corrected` then holds the text actually used).
@@ -396,7 +396,7 @@ export interface SearchQuery {
   reviewOnly?: boolean;
 }
 
-export function search({ q = '', category = '', tags = [], reviewOnly = false }: SearchQuery): SearchResponse {
+export const search = ({ q = '', category = '', tags = [], reviewOnly = false }: SearchQuery): SearchResponse => {
   const filter = filterConditions(category, tags, reviewOnly);
   const result = runSearch(q, filter);
   if (result.results.length > 0 || !q) return result;
@@ -405,10 +405,10 @@ export function search({ q = '', category = '', tags = [], reviewOnly = false }:
   if (corrected === q) return result;
   const retry = runSearch(corrected, filter);
   return retry.results.length > 0 ? { ...retry, corrected } : result;
-}
+};
 
 // bm25 weights: title 10, tags 5, description 2, text/PDF 1 (leading 0 = id). Lower = better.
-function runSearch(q: string, filter: Filter): SearchResponse {
+const runSearch = (q: string, filter: Filter): SearchResponse => {
   const ftsQuery = buildFtsQuery(q);
   let rows: SearchRow[];
 
@@ -476,7 +476,7 @@ function runSearch(q: string, filter: Filter): SearchResponse {
     }),
     truncated: rows.length > MAX_RESULTS,
   };
-}
+};
 
 // All indexed words with their most frequent spelling – built on demand, dropped on index changes.
 interface Word {
@@ -487,7 +487,7 @@ interface Word {
 
 let vocabulary: Word[] | null = null;
 
-function getVocabulary(): Word[] {
+const getVocabulary = (): Word[] => {
   if (vocabulary) return vocabulary;
   const words = new Map<string, { spellings: Map<string, number>; entries: number }>();
   const rows = db().prepare('SELECT title, tags, description, ocr_text, pdf_text FROM entries_fts').all();
@@ -511,10 +511,10 @@ function getVocabulary(): Word[] {
     spelling: [...spellings].sort((a, b) => b[1] - a[1])[0]?.[0] ?? norm,
   }));
   return vocabulary;
-}
+};
 
 /** Edit distance with swapped neighbours as one step ("Sterlisator" → "Sterilisator": 1). */
-export function editDistance(a: string, b: string): number {
+export const editDistance = (a: string, b: string): number => {
   const rows: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
   for (let j = 1; j <= b.length; j++) rows[0][j] = j;
   for (let i = 1; i <= a.length; i++) {
@@ -527,13 +527,13 @@ export function editDistance(a: string, b: string): number {
     }
   }
   return rows[a.length][b.length];
-}
+};
 
 const allowedTypos = (length: number) => (length < 4 ? 0 : length < 8 ? 1 : 2);
 
 // Closest known word for one that occurs nowhere in the index (or null); from 5 letters on also
 // compared with word beginnings. Ties: fewer typos, whole word, more entries.
-function closestWord(norm: string, words: Word[]): string | null {
+const closestWord = (norm: string, words: Word[]): string | null => {
   const max = allowedTypos(norm.length);
   if (max === 0 || /^\d+$/.test(norm)) return null;
   if (words.some((w) => w.norm.includes(norm))) return null; // known, also inside compound words
@@ -558,28 +558,28 @@ function closestWord(norm: string, words: Word[]): string | null {
     if (better) best = { word: w, distance, beginning };
   }
   return best?.word.spelling ?? null;
-}
+};
 
-export function correctSpelling(q: string): string {
+export const correctSpelling = (q: string): string => {
   const words = getVocabulary();
   return q.replace(/[\p{L}\p{N}]+/gu, (word) => closestWord(normalizeWord(word), words) ?? word);
-}
+};
 
-function normalizeWord(word: string): string {
+const normalizeWord = (word: string): string => {
   return word.toLocaleLowerCase('de').normalize('NFD').replace(/\p{M}/gu, '');
-}
+};
 
 const wordsIn = (text: string | null | undefined): string[] =>
   (text ?? '').normalize('NFC').match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /** Simple German stemming: "kontrollieren" also finds "Kontrolle". */
-function stem(norm: string): string {
+const stem = (norm: string): string => {
   if (norm.length < 6) return norm;
   for (const suffix of ['ieren', 'ungen', 'ung', 'en', 'er', 'e', 'n', 's']) {
     if (norm.endsWith(suffix) && norm.length - suffix.length >= 5) return norm.slice(0, -suffix.length);
   }
   return norm;
-}
+};
 
 type KeywordSource = 'title' | 'tag' | 'text';
 interface Keyword {
@@ -588,7 +588,7 @@ interface Keyword {
   source: KeywordSource;
 }
 
-function keywords({ title, tags, text }: { title: string; tags: string[]; text: string }): Keyword[] {
+const keywords = ({ title, tags, text }: { title: string; tags: string[]; text: string }): Keyword[] => {
   const seen = new Map<string, Keyword>();
   const take = (word: string, source: KeywordSource) => {
     const norm = normalizeWord(word);
@@ -614,11 +614,11 @@ function keywords({ title, tags, text }: { title: string; tags: string[]; text: 
     .forEach((e) => take(e.word, 'text'));
 
   return [...seen.values()].slice(0, 15);
-}
+};
 
 // "Similar" only if a longer title word is in both titles, or ≥ 2 terms are shared with one
 // from title/tags – so common words in the body text alone never trigger it.
-export function similarEntries({
+export const similarEntries = ({
   title = '',
   tags = [],
   text = '',
@@ -626,7 +626,7 @@ export function similarEntries({
   title?: string;
   tags?: string[];
   text?: string;
-}): SimilarEntry[] {
+}): SimilarEntry[] => {
   const words = keywords({ title, tags, text });
   if (words.length === 0) return [];
 
@@ -668,9 +668,9 @@ export function similarEntries({
     .sort((a, b) => b.shared.length - a.shared.length || a.z.score - b.z.score)
     .slice(0, 3)
     .map(({ z, shared }) => ({ ...rowToSummary(z), shared: shared.map((w) => w.word) }));
-}
+};
 
-export function closeDb() {
+export const closeDb = () => {
   connection?.close();
   connection = null;
-}
+};

@@ -29,7 +29,7 @@ export type PagerInfo = PagerPosition & {
   state: PagerState | null;
 };
 
-export function usePager(id: string, searchText: string): PagerInfo | null {
+export const usePager = (id: string, searchText: string): PagerInfo | null => {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
@@ -79,7 +79,7 @@ export function usePager(id: string, searchText: string): PagerInfo | null {
   useEffect(() => {
     if (!info) return;
     const { previous, next } = info;
-    function handleKey(event: KeyboardEvent) {
+    const handleKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const neighbor = event.key === 'ArrowLeft' ? previous : event.key === 'ArrowRight' ? next : null;
       if (!neighbor) return;
@@ -89,68 +89,68 @@ export function usePager(id: string, searchText: string): PagerInfo | null {
       if (event.defaultPrevented || document.querySelector('dialog[open], .MuiDialog-root')) return;
       event.preventDefault();
       navigate(target(neighbor), { state });
-    }
+    };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   });
 
   return info && { ...info, target, state };
-}
+};
 
-export function PagerBar({ info }: { info: PagerInfo | null }) {
+export const PagerBar = ({ info }: { info: PagerInfo | null }) => {
   const { t } = useTranslation();
   if (!info || info.total < 2) return null;
   return (
-    <nav className="pager" aria-label={t('pager.label')}>
-      <NeighborLink info={info} entry={info.previous} direction="back" />
+    <nav className='pager' aria-label={t('pager.label')}>
+      <NeighborLink info={info} entry={info.previous} direction='back' />
       <Box
-        component="span"
-        className="pager-position"
+        component='span'
+        className='pager-position'
         title={t('pager.positionTitle', { position: info.position, total: info.total, source: info.source })}
       >
         {t('pager.position', { position: info.position, total: info.total })}
-        <Box component="span" className="sr-only">
+        <Box component='span' className='sr-only'>
           {' '}
           {info.source}
         </Box>
       </Box>
-      <NeighborLink info={info} entry={info.next} direction="next" />
+      <NeighborLink info={info} entry={info.next} direction='next' />
     </nav>
   );
-}
+};
 
-export function PagerBottom({ info }: { info: PagerInfo | null }) {
+export const PagerBottom = ({ info }: { info: PagerInfo | null }) => {
   const { t } = useTranslation();
   if (!info || (!info.previous && !info.next)) return null;
   return (
-    <nav className="pager-bottom" aria-label={t('pager.labelBottom')}>
+    <nav className='pager-bottom' aria-label={t('pager.labelBottom')}>
       {info.previous ? (
-        <Link to={info.target(info.previous)} state={info.state} className="pager-card">
-          <Box component="span" className="pager-direction">
-            <ChevronLeft aria-hidden="true" size={16} />
+        <Link to={info.target(info.previous)} state={info.state} className='pager-card'>
+          <Box component='span' className='pager-direction'>
+            <ChevronLeft aria-hidden='true' size={16} />
             {t('pager.previousEntry')}
           </Box>
-          <Box component="span" className="pager-title">
+          <Box component='span' className='pager-title'>
             {info.previous.title}
           </Box>
         </Link>
       ) : (
-        <Box component="span" className="pager-empty" />
+        <Box component='span' className='pager-empty' />
       )}
       {info.next && (
-        <Link to={info.target(info.next)} state={info.state} className="pager-card pager-card-next">
-          <Box component="span" className="pager-direction">
+        <Link to={info.target(info.next)} state={info.state} className='pager-card pager-card-next'>
+          <Box component='span' className='pager-direction'>
             {t('pager.nextEntry')}
-            <ChevronRight aria-hidden="true" size={16} />
+            <ChevronRight aria-hidden='true' size={16} />
           </Box>
-          <Box component="span" className="pager-title">
+          <Box component='span' className='pager-title'>
             {info.next.title}
           </Box>
         </Link>
       )}
     </nav>
   );
-}
+};
 
 interface NeighborLinkProps {
   info: PagerInfo;
@@ -158,18 +158,18 @@ interface NeighborLinkProps {
   direction: 'back' | 'next';
 }
 
-function NeighborLink({ info, entry, direction }: NeighborLinkProps) {
+const NeighborLink = ({ info, entry, direction }: NeighborLinkProps) => {
   const { t } = useTranslation();
   const backLink = direction === 'back';
   const Icon = backLink ? ChevronLeft : ChevronRight;
   const text = backLink ? t('pager.previous') : t('pager.next');
   const content = (
     <>
-      {backLink && <Icon aria-hidden="true" size={18} />}
-      <Box component="span" className="pager-text">
+      {backLink && <Icon aria-hidden='true' size={18} />}
+      <Box component='span' className='pager-text'>
         {text}
       </Box>
-      {!backLink && <Icon aria-hidden="true" size={18} />}
+      {!backLink && <Icon aria-hidden='true' size={18} />}
     </>
   );
 
@@ -181,20 +181,20 @@ function NeighborLink({ info, entry, direction }: NeighborLinkProps) {
   // At the end of the list: visible but disabled – so the bar doesn't jump
   if (!entry) {
     return (
-      <Button variant="outlined" color="inherit" size="small" className="pager-button" disabled sx={sx}>
+      <Button variant='outlined' color='inherit' size='small' className='pager-button' disabled sx={sx}>
         {content}
       </Button>
     );
   }
   return (
     <Button
-      variant="outlined"
-      color="inherit"
+      variant='outlined'
+      color='inherit'
       component={Link}
       to={info.target(entry)}
       state={info.state}
-      size="small"
-      className="pager-button"
+      size='small'
+      className='pager-button'
       aria-label={t(backLink ? 'pager.previousLabel' : 'pager.nextLabel', { title: entry.title })}
       title={t('pager.arrowKey', { title: entry.title, key: backLink ? '←' : '→' })}
       aria-keyshortcuts={backLink ? 'ArrowLeft' : 'ArrowRight'}
@@ -203,4 +203,4 @@ function NeighborLink({ info, entry, direction }: NeighborLinkProps) {
       {content}
     </Button>
   );
-}
+};

@@ -25,10 +25,10 @@ interface ChoiceFieldProps {
 
 // A radio group shown as tiles or pills: the radio itself is only for screen readers and the keyboard.
 // options: [{ value, label, className, title }]
-export default function ChoiceField({ label, name, value, onChange, options, className }: ChoiceFieldProps) {
+const ChoiceField = ({ label, name, value, onChange, options, className }: ChoiceFieldProps) => {
   return (
-    <FormControl component="fieldset" className="choice-field">
-      <FormLabel component="legend">{label}</FormLabel>
+    <FormControl component='fieldset' className='choice-field'>
+      <FormLabel component='legend'>{label}</FormLabel>
       <RadioGroup row name={name} value={value} onChange={onChange} className={className}>
         {options.map((option) => (
           <FormControlLabel
@@ -36,7 +36,7 @@ export default function ChoiceField({ label, name, value, onChange, options, cla
             value={option.value}
             className={option.className}
             title={option.title}
-            control={<Radio className="sr-only" disableRipple />}
+            control={<Radio className='sr-only' disableRipple />}
             label={option.label}
             disableTypography
           />
@@ -44,16 +44,18 @@ export default function ChoiceField({ label, name, value, onChange, options, cla
       </RadioGroup>
     </FormControl>
   );
-}
+};
+
+export default ChoiceField;
 
 /** Tile content: the icon, its name only for screen readers. */
-export function IconLabel({ Icon, label }: { Icon: LucideIcon; label: string }) {
+export const IconLabel = ({ Icon, label }: { Icon: LucideIcon; label: string }) => {
   return (
     <>
-      <Icon aria-hidden="true" size={20} />
-      <Box component="span" className="sr-only">
+      <Icon aria-hidden='true' size={20} />
+      <Box component='span' className='sr-only'>
         {label}
       </Box>
     </>
   );
-}
+};

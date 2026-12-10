@@ -25,11 +25,11 @@ export const LIMITS = {
 export const ATTACHMENT_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}-[a-z0-9]{6}\.pdf$/;
 
 /** Parses with the schema; the first problem becomes a UserError (400). */
-export function parseOrThrow<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
+export const parseOrThrow = <T extends z.ZodType>(schema: T, value: unknown): z.output<T> => {
   const result = schema.safeParse(value);
   if (!result.success) throw new UserError(result.error.issues[0]?.message ?? 'Ungültige Eingabe.');
   return result.data;
-}
+};
 
 const fail = (ctx: z.RefinementCtx, message: string) => {
   ctx.addIssue({ code: 'custom', message });

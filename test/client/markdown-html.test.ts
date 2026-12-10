@@ -3,11 +3,11 @@
 import { describe, expect, it } from 'vitest';
 import { markdownToHtml } from '../../client/src/components/MarkdownText.tsx';
 
-function render(text: string, terms?: string[]) {
+const render = (text: string, terms?: string[]) => {
   const root = document.createElement('div');
   root.innerHTML = markdownToHtml(text, terms);
   return root;
-}
+};
 
 describe('security', () => {
   it.each([

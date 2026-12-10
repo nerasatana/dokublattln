@@ -27,7 +27,7 @@ const SORT_OPTIONS = [
 ] as const;
 
 /** All entries, page by page – shown on the start page while nothing is searched or filtered. */
-export default function EntryList() {
+const EntryList = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedPage = Math.max(Number.parseInt(searchParams.get('page') ?? '', 10) || 1, 1);
@@ -51,13 +51,13 @@ export default function EntryList() {
     };
   }, [requestedPage, sort]);
 
-  function changeSort(value: Sort) {
+  const changeSort = (value: Sort) => {
     const p = new URLSearchParams(searchParams);
     p.delete('page');
     if (value === 'oldest') p.set('sort', 'oldest');
     else p.delete('sort');
     setSearchParams(p);
-  }
+  };
 
   const firstLoad = useRef(true);
   useEffect(() => {
@@ -74,14 +74,14 @@ export default function EntryList() {
 
   if (data.total === 0) {
     return (
-      <Box className="empty-state">
-        <Typography className="empty-title">{t('entries.emptyTitle')}</Typography>
-        <Typography className="hint">{t('entries.emptyHint')}</Typography>
+      <Box className='empty-state'>
+        <Typography className='empty-title'>{t('entries.emptyTitle')}</Typography>
+        <Typography className='hint'>{t('entries.emptyHint')}</Typography>
         <Button
           component={Link}
-          to="/new"
-          variant="contained"
-          startIcon={<Plus aria-hidden="true" size={18} strokeWidth={2.5} />}
+          to='/new'
+          variant='contained'
+          startIcon={<Plus aria-hidden='true' size={18} strokeWidth={2.5} />}
         >
           {t('entries.createFirst')}
         </Button>
@@ -91,16 +91,16 @@ export default function EntryList() {
 
   return (
     <>
-      <Stack direction="row" className="list-head" ref={listTop}>
-        <Stack direction="row" className="list-head-text">
-          <Typography variant="h2" className="section-title">
+      <Stack direction='row' className='list-head' ref={listTop}>
+        <Stack direction='row' className='list-head-text'>
+          <Typography variant='h2' className='section-title'>
             {t('entries.all')}
           </Typography>
-          <Box component="span" className="list-range" role="status">
+          <Box component='span' className='list-range' role='status'>
             {rangeText(data)}
           </Box>
         </Stack>
-        <Stack direction="row" className="list-controls">
+        <Stack direction='row' className='list-controls'>
           <ToggleButtonGroup
             exclusive
             value={sort}
@@ -109,12 +109,12 @@ export default function EntryList() {
           >
             {SORT_OPTIONS.map(({ value, Icon }) => (
               <ToggleButton key={value} value={value}>
-                <Icon aria-hidden="true" size={16} />
+                <Icon aria-hidden='true' size={16} />
                 {t(`entries.${value}`)}
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
-          <ViewToggle page="entry" />
+          <ViewToggle page='entry' />
         </Stack>
       </Stack>
       <List
@@ -128,12 +128,14 @@ export default function EntryList() {
       <PageNav page={data.page} pageCount={data.pageCount} />
     </>
   );
-}
+};
 
-export function rangeText({ page, pageSize, pageCount, total, entries, sort }: EntryPage): string {
+export default EntryList;
+
+export const rangeText = ({ page, pageSize, pageCount, total, entries, sort }: EntryPage): string => {
   const order = i18n.t(sort === 'oldest' ? 'entries.oldestLower' : 'entries.newestLower');
   if (pageCount < 2) return i18n.t('entries.rangeAll', { count: total, order });
   const first = (page - 1) * pageSize + 1;
   const last = first + entries.length - 1;
   return i18n.t('entries.range', { range: first === last ? first : `${first}–${last}`, total, order });
-}
+};

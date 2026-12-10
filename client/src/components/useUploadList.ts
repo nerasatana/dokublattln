@@ -23,17 +23,17 @@ interface PickOptions {
 }
 
 /** Checks picked files in order: [{ file, error }], error '' = accepted; room = how many more fit. */
-export function pickFiles(fileList: Iterable<File>, { room, check, tooMany }: PickOptions) {
+export const pickFiles = (fileList: Iterable<File>, { room, check, tooMany }: PickOptions) => {
   let remaining = room;
   return [...fileList].map((file) => {
     const error = check(file) || (remaining <= 0 ? tooMany : '');
     if (!error) remaining--;
     return { file, error };
   });
-}
+};
 
 /** Preview URLs for picked files; all are released when the component goes away. */
-export function usePreviewUrls() {
+export const usePreviewUrls = () => {
   const urls = useRef<string[]>([]);
   useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
   return useCallback((file: Blob) => {
@@ -41,7 +41,7 @@ export function usePreviewUrls() {
     urls.current.push(url);
     return url;
   }, []);
-}
+};
 
 // check(file): error text or ''; prepare(file): extra fields while uploading (e.g. a preview URL);
 // upload(file): the fields to store once the server accepted it (e.g. { inboxId }).
@@ -55,7 +55,7 @@ interface UploadListOptions<T extends UploadItem> {
   upload: (file: File) => Promise<Partial<T>>;
 }
 
-export function useUploadList<T extends UploadItem>({
+export const useUploadList = <T extends UploadItem>({
   items,
   setItems,
   max,
@@ -63,7 +63,7 @@ export function useUploadList<T extends UploadItem>({
   check,
   prepare = () => ({}),
   upload,
-}: UploadListOptions<T>) {
+}: UploadListOptions<T>) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const valid = items.filter((item) => item.status !== 'error');
   const full = valid.length >= max;
@@ -71,15 +71,15 @@ export function useUploadList<T extends UploadItem>({
   const updateItem = (key: number, changes: Partial<T>) =>
     setItems((prev) => prev.map((item) => (item.key === key ? { ...item, ...changes } : item)));
 
-  async function start(file: File, key: number) {
+  const start = async (file: File, key: number) => {
     try {
       updateItem(key, { status: undefined, ...(await upload(file)) });
     } catch (err) {
       updateItem(key, { status: 'error', error: errorMessage(err) } as Partial<T>);
     }
-  }
+  };
 
-  function addFiles(fileList: Iterable<File>) {
+  const addFiles = (fileList: Iterable<File>) => {
     const added = pickFiles(fileList, { room: max - valid.length, check, tooMany }).map(({ file, error }) => {
       const item = { key: newKey(), name: file.name, size: file.size };
       if (error) return { item: { ...item, status: 'error', error } as T, file: null };
@@ -88,18 +88,18 @@ export function useUploadList<T extends UploadItem>({
 
     setItems((prev) => [...prev, ...added.map(({ item }) => item)]);
     for (const { item, file } of added) if (file) void start(file, item.key);
-  }
+  };
 
-  function handleFilesSelected(event: ChangeEvent<HTMLInputElement>) {
+  const handleFilesSelected = (event: ChangeEvent<HTMLInputElement>) => {
     const fileList = [...(event.target.files ?? [])];
     event.target.value = ''; // allow picking the same file again
     addFiles(fileList);
-  }
+  };
 
-  function remove(key: number) {
+  const remove = (key: number) => {
     setItems((prev) => prev.filter((item) => item.key !== key));
     inputRef.current?.focus();
-  }
+  };
 
   return { inputRef, valid, full, addFiles, handleFilesSelected, remove };
-}
+};

@@ -24,7 +24,7 @@ import Categories from './pages/Categories.tsx';
 import Tags from './pages/Tags.tsx';
 import NotFound from './pages/NotFound.tsx';
 
-export default function App() {
+const App = () => {
   const { currentTheme, toggle } = useTheme();
   const isDark = currentTheme === 'dark';
   const { t } = useTranslation();
@@ -33,95 +33,97 @@ export default function App() {
 
   return (
     <ThemeProvider theme={theme}>
-      <MuiLink className="skip-link" href="#content">
+      <MuiLink className='skip-link' href='#content'>
         {t('nav.skipToContent')}
       </MuiLink>
-      <AppBar component="header" position="sticky" color="inherit" elevation={0} className="site-header">
+      <AppBar component='header' position='sticky' color='inherit' elevation={0} className='site-header'>
         {/* width: in the AppBar's flex column the auto margins of .site-header-inner would shrink it */}
         <Toolbar
           disableGutters
-          className="site-header-inner"
+          className='site-header-inner'
           sx={{ width: '100%', minHeight: { xs: 'auto', sm: 'auto' } }}
         >
-          <Link to="/" className="brand">
-            <Box component="span" className="brand-icon" aria-hidden="true">
+          <Link to='/' className='brand'>
+            <Box component='span' className='brand-icon' aria-hidden='true'>
               <Logo />
             </Box>
-            <Box component="span" className="brand-text">
+            <Box component='span' className='brand-text'>
               Dokublattln
             </Box>
           </Link>
-          <nav aria-label={t('nav.label')} className="main-nav">
+          <nav aria-label={t('nav.label')} className='main-nav'>
             <Button
               component={NavLink}
-              to="/categories"
-              variant="text"
-              className="nav-link"
+              to='/categories'
+              variant='text'
+              className='nav-link'
               title={t('nav.categories')}
             >
-              <Folders aria-hidden="true" size={18} />
-              <Box component="span" className="nav-text nav-text-page">
+              <Folders aria-hidden='true' size={18} />
+              <Box component='span' className='nav-text nav-text-page'>
                 {t('nav.categories')}
               </Box>
             </Button>
-            <Button component={NavLink} to="/tags" variant="text" className="nav-link" title={t('nav.tags')}>
-              <TagsIcon aria-hidden="true" size={18} />
-              <Box component="span" className="nav-text nav-text-page">
+            <Button component={NavLink} to='/tags' variant='text' className='nav-link' title={t('nav.tags')}>
+              <TagsIcon aria-hidden='true' size={18} />
+              <Box component='span' className='nav-text nav-text-page'>
                 {t('nav.tags')}
               </Box>
             </Button>
-            <Button component={NavLink} to="/export" variant="text" className="nav-link" title={t('nav.export')}>
-              <FileDown aria-hidden="true" size={18} />
-              <Box component="span" className="nav-text nav-text-page">
+            <Button component={NavLink} to='/export' variant='text' className='nav-link' title={t('nav.export')}>
+              <FileDown aria-hidden='true' size={18} />
+              <Box component='span' className='nav-text nav-text-page'>
                 {t('nav.export')}
               </Box>
             </Button>
-            <Button component={NavLink} to="/trash" variant="text" className="nav-link" title={t('nav.trash')}>
-              <Trash2 aria-hidden="true" size={18} />
-              <Box component="span" className="nav-text nav-text-page">
+            <Button component={NavLink} to='/trash' variant='text' className='nav-link' title={t('nav.trash')}>
+              <Trash2 aria-hidden='true' size={18} />
+              <Box component='span' className='nav-text nav-text-page'>
                 {t('nav.trash')}
               </Box>
             </Button>
-            <Box component="span" className="nav-divider" aria-hidden="true" />
+            <Box component='span' className='nav-divider' aria-hidden='true' />
             <IconButton
-              className="nav-link nav-icon-button"
+              className='nav-link nav-icon-button'
               onClick={toggle}
               aria-label={isDark ? t('nav.lightThemeOn') : t('nav.darkThemeOn')}
               title={isDark ? t('nav.lightTheme') : t('nav.darkTheme')}
             >
-              {isDark ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}
+              {isDark ? <Sun aria-hidden='true' size={18} /> : <Moon aria-hidden='true' size={18} />}
             </IconButton>
             <LanguageMenu />
             <Button
               component={Link}
-              to="/new"
-              variant="contained"
-              size="small"
-              className="nav-action"
+              to='/new'
+              variant='contained'
+              size='small'
+              className='nav-action'
               sx={{ gap: '0.45rem' }}
             >
-              <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
-              <Box component="span" className="nav-text">
+              <Plus aria-hidden='true' size={18} strokeWidth={2.5} />
+              <Box component='span' className='nav-text'>
                 {t('nav.newEntry')}
               </Box>
             </Button>
           </nav>
         </Toolbar>
       </AppBar>
-      <main id="content" className="content">
+      <main id='content' className='content'>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/new" element={<NewChoice />} />
-          <Route path="/new/:mode" element={<NewEntry />} />
-          <Route path="/entry/:id" element={<Detail />} />
-          <Route path="/entry/:id/edit" element={<Edit />} />
-          <Route path="/trash" element={<Trash />} />
-          <Route path="/export" element={<Export />} />
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/tags" element={<Tags />} />
-          <Route path="*" element={<NotFound />} />
+          <Route path='/' element={<Home />} />
+          <Route path='/new' element={<NewChoice />} />
+          <Route path='/new/:mode' element={<NewEntry />} />
+          <Route path='/entry/:id' element={<Detail />} />
+          <Route path='/entry/:id/edit' element={<Edit />} />
+          <Route path='/trash' element={<Trash />} />
+          <Route path='/export' element={<Export />} />
+          <Route path='/categories' element={<Categories />} />
+          <Route path='/tags' element={<Tags />} />
+          <Route path='*' element={<NotFound />} />
         </Routes>
       </main>
     </ThemeProvider>
   );
-}
+};
+
+export default App;

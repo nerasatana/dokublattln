@@ -15,13 +15,13 @@ interface FormSectionProps {
   children?: ReactNode;
 }
 
-export default function FormSection({ Icon, title, titleId, hint, hintId, actions, children }: FormSectionProps) {
+const FormSection = ({ Icon, title, titleId, hint, hintId, actions, children }: FormSectionProps) => {
   const ownId = useId();
   const headingId = titleId ?? ownId;
 
   return (
     <Box
-      component="section"
+      component='section'
       aria-labelledby={headingId}
       sx={{
         display: 'grid',
@@ -34,12 +34,12 @@ export default function FormSection({ Icon, title, titleId, hint, hintId, action
     >
       <Box>
         <Stack
-          direction="row"
+          direction='row'
           sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}
         >
-          <Stack direction="row" sx={{ alignItems: 'center', gap: '0.6rem' }}>
+          <Stack direction='row' sx={{ alignItems: 'center', gap: '0.6rem' }}>
             <Box
-              aria-hidden="true"
+              aria-hidden='true'
               sx={{
                 display: 'grid',
                 placeItems: 'center',
@@ -53,7 +53,7 @@ export default function FormSection({ Icon, title, titleId, hint, hintId, action
             >
               <Icon size={17} />
             </Box>
-            <Typography variant="h2" id={headingId} sx={{ m: 0 }}>
+            <Typography variant='h2' id={headingId} sx={{ m: 0 }}>
               {title}
             </Typography>
           </Stack>
@@ -64,4 +64,6 @@ export default function FormSection({ Icon, title, titleId, hint, hintId, action
       {children}
     </Box>
   );
-}
+};
+
+export default FormSection;

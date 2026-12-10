@@ -64,12 +64,12 @@ let pending: Promise<CategoryWithCount[]> | null = null;
 const listeners = new Set<() => void>();
 
 /** Takes a fresh list, e.g. the answer of a change. */
-export function setCategories(list: CategoryWithCount[]) {
+export const setCategories = (list: CategoryWithCount[]) => {
   state = { list, loaded: true };
   listeners.forEach((notify) => notify());
-}
+};
 
-export function reloadCategories(): Promise<CategoryWithCount[]> {
+export const reloadCategories = (): Promise<CategoryWithCount[]> => {
   pending = loadCategories()
     .then((list) => {
       setCategories(list);
@@ -79,39 +79,39 @@ export function reloadCategories(): Promise<CategoryWithCount[]> {
       pending = null;
     });
   return pending;
-}
+};
 
-function subscribe(notify: () => void) {
+const subscribe = (notify: () => void) => {
   listeners.add(notify);
   return () => listeners.delete(notify);
-}
+};
 
 /** { name, icon, tone, isDefault, count }[], alphabetical; empty until loaded. */
-export function useCategories() {
+export const useCategories = () => {
   const current = useSyncExternalStore(subscribe, () => state);
   useEffect(() => {
     if (!state.loaded && !pending) reloadCategories().catch(() => {});
   }, []);
   return current.list;
-}
+};
 
-export function categoryStyle(
+export const categoryStyle = (
   name: string,
   list: CategoryWithCount[] = state.list,
-): { Icon: LucideIcon; tone: string } {
+): { Icon: LucideIcon; tone: string } => {
   const found = list.find((c) => c.name === name);
   return {
     Icon: (found && CATEGORY_ICON_COMPONENTS[found.icon]) ?? Folder,
     tone: `tone-${found?.tone ?? 'gray'}`,
   };
-}
+};
 
-export function CategoryLabel({ name }: { name: string }) {
+export const CategoryLabel = ({ name }: { name: string }) => {
   const { Icon, tone } = categoryStyle(name, useCategories());
   return (
-    <Box component="span" className={`category-label ${tone}`}>
-      <Icon aria-hidden="true" size={14} strokeWidth={2.25} />
+    <Box component='span' className={`category-label ${tone}`}>
+      <Icon aria-hidden='true' size={14} strokeWidth={2.25} />
       {name}
     </Box>
   );
-}
+};

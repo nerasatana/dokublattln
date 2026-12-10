@@ -17,18 +17,18 @@ type Raw = Record<string, unknown>;
 
 // One change at a time – a rename touches many files
 let queue: Promise<unknown> = Promise.resolve();
-function serialized<T>(fn: () => Promise<T>): Promise<T> {
+const serialized = <T>(fn: () => Promise<T>): Promise<T> => {
   const run = queue.then(fn, fn);
   queue = run.catch(() => {});
   return run;
-}
+};
 
-export function listCategories(): CategoryWithCount[] {
+export const listCategories = (): CategoryWithCount[] => {
   const counts = countCategories();
   return readCategories().map((c) => ({ ...c, count: counts[c.name] ?? 0 }));
-}
+};
 
-function cleanName(raw: unknown): string {
+const cleanName = (raw: unknown): string => {
   if (raw != null && typeof raw !== 'string') throw new UserError('Der Name hat ein ungültiges Format.');
   const name = (raw ?? '')
     .replace(/[\p{Cc}\p{Cf}]/gu, '')
@@ -39,9 +39,9 @@ function cleanName(raw: unknown): string {
     throw new UserError(`Der Name ist zu lang (maximal ${MAX_CATEGORY_NAME_LENGTH} Zeichen).`);
   }
   return name;
-}
+};
 
-function cleanLook(raw: Raw, current = { icon: 'folder', tone: 'gray' }): { icon: string; tone: string } {
+const cleanLook = (raw: Raw, current = { icon: 'folder', tone: 'gray' }): { icon: string; tone: string } => {
   const icon = raw.icon ?? current.icon;
   const tone = raw.tone ?? current.tone;
   if (typeof icon !== 'string' || !(CATEGORY_ICONS as readonly string[]).includes(icon))
@@ -49,18 +49,18 @@ function cleanLook(raw: Raw, current = { icon: 'folder', tone: 'gray' }): { icon
   if (typeof tone !== 'string' || !(CATEGORY_TONES as readonly string[]).includes(tone))
     throw new UserError('Bitte eine Farbe aus der Auswahl wählen.');
   return { icon, tone };
-}
+};
 
-function findCategory(list: Category[], name: string): Category {
+const findCategory = (list: Category[], name: string): Category => {
   const found = list.find((c) => c.name === name);
   if (!found) throw new UserError('Diese Kategorie gibt es nicht (mehr).', 404);
   return found;
-}
+};
 
-function checkUnique(list: Category[], name: string, except: Category | null = null) {
+const checkUnique = (list: Category[], name: string, except: Category | null = null) => {
   const other = list.find((c) => c !== except && sameName(c.name, name));
   if (other) throw new UserError(`Die Kategorie „${other.name}“ gibt es schon.`, 409);
-}
+};
 
 export const createCategory = (raw: Raw = {}) =>
   serialized(async () => {

@@ -19,7 +19,7 @@ interface TrashConfirmDialogProps {
   onCancel: () => void;
 }
 
-export default function TrashConfirmDialog({ question, content, busy, onConfirm, onCancel }: TrashConfirmDialogProps) {
+const TrashConfirmDialog = ({ question, content, busy, onConfirm, onCancel }: TrashConfirmDialogProps) => {
   const { t } = useTranslation();
   return (
     <ConfirmDialog
@@ -66,9 +66,11 @@ export default function TrashConfirmDialog({ question, content, busy, onConfirm,
       {question?.kind === 'file' && (
         <Typography>{t('trashConfirm.fileText', { file: question.target.file })}</Typography>
       )}
-      <Typography className="warning-text">
+      <Typography className='warning-text'>
         <strong>{t('trashConfirm.irreversible')}</strong>
       </Typography>
     </ConfirmDialog>
   );
-}
+};
+
+export default TrashConfirmDialog;

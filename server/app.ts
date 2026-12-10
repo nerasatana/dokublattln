@@ -6,7 +6,7 @@ import express from 'express';
 import { router, apiErrorHandler } from './routes.ts';
 import { localOnly } from './localOnly.ts';
 
-export function createApp({ distDir }: { distDir?: string } = {}) {
+export const createApp = ({ distDir }: { distDir?: string } = {}) => {
   const app = express();
   app.disable('x-powered-by');
   app.use(localOnly);
@@ -19,4 +19,4 @@ export function createApp({ distDir }: { distDir?: string } = {}) {
     app.get('/{*path}', (req, res) => res.sendFile(path.join(distDir, 'index.html')));
   }
   return app;
-}
+};

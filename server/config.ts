@@ -15,7 +15,7 @@ interface ConfigFile {
   ocrMinConfidence?: number;
 }
 
-function readConfigFile(): ConfigFile {
+const readConfigFile = (): ConfigFile => {
   const file = path.join(projectRoot, 'doku.config.json');
   if (!fs.existsSync(file)) return {};
   try {
@@ -23,7 +23,7 @@ function readConfigFile(): ConfigFile {
   } catch (err) {
     throw new Error(`doku.config.json is not valid JSON: ${errorMessage(err)}`, { cause: err });
   }
-}
+};
 
 const configFile = readConfigFile();
 const customDataPath = process.env.DOKU_DATA ?? configFile.dataPath;
@@ -53,8 +53,8 @@ export const config = {
   ocrMinConfidence: Number(process.env.DOKU_OCR_MIN ?? configFile.ocrMinConfidence ?? 50),
 };
 
-export function createDirs() {
+export const createDirs = () => {
   for (const dir of Object.values(config.dirs)) {
     fs.mkdirSync(dir, { recursive: true });
   }
-}
+};

@@ -28,35 +28,37 @@ const OPTIONS = [
   },
 ] as const;
 
-export default function NewChoice() {
+const NewChoice = () => {
   const { t } = useTranslation();
   usePageTitle(t('nav.newEntry'));
 
   return (
     <section>
-      <Typography variant="h1">{t('nav.newEntry')}</Typography>
-      <Typography className="subtitle">{t('newChoice.question')}</Typography>
+      <Typography variant='h1'>{t('nav.newEntry')}</Typography>
+      <Typography className='subtitle'>{t('newChoice.question')}</Typography>
 
-      <List className="options">
+      <List className='options'>
         {OPTIONS.map(({ filePath, key, Icon, tone }) => (
           <ListItem key={filePath}>
-            <Link to={filePath} className="option">
-              <Box component="span" className={`option-icon ${tone}`} aria-hidden="true">
+            <Link to={filePath} className='option'>
+              <Box component='span' className={`option-icon ${tone}`} aria-hidden='true'>
                 <Icon size={26} />
               </Box>
-              <Box component="span" className="option-text">
-                <Box component="span" className="option-title">
+              <Box component='span' className='option-text'>
+                <Box component='span' className='option-title'>
                   {t(`newChoice.${key}.title`)}
                 </Box>
-                <Box component="span" className="option-description">
+                <Box component='span' className='option-description'>
                   {t(`newChoice.${key}.text`)}
                 </Box>
               </Box>
-              <ChevronRight className="option-arrow" aria-hidden="true" size={22} />
+              <ChevronRight className='option-arrow' aria-hidden='true' size={22} />
             </Link>
           </ListItem>
         ))}
       </List>
     </section>
   );
-}
+};
+
+export default NewChoice;

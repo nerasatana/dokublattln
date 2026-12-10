@@ -17,7 +17,7 @@ export const MARKDOWN_HINT_ID = 'md-info';
 // Rows of the cheat sheet, texts in markdownHelp.<row>.write / .result
 const ROWS = ['emphasis', 'heading', 'list', 'table', 'link'] as const;
 
-export default function MarkdownHelp() {
+const MarkdownHelp = () => {
   const { t } = useTranslation();
   return (
     <Accordion
@@ -33,25 +33,25 @@ export default function MarkdownHelp() {
       })}
     >
       <AccordionSummary
-        id="md-help-summary"
-        aria-controls="md-help-content"
-        expandIcon={<ChevronDown aria-hidden="true" size={18} />}
+        id='md-help-summary'
+        aria-controls='md-help-content'
+        expandIcon={<ChevronDown aria-hidden='true' size={18} />}
         sx={{ '& .MuiAccordionSummary-content': { alignItems: 'center', gap: '0.6rem' } }}
       >
-        <Box component="span" aria-hidden="true" sx={{ display: 'flex', color: 'info.main' }}>
+        <Box component='span' aria-hidden='true' sx={{ display: 'flex', color: 'info.main' }}>
           <Info size={18} />
         </Box>
-        <Box component="span" id={MARKDOWN_HINT_ID}>
-          <Trans i18nKey="markdownHelp.summary" components={{ strong: <strong /> }} />
+        <Box component='span' id={MARKDOWN_HINT_ID}>
+          <Trans i18nKey='markdownHelp.summary' components={{ strong: <strong /> }} />
         </Box>
       </AccordionSummary>
-      <AccordionDetails className="md-help" sx={{ pt: 0 }}>
+      <AccordionDetails className='md-help' sx={{ pt: 0 }}>
         <Typography>{t('markdownHelp.intro')}</Typography>
-        <Table size="small">
+        <Table size='small'>
           <TableHead>
             <TableRow>
-              <TableCell scope="col">{t('markdownHelp.youWrite')}</TableCell>
-              <TableCell scope="col">{t('markdownHelp.result')}</TableCell>
+              <TableCell scope='col'>{t('markdownHelp.youWrite')}</TableCell>
+              <TableCell scope='col'>{t('markdownHelp.result')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -71,4 +71,6 @@ export default function MarkdownHelp() {
       </AccordionDetails>
     </Accordion>
   );
-}
+};
+
+export default MarkdownHelp;

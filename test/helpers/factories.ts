@@ -3,7 +3,7 @@
 import type { Entry } from '#shared/types.ts';
 
 // Overrides may also be invalid on purpose (validation tests)
-export function entryInput(overrides: Record<string, unknown> = {}) {
+export const entryInput = (overrides: Record<string, unknown> = {}) => {
   return {
     title: 'Testeintrag',
     category: 'Sonstiges',
@@ -12,9 +12,9 @@ export function entryInput(overrides: Record<string, unknown> = {}) {
     ocrText: '',
     ...overrides,
   };
-}
+};
 
-export function storedEntry(overrides: Partial<Entry> = {}): Entry {
+export const storedEntry = (overrides: Partial<Entry> = {}): Entry => {
   return {
     id: '20261128-090000-test',
     title: 'Testeintrag',
@@ -31,4 +31,4 @@ export function storedEntry(overrides: Partial<Entry> = {}): Entry {
     ocrText: 'Text vom Foto.',
     ...overrides,
   };
-}
+};

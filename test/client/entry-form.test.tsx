@@ -7,14 +7,14 @@ import EntryForm from '../../client/src/components/EntryForm.tsx';
 
 const VALID = { title: 'Kühlschrank', category: 'Sonstiges', tags: 'Küche', description: 'Temperatur prüfen' };
 
-function renderForm(formProps = {}) {
+const renderForm = (formProps = {}) => {
   const router = createMemoryRouter(
     [
       {
         path: '/form',
         element: (
           <>
-            <Link to="/other">Woandershin</Link>
+            <Link to='/other'>Woandershin</Link>
             <EntryForm initialValues={VALID} onSave={async () => true} {...formProps} />
           </>
         ),
@@ -25,7 +25,7 @@ function renderForm(formProps = {}) {
   );
   render(<RouterProvider router={router} />);
   return router;
-}
+};
 
 const titleField = () => document.getElementById('title') as HTMLInputElement;
 const type = (field: HTMLElement, value: string) => fireEvent.change(field, { target: { value } });

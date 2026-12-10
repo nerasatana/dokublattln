@@ -15,7 +15,7 @@ import { attachmentsForForm } from '../components/AttachmentsField.tsx';
 import PhotosField, { photosForForm, photosForServer, type PhotoItem } from '../components/PhotosField.tsx';
 import type { Entry } from '#shared/types.ts';
 
-export default function Edit() {
+const Edit = () => {
   const { t } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
@@ -59,7 +59,7 @@ export default function Edit() {
     };
   }, [load]);
 
-  async function save(values: EntryFormResult) {
+  const save = async (values: EntryFormResult) => {
     setError('');
     setSaving(true);
     try {
@@ -71,14 +71,14 @@ export default function Edit() {
       setConflict((err as ApiError).status === 409);
       setSaving(false);
     }
-  }
+  };
 
   if (missing && !entry) return <NotFound />;
   if (error && !entry) {
     return (
       <section>
         <Message>{error}</Message>
-        <Link to="/">{t('notFound.home')}</Link>
+        <Link to='/'>{t('notFound.home')}</Link>
       </section>
     );
   }
@@ -91,14 +91,14 @@ export default function Edit() {
 
   return (
     <section>
-      <Link to={returnTo} state={origin} className="back">
-        <ArrowLeft aria-hidden="true" size={18} />
+      <Link to={returnTo} state={origin} className='back'>
+        <ArrowLeft aria-hidden='true' size={18} />
         {t('edit.backToEntry')}
       </Link>
-      <Typography variant="h1">{t('edit.title')}</Typography>
+      <Typography variant='h1'>{t('edit.title')}</Typography>
       <Message>{conflict ? <ConflictMessage error={error} id={id} onReload={() => load()} /> : error}</Message>
 
-      <Box className="form-column">
+      <Box className='form-column'>
         <PhotosField photos={photos} setPhotos={setPhotos} locked={saving} title={entry.title} />
         <EntryForm
           key={entry.version}
@@ -119,21 +119,23 @@ export default function Edit() {
       </Box>
     </section>
   );
-}
+};
 
-function ConflictMessage({ error, id, onReload }: { error: string; id: string; onReload: () => void }) {
+export default Edit;
+
+const ConflictMessage = ({ error, id, onReload }: { error: string; id: string; onReload: () => void }) => {
   const { t } = useTranslation();
   return (
     <>
       {error} {t('edit.conflictHint')}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
-        <Button variant="outlined" color="inherit" size="small" onClick={onReload}>
+        <Button variant='outlined' color='inherit' size='small' onClick={onReload}>
           {t('edit.reload')}
         </Button>
-        <Button color="inherit" size="small" href={`/entry/${encodeURIComponent(id)}`} target="_blank" rel="noopener">
+        <Button color='inherit' size='small' href={`/entry/${encodeURIComponent(id)}`} target='_blank' rel='noopener'>
           {t('edit.viewInNewTab')}
         </Button>
       </Box>
     </>
   );
-}
+};

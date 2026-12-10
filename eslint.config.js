@@ -22,6 +22,16 @@ export default tseslint.config(
         { args: 'after-used', argsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true },
       ],
       '@typescript-eslint/no-explicit-any': 'error',
+      // Arrow functions only; methods of classes and objects stay as they are
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'FunctionDeclaration', message: 'Use an arrow function: const name = (…) => …' },
+        {
+          selector:
+            'FunctionExpression:not(MethodDefinition > .value, Property[method=true] > .value, Property[kind=/^[gs]et$/] > .value)',
+          message: 'Use an arrow function: (…) => …',
+        },
+      ],
     },
   },
 

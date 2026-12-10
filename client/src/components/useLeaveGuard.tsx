@@ -7,7 +7,7 @@ import ConfirmDialog from './ConfirmDialog.tsx';
 
 // Asks before leaving with unsaved changes (text: what would be lost): in-app dialog, browser question
 // on reload or closing. Call allowLeave(true) right before a navigation that must go through.
-export function useLeaveGuard(active: boolean, text?: string) {
+export const useLeaveGuard = (active: boolean, text?: string) => {
   const { t } = useTranslation();
   const activeRef = useRef(active);
   const allowed = useRef(false);
@@ -55,4 +55,4 @@ export function useLeaveGuard(active: boolean, text?: string) {
   }, []);
 
   return { dialog, allowLeave };
-}
+};

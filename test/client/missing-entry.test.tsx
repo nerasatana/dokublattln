@@ -16,16 +16,16 @@ vi.mock('../../client/src/api.ts', async (importOriginal) => ({
 const failWith = (status: number, message = 'Error from the server') =>
   vi.mocked(loadEntry).mockImplementation(() => Promise.reject(Object.assign(new Error(message), { status })));
 
-function renderPage(path: string) {
+const renderPage = (path: string) => {
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/entry/:id" element={<Detail />} />
-        <Route path="/entry/:id/edit" element={<Edit />} />
+        <Route path='/entry/:id' element={<Detail />} />
+        <Route path='/entry/:id/edit' element={<Edit />} />
       </Routes>
     </MemoryRouter>,
   );
-}
+};
 
 // Braces matter: a function returned from beforeEach would be run as cleanup after the test
 beforeEach(() => {

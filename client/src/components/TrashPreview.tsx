@@ -29,7 +29,7 @@ interface TrashPreviewProps {
   busy: boolean;
 }
 
-export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }: TrashPreviewProps) {
+const TrashPreview = ({ entry, onClose, onRestore, onDelete, busy }: TrashPreviewProps) => {
   const { t } = useTranslation();
   const closeRef = useRef<HTMLButtonElement>(null);
   const [fullEntry, setFullEntry] = useState<Entry | null>(null);
@@ -54,7 +54,7 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
       busy={busy}
       onClose={onClose}
       initialFocusRef={closeRef}
-      aria-labelledby="preview-title"
+      aria-labelledby='preview-title'
       paperSx={{
         width: 'min(52rem, calc(100vw - 2rem))',
         maxWidth: 'none',
@@ -64,25 +64,25 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
       }}
     >
       {entry && (
-        <Stack className="preview-frame">
-          <Stack direction="row" className="preview-head">
-            <Box className="preview-title-block">
+        <Stack className='preview-frame'>
+          <Stack direction='row' className='preview-head'>
+            <Box className='preview-title-block'>
               {entry.category && <CategoryLabel name={entry.category} />}
-              <Typography variant="h2" id="preview-title">
+              <Typography variant='h2' id='preview-title'>
                 {entry.title}
               </Typography>
-              <Typography className="detail-date">
+              <Typography className='detail-date'>
                 {t('trashPreview.inTrash')}
                 {entry.deletedAt && <> · {t('trashPreview.deleted', { date: formatDate(entry.deletedAt) })}</>}
                 {fullEntry?.created && <> · {t('trashPreview.created', { date: formatDate(fullEntry.created) })}</>}
               </Typography>
             </Box>
             <IconAction ref={closeRef} label={t('trashPreview.close')} onClick={onClose} disabled={busy}>
-              <X aria-hidden="true" size={20} />
+              <X aria-hidden='true' size={20} />
             </IconAction>
           </Stack>
 
-          <Box className="preview-content">
+          <Box className='preview-content'>
             <Message>{error}</Message>
             {!fullEntry && !error && <Loading>{t('trashPreview.loading')}</Loading>}
             {fullEntry && (
@@ -96,9 +96,9 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                   >
                     {fullEntry.photos.map((file, i) => (
                       <ListItem key={file}>
-                        <Link href={trashFileUrl(file)} target="_blank" rel="noreferrer" className="preview-photo">
+                        <Link href={trashFileUrl(file)} target='_blank' rel='noreferrer' className='preview-photo'>
                           <Box
-                            component="img"
+                            component='img'
                             src={trashFileUrl(file)}
                             alt={t(fullEntry.photos.length > 1 ? 'trashPreview.photoNumbered' : 'trashPreview.photo', {
                               n: i + 1,
@@ -111,22 +111,22 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
                   </List>
                 )}
                 {fullEntry.attachments.length > 0 && (
-                  <section className="panel" aria-labelledby="preview-attachments">
-                    <Typography variant="h3" id="preview-attachments">
+                  <section className='panel' aria-labelledby='preview-attachments'>
+                    <Typography variant='h3' id='preview-attachments'>
                       {t('attachments.label')}
                     </Typography>
                     <AttachmentList attachments={fullEntry.attachments} urlFor={trashFileUrl} />
                   </section>
                 )}
-                <section className="panel" aria-labelledby="preview-description">
-                  <Typography variant="h3" id="preview-description">
+                <section className='panel' aria-labelledby='preview-description'>
+                  <Typography variant='h3' id='preview-description'>
                     {t('entryForm.description')}
                   </Typography>
-                  <Typography className="body-text">{fullEntry.description || '–'}</Typography>
+                  <Typography className='body-text'>{fullEntry.description || '–'}</Typography>
                 </section>
                 {fullEntry.ocrText && (
-                  <section className="panel" aria-labelledby="preview-text">
-                    <Typography variant="h3" id="preview-text">
+                  <section className='panel' aria-labelledby='preview-text'>
+                    <Typography variant='h3' id='preview-text'>
                       {fullEntry.photos.length ? t('entryText.fromPhotos') : t('entryText.more')}
                     </Typography>
                     <MarkdownText text={fullEntry.ocrText} />
@@ -136,19 +136,19 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
             )}
           </Box>
 
-          <ButtonRow className="preview-buttons">
+          <ButtonRow className='preview-buttons'>
             <Button
-              variant="contained"
-              startIcon={<ArchiveRestore aria-hidden="true" size={16} />}
+              variant='contained'
+              startIcon={<ArchiveRestore aria-hidden='true' size={16} />}
               onClick={() => onRestore(entry)}
               disabled={busy}
             >
               {t('trash.restore')}
             </Button>
             <Button
-              variant="outlined"
-              color="error"
-              startIcon={<Trash2 aria-hidden="true" size={16} />}
+              variant='outlined'
+              color='error'
+              startIcon={<Trash2 aria-hidden='true' size={16} />}
               onClick={() => onDelete(entry)}
               disabled={busy}
             >
@@ -159,4 +159,6 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
       )}
     </AppDialog>
   );
-}
+};
+
+export default TrashPreview;

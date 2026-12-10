@@ -13,11 +13,11 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-async function create(overrides: Record<string, unknown> = {}) {
+const create = async (overrides: Record<string, unknown> = {}) => {
   const { status, data } = await api.post('/entries', entryInput(overrides));
   expect(status, JSON.stringify(data)).toBe(201);
   return data;
-}
+};
 
 describe('create and read', () => {
   it('saves a new entry as a Markdown file and returns it', async () => {

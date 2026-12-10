@@ -22,7 +22,7 @@ import Message from '../components/Message.tsx';
 import ViewToggle from '../components/ViewToggle.tsx';
 import { useViewPreference } from '../viewPreference.ts';
 
-export default function Categories() {
+const Categories = () => {
   const { t } = useTranslation();
   usePageTitle(t('nav.categories'));
   const view = useViewPreference('category');
@@ -44,7 +44,7 @@ export default function Categories() {
       .finally(() => setLoaded(true));
   }, []);
 
-  async function save(values: Category) {
+  const save = async (values: Category) => {
     const before = editing?.category;
     try {
       setCategories(before ? await updateCategory(before.name, values) : await createCategory(values));
@@ -61,14 +61,14 @@ export default function Categories() {
           : t('categories.saved', { name: values.name }),
     );
     return '';
-  }
+  };
 
-  function askRemove(category: CategoryWithCount) {
+  const askRemove = (category: CategoryWithCount) => {
     setRemoving(category);
     setMoveTo(categories.find((c) => c.isDefault)?.name ?? '');
-  }
+  };
 
-  async function remove() {
+  const remove = async () => {
     if (!removing) return;
     const { name, count } = removing;
     setBusy(true);
@@ -85,25 +85,25 @@ export default function Categories() {
       setBusy(false);
       setRemoving(null);
     }
-  }
+  };
 
   return (
     <section>
-      <Link to="/" className="back">
-        <ArrowLeft aria-hidden="true" size={18} />
+      <Link to='/' className='back'>
+        <ArrowLeft aria-hidden='true' size={18} />
         {t('notFound.home')}
       </Link>
 
-      <header className="detail-head">
-        <Box className="detail-title-block">
-          <Typography variant="h1">{t('nav.categories')}</Typography>
-          <Typography className="detail-date">{t('categories.intro')}</Typography>
+      <header className='detail-head'>
+        <Box className='detail-title-block'>
+          <Typography variant='h1'>{t('nav.categories')}</Typography>
+          <Typography className='detail-date'>{t('categories.intro')}</Typography>
         </Box>
-        <Stack direction="row" className="page-head-actions">
-          <ViewToggle page="category" />
+        <Stack direction='row' className='page-head-actions'>
+          <ViewToggle page='category' />
           <Button
-            variant="contained"
-            startIcon={<Plus aria-hidden="true" size={16} />}
+            variant='contained'
+            startIcon={<Plus aria-hidden='true' size={16} />}
             onClick={() => setEditing({ category: null, key: Date.now() })}
           >
             {t('categories.new')}
@@ -111,7 +111,7 @@ export default function Categories() {
         </Stack>
       </header>
 
-      <Message kind="success">{success}</Message>
+      <Message kind='success'>{success}</Message>
       <Message>{error}</Message>
 
       {!loaded && categories.length === 0 && <Loading>{t('categories.loading')}</Loading>}
@@ -120,45 +120,45 @@ export default function Categories() {
         {categories.map((c) => {
           const { Icon, tone } = categoryStyle(c.name, categories);
           return (
-            <ListItem key={c.name} className="category-item">
-              <Box component="span" className={`category-item-icon ${tone}`} aria-hidden="true">
+            <ListItem key={c.name} className='category-item'>
+              <Box component='span' className={`category-item-icon ${tone}`} aria-hidden='true'>
                 <Icon size={24} />
               </Box>
-              <Box className="category-item-text">
-                <Box component="span" className="category-item-name">
+              <Box className='category-item-text'>
+                <Box component='span' className='category-item-name'>
                   {c.name}
                   {c.isDefault && (
-                    <Box component="span" className="category-default">
+                    <Box component='span' className='category-default'>
                       {t('categories.default')}
                     </Box>
                   )}
                 </Box>
                 {c.count > 0 ? (
-                  <Link to={`/?category=${encodeURIComponent(c.name)}`} className="category-item-count">
+                  <Link to={`/?category=${encodeURIComponent(c.name)}`} className='category-item-count'>
                     {t('tags.entryCount', { count: c.count })}
                   </Link>
                 ) : (
-                  <Box component="span" className="category-item-count">
+                  <Box component='span' className='category-item-count'>
                     {t('categories.noEntries')}
                   </Box>
                 )}
               </Box>
-              <Box component="span" className="category-item-actions">
+              <Box component='span' className='category-item-actions'>
                 <IconAction
                   label={t('common.editNamed', { name: c.name })}
                   title={t('common.edit')}
                   onClick={() => setEditing({ category: c, key: Date.now() })}
                 >
-                  <Pencil aria-hidden="true" size={18} />
+                  <Pencil aria-hidden='true' size={18} />
                 </IconAction>
                 {!c.isDefault && (
                   <IconAction
-                    tone="danger"
+                    tone='danger'
                     label={t('common.deleteNamed', { name: c.name })}
                     title={t('common.delete')}
                     onClick={() => askRemove(c)}
                   >
-                    <Trash2 aria-hidden="true" size={18} />
+                    <Trash2 aria-hidden='true' size={18} />
                   </IconAction>
                 )}
               </Box>
@@ -212,4 +212,6 @@ export default function Categories() {
       </ConfirmDialog>
     </section>
   );
-}
+};
+
+export default Categories;

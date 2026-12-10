@@ -54,7 +54,7 @@ const LINE_GAP = 2.5;
 const CELL_PADDING = 4;
 const LIST_INDENT = 16;
 
-function inlineSegments(tokens: Token[] = [], style: Style = {}): Segment[] {
+const inlineSegments = (tokens: Token[] = [], style: Style = {}): Segment[] => {
   const out: Segment[] = [];
   for (const token of tokens) {
     const t = token as MarkedToken;
@@ -89,29 +89,29 @@ function inlineSegments(tokens: Token[] = [], style: Style = {}): Segment[] {
     }
   }
   return out;
-}
+};
 
-function decodeEntities(text: string): string {
+const decodeEntities = (text: string): string => {
   return text
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, '&');
-}
+};
 
 const plainText = (segments: Segment[]) => segments.map((s) => s.text).join('');
 
-function fontFor(seg: Style, base: Style = {}): string {
+const fontFor = (seg: Style, base: Style = {}): string => {
   const bold = seg.bold || base.bold;
   const italic = seg.italic || base.italic;
   if (bold && italic) return 'boldItalic';
   if (bold) return 'bold';
   if (italic) return 'italic';
   return 'regular';
-}
+};
 
-function writeSegments(doc: Doc, segments: Segment[], options: LineOptions) {
+const writeSegments = (doc: Doc, segments: Segment[], options: LineOptions) => {
   // pdfkit drops line breaks inside "continued" text → write every line on its own
   const lines: Segment[][] = [[]];
   for (const seg of segments) {
@@ -125,13 +125,13 @@ function writeSegments(doc: Doc, segments: Segment[], options: LineOptions) {
     if (line.length) writeLine(doc, line, options);
     else doc.text(' ', options.x, doc.y, { width: options.width, lineGap: LINE_GAP });
   }
-}
+};
 
-function writeLine(
+const writeLine = (
   doc: Doc,
   parts: Segment[],
   { x, width, size = FONT_SIZE, color, linkColor, base = {}, align = 'left' }: LineOptions,
-) {
+) => {
   parts.forEach((seg, i) => {
     doc
       .font(fontFor(seg, base))
@@ -148,13 +148,13 @@ function writeLine(
     if (i === 0) doc.text(seg.text, x, doc.y, { ...options, width });
     else doc.text(seg.text, options);
   });
-}
+};
 
-function ensureSpace(doc: Doc, needed: number, bottom: number) {
+const ensureSpace = (doc: Doc, needed: number, bottom: number) => {
   if (doc.y + needed > bottom) doc.addPage();
-}
+};
 
-function columnWidths(doc: Doc, table: Tokens.Table, width: number): number[] {
+const columnWidths = (doc: Doc, table: Tokens.Table, width: number): number[] => {
   const count = table.header.length;
   const natural = Array.from({ length: count }, (_, c) => {
     const cells = [table.header[c], ...table.rows.map((r) => r[c])].filter(Boolean);
@@ -174,13 +174,13 @@ function columnWidths(doc: Doc, table: Tokens.Table, width: number): number[] {
   const scale = width / widths.reduce((a, b) => a + b, 0);
   widths = widths.map((w) => w * scale);
   return widths;
-}
+};
 
-function cellHeight(doc: Doc, cell: Tokens.TableCell, w: number, bold: boolean): number {
+const cellHeight = (doc: Doc, cell: Tokens.TableCell, w: number, bold: boolean): number => {
   doc.font(bold ? 'bold' : 'regular').fontSize(FONT_SIZE - 0.5);
   const text = plainText(inlineSegments(cell.tokens)) || ' ';
   return doc.heightOfString(text, { width: w - 2 * CELL_PADDING, lineGap: 1 }) + 2 * CELL_PADDING;
-}
+};
 
 interface RowOptions {
   x: number;
@@ -191,12 +191,12 @@ interface RowOptions {
   shade?: boolean;
 }
 
-function drawRow(
+const drawRow = (
   doc: Doc,
   cells: Tokens.TableCell[],
   widths: number[],
   { x, y, header, colors, align, shade }: RowOptions,
-) {
+) => {
   const height = Math.max(...cells.map((cell, c) => cellHeight(doc, cell, widths[c] ?? 0, header)));
   let cx = x;
   cells.forEach((cell, c) => {
@@ -218,9 +218,9 @@ function drawRow(
     cx += w;
   });
   return height;
-}
+};
 
-function renderTable(doc: Doc, table: Tokens.Table, { x, width, bottom, top, colors }: RenderContext) {
+const renderTable = (doc: Doc, table: Tokens.Table, { x, width, bottom, top, colors }: RenderContext) => {
   const widths = columnWidths(doc, table, width);
   const header = table.header;
   const headerHeight = () => Math.max(...header.map((cell, c) => cellHeight(doc, cell, widths[c] ?? 0, true)));
@@ -242,9 +242,9 @@ function renderTable(doc: Doc, table: Tokens.Table, { x, width, bottom, top, col
     y += drawRow(doc, row, widths, { x, y, header: false, colors, align: table.align, shade: i % 2 === 1 });
   });
   doc.y = y;
-}
+};
 
-function renderBlocks(doc: Doc, tokens: Token[], ctx: RenderContext) {
+const renderBlocks = (doc: Doc, tokens: Token[], ctx: RenderContext) => {
   const { x, width, colors, bottom } = ctx;
   const gap = () => doc.moveDown(0.45);
   tokens.forEach((token, index) => {
@@ -352,14 +352,14 @@ function renderBlocks(doc: Doc, tokens: Token[], ctx: RenderContext) {
           .text(decodeEntities(textOf(t)), x, doc.y, { width, lineGap: LINE_GAP });
     }
   });
-}
+};
 
 // ctx: { x, width, top, bottom, colors }
-export function renderMarkdown(doc: Doc, text: string, ctx: RenderContext) {
+export const renderMarkdown = (doc: Doc, text: string, ctx: RenderContext) => {
   const tokens = markdownTokens(text);
   if (!tokens.some((t) => t.type !== 'space')) {
     doc.font('regular').fontSize(FONT_SIZE).fillColor(ctx.colors.text).text('–', ctx.x, doc.y, { width: ctx.width });
     return;
   }
   renderBlocks(doc, tokens, ctx);
-}
+};

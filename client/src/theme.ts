@@ -7,24 +7,24 @@ const systemQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 export type Theme = 'light' | 'dark';
 
-function storedTheme(): Theme | null {
+const storedTheme = (): Theme | null => {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
     return value === 'light' || value === 'dark' ? value : null;
   } catch {
     return null; // e.g. private mode with blocked storage
   }
-}
+};
 
-function systemTheme(): Theme {
+const systemTheme = (): Theme => {
   return systemQuery.matches ? 'dark' : 'light';
-}
+};
 
-function applyTheme(currentTheme: Theme) {
+const applyTheme = (currentTheme: Theme) => {
   document.documentElement.dataset.theme = currentTheme;
-}
+};
 
-export function useTheme() {
+export const useTheme = () => {
   const [currentTheme, setCurrentTheme] = useState<Theme>(() => storedTheme() ?? systemTheme());
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export function useTheme() {
     return () => systemQuery.removeEventListener('change', handleSystemChange);
   }, []);
 
-  function toggle() {
+  const toggle = () => {
     const next = currentTheme === 'dark' ? 'light' : 'dark';
     try {
       localStorage.setItem(STORAGE_KEY, next);
@@ -47,7 +47,7 @@ export function useTheme() {
       // not storable – applies until reload
     }
     setCurrentTheme(next);
-  }
+  };
 
   return { currentTheme, toggle };
-}
+};

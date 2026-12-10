@@ -8,7 +8,7 @@ import { highlightRanges } from './Highlighted.tsx';
 import i18n from '../i18n.ts';
 
 /** Wraps search hits in <mark> – per text node, so the HTML structure stays intact. */
-function highlight(root: HTMLElement, terms: string[] | null | undefined) {
+const highlight = (root: HTMLElement, terms: string[] | null | undefined) => {
   if (!terms?.length) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
@@ -29,13 +29,13 @@ function highlight(root: HTMLElement, terms: string[] | null | undefined) {
     fragment.append(text.slice(position));
     node.replaceWith(fragment);
   }
-}
+};
 
-export function markdownToHtml(
+export const markdownToHtml = (
   text: string | null | undefined,
   terms?: string[] | null,
   { tasksClickable = false } = {},
-): string {
+): string => {
   // No async extensions are configured, so parse() returns a string
   const clean = DOMPurify.sanitize(markdown.parse(text ?? '') as string, { USE_PROFILES: { html: true } });
   const root = document.createElement('div');
@@ -63,7 +63,7 @@ export function markdownToHtml(
   }
   highlight(root, terms);
   return root.innerHTML;
-}
+};
 
 interface MarkdownTextProps {
   text: string | null | undefined;
@@ -72,7 +72,7 @@ interface MarkdownTextProps {
   onToggleTask?: (index: number, checked: boolean) => void;
 }
 
-export default function MarkdownText({ text, terms, className = '', onToggleTask }: MarkdownTextProps) {
+const MarkdownText = ({ text, terms, className = '', onToggleTask }: MarkdownTextProps) => {
   const termKey = terms?.join('|') ?? '';
   const tasksClickable = Boolean(onToggleTask);
   const html = useMemo(
@@ -80,14 +80,14 @@ export default function MarkdownText({ text, terms, className = '', onToggleTask
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [text, termKey, tasksClickable],
   );
-  if (!text?.trim()) return <Typography className="body-text">–</Typography>;
+  if (!text?.trim()) return <Typography className='body-text'>–</Typography>;
 
-  function handleClick(event: MouseEvent<HTMLElement>) {
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
     const box = event.target;
     if (!onToggleTask || !(box instanceof HTMLInputElement) || box.type !== 'checkbox') return;
     const boxes = [...event.currentTarget.querySelectorAll('input[type="checkbox"]')];
     onToggleTask(boxes.indexOf(box), box.checked);
-  }
+  };
 
   return (
     <Box
@@ -96,4 +96,6 @@ export default function MarkdownText({ text, terms, className = '', onToggleTask
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
-}
+};
+
+export default MarkdownText;

@@ -20,11 +20,11 @@ const tagsOf = async (id: string) => (await api.get(`/entries/${id}`)).data.tags
 const groupsFile = () => fs.readFile(path.join(dataPath(), 'tag-groups.yaml'), 'utf8');
 const trashMarkdown = (id: string) => fs.readFile(path.join(dataDir('trash'), `${id}.md`), 'utf8');
 
-async function newEntry(tags: string[], title = 'Eintrag') {
+const newEntry = async (tags: string[], title = 'Eintrag') => {
   const { status, data } = await api.post('/entries', entryInput({ title, tags }));
   expect(status).toBe(201);
   return data;
-}
+};
 
 describe('tag list', () => {
   it('counts the entries that have no other tag', async () => {

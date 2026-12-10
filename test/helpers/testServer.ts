@@ -57,7 +57,7 @@ export interface ApiResponse<T> {
   data: ApiData<T>;
 }
 
-export async function startTestServer({ samples = false } = {}) {
+export const startTestServer = async ({ samples = false } = {}) => {
   dataPath();
   if (samples) await copySamples();
 
@@ -82,10 +82,10 @@ export async function startTestServer({ samples = false } = {}) {
         server.close(resolve);
       }),
   };
-}
+};
 
-function apiClient(base: string) {
-  async function call<T>(method: string, path: string, body?: unknown): Promise<ApiResponse<T>> {
+const apiClient = (base: string) => {
+  const call = async <T>(method: string, path: string, body?: unknown): Promise<ApiResponse<T>> => {
     const response = await fetch(base + path, {
       method,
       headers: body === undefined ? {} : { 'content-type': 'application/json' },
@@ -99,14 +99,14 @@ function apiClient(base: string) {
       // not JSON – keep the text
     }
     return { status: response.status, data: data as ApiData<T> };
-  }
+  };
   return {
     get: <P extends string>(path: P) => call<GetAnswer<P>>('GET', path),
     post: <P extends string>(path: P, body?: unknown) => call<ChangeAnswer<P>>('POST', path, body),
     put: <P extends string>(path: P, body?: unknown) => call<ChangeAnswer<P>>('PUT', path, body),
     delete: <P extends string>(path: P, body?: unknown) => call<ChangeAnswer<P>>('DELETE', path, body),
   };
-}
+};
 
 export type TestServer = Awaited<ReturnType<typeof startTestServer>>;
 export type TestApi = TestServer['api'];

@@ -86,7 +86,7 @@ interface EntryFormProps {
   changedOutside?: boolean;
 }
 
-export default function EntryForm({
+const EntryForm = ({
   initialValues,
   onSave,
   onCancel,
@@ -98,7 +98,7 @@ export default function EntryForm({
   checkSimilar = false,
   waitingFor = '', // blocks saving with this text
   changedOutside = false, // e.g. changed photos: counts as unsaved changes
-}: EntryFormProps) {
+}: EntryFormProps) => {
   const { t } = useTranslation();
   const [start] = useState((): FormValues => {
     const v = { ...EMPTY_VALUES, ...initialValues };
@@ -124,16 +124,16 @@ export default function EntryForm({
     description: useRef<HTMLTextAreaElement>(null),
   };
 
-  function focusField(field: RequiredField) {
+  const focusField = (field: RequiredField) => {
     if (field === 'category') refs.category.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
     else refs[field].current?.focus();
-  }
+  };
 
   const handleChange = (field: TextField) => (event: { target: { value: string } }) => {
     setValues((prev) => ({ ...prev, [field]: event.target.value }));
     if (error[field]) setError(({ [field]: _, ...rest }) => rest);
   };
-  function insertTable() {
+  const insertTable = () => {
     setTextPreview(false);
     const field = textRef.current;
     const text = values.ocrText;
@@ -153,7 +153,7 @@ export default function EntryForm({
       el.focus();
       el.setSelectionRange(start, start + column.length);
     });
-  }
+  };
 
   const setAttachments = (update: SetStateAction<AttachmentItem[]>) =>
     setValues((prev) => ({
@@ -164,7 +164,7 @@ export default function EntryForm({
     setValues((prev) => ({ ...prev, links: typeof update === 'function' ? update(prev.links) : update }));
   const pdfUploading = values.attachments.some((a) => a.status === 'loading');
 
-  function submit(event: FormEvent) {
+  const submit = (event: FormEvent) => {
     event.preventDefault();
     const newErrors: FieldErrors = {};
     for (const [field, isFilled, message] of REQUIRED_FIELDS) {
@@ -187,11 +187,11 @@ export default function EntryForm({
     }
     if (pdfUploading || waitingFor) return;
     void save();
-  }
+  };
 
   // The page navigates away inside onSave, which must not be stopped. onSave resolves to true only
   // when saved – otherwise the protection is on again.
-  async function save() {
+  const save = async () => {
     guard.allowLeave(true);
     let saved = false;
     try {
@@ -205,7 +205,7 @@ export default function EntryForm({
     } finally {
       if (!saved) guard.allowLeave(false);
     }
-  }
+  };
 
   const requiredProps = (field: RequiredField, label: string, help = '') => ({
     id: field,
@@ -221,7 +221,7 @@ export default function EntryForm({
   const errorCount = Object.keys(error).length;
 
   return (
-    <form className="entry-form" onSubmit={submit} noValidate>
+    <form className='entry-form' onSubmit={submit} noValidate>
       <FormSection Icon={ClipboardList} title={t('entryForm.basics')} hint={t('entryForm.requiredHint')}>
         <TextField
           {...requiredProps('title', t('entryForm.title'))}
@@ -254,9 +254,9 @@ export default function EntryForm({
       <FormSection
         Icon={FileText}
         title={ocrLabel ?? t('entryForm.ocrLabel')}
-        titleId="ocr-label"
+        titleId='ocr-label'
         hint={ocrHelp}
-        hintId="ocr-help"
+        hintId='ocr-help'
         actions={
           <MarkdownToolbar
             preview={textPreview}
@@ -268,7 +268,7 @@ export default function EntryForm({
       >
         <MarkdownHelp />
         {textPreview ? (
-          <Box className="md-preview" aria-labelledby="ocr-label" role="region">
+          <Box className='md-preview' aria-labelledby='ocr-label' role='region'>
             <MarkdownText
               text={values.ocrText}
               onToggleTask={(index, checked) =>
@@ -278,7 +278,7 @@ export default function EntryForm({
           </Box>
         ) : (
           <TextField
-            id="ocr-text"
+            id='ocr-text'
             inputRef={textRef}
             multiline
             minRows={12}
@@ -313,16 +313,16 @@ export default function EntryForm({
 
       {checkSimilar && <SimilarEntries title={values.title} tags={values.tags} text={values.ocrText} />}
 
-      {errorCount > 0 && <Alert severity="error">{t('entryForm.missing', { count: errorCount })}</Alert>}
+      {errorCount > 0 && <Alert severity='error'>{t('entryForm.missing', { count: errorCount })}</Alert>}
       {errorCount === 0 && Object.keys(linkError).length > 0 && (
-        <Alert severity="error">{t('entryForm.checkLinks')}</Alert>
+        <Alert severity='error'>{t('entryForm.checkLinks')}</Alert>
       )}
 
-      <ButtonRow className="form-actions">
+      <ButtonRow className='form-actions'>
         <Button
-          type="submit"
-          variant="contained"
-          startIcon={<Check aria-hidden="true" size={18} strokeWidth={2.5} />}
+          type='submit'
+          variant='contained'
+          startIcon={<Check aria-hidden='true' size={18} strokeWidth={2.5} />}
           disabled={saving || pdfUploading || Boolean(waitingFor)}
         >
           {saving
@@ -332,7 +332,7 @@ export default function EntryForm({
               : waitingFor || buttonText || t('common.save')}
         </Button>
         {onCancel && (
-          <Button variant="outlined" color="inherit" onClick={onCancel} disabled={saving}>
+          <Button variant='outlined' color='inherit' onClick={onCancel} disabled={saving}>
             {t('common.cancel')}
           </Button>
         )}
@@ -340,4 +340,6 @@ export default function EntryForm({
       {guard.dialog}
     </form>
   );
-}
+};
+
+export default EntryForm;

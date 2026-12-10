@@ -17,7 +17,7 @@ afterAll(() => {
   URL.revokeObjectURL = revokeObjectURL;
 });
 
-function renderPage() {
+const renderPage = () => {
   const router = createMemoryRouter(
     [
       { path: '/new/:mode', element: <NewEntry /> },
@@ -27,7 +27,7 @@ function renderPage() {
   );
   render(<RouterProvider router={router} />);
   return router;
-}
+};
 
 const pickPhotos = (files: File[]) => fireEvent.change(document.getElementById('photo')!, { target: { files } });
 

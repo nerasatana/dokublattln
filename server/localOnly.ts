@@ -6,23 +6,23 @@ import type { NextFunction, Request, Response } from 'express';
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-function hostnameOf(host: string): string | null {
+const hostnameOf = (host: string): string | null => {
   try {
     return new URL(`http://${host}`).hostname;
   } catch {
     return null;
   }
-}
+};
 
-function sameOrigin(origin: string, host: string): boolean {
+const sameOrigin = (origin: string, host: string): boolean => {
   try {
     return new URL(origin).host === new URL(`http://${host}`).host;
   } catch {
     return false;
   }
-}
+};
 
-export function localOnly(req: Request, res: Response, next: NextFunction) {
+export const localOnly = (req: Request, res: Response, next: NextFunction) => {
   const host = req.headers.host;
   if (!host || !LOCAL_HOSTNAMES.has(hostnameOf(host) ?? '')) {
     return res.status(403).json({ error: 'Zugriff nur über localhost erlaubt.' });
@@ -33,4 +33,4 @@ export function localOnly(req: Request, res: Response, next: NextFunction) {
     return res.status(403).json({ error: 'Anfragen von anderen Websites sind nicht erlaubt.' });
   }
   next();
-}
+};

@@ -22,7 +22,7 @@ interface PhotoViewerProps {
   onClose: () => void;
 }
 
-export default function PhotoViewer({ photos, index, onIndexChange, onClose }: PhotoViewerProps) {
+const PhotoViewer = ({ photos, index, onIndexChange, onClose }: PhotoViewerProps) => {
   const { t } = useTranslation();
   const closeRef = useRef<HTMLButtonElement>(null);
   const photo = index == null ? null : (photos[index] ?? null);
@@ -30,10 +30,10 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }: P
   const [rotations, setRotations] = useState<Record<string, number>>({});
   const rotation = photo ? (rotations[photo.src] ?? 0) : 0;
 
-  function close() {
+  const close = () => {
     setRotations({});
     onClose();
-  }
+  };
 
   const go = (delta: number) => onIndexChange(((index ?? 0) + delta + count) % count);
   const rotate = (delta: number) => {
@@ -41,7 +41,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }: P
     setRotations((r) => ({ ...r, [photo.src]: ((r[photo.src] ?? 0) + delta + 360) % 360 }));
   };
 
-  function handleKey(event: KeyboardEvent) {
+  const handleKey = (event: KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'r' || event.key === 'R') rotate(event.shiftKey ? -90 : 90);
     else if (count < 2) return;
@@ -49,7 +49,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }: P
     else if (event.key === 'ArrowRight') go(1);
     else return;
     event.preventDefault();
-  }
+  };
 
   return (
     <AppDialog
@@ -66,48 +66,48 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }: P
     >
       {photo && (
         <>
-          <Stack direction="row" className="photo-dialog-bar">
+          <Stack direction='row' className='photo-dialog-bar'>
             {count > 1 && (
-              <Box className="photo-dialog-nav">
+              <Box className='photo-dialog-nav'>
                 <IconAction label={t('photos.previous')} onClick={() => go(-1)}>
-                  <ChevronLeft aria-hidden="true" size={20} />
+                  <ChevronLeft aria-hidden='true' size={20} />
                 </IconAction>
-                <Box component="span" aria-live="polite">
+                <Box component='span' aria-live='polite'>
                   {t('photos.position', { n: (index ?? 0) + 1, count })}
                 </Box>
                 <IconAction label={t('photos.next')} onClick={() => go(1)}>
-                  <ChevronRight aria-hidden="true" size={20} />
+                  <ChevronRight aria-hidden='true' size={20} />
                 </IconAction>
               </Box>
             )}
-            <Box className="photo-dialog-rotate">
+            <Box className='photo-dialog-rotate'>
               <IconAction label={t('photos.rotateLeft')} title={t('photos.rotateLeftHint')} onClick={() => rotate(-90)}>
-                <RotateCcw aria-hidden="true" size={20} />
+                <RotateCcw aria-hidden='true' size={20} />
               </IconAction>
               <IconAction
                 label={t('photos.rotateRight')}
                 title={t('photos.rotateRightHint')}
                 onClick={() => rotate(90)}
               >
-                <RotateCw aria-hidden="true" size={20} />
+                <RotateCw aria-hidden='true' size={20} />
               </IconAction>
             </Box>
             <Button
-              variant="outlined"
-              color="inherit"
-              size="small"
+              variant='outlined'
+              color='inherit'
+              size='small'
               href={photo.src}
-              target="_blank"
-              rel="noreferrer"
-              startIcon={<ExternalLink aria-hidden="true" size={16} />}
+              target='_blank'
+              rel='noreferrer'
+              startIcon={<ExternalLink aria-hidden='true' size={16} />}
             >
               {t('common.openInNewTab')}
             </Button>
             <Button
               ref={closeRef}
-              variant="contained"
-              size="small"
-              startIcon={<X aria-hidden="true" size={16} />}
+              variant='contained'
+              size='small'
+              startIcon={<X aria-hidden='true' size={16} />}
               onClick={close}
             >
               {t('common.close')}
@@ -118,16 +118,18 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }: P
       )}
     </AppDialog>
   );
-}
+};
 
-function availableSpace() {
+export default PhotoViewer;
+
+const availableSpace = () => {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   return { w: window.innerWidth * 0.96 - 1.5 * rem, h: window.innerHeight * 0.96 - 5 * rem };
-}
+};
 
 // Rotated by 90°/270°, a CSS transform keeps the unrotated layout box,
 // so the box is computed here to make the turned image fit the dialog.
-function RotatedImage({ photo, rotation }: { photo: GalleryPhoto; rotation: number }) {
+const RotatedImage = ({ photo, rotation }: { photo: GalleryPhoto; rotation: number }) => {
   const [natural, setNatural] = useState<{ src: string; w: number; h: number } | null>(null);
   const [space, setSpace] = useState(availableSpace);
 
@@ -141,7 +143,7 @@ function RotatedImage({ photo, rotation }: { photo: GalleryPhoto; rotation: numb
     setNatural({ src: photo.src, w: event.currentTarget.naturalWidth, h: event.currentTarget.naturalHeight });
 
   if (rotation === 0 || !natural || natural.src !== photo.src) {
-    return <Box component="img" src={photo.src} alt={photo.alt} onLoad={onLoad} />;
+    return <Box component='img' src={photo.src} alt={photo.alt} onLoad={onLoad} />;
   }
 
   const sideways = rotation % 180 !== 0;
@@ -149,7 +151,7 @@ function RotatedImage({ photo, rotation }: { photo: GalleryPhoto; rotation: numb
   const boxH = sideways ? natural.w : natural.h;
   const scale = Math.min(1, space.w / boxW, space.h / boxH);
   return (
-    <Box className="photo-dialog-rotated" style={{ width: boxW * scale, height: boxH * scale }}>
+    <Box className='photo-dialog-rotated' style={{ width: boxW * scale, height: boxH * scale }}>
       <img
         src={photo.src}
         alt={photo.alt}
@@ -162,4 +164,4 @@ function RotatedImage({ photo, rotation }: { photo: GalleryPhoto; rotation: numb
       />
     </Box>
   );
-}
+};

@@ -360,7 +360,7 @@ router.use((req, res) => {
   res.status(404).json({ error: 'Diese Adresse gibt es nicht.' });
 });
 
-export function apiErrorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
+export const apiErrorHandler = (err: unknown, req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof UserError) {
     return res.status(err.status).json({ error: err.message });
   }
@@ -378,4 +378,4 @@ export function apiErrorHandler(err: unknown, req: Request, res: Response, _next
   }
   console.error(err);
   res.status(500).json({ error: 'Interner Fehler im Server. Details stehen im Server-Log.' });
-}
+};

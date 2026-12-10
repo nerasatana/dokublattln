@@ -29,7 +29,7 @@ const remembered = () => {
  * Starts the PDF export, polls its progress and downloads the file when it is done.
  * A running job survives a reload (sessionStorage). Errors go to onError.
  */
-export function useExportJob(onError: (message: string) => void) {
+export const useExportJob = (onError: (message: string) => void) => {
   const [job, setJob] = useState<ExportJob | null>(null);
   const [starting, setStarting] = useState(false);
   const [announcement, setAnnouncement] = useState('');
@@ -108,7 +108,7 @@ export function useExportJob(onError: (message: string) => void) {
     a.remove();
   }, [job?.status, job?.id, job?.pages]);
 
-  async function begin() {
+  const begin = async () => {
     onError('');
     setStarting(true);
     try {
@@ -122,21 +122,21 @@ export function useExportJob(onError: (message: string) => void) {
     } finally {
       setStarting(false);
     }
-  }
+  };
 
-  async function cancel() {
+  const cancel = async () => {
     try {
       if (job) await cancelExport(job.id);
     } catch {
       /* already finished or gone – the next poll shows the real state */
     }
-  }
+  };
 
-  function reset() {
+  const reset = () => {
     remember(null);
     setJob(null);
     setAnnouncement('');
-  }
+  };
 
   return { job, starting, announcement, resultHeading, begin, cancel, reset };
-}
+};

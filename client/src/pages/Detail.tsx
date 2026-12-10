@@ -26,7 +26,7 @@ import HitNavigator from '../components/HitNavigator.tsx';
 import { PagerBar, PagerBottom, usePager, type PagerState } from '../components/Pager.tsx';
 import type { Entry } from '#shared/types.ts';
 
-export default function Detail() {
+const Detail = () => {
   const { t } = useTranslation();
   const { id = '' } = useParams();
   const [searchParams] = useSearchParams();
@@ -78,7 +78,7 @@ export default function Detail() {
   }, [id]);
 
   // Shows the tick at once; saves run one after another so fast clicks don't overwrite each other.
-  function toggleTask(index: number, checked: boolean) {
+  const toggleTask = (index: number, checked: boolean) => {
     if (!entry) return;
     const id = entry.id;
     const apply = (value: boolean) => (e: Entry | null) =>
@@ -94,9 +94,9 @@ export default function Detail() {
           setTaskError(errorMessage(err));
         },
       );
-  }
+  };
 
-  async function handleDelete() {
+  const handleDelete = async () => {
     setDeleting(true);
     try {
       await deleteEntry(id);
@@ -106,13 +106,13 @@ export default function Detail() {
       setError(errorMessage(err));
       setDeleting(false);
     }
-  }
+  };
 
   const review = useEntryReview({ entry, setEntry, setError, setSuccess });
 
   const backLink = (
-    <Link to={returnTo ?? (searchText ? `/?q=${encodeURIComponent(searchText)}` : (homePage ?? '/'))} className="back">
-      <ArrowLeft aria-hidden="true" size={18} />
+    <Link to={returnTo ?? (searchText ? `/?q=${encodeURIComponent(searchText)}` : (homePage ?? '/'))} className='back'>
+      <ArrowLeft aria-hidden='true' size={18} />
       {returnTo || searchText
         ? t('detail.backToResults')
         : homePage && homePage !== '/'
@@ -136,50 +136,50 @@ export default function Detail() {
 
   return (
     <article ref={articleRef} className={switching ? 'switching' : undefined} aria-busy={switching}>
-      <Stack direction="row" className="detail-bar">
+      <Stack direction='row' className='detail-bar'>
         {backLink}
         <PagerBar info={pager} />
       </Stack>
-      <Message kind="success">{success || message}</Message>
+      <Message kind='success'>{success || message}</Message>
       <Message>{error}</Message>
 
       <EntryHeader entry={entry} terms={terms} />
 
-      <Stack direction="row" className="detail-actions" role="group" aria-label={t('detail.actions')}>
+      <Stack direction='row' className='detail-actions' role='group' aria-label={t('detail.actions')}>
         <Button
           component={Link}
           to={`/entry/${id}/edit${location.search}`}
           state={location.state}
-          variant="contained"
-          startIcon={<Pencil aria-hidden="true" size={16} />}
+          variant='contained'
+          startIcon={<Pencil aria-hidden='true' size={16} />}
         >
           {t('common.edit')}
         </Button>
         <Button
-          variant="outlined"
-          color="inherit"
+          variant='outlined'
+          color='inherit'
           onClick={() => window.print()}
           title={t('detail.savePdfHint')}
-          startIcon={<FileDown aria-hidden="true" size={16} />}
+          startIcon={<FileDown aria-hidden='true' size={16} />}
         >
           {t('detail.savePdf')}
         </Button>
         {!entry.review && (
           <Button
-            variant="outlined"
-            color="inherit"
+            variant='outlined'
+            color='inherit'
             onClick={review.openFlagDialog}
-            startIcon={<Flag aria-hidden="true" size={16} />}
+            startIcon={<Flag aria-hidden='true' size={16} />}
           >
             {t('detail.flag')}
           </Button>
         )}
         <Button
-          variant="outlined"
-          color="error"
-          className="detail-actions-end"
+          variant='outlined'
+          color='error'
+          className='detail-actions-end'
           onClick={() => setConfirmDelete(true)}
-          startIcon={<Trash2 aria-hidden="true" size={16} />}
+          startIcon={<Trash2 aria-hidden='true' size={16} />}
         >
           {t('common.delete')}
         </Button>
@@ -187,9 +187,9 @@ export default function Detail() {
 
       {review.notice}
 
-      <Box className="detail-blocks">
+      <Box className='detail-blocks'>
         {photoCount > 0 && (
-          <Box component="figure" className="photo-column">
+          <Box component='figure' className='photo-column'>
             <PhotoGallery
               key={entry.id}
               photos={entry.photos.map((file, i) => ({
@@ -205,25 +205,25 @@ export default function Detail() {
         )}
 
         {entry.attachments.length > 0 && (
-          <section className="panel" aria-labelledby="title-attachments">
-            <Typography variant="h2" id="title-attachments">
+          <section className='panel' aria-labelledby='title-attachments'>
+            <Typography variant='h2' id='title-attachments'>
               {t('attachments.label')}
             </Typography>
             <AttachmentList attachments={entry.attachments} terms={terms} />
           </section>
         )}
 
-        <section className="panel" aria-labelledby="title-description">
-          <Typography variant="h2" id="title-description">
+        <section className='panel' aria-labelledby='title-description'>
+          <Typography variant='h2' id='title-description'>
             {t('entryForm.description')}
           </Typography>
-          <Typography className="body-text">
+          <Typography className='body-text'>
             {entry.description ? <Highlighted text={entry.description} terms={terms} /> : '–'}
           </Typography>
         </section>
 
-        <section className="panel" aria-labelledby="title-text">
-          <Typography variant="h2" id="title-text">
+        <section className='panel' aria-labelledby='title-text'>
+          <Typography variant='h2' id='title-text'>
             {photoCount > 1 ? t('entryText.fromPhotos') : photoCount ? t('entryText.fromPhoto') : t('entryText.more')}
           </Typography>
           <MarkdownText text={entry.ocrText} terms={terms} onToggleTask={toggleTask} />
@@ -241,7 +241,7 @@ export default function Detail() {
         />
       </Box>
 
-      <Typography ref={printInfoRef} className="print-only print-info" />
+      <Typography ref={printInfoRef} className='print-only print-info' />
 
       <PagerBottom info={pager} />
 
@@ -260,4 +260,6 @@ export default function Detail() {
       />
     </article>
   );
-}
+};
+
+export default Detail;

@@ -25,13 +25,13 @@ beforeEach(() => {
   vi.mocked(loadCategories).mockResolvedValue(LIST);
 });
 
-function renderPage() {
+const renderPage = () => {
   render(
     <MemoryRouter>
       <Categories />
     </MemoryRouter>,
   );
-}
+};
 
 describe('categories page', () => {
   it('lists the categories with their counts; the default one cannot be deleted', async () => {

@@ -28,13 +28,13 @@ const MODES = { photo: 'photo', 'no-photo': 'noPhoto', ocr: 'ocr' } as const;
 type Progress = { n: number; count: number };
 
 // Only mounted while photos are picked: the entry form brings its own guard, and the router allows one
-function PickedPhotosGuard({ count }: { count: number }) {
+const PickedPhotosGuard = ({ count }: { count: number }) => {
   const { t } = useTranslation();
   const { dialog } = useLeaveGuard(count > 0, t('newEntry.pickedNotTaken', { count }));
   return dialog;
-}
+};
 
-export default function NewEntry() {
+const NewEntry = () => {
   const { t } = useTranslation();
   const { mode } = useParams();
   const modeKey = mode && Object.hasOwn(MODES, mode) ? MODES[mode as keyof typeof MODES] : undefined;
@@ -52,13 +52,13 @@ export default function NewEntry() {
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const previewUrl = usePreviewUrls();
 
-  if (!modeKey) return <Navigate to="/new" replace />;
+  if (!modeKey) return <Navigate to='/new' replace />;
 
   const withOcr = mode === 'ocr';
   const uploading = Boolean(progress);
   const photosUploading = photos.some((p) => p.status === 'loading');
 
-  function handleFilesSelected(event: ChangeEvent<HTMLInputElement>) {
+  const handleFilesSelected = (event: ChangeEvent<HTMLInputElement>) => {
     const fileList = [...(event.target.files ?? [])];
     event.target.value = '';
     setError('');
@@ -72,9 +72,9 @@ export default function NewEntry() {
       .filter((c) => !c.error)
       .map(({ file }) => ({ key: newKey(), file, src: previewUrl(file) }));
     setPicked((prev) => [...prev, ...accepted]);
-  }
+  };
 
-  async function upload(event: FormEvent) {
+  const upload = async (event: FormEvent) => {
     event.preventDefault();
     if (picked.length === 0) return setError(t('newEntry.pickFirst'));
     setError('');
@@ -108,9 +108,9 @@ export default function NewEntry() {
     });
     setPhotos(uploadedPhotosForForm(responses));
     setProgress(null);
-  }
+  };
 
-  async function save(values: EntryFormResult) {
+  const save = async (values: EntryFormResult) => {
     setError('');
     setSaving(true);
     try {
@@ -121,20 +121,20 @@ export default function NewEntry() {
       setError(errorMessage(err));
       setSaving(false);
     }
-  }
+  };
 
   const otherOption = (
-    <Link to="/new" className="back">
-      <ArrowLeft aria-hidden="true" size={18} />
+    <Link to='/new' className='back'>
+      <ArrowLeft aria-hidden='true' size={18} />
       {t('newEntry.otherOption')}
     </Link>
   );
 
   if (mode === 'no-photo') {
     return (
-      <section className="no-photo">
+      <section className='no-photo'>
         {otherOption}
-        <Typography variant="h1">{modeTitle}</Typography>
+        <Typography variant='h1'>{modeTitle}</Typography>
         <Message>{error}</Message>
         <EntryForm
           initialValues={{}}
@@ -156,15 +156,15 @@ export default function NewEntry() {
     return (
       <section>
         {otherOption}
-        <Typography variant="h1">{t('newEntry.check')}</Typography>
+        <Typography variant='h1'>{t('newEntry.check')}</Typography>
         <Message>{error}</Message>
 
-        <Box className="split-layout">
-          <Box className="photo-column">
+        <Box className='split-layout'>
+          <Box className='photo-column'>
             <PhotosField photos={photos} setPhotos={setPhotos} locked={saving} />
           </Box>
 
-          <Box className="form-column">
+          <Box className='form-column'>
             <OcrResultNotice result={result} />
 
             <EntryForm
@@ -191,17 +191,17 @@ export default function NewEntry() {
   return (
     <section>
       {otherOption}
-      <Typography variant="h1">{modeTitle}</Typography>
-      {modeKey !== 'noPhoto' && <Typography className="subtitle">{t(`newEntry.${modeKey}.subtitle`)}</Typography>}
+      <Typography variant='h1'>{modeTitle}</Typography>
+      {modeKey !== 'noPhoto' && <Typography className='subtitle'>{t(`newEntry.${modeKey}.subtitle`)}</Typography>}
 
       <PickedPhotosGuard count={picked.length} />
-      <form onSubmit={upload} className="upload-form">
+      <form onSubmit={upload} className='upload-form'>
         <DropZone
-          id="photo"
+          id='photo'
           Icon={Camera}
           title={picked.length === 0 ? t('newEntry.dropTitle') : t('newEntry.picked', { count: picked.length })}
           note={picked.length ? t('newEntry.dropMore') : t('newEntry.dropNote', { mb: MAX_PHOTO_BYTES / 1024 / 1024 })}
-          accept="image/jpeg,image/png,image/webp"
+          accept='image/jpeg,image/png,image/webp'
           multiple
           onChange={handleFilesSelected}
           disabled={uploading || picked.length >= MAX_PHOTOS}
@@ -221,9 +221,9 @@ export default function NewEntry() {
 
         <ButtonRow>
           <Button
-            type="submit"
-            variant="contained"
-            startIcon={withOcr ? <ScanText aria-hidden="true" size={18} /> : <ImagePlus aria-hidden="true" size={18} />}
+            type='submit'
+            variant='contained'
+            startIcon={withOcr ? <ScanText aria-hidden='true' size={18} /> : <ImagePlus aria-hidden='true' size={18} />}
             disabled={picked.length === 0 || uploading}
           >
             {withOcr ? t('newEntry.recognise') : t('newEntry.takeOver', { count: picked.length })}
@@ -232,7 +232,9 @@ export default function NewEntry() {
       </form>
     </section>
   );
-}
+};
+
+export default NewEntry;
 
 const progressText = (t: TFunction, { n, count }: Progress, withOcr: boolean) => {
   const of = count > 1 ? t('newEntry.ofPhotos', { n, count }) : '';

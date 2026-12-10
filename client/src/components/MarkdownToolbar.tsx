@@ -12,42 +12,39 @@ interface MarkdownToolbarProps {
   disabled?: boolean;
 }
 
-export default function MarkdownToolbar({
-  preview,
-  onPreviewChange,
-  onInsertTable,
-  disabled = false,
-}: MarkdownToolbarProps) {
+const MarkdownToolbar = ({ preview, onPreviewChange, onInsertTable, disabled = false }: MarkdownToolbarProps) => {
   const { t } = useTranslation();
   return (
-    <Stack direction="row" className="md-toolbar" role="group" aria-label={t('toolbar.label')}>
+    <Stack direction='row' className='md-toolbar' role='group' aria-label={t('toolbar.label')}>
       <Button
-        variant="outlined"
-        color="inherit"
-        size="small"
-        startIcon={<Table aria-hidden="true" size={16} />}
+        variant='outlined'
+        color='inherit'
+        size='small'
+        startIcon={<Table aria-hidden='true' size={16} />}
         onClick={onInsertTable}
         disabled={disabled}
       >
         {t('toolbar.insertTable')}
       </Button>
       <ToggleButtonGroup
-        size="small"
-        color="primary"
+        size='small'
+        color='primary'
         exclusive
         value={preview ? 'preview' : 'write'}
         onChange={(_, value) => value && onPreviewChange(value === 'preview')}
         aria-label={t('toolbar.view')}
       >
-        <ToggleButton value="write">
-          <PencilLine aria-hidden="true" size={16} />
+        <ToggleButton value='write'>
+          <PencilLine aria-hidden='true' size={16} />
           {t('toolbar.write')}
         </ToggleButton>
-        <ToggleButton value="preview">
-          <Eye aria-hidden="true" size={16} />
+        <ToggleButton value='preview'>
+          <Eye aria-hidden='true' size={16} />
           {t('toolbar.preview')}
         </ToggleButton>
       </ToggleButtonGroup>
     </Stack>
   );
-}
+};
+
+export default MarkdownToolbar;

@@ -35,7 +35,7 @@ interface TagInputProps {
   required?: boolean;
 }
 
-export default function TagInput({ id, label, value, onChange, error, helperText, inputRef, required }: TagInputProps) {
+const TagInput = ({ id, label, value, onChange, error, helperText, inputRef, required }: TagInputProps) => {
   const { t } = useTranslation();
   const [known, setKnown] = useState<TagInfo[]>([]);
   const [input, setInput] = useState('');
@@ -49,7 +49,7 @@ export default function TagInput({ id, label, value, onChange, error, helperText
   }, []);
 
   // Adds typed or pasted text ("a, b"); an existing tag keeps its spelling, duplicates are dropped
-  function commit(next: string[]) {
+  const commit = (next: string[]) => {
     const seen = new Set<string>();
     const list = next
       .flatMap((tag) => tagList(tag))
@@ -61,20 +61,20 @@ export default function TagInput({ id, label, value, onChange, error, helperText
     if (added.length) setAnnouncement(t('tagInput.added', { tags: quoted(added) }));
     else if (removed.length) setAnnouncement(t('tagInput.removed', { tags: quoted(removed) }));
     onChange(list.join(', '));
-  }
+  };
 
-  function addInput(text = input) {
+  const addInput = (text = input) => {
     if (!text.trim()) return;
     commit([...chosen, text]);
     setInput('');
-  }
+  };
 
-  function filterOptions(options: TagOption[], { inputValue }: { inputValue: string }): TagOption[] {
+  const filterOptions = (options: TagOption[], { inputValue }: { inputValue: string }): TagOption[] => {
     const typed = inputValue.trim();
     const shown = options.filter((o) => fold(o.tag).includes(fold(typed)));
     const exists = typed && [...known.map((k) => k.tag), ...chosen].some((tag) => sameKey(tag) === sameKey(typed));
     return typed && !exists && !typed.includes(',') ? [...shown, { tag: typed, isNew: true }] : shown;
-  }
+  };
 
   return (
     <>
@@ -103,7 +103,7 @@ export default function TagInput({ id, label, value, onChange, error, helperText
             ) : (
               <>
                 {o.tag}
-                <Box component="span" className="tag-option-count">
+                <Box component='span' className='tag-option-count'>
                   ({o.count})
                 </Box>
               </>
@@ -135,9 +135,11 @@ export default function TagInput({ id, label, value, onChange, error, helperText
           />
         )}
       />
-      <Box component="span" className="sr-only" role="status">
+      <Box component='span' className='sr-only' role='status'>
         {announcement}
       </Box>
     </>
   );
-}
+};
+
+export default TagInput;

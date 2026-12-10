@@ -15,10 +15,10 @@ afterAll(() => server.close());
 
 const file = (id: string) => path.join(dataDir('entries'), `${id}.md`);
 
-async function create() {
+const create = async () => {
   const { data } = await api.post('/entries', entryInput({ title: 'Original', ocrText: '- [ ] eins' }));
   return data;
-}
+};
 
 describe('PUT /api/entries/:id with a version', () => {
   it('returns the version with every entry and a new one after each save', async () => {

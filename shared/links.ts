@@ -3,7 +3,7 @@ export const MAX_URL_LENGTH = 2000;
 export const MAX_LINK_LABEL_LENGTH = 150;
 
 /** "www.beispiel.at" → "https://www.beispiel.at/"; null for anything that is not an http(s) address. */
-export function normalizeUrl(input: string): string | null {
+export const normalizeUrl = (input: string): string | null => {
   const text = input.replace(/\s+/g, '');
   if (!text || text.length > MAX_URL_LENGTH) return null;
   let url: URL;
@@ -15,4 +15,4 @@ export function normalizeUrl(input: string): string | null {
   const validHost = url.hostname.includes('.') || url.hostname === 'localhost';
   if (!['http:', 'https:'].includes(url.protocol) || !validHost || url.username || url.password) return null;
   return url.href;
-}
+};
