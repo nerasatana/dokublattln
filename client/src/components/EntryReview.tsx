@@ -6,25 +6,33 @@ import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { clearReview, completeReview, flagForReview } from '../api.ts';
-import { formatDate } from '../helpers.ts';
+import { errorMessage, formatDate } from '../helpers.ts';
 import ButtonRow from './ButtonRow.tsx';
 import ConfirmDialog from './ConfirmDialog.tsx';
 import SecondaryButton from './SecondaryButton.tsx';
+import type { Entry } from '#shared/types.ts';
+
+interface EntryReviewOptions {
+  entry: Entry | null;
+  setEntry: (entry: Entry) => void;
+  setError: (message: string) => void;
+  setSuccess: (message: string) => void;
+}
 
 /**
  * "Flag for review" on the detail page: returns the action that opens the dialog,
  * the notice shown while an entry is flagged, and the dialog itself.
  */
-export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
+export function useEntryReview({ entry, setEntry, setError, setSuccess }: EntryReviewOptions) {
   const { t } = useTranslation();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const noteRef = useRef(null);
-  const id = entry?.id;
+  const noteRef = useRef<HTMLInputElement>(null);
+  const id = entry?.id ?? '';
 
   function openFlagDialog() {
-    setNote(entry.review?.note ?? '');
+    setNote(entry?.review?.note ?? '');
     setDialogOpen(true);
   }
 
@@ -32,11 +40,11 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
     setBusy(true);
     try {
       const updated = await flagForReview(id, note);
-      setSuccess(entry.review ? t('review.noteChanged') : t('review.flagged'));
+      setSuccess(entry?.review ? t('review.noteChanged') : t('review.flagged'));
       setEntry(updated);
       setDialogOpen(false);
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
       setDialogOpen(false);
     } finally {
       setBusy(false);
@@ -50,7 +58,7 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }) {
       setEntry(await (unflagOnly ? clearReview(id) : completeReview(id)));
       setSuccess(unflagOnly ? t('review.unflagged') : t('review.done'));
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
     } finally {
       setBusy(false);
     }

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FolderTree } from 'lucide-react';
 import Box from '@mui/material/Box';
@@ -13,21 +13,30 @@ import Message from './Message.tsx';
 import SecondaryButton from './SecondaryButton.tsx';
 import { groupStyle } from '../tagGroupStyle.ts';
 import { MAX_TAG_GROUP_NAME_LENGTH, TAG_GROUP_ICONS } from '#shared/tagGroups.ts';
+import type { TagGroup } from '#shared/types.ts';
 
 /**
  * Add (group = null) or change a tag group. onSave({ name, icon }) returns an error text or ''.
  * Mount it with a new key for every opening so it starts from the given values.
  */
-export default function TagGroupDialog({ open, group, onSave, onClose }) {
+interface TagGroupDialogProps {
+  open: boolean;
+  group: TagGroup | null;
+  onSave: (values: { name: string; icon: string }) => Promise<string>;
+  onClose: () => void;
+}
+
+export default function TagGroupDialog({ open, group, onSave, onClose }: TagGroupDialogProps) {
   const { t } = useTranslation();
   const id = useId();
-  const nameRef = useRef(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState({ name: group?.name ?? '', icon: group?.icon ?? 'tag' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const set = (field) => (event) => setValues((v) => ({ ...v, [field]: event.target.value }));
+  const set = (field: 'name' | 'icon') => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setValues((v) => ({ ...v, [field]: event.target.value }));
 
-  async function submit(event) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (!values.name.trim()) {
       setError(t('tagGroups.dialog.nameMissing'));

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Dispatch, type DragEvent, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, TriangleAlert, Upload, X } from 'lucide-react';
 import Box from '@mui/material/Box';
@@ -16,17 +16,32 @@ import PhotoViewer from './PhotoViewer.tsx';
 import HelpText, { LimitHint } from './HelpText.tsx';
 import IconAction from './IconAction.tsx';
 import SecondaryButton from './SecondaryButton.tsx';
-import { newKey, usePreviewUrls, useUploadList } from './useUploadList.ts';
+import { newKey, usePreviewUrls, useUploadList, type UploadItem } from './useUploadList.ts';
+import type { PhotoRequest } from '#shared/types.ts';
+
+/** A photo in the form: `file` = saved, `inboxId` = newly uploaded; src for the preview. */
+export interface PhotoItem extends UploadItem {
+  file?: string;
+  inboxId?: string;
+  src?: string;
+}
+
+interface PhotosFieldProps {
+  photos: PhotoItem[];
+  setPhotos: Dispatch<SetStateAction<PhotoItem[]>>;
+  locked: boolean;
+  title?: string;
+}
 
 // Items: { file } = saved, { inboxId } = newly uploaded. The first photo is the card image.
-export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
+export default function PhotosField({ photos, setPhotos, locked, title = '' }: PhotosFieldProps) {
   const { t } = useTranslation();
   const previewUrl = usePreviewUrls();
-  const [viewerIndex, setViewerIndex] = useState(null);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const shown = photos.filter((p) => !p.status);
 
-  const { inputRef, valid, full, handleFilesSelected, remove } = useUploadList({
+  const { inputRef, valid, full, addFiles, handleFilesSelected, remove } = useUploadList<PhotoItem>({
     items: photos,
     setItems: setPhotos,
     max: MAX_PHOTOS,
@@ -36,13 +51,13 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
     upload: async (file) => ({ inboxId: (await uploadPhotoOnly(file)).inboxId }),
   });
 
-  function move(key, delta) {
+  function move(key: number, delta: number) {
     setPhotos((prev) => {
       const list = [...prev];
       const from = list.findIndex((p) => p.key === key);
       const to = from + delta;
       if (from < 0 || to < 0 || to >= list.length) return prev;
-      [list[from], list[to]] = [list[to], list[from]];
+      [list[from], list[to]] = [list[to] as PhotoItem, list[from] as PhotoItem];
       return list;
     });
   }
@@ -51,22 +66,23 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
 
   // The whole area accepts dropped files; dragleave also fires when moving onto a child, so check the target
   const dropHandlers = {
-    onDragOver: (e) => {
+    onDragOver: (e: DragEvent) => {
       e.preventDefault();
       e.dataTransfer.dropEffect = disabled ? 'none' : 'copy';
       if (!disabled) setDragging(true);
     },
-    onDragLeave: (e) => {
-      if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false);
+    onDragLeave: (e: DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
     },
-    onDrop: (e) => {
+    onDrop: (e: DragEvent) => {
       e.preventDefault();
       setDragging(false);
-      if (!disabled && e.dataTransfer.files.length) handleFilesSelected({ target: { files: e.dataTransfer.files } });
+      if (!disabled && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
     },
   };
 
-  const label = (i) => (title ? t('photos.numberedOf', { n: i + 1, title }) : t('photos.numbered', { n: i + 1 }));
+  const label = (i: number) =>
+    title ? t('photos.numberedOf', { n: i + 1, title }) : t('photos.numbered', { n: i + 1 });
 
   return (
     <FormControl component="fieldset" className="photos-field">
@@ -181,7 +197,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
       {full && <LimitHint max={MAX_PHOTOS} kind="photos" />}
 
       <PhotoViewer
-        photos={shown.map((p) => ({ src: p.src, alt: label(photos.indexOf(p)) }))}
+        photos={shown.map((p) => ({ src: p.src ?? '', alt: label(photos.indexOf(p)) }))}
         index={viewerIndex}
         onIndexChange={setViewerIndex}
         onClose={() => setViewerIndex(null)}
@@ -190,14 +206,14 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }) {
   );
 }
 
-export function photosForServer(photos) {
-  return photos.filter((p) => !p.status).map((p) => (p.file ? { file: p.file } : { inboxId: p.inboxId }));
+export function photosForServer(photos: PhotoItem[]): PhotoRequest[] {
+  return photos.filter((p) => !p.status).map((p) => (p.file ? { file: p.file } : { inboxId: p.inboxId ?? '' }));
 }
 
-export function photosForForm(files = []) {
+export function photosForForm(files: string[] = []): PhotoItem[] {
   return files.map((file) => ({ key: newKey(), file, src: photoUrl(file) }));
 }
 
-export function uploadedPhotosForForm(uploads) {
+export function uploadedPhotosForForm(uploads: { inboxId: string; src: string }[]): PhotoItem[] {
   return uploads.map(({ inboxId, src }) => ({ key: newKey(), inboxId, src }));
 }

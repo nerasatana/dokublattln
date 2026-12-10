@@ -7,7 +7,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { isNotFoundError, loadEntry, deleteEntry, photoUrl, printPhotoUrl, saveTask } from '../api.ts';
-import { useFlashMessage, usePageTitle } from '../helpers.ts';
+import { errorMessage, useFlashMessage, usePageTitle } from '../helpers.ts';
 import Loading from '../components/Loading.tsx';
 import Message from '../components/Message.tsx';
 import PhotoGallery from '../components/PhotoGallery.tsx';
@@ -23,13 +23,14 @@ import MarkdownText from '../components/MarkdownText.tsx';
 import { setTask } from '#shared/markdown.ts';
 import NotFound from './NotFound.tsx';
 import HitNavigator from '../components/HitNavigator.tsx';
-import { PagerBar, PagerBottom, usePager } from '../components/Pager.tsx';
+import { PagerBar, PagerBottom, usePager, type PagerState } from '../components/Pager.tsx';
 import SecondaryButton from '../components/SecondaryButton.tsx';
 import DangerButton from '../components/DangerButton.tsx';
+import type { Entry } from '#shared/types.ts';
 
 export default function Detail() {
   const { t } = useTranslation();
-  const { id } = useParams();
+  const { id = '' } = useParams();
   const [searchParams] = useSearchParams();
   const searchText = searchParams.get('q') ?? '';
   const terms = useMemo(() => searchTerms(searchText), [searchText]);
@@ -37,10 +38,11 @@ export default function Detail() {
   const navigate = useNavigate();
   const location = useLocation();
   const pager = usePager(id, searchText);
-  const returnTo = location.state?.pager?.returnTo;
-  const homePage = location.state?.homePage;
+  const locationState = location.state as PagerState | null;
+  const returnTo = locationState?.pager?.returnTo;
+  const homePage = locationState?.homePage;
 
-  const [entry, setEntry] = useState(null);
+  const [entry, setEntry] = useState<Entry | null>(null);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -48,8 +50,8 @@ export default function Detail() {
   const [missing, setMissing] = useState(false);
   const [taskError, setTaskError] = useState('');
   const taskSaves = useRef(Promise.resolve());
-  const printInfoRef = useRef(null);
-  const articleRef = useRef(null);
+  const printInfoRef = useRef<HTMLElement>(null);
+  const articleRef = useRef<HTMLElement>(null);
 
   useEntryPrint(entry, printInfoRef);
   usePageTitle(entry?.title ?? (missing ? t('notFound.pageTitle') : undefined));
@@ -70,7 +72,7 @@ export default function Detail() {
         if (cancelled) return;
         setEntry(null);
         if (isNotFoundError(err)) setMissing(true);
-        else setError(err.message);
+        else setError(errorMessage(err));
       });
     return () => {
       cancelled = true;
@@ -78,9 +80,10 @@ export default function Detail() {
   }, [id]);
 
   // Shows the tick at once; saves run one after another so fast clicks don't overwrite each other.
-  function toggleTask(index, checked) {
+  function toggleTask(index: number, checked: boolean) {
+    if (!entry) return;
     const id = entry.id;
-    const apply = (value) => (e) =>
+    const apply = (value: boolean) => (e: Entry | null) =>
       e?.id === id ? { ...e, ocrText: setTask(e.ocrText, index, value) ?? e.ocrText } : e;
     setTaskError('');
     setEntry(apply(checked));
@@ -90,7 +93,7 @@ export default function Detail() {
         (saved) => setEntry((e) => (e?.id === id ? { ...e, updated: saved.updated } : e)),
         (err) => {
           setEntry(apply(!checked));
-          setTaskError(err.message);
+          setTaskError(errorMessage(err));
         },
       );
   }
@@ -99,10 +102,10 @@ export default function Detail() {
     setDeleting(true);
     try {
       await deleteEntry(id);
-      navigate('/', { state: { message: t('detail.movedToTrash', { title: entry.title }) } });
+      void navigate('/', { state: { message: t('detail.movedToTrash', { title: entry?.title ?? '' }) } });
     } catch (err) {
       setConfirmDelete(false);
-      setError(err.message);
+      setError(errorMessage(err));
       setDeleting(false);
     }
   }

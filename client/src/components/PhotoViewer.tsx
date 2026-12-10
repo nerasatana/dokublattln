@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, ExternalLink, RotateCcw, RotateCw, X } from 'lucide-react';
 import Box from '@mui/material/Box';
@@ -9,12 +9,26 @@ import IconAction from './IconAction.tsx';
 import SecondaryButton from './SecondaryButton.tsx';
 
 // index = null → closed. ← / → switch photos; R / Shift+R rotate the view (the file stays unchanged).
-export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
+export interface GalleryPhoto {
+  src: string;
+  alt: string;
+  /** Smaller copy for printing */
+  printSrc?: string;
+}
+
+interface PhotoViewerProps {
+  photos: GalleryPhoto[];
+  index: number | null;
+  onIndexChange: (index: number) => void;
+  onClose: () => void;
+}
+
+export default function PhotoViewer({ photos, index, onIndexChange, onClose }: PhotoViewerProps) {
   const { t } = useTranslation();
-  const closeRef = useRef(null);
-  const photo = index == null ? null : photos[index];
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const photo = index == null ? null : (photos[index] ?? null);
   const count = photos.length;
-  const [rotations, setRotations] = useState({});
+  const [rotations, setRotations] = useState<Record<string, number>>({});
   const rotation = photo ? (rotations[photo.src] ?? 0) : 0;
 
   function close() {
@@ -22,10 +36,13 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
     onClose();
   }
 
-  const go = (delta) => onIndexChange((index + delta + count) % count);
-  const rotate = (delta) => setRotations((r) => ({ ...r, [photo.src]: ((r[photo.src] ?? 0) + delta + 360) % 360 }));
+  const go = (delta: number) => onIndexChange(((index ?? 0) + delta + count) % count);
+  const rotate = (delta: number) => {
+    if (!photo) return;
+    setRotations((r) => ({ ...r, [photo.src]: ((r[photo.src] ?? 0) + delta + 360) % 360 }));
+  };
 
-  function handleKey(event) {
+  function handleKey(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'r' || event.key === 'R') rotate(event.shiftKey ? -90 : 90);
     else if (count < 2) return;
@@ -57,7 +74,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }) {
                   <ChevronLeft aria-hidden="true" size={20} />
                 </IconAction>
                 <Box component="span" aria-live="polite">
-                  {t('photos.position', { n: index + 1, count })}
+                  {t('photos.position', { n: (index ?? 0) + 1, count })}
                 </Box>
                 <IconAction label={t('photos.next')} onClick={() => go(1)}>
                   <ChevronRight aria-hidden="true" size={20} />
@@ -109,8 +126,8 @@ function availableSpace() {
 
 // Rotated by 90°/270°, a CSS transform keeps the unrotated layout box,
 // so the box is computed here to make the turned image fit the dialog.
-function RotatedImage({ photo, rotation }) {
-  const [natural, setNatural] = useState(null);
+function RotatedImage({ photo, rotation }: { photo: GalleryPhoto; rotation: number }) {
+  const [natural, setNatural] = useState<{ src: string; w: number; h: number } | null>(null);
   const [space, setSpace] = useState(availableSpace);
 
   useEffect(() => {
@@ -119,10 +136,10 @@ function RotatedImage({ photo, rotation }) {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const onLoad = (event) =>
+  const onLoad = (event: SyntheticEvent<HTMLImageElement>) =>
     setNatural({ src: photo.src, w: event.currentTarget.naturalWidth, h: event.currentTarget.naturalHeight });
 
-  if (rotation === 0 || natural?.src !== photo.src) {
+  if (rotation === 0 || !natural || natural.src !== photo.src) {
     return <Box component="img" src={photo.src} alt={photo.alt} onLoad={onLoad} />;
   }
 

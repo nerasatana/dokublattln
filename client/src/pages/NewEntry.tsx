@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import type { TFunction } from 'i18next';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Camera, ImagePlus, ScanText } from 'lucide-react';
@@ -7,24 +8,27 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { analyze, saveEntry, uploadPhotoOnly } from '../api.ts';
 import { prepareImageForOcr } from '../prepareImage.ts';
-import { imageFileError, usePageTitle } from '../helpers.ts';
+import { errorMessage, imageFileError, usePageTitle } from '../helpers.ts';
 import { MAX_PHOTOS, MAX_PHOTO_BYTES } from '#shared/limits.ts';
 import Loading from '../components/Loading.tsx';
 import Message from '../components/Message.tsx';
-import EntryForm from '../components/EntryForm.tsx';
+import EntryForm, { type EntryFormResult } from '../components/EntryForm.tsx';
 import DropZone from '../components/DropZone.tsx';
-import OcrResultNotice from '../components/OcrResultNotice.tsx';
-import PickedPhotos from '../components/PickedPhotos.tsx';
-import PhotosField, { photosForServer, uploadedPhotosForForm } from '../components/PhotosField.tsx';
+import OcrResultNotice, { type OcrResult } from '../components/OcrResultNotice.tsx';
+import PickedPhotos, { type PickedPhoto } from '../components/PickedPhotos.tsx';
+import PhotosField, { photosForServer, uploadedPhotosForForm, type PhotoItem } from '../components/PhotosField.tsx';
+import type { AnalyzeResult } from '#shared/types.ts';
 import { useLeaveGuard } from '../components/useLeaveGuard.tsx';
 import { newKey, pickFiles, usePreviewUrls } from '../components/useUploadList.ts';
 import ButtonRow from '../components/ButtonRow.tsx';
 
 // URL mode → message keys newEntry.<key>.title / .subtitle
-const MODES = { photo: 'photo', 'no-photo': 'noPhoto', ocr: 'ocr' };
+const MODES = { photo: 'photo', 'no-photo': 'noPhoto', ocr: 'ocr' } as const;
+
+type Progress = { n: number; count: number };
 
 // Only mounted while photos are picked: the entry form brings its own guard, and the router allows one
-function PickedPhotosGuard({ count }) {
+function PickedPhotosGuard({ count }: { count: number }) {
   const { t } = useTranslation();
   const { dialog } = useLeaveGuard(count > 0, t('newEntry.pickedNotTaken', { count }));
   return dialog;
@@ -33,18 +37,19 @@ function PickedPhotosGuard({ count }) {
 export default function NewEntry() {
   const { t } = useTranslation();
   const { mode } = useParams();
-  const modeKey = MODES[mode];
+  const modeKey = mode && Object.hasOwn(MODES, mode) ? MODES[mode as keyof typeof MODES] : undefined;
   const modeTitle = modeKey ? t(`newEntry.${modeKey}.title`) : '';
   usePageTitle(modeTitle || t('nav.newEntry'));
   const navigate = useNavigate();
 
-  const [picked, setPicked] = useState([]);
-  const [rejected, setRejected] = useState([]);
-  const [progress, setProgress] = useState(null); // { n, count } of the photo being processed
+  const [picked, setPicked] = useState<PickedPhoto[]>([]);
+  const [rejected, setRejected] = useState<string[]>([]);
+  // The photo being processed
+  const [progress, setProgress] = useState<Progress | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState(null);
-  const [photos, setPhotos] = useState([]);
+  const [result, setResult] = useState<OcrResult | null>(null);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const previewUrl = usePreviewUrls();
 
   if (!modeKey) return <Navigate to="/new" replace />;
@@ -53,7 +58,7 @@ export default function NewEntry() {
   const uploading = Boolean(progress);
   const photosUploading = photos.some((p) => p.status === 'loading');
 
-  function handleFilesSelected(event) {
+  function handleFilesSelected(event: ChangeEvent<HTMLInputElement>) {
     const fileList = [...(event.target.files ?? [])];
     event.target.value = '';
     setError('');
@@ -69,11 +74,11 @@ export default function NewEntry() {
     setPicked((prev) => [...prev, ...accepted]);
   }
 
-  async function upload(event) {
+  async function upload(event: FormEvent) {
     event.preventDefault();
     if (picked.length === 0) return setError(t('newEntry.pickFirst'));
     setError('');
-    const responses = [];
+    const responses: (AnalyzeResult & { src: string })[] = [];
     const start = Date.now();
     try {
       for (const [i, p] of picked.entries()) {
@@ -86,12 +91,12 @@ export default function NewEntry() {
         }
       }
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
       setProgress(null);
       return;
     }
     const readable = responses.filter((r) => r.readable);
-    const joinTexts = (list) => list.filter(Boolean).join('\n\n');
+    const joinTexts = (list: string[]) => list.filter(Boolean).join('\n\n');
     setResult({
       noOcr: !withOcr,
       total: responses.length,
@@ -105,7 +110,7 @@ export default function NewEntry() {
     setProgress(null);
   }
 
-  async function save(values) {
+  async function save(values: EntryFormResult) {
     setError('');
     setSaving(true);
     try {
@@ -113,7 +118,7 @@ export default function NewEntry() {
       navigate(`/entry/${entry.id}`, { state: { message: t('newEntry.saved') } });
       return true;
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
       setSaving(false);
     }
   }
@@ -132,8 +137,9 @@ export default function NewEntry() {
         <Typography variant="h1">{modeTitle}</Typography>
         <Message>{error}</Message>
         <EntryForm
+          initialValues={{}}
           onSave={save}
-          onCancel={() => navigate('/')}
+          onCancel={() => void navigate('/')}
           saving={saving}
           buttonText={t('newEntry.save')}
           checkSimilar
@@ -186,7 +192,7 @@ export default function NewEntry() {
     <section>
       {otherOption}
       <Typography variant="h1">{modeTitle}</Typography>
-      <Typography className="subtitle">{t(`newEntry.${modeKey}.subtitle`)}</Typography>
+      {modeKey !== 'noPhoto' && <Typography className="subtitle">{t(`newEntry.${modeKey}.subtitle`)}</Typography>}
 
       <PickedPhotosGuard count={picked.length} />
       <form onSubmit={upload} className="upload-form">
@@ -211,7 +217,7 @@ export default function NewEntry() {
           <Message>{t('newEntry.rejected', { count: rejected.length, files: rejected.join(' · ') })}</Message>
         )}
         <Message>{error}</Message>
-        {uploading && <Loading>{progressText(t, progress, withOcr)}</Loading>}
+        {progress && <Loading>{progressText(t, progress, withOcr)}</Loading>}
 
         <ButtonRow>
           <Button
@@ -228,7 +234,7 @@ export default function NewEntry() {
   );
 }
 
-const progressText = (t, { n, count }, withOcr) => {
+const progressText = (t: TFunction, { n, count }: Progress, withOcr: boolean) => {
   const of = count > 1 ? t('newEntry.ofPhotos', { n, count }) : '';
   return t(withOcr ? 'newEntry.recognising' : 'newEntry.uploading', { of });
 };

@@ -12,18 +12,40 @@ import { formatSize } from '../helpers.ts';
 import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '#shared/limits.ts';
 import HelpText, { LimitHint } from './HelpText.tsx';
 import IconAction from './IconAction.tsx';
-import { newKey, useUploadList } from './useUploadList.ts';
+import { newKey, useUploadList, type UploadItem } from './useUploadList.ts';
+import type { Dispatch, SetStateAction } from 'react';
+import type { Attachment, AttachmentRequest } from '#shared/types.ts';
+
+/** A PDF in the form: `file` = saved, `inboxId` = newly uploaded. */
+export interface AttachmentItem extends UploadItem {
+  name: string;
+  file?: string;
+  inboxId?: string;
+  note?: string;
+}
+
+interface AttachmentsFieldProps {
+  attachments: AttachmentItem[];
+  setAttachments: Dispatch<SetStateAction<AttachmentItem[]>>;
+  locked: boolean;
+  hideLegend?: boolean;
+}
 import i18n from '../i18n.ts';
 
-function pdfFileError(file) {
+function pdfFileError(file: File): string {
   if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return i18n.t('files.notAPdf');
   if (file.size > MAX_PDF_BYTES) return i18n.t('files.tooLarge', { mb: MAX_PDF_BYTES / 1024 / 1024 });
   return '';
 }
 
-export default function AttachmentsField({ attachments, setAttachments, locked, hideLegend = false }) {
+export default function AttachmentsField({
+  attachments,
+  setAttachments,
+  locked,
+  hideLegend = false,
+}: AttachmentsFieldProps) {
   const { t } = useTranslation();
-  const { inputRef, full, handleFilesSelected, remove } = useUploadList({
+  const { inputRef, full, handleFilesSelected, remove } = useUploadList<AttachmentItem>({
     items: attachments,
     setItems: setAttachments,
     max: MAX_ATTACHMENTS,
@@ -104,12 +126,12 @@ export default function AttachmentsField({ attachments, setAttachments, locked, 
   );
 }
 
-export function attachmentsForServer(attachments) {
+export function attachmentsForServer(attachments: AttachmentItem[]): AttachmentRequest[] {
   return attachments
     .filter((a) => !a.status)
-    .map((a) => (a.file ? { file: a.file, name: a.name } : { inboxId: a.inboxId, name: a.name }));
+    .map((a) => (a.file ? { file: a.file, name: a.name } : { inboxId: a.inboxId ?? '', name: a.name }));
 }
 
-export function attachmentsForForm(attachments = []) {
+export function attachmentsForForm(attachments: (Attachment | AttachmentItem)[] = []): AttachmentItem[] {
   return attachments.map((a) => ({ ...a, key: newKey() }));
 }

@@ -7,8 +7,11 @@ import Typography from '@mui/material/Typography';
 import { durationText, remainingText, stepText } from './exportTexts.ts';
 import ButtonRow from './ButtonRow.tsx';
 import SecondaryButton from './SecondaryButton.tsx';
+import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import type { ExportJob } from '#shared/types.ts';
 
-export default function ExportProgress({ job, onCancel }) {
+export default function ExportProgress({ job, onCancel }: { job: ExportJob; onCancel: () => void }) {
   const { t } = useTranslation();
   const percent = Math.round((job.progress ?? 0) * 100);
   const remaining = remainingText(job);
@@ -52,7 +55,14 @@ export default function ExportProgress({ job, onCancel }) {
   );
 }
 
-export function ExportStat({ Icon, value, label, note }) {
+interface ExportStatProps {
+  Icon: LucideIcon;
+  value: ReactNode;
+  label: ReactNode;
+  note?: ReactNode;
+}
+
+export function ExportStat({ Icon, value, label, note }: ExportStatProps) {
   return (
     <Stack direction="row" className="export-stat">
       <Box component="span" className="export-stat-icon" aria-hidden="true">

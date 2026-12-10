@@ -10,9 +10,9 @@ import { setLanguage } from '../i18n.ts';
 /** Header button that opens the list of languages; the choice is remembered. */
 export default function LanguageMenu() {
   const { t, i18n } = useTranslation();
-  const [anchor, setAnchor] = useState(null);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
-  function choose(code) {
+  function choose(code: string) {
     setLanguage(code);
     setAnchor(null);
   }

@@ -7,8 +7,20 @@ import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Typography from '@mui/material/Typography';
 
+/** Summary of the photos analysed for a new entry. */
+export interface OcrResult {
+  total: number;
+  noOcr: boolean;
+  readableCount: number;
+  /** Formatted with one decimal */
+  seconds: string;
+  text: string;
+  rawText: string;
+  suggestedTitle: string;
+}
+
 /** What happened to the uploaded photos: taken over, text recognised, or not readable. */
-export default function OcrResultNotice({ result }) {
+export default function OcrResultNotice({ result }: { result: OcrResult }) {
   const { t } = useTranslation();
   const several = result.total > 1;
   if (result.noOcr) {
@@ -30,7 +42,7 @@ export default function OcrResultNotice({ result }) {
   return <HandwritingNotice rawText={result.rawText} several={several} />;
 }
 
-function HandwritingNotice({ rawText, several }) {
+function HandwritingNotice({ rawText, several }: { rawText: string; several: boolean }) {
   const { t } = useTranslation();
   return (
     <Alert severity="warning" role="status" sx={{ mb: '1rem', fontWeight: 'normal' }}>

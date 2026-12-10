@@ -23,7 +23,7 @@ export default function ScrollToTop() {
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
     // Keyboard and screen reader users continue at the page title
-    const title = document.querySelector('main h1');
+    const title = document.querySelector<HTMLElement>('main h1');
     if (title) {
       title.setAttribute('tabindex', '-1');
       title.focus({ preventScroll: true });

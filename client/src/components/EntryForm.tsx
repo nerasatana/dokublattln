@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type FormEvent, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ClipboardList, FileText, Link2, Paperclip } from 'lucide-react';
 import Alert from '@mui/material/Alert';
@@ -8,8 +8,8 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { useCategories } from '../categoryStyle.tsx';
 import { setTask, tableTemplate } from '#shared/markdown.ts';
-import AttachmentsField, { attachmentsForServer } from './AttachmentsField.tsx';
-import LinksField, { linkErrors, linksForForm, linksForServer } from './LinksField.tsx';
+import AttachmentsField, { attachmentsForServer, type AttachmentItem } from './AttachmentsField.tsx';
+import LinksField, { linkErrors, linksForForm, linksForServer, type LinkErrors, type LinkRow } from './LinksField.tsx';
 import SimilarEntries from './SimilarEntries.tsx';
 import TagInput, { tagList } from './TagInput.tsx';
 import MarkdownText from './MarkdownText.tsx';
@@ -19,8 +19,29 @@ import FormSection from './FormSection.tsx';
 import ButtonRow from './ButtonRow.tsx';
 import SecondaryButton from './SecondaryButton.tsx';
 import { useLeaveGuard } from './useLeaveGuard.tsx';
+import type { AttachmentRequest, Link } from '#shared/types.ts';
 
-const EMPTY_VALUES = {
+interface FormValues {
+  title: string;
+  category: string;
+  tags: string;
+  description: string;
+  ocrText: string;
+  attachments: AttachmentItem[];
+  links: LinkRow[];
+}
+
+export type EntryFormInitial = Partial<Omit<FormValues, 'links'>> & { links?: Link[] };
+
+export type EntryFormResult = Omit<FormValues, 'attachments' | 'links'> & {
+  attachments: AttachmentRequest[];
+  links: Link[];
+};
+
+type TextField = 'title' | 'category' | 'tags' | 'description' | 'ocrText';
+type RequiredField = Exclude<TextField, 'ocrText'>;
+
+const EMPTY_VALUES: Omit<FormValues, 'links'> & { links: Link[] } = {
   title: '',
   category: '',
   tags: '', // "a, b" – the server turns it into a list
@@ -32,13 +53,15 @@ const EMPTY_VALUES = {
 
 // Error texts are message keys, translated when shown
 const REQUIRED_FIELDS = [
-  ['title', (w) => w.title.trim(), 'entryForm.titleMissing'],
-  ['category', (w) => w.category, 'entryForm.categoryMissing'],
-  ['tags', (w) => tagList(w.tags).length > 0, 'entryForm.tagsMissing'],
-  ['description', (w) => w.description.trim(), 'entryForm.descriptionMissing'],
-];
+  ['title', (w: FormValues) => w.title.trim(), 'entryForm.titleMissing'],
+  ['category', (w: FormValues) => w.category, 'entryForm.categoryMissing'],
+  ['tags', (w: FormValues) => tagList(w.tags).length > 0, 'entryForm.tagsMissing'],
+  ['description', (w: FormValues) => w.description.trim(), 'entryForm.descriptionMissing'],
+] as const satisfies readonly (readonly [RequiredField, (w: FormValues) => unknown, string])[];
 
-const comparable = (v) =>
+type FieldErrors = Partial<Record<TextField, (typeof REQUIRED_FIELDS)[number][2]>>;
+
+const comparable = (v: FormValues) =>
   JSON.stringify({
     title: v.title,
     category: v.category,
@@ -48,6 +71,21 @@ const comparable = (v) =>
     links: linksForServer(v.links),
     attachments: v.attachments.filter((a) => a.status !== 'error').map((a) => a.file ?? a.inboxId ?? 'loading'),
   });
+
+interface EntryFormProps {
+  initialValues: EntryFormInitial;
+  /** Resolves to true only when saved */
+  onSave: (values: EntryFormResult) => Promise<boolean | undefined>;
+  onCancel?: () => void;
+  saving?: boolean;
+  buttonText?: string;
+  ocrLabel?: string;
+  ocrPlaceholder?: string;
+  ocrHelp?: string;
+  checkSimilar?: boolean;
+  waitingFor?: string;
+  changedOutside?: boolean;
+}
 
 export default function EntryForm({
   initialValues,
@@ -61,9 +99,9 @@ export default function EntryForm({
   checkSimilar = false,
   waitingFor = '', // blocks saving with this text
   changedOutside = false, // e.g. changed photos: counts as unsaved changes
-}) {
+}: EntryFormProps) {
   const { t } = useTranslation();
-  const [start] = useState(() => {
+  const [start] = useState((): FormValues => {
     const v = { ...EMPTY_VALUES, ...initialValues };
     return { ...v, links: linksForForm(v.links) };
   });
@@ -76,18 +114,23 @@ export default function EntryForm({
   const dirty = changedOutside || comparable(values) !== startSnapshot;
   const guard = useLeaveGuard(dirty);
 
-  const [error, setError] = useState({});
-  const [linkError, setLinkError] = useState({});
+  const [error, setError] = useState<FieldErrors>({});
+  const [linkError, setLinkError] = useState<LinkErrors>({});
   const [textPreview, setTextPreview] = useState(false);
-  const textRef = useRef(null);
-  const refs = { title: useRef(null), category: useRef(null), tags: useRef(null), description: useRef(null) };
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const refs = {
+    title: useRef<HTMLInputElement>(null),
+    category: useRef<HTMLDivElement>(null),
+    tags: useRef<HTMLInputElement>(null),
+    description: useRef<HTMLTextAreaElement>(null),
+  };
 
-  function focusField(field) {
-    if (field === 'category') refs.category.current?.querySelector('[role="combobox"]')?.focus();
+  function focusField(field: RequiredField) {
+    if (field === 'category') refs.category.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
     else refs[field].current?.focus();
   }
 
-  const handleChange = (field) => (event) => {
+  const handleChange = (field: TextField) => (event: { target: { value: string } }) => {
     setValues((prev) => ({ ...prev, [field]: event.target.value }));
     if (error[field]) setError(({ [field]: _, ...rest }) => rest);
   };
@@ -113,13 +156,18 @@ export default function EntryForm({
     });
   }
 
-  const setAttachments = (updater) => setValues((prev) => ({ ...prev, attachments: updater(prev.attachments) }));
-  const setLinks = (updater) => setValues((prev) => ({ ...prev, links: updater(prev.links) }));
+  const setAttachments = (update: SetStateAction<AttachmentItem[]>) =>
+    setValues((prev) => ({
+      ...prev,
+      attachments: typeof update === 'function' ? update(prev.attachments) : update,
+    }));
+  const setLinks = (update: SetStateAction<LinkRow[]>) =>
+    setValues((prev) => ({ ...prev, links: typeof update === 'function' ? update(prev.links) : update }));
   const pdfUploading = values.attachments.some((a) => a.status === 'loading');
 
-  function submit(event) {
+  function submit(event: FormEvent) {
     event.preventDefault();
-    const newErrors = {};
+    const newErrors: FieldErrors = {};
     for (const [field, isFilled, message] of REQUIRED_FIELDS) {
       if (!isFilled(values)) newErrors[field] = message;
     }
@@ -139,7 +187,7 @@ export default function EntryForm({
       return;
     }
     if (pdfUploading || waitingFor) return;
-    save();
+    void save();
   }
 
   // The page navigates away inside onSave, which must not be stopped. onSave resolves to true only
@@ -148,17 +196,19 @@ export default function EntryForm({
     guard.allowLeave(true);
     let saved = false;
     try {
-      saved = await onSave({
-        ...values,
-        attachments: attachmentsForServer(values.attachments),
-        links: linksForServer(values.links),
-      });
+      saved = Boolean(
+        await onSave({
+          ...values,
+          attachments: attachmentsForServer(values.attachments),
+          links: linksForServer(values.links),
+        }),
+      );
     } finally {
       if (!saved) guard.allowLeave(false);
     }
   }
 
-  const requiredProps = (field, label, help = '') => ({
+  const requiredProps = (field: RequiredField, label: string, help = '') => ({
     id: field,
     label,
     required: true,

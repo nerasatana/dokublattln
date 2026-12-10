@@ -5,33 +5,34 @@ import { ArrowLeft } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { isNotFoundError, updateEntry, loadEntry } from '../api.ts';
-import { usePageTitle } from '../helpers.ts';
+import { isNotFoundError, updateEntry, loadEntry, type ApiError } from '../api.ts';
+import { errorMessage, usePageTitle } from '../helpers.ts';
 import Loading from '../components/Loading.tsx';
 import Message from '../components/Message.tsx';
 import NotFound from './NotFound.tsx';
-import EntryForm from '../components/EntryForm.tsx';
+import EntryForm, { type EntryFormResult } from '../components/EntryForm.tsx';
 import { attachmentsForForm } from '../components/AttachmentsField.tsx';
-import PhotosField, { photosForForm, photosForServer } from '../components/PhotosField.tsx';
+import PhotosField, { photosForForm, photosForServer, type PhotoItem } from '../components/PhotosField.tsx';
+import type { Entry } from '#shared/types.ts';
 
 export default function Edit() {
   const { t } = useTranslation();
-  const { id } = useParams();
+  const { id = '' } = useParams();
   const navigate = useNavigate();
   const { state: origin, search } = useLocation();
   const returnTo = `/entry/${id}${search}`; // keep ?q=… (highlighting, paging)
-  const [entry, setEntry] = useState(null);
+  const [entry, setEntry] = useState<Entry | null>(null);
   const [missing, setMissing] = useState(false);
   usePageTitle(
     entry ? t('edit.pageTitle', { title: entry.title }) : missing ? t('notFound.pageTitle') : t('edit.title'),
   );
-  const [photos, setPhotos] = useState([]);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [conflict, setConflict] = useState(false);
 
   const load = useCallback(
-    (isCancelled = () => false) => {
+    (isCancelled: () => boolean = () => false) => {
       setMissing(false);
       setError('');
       setConflict(false);
@@ -44,7 +45,7 @@ export default function Edit() {
         .catch((err) => {
           if (isCancelled()) return;
           if (isNotFoundError(err)) setMissing(true);
-          else setError(err.message);
+          else setError(errorMessage(err));
         });
     },
     [id],
@@ -58,16 +59,16 @@ export default function Edit() {
     };
   }, [load]);
 
-  async function save(values) {
+  async function save(values: EntryFormResult) {
     setError('');
     setSaving(true);
     try {
-      await updateEntry(id, { ...values, photos: photosForServer(photos), version: entry.version });
+      await updateEntry(id, { ...values, photos: photosForServer(photos), version: entry?.version });
       navigate(returnTo, { state: { ...origin, message: t('edit.saved') } });
       return true;
     } catch (err) {
-      setError(err.message);
-      setConflict(err.status === 409);
+      setError(errorMessage(err));
+      setConflict((err as ApiError).status === 409);
       setSaving(false);
     }
   }
@@ -120,7 +121,7 @@ export default function Edit() {
   );
 }
 
-function ConflictMessage({ error, id, onReload }) {
+function ConflictMessage({ error, id, onReload }: { error: string; id: string; onReload: () => void }) {
   const { t } = useTranslation();
   return (
     <>

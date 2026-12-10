@@ -18,7 +18,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import { exportFileUrl, loadExportInfo } from '../api.ts';
-import { formatSize, usePageTitle } from '../helpers.ts';
+import { errorMessage, formatSize, usePageTitle } from '../helpers.ts';
 import Loading from '../components/Loading.tsx';
 import Message from '../components/Message.tsx';
 import ExportProgress, { ExportStat } from '../components/ExportProgress.tsx';
@@ -27,18 +27,19 @@ import { currentLocale } from '../i18n.ts';
 import { useExportJob } from '../components/useExportJob.ts';
 import ButtonRow from '../components/ButtonRow.tsx';
 import SecondaryButton from '../components/SecondaryButton.tsx';
+import type { ExportInfo } from '#shared/types.ts';
 
 export default function Export() {
   const { t } = useTranslation();
   usePageTitle(t('exportPage.title'));
-  const [info, setInfo] = useState(null);
+  const [info, setInfo] = useState<ExportInfo | null>(null);
   const [error, setError] = useState('');
   const { job, starting, announcement, resultHeading, begin, cancel, reset } = useExportJob(setError);
 
   useEffect(() => {
     loadExportInfo()
       .then(setInfo)
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(errorMessage(err)));
   }, []);
 
   const showProgress = job?.status === 'running';

@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react';
 const STORAGE_KEY = 'doku-theme';
 const systemQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-function storedTheme() {
+export type Theme = 'light' | 'dark';
+
+function storedTheme(): Theme | null {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
     return value === 'light' || value === 'dark' ? value : null;
@@ -14,16 +16,16 @@ function storedTheme() {
   }
 }
 
-function systemTheme() {
+function systemTheme(): Theme {
   return systemQuery.matches ? 'dark' : 'light';
 }
 
-function applyTheme(currentTheme) {
+function applyTheme(currentTheme: Theme) {
   document.documentElement.dataset.theme = currentTheme;
 }
 
 export function useTheme() {
-  const [currentTheme, setCurrentTheme] = useState(() => storedTheme() ?? systemTheme());
+  const [currentTheme, setCurrentTheme] = useState<Theme>(() => storedTheme() ?? systemTheme());
 
   useEffect(() => {
     applyTheme(currentTheme);

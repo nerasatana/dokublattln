@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tag } from 'lucide-react';
 import Box from '@mui/material/Box';
@@ -12,17 +12,28 @@ import ButtonRow from './ButtonRow.tsx';
 import Message from './Message.tsx';
 import SecondaryButton from './SecondaryButton.tsx';
 import { MAX_TAG_LENGTH } from '#shared/limits.ts';
+import type { TagInfo } from '#shared/types.ts';
 
-const sameKey = (t) => t.toLocaleLowerCase('de');
+interface TagDialogProps {
+  open: boolean;
+  tag: TagInfo | null;
+  allTags: TagInfo[];
+  groups: string[];
+  group?: string;
+  onSave: (values: { name: string; group?: string }) => Promise<string>;
+  onClose: () => void;
+}
+
+const sameKey = (t: string) => t.toLocaleLowerCase('de');
 
 /**
  * Add (tag = null) or change a tag; renaming to another tag's name merges both. groups: names of
  * the tag groups, group: the tag's group ('' = none). onSave({ name, group? }) returns an error text or ''.
  */
-export default function TagDialog({ open, tag, allTags, groups, group = '', onSave, onClose }) {
+export default function TagDialog({ open, tag, allTags, groups, group = '', onSave, onClose }: TagDialogProps) {
   const { t } = useTranslation();
   const id = useId();
-  const nameRef = useRef(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(tag?.tag ?? '');
   const [chosenGroup, setChosenGroup] = useState(group);
   const [error, setError] = useState('');
@@ -35,7 +46,7 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
   else if (mergeWith) hint = t('tagDialog.mergeHint', { tag: mergeWith.tag });
   else if (trimmed && trimmed !== tag.tag && tag.count > 0) hint = t('tagDialog.renameHint', { count: tag.count });
 
-  async function submit(event) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     const message = !trimmed
       ? t('tagDialog.nameMissing')

@@ -24,12 +24,14 @@ import {
   Truck,
   Users,
   Wrench,
+  type LucideIcon,
 } from 'lucide-react';
 import Box from '@mui/material/Box';
 import { loadCategories } from './api.ts';
+import type { CategoryWithCount } from '#shared/types.ts';
 
 // Keys as in CATEGORY_ICONS (shared/categories.js)
-export const CATEGORY_ICON_COMPONENTS = {
+export const CATEGORY_ICON_COMPONENTS: Record<string, LucideIcon> = {
   folder: Folder,
   'list-checks': ListChecks,
   wrench: Wrench,
@@ -57,17 +59,17 @@ export const CATEGORY_ICON_COMPONENTS = {
 };
 
 // The categories are loaded once and shared by every component; reloadCategories() after changes.
-let state = { list: [], loaded: false };
-let pending = null;
-const listeners = new Set();
+let state: { list: CategoryWithCount[]; loaded: boolean } = { list: [], loaded: false };
+let pending: Promise<CategoryWithCount[]> | null = null;
+const listeners = new Set<() => void>();
 
 /** Takes a fresh list, e.g. the answer of a change. */
-export function setCategories(list) {
+export function setCategories(list: CategoryWithCount[]) {
   state = { list, loaded: true };
   listeners.forEach((notify) => notify());
 }
 
-export function reloadCategories() {
+export function reloadCategories(): Promise<CategoryWithCount[]> {
   pending = loadCategories()
     .then((list) => {
       setCategories(list);
@@ -79,7 +81,7 @@ export function reloadCategories() {
   return pending;
 }
 
-function subscribe(notify) {
+function subscribe(notify: () => void) {
   listeners.add(notify);
   return () => listeners.delete(notify);
 }
@@ -93,15 +95,18 @@ export function useCategories() {
   return current.list;
 }
 
-export function categoryStyle(name, list = state.list) {
+export function categoryStyle(
+  name: string,
+  list: CategoryWithCount[] = state.list,
+): { Icon: LucideIcon; tone: string } {
   const found = list.find((c) => c.name === name);
   return {
-    Icon: CATEGORY_ICON_COMPONENTS[found?.icon] ?? Folder,
+    Icon: (found && CATEGORY_ICON_COMPONENTS[found.icon]) ?? Folder,
     tone: `tone-${found?.tone ?? 'gray'}`,
   };
 }
 
-export function CategoryLabel({ name }) {
+export function CategoryLabel({ name }: { name: string }) {
   const { Icon, tone } = categoryStyle(name, useCategories());
   return (
     <Box component="span" className={`category-label ${tone}`}>

@@ -1,4 +1,17 @@
-import Dialog from '@mui/material/Dialog';
+import type { RefObject } from 'react';
+import Dialog, { type DialogProps } from '@mui/material/Dialog';
+import type { PaperProps } from '@mui/material/Paper';
+import type { SxProps, Theme } from '@mui/material/styles';
+
+type AppDialogProps = Omit<DialogProps, 'open' | 'onClose'> & {
+  open: unknown;
+  busy?: boolean;
+  onClose: () => void;
+  initialFocusRef?: RefObject<HTMLElement | null>;
+  paperSx?: SxProps<Theme>;
+  paperProps?: PaperProps;
+  backdropSx?: SxProps<Theme>;
+};
 
 // Focus starts on initialFocusRef once the dialog is visible; while busy it cannot be closed.
 export default function AppDialog({
@@ -11,7 +24,7 @@ export default function AppDialog({
   backdropSx,
   children,
   ...rest
-}) {
+}: AppDialogProps) {
   return (
     <Dialog
       open={Boolean(open)}

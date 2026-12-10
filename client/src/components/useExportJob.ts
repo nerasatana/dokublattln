@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { cancelExport, exportFileUrl, loadExportStatus, startExport } from '../api.ts';
 import i18n from '../i18n.ts';
+import { errorMessage } from '../helpers.ts';
+import type { ExportJob } from '#shared/types.ts';
 
 const POLL_MS = 400;
 // Even a very fast export shows the progress briefly, so the change of state stays understandable.
 const MIN_PROGRESS_MS = 900;
 const STORAGE_KEY = 'dokublattln-export-job';
 
-const remember = (id) => {
+const remember = (id: string | null) => {
   try {
     if (id) sessionStorage.setItem(STORAGE_KEY, id);
     else sessionStorage.removeItem(STORAGE_KEY);
@@ -27,13 +29,13 @@ const remembered = () => {
  * Starts the PDF export, polls its progress and downloads the file when it is done.
  * A running job survives a reload (sessionStorage). Errors go to onError.
  */
-export function useExportJob(onError) {
-  const [job, setJob] = useState(null);
+export function useExportJob(onError: (message: string) => void) {
+  const [job, setJob] = useState<ExportJob | null>(null);
   const [starting, setStarting] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const shownSince = useRef(0);
-  const downloadedId = useRef(null);
-  const resultHeading = useRef(null);
+  const downloadedId = useRef<string | null>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const id = remembered();
@@ -49,13 +51,14 @@ export function useExportJob(onError) {
   }, []);
 
   const running = job?.status === 'running';
+  const jobId = job?.id;
   useEffect(() => {
-    if (!running) return undefined;
+    if (!running || !jobId) return undefined;
     let stopped = false;
-    let timer;
+    let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
       try {
-        const next = await loadExportStatus(job.id);
+        const next = await loadExportStatus(jobId);
         if (stopped) return;
         if (next.status === 'running') {
           setJob(next);
@@ -71,7 +74,7 @@ export function useExportJob(onError) {
         timer = setTimeout(() => !stopped && setJob(next), wait);
       } catch (err) {
         if (!stopped) {
-          onError(err.message);
+          onError(errorMessage(err));
           setJob(null);
           remember(null);
         }
@@ -84,9 +87,9 @@ export function useExportJob(onError) {
     };
     // onError is a state setter and never changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, job?.id]);
+  }, [running, jobId]);
 
-  const quarter = running ? Math.floor((job.progress ?? 0) * 4) : -1;
+  const quarter = running ? Math.floor((job?.progress ?? 0) * 4) : -1;
   useEffect(() => {
     if (quarter > 0 && quarter < 4) setAnnouncement(i18n.t('export.percentDone', { percent: quarter * 25 }));
   }, [quarter]);
@@ -94,7 +97,7 @@ export function useExportJob(onError) {
   useEffect(() => {
     if (job?.status !== 'done') return;
     resultHeading.current?.focus();
-    setAnnouncement(i18n.t('export.doneAnnounce', { count: job.pages }));
+    setAnnouncement(i18n.t('export.doneAnnounce', { count: job.pages ?? 0 }));
     if (downloadedId.current === job.id) return;
     downloadedId.current = job.id;
     const a = document.createElement('a');
@@ -115,7 +118,7 @@ export function useExportJob(onError) {
       setAnnouncement(i18n.t('export.started'));
       setJob(j);
     } catch (err) {
-      onError(err.message);
+      onError(errorMessage(err));
     } finally {
       setStarting(false);
     }
@@ -123,7 +126,7 @@ export function useExportJob(onError) {
 
   async function cancel() {
     try {
-      await cancelExport(job.id);
+      if (job) await cancelExport(job.id);
     } catch {
       /* already finished or gone – the next poll shows the real state */
     }

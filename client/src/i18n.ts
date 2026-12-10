@@ -5,7 +5,7 @@ import { DEFAULT_LANGUAGE, LANGUAGES, i18nResources, supportedLanguage } from '#
 
 const STORAGE_KEY = 'doku-language';
 
-function storedLanguage() {
+function storedLanguage(): string | null {
   try {
     return supportedLanguage(localStorage.getItem(STORAGE_KEY));
   } catch {
@@ -13,15 +13,17 @@ function storedLanguage() {
   }
 }
 
-function startLanguage() {
-  if (storedLanguage()) return storedLanguage();
+function startLanguage(): string {
+  const stored = storedLanguage();
+  if (stored) return stored;
   for (const code of navigator.languages ?? [navigator.language]) {
-    if (supportedLanguage(code)) return supportedLanguage(code);
+    const language = supportedLanguage(code);
+    if (language) return language;
   }
   return DEFAULT_LANGUAGE;
 }
 
-i18n.use(initReactI18next).init({
+void i18n.use(initReactI18next).init({
   resources: i18nResources(),
   lng: startLanguage(),
   fallbackLng: DEFAULT_LANGUAGE,
@@ -29,22 +31,23 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false }, // React escapes already
 });
 
-const applyLanguage = (code) => {
+const applyLanguage = (code: string) => {
   document.documentElement.lang = code;
 };
 applyLanguage(i18n.language);
 i18n.on('languageChanged', applyLanguage);
 
-export function setLanguage(code) {
+export function setLanguage(code: string) {
   try {
     localStorage.setItem(STORAGE_KEY, code);
   } catch {
     // the choice then only lasts until reload
   }
-  i18n.changeLanguage(code);
+  void i18n.changeLanguage(code);
 }
 
 /** BCP 47 tag of the current language, for Intl and toLocaleString. */
-export const currentLocale = () => LANGUAGES[i18n.resolvedLanguage]?.locale ?? LANGUAGES[DEFAULT_LANGUAGE].locale;
+export const currentLocale = (): string =>
+  LANGUAGES[i18n.resolvedLanguage ?? DEFAULT_LANGUAGE]?.locale ?? LANGUAGES[DEFAULT_LANGUAGE]?.locale ?? 'en-GB';
 
 export default i18n;

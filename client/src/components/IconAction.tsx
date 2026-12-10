@@ -1,6 +1,8 @@
-import IconButton from '@mui/material/IconButton';
+import IconButton, { type IconButtonProps } from '@mui/material/IconButton';
 
-export default function IconAction({ label, tone = 'neutral', sx, children, ...rest }) {
+type IconActionProps = IconButtonProps & { label: string; tone?: 'neutral' | 'danger' };
+
+export default function IconAction({ label, tone = 'neutral', sx, children, ...rest }: IconActionProps) {
   const hover = { '&:hover': { color: tone === 'danger' ? 'var(--danger)' : 'var(--text)' } };
   return (
     <IconButton aria-label={label} sx={[hover, ...(Array.isArray(sx) ? sx : sx ? [sx] : [])]} {...rest}>

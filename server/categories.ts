@@ -44,9 +44,9 @@ function cleanName(raw: unknown): string {
 function cleanLook(raw: Raw, current = { icon: 'folder', tone: 'gray' }): { icon: string; tone: string } {
   const icon = raw.icon ?? current.icon;
   const tone = raw.tone ?? current.tone;
-  if (typeof icon !== 'string' || !CATEGORY_ICONS.includes(icon))
+  if (typeof icon !== 'string' || !(CATEGORY_ICONS as readonly string[]).includes(icon))
     throw new UserError('Bitte ein Symbol aus der Auswahl wählen.');
-  if (typeof tone !== 'string' || !CATEGORY_TONES.includes(tone))
+  if (typeof tone !== 'string' || !(CATEGORY_TONES as readonly string[]).includes(tone))
     throw new UserError('Bitte eine Farbe aus der Auswahl wählen.');
   return { icon, tone };
 }

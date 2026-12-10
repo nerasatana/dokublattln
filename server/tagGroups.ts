@@ -175,7 +175,7 @@ function cleanGroup(raw: Raw, groups: GroupNode[], current: GroupNode | null = n
   const other = groups.find((g) => g !== current && norm(String(g.get('name')).trim()) === norm(name));
   if (other) throw new UserError(`Die Gruppe „${String(other.get('name')).trim()}“ gibt es schon.`, 409);
   const icon = raw.icon ?? (current ? String(current.get('icon') ?? 'tag') : 'tag');
-  if (typeof icon !== 'string' || !TAG_GROUP_ICONS.includes(icon))
+  if (typeof icon !== 'string' || !(TAG_GROUP_ICONS as readonly string[]).includes(icon))
     throw new UserError('Bitte ein Symbol aus der Auswahl wählen.');
   return { name, icon };
 }

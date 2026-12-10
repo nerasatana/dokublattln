@@ -1,5 +1,18 @@
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
+import Chip, { type ChipProps } from '@mui/material/Chip';
+import type { ButtonHTMLAttributes, ReactElement, ReactNode } from 'react';
+
+type FilterChipProps = Omit<ChipProps, 'label' | 'icon'> &
+  Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'title'> & {
+    label: ReactNode;
+    icon?: ReactElement;
+    count?: number | null;
+    countLabel?: string;
+    endIcon?: ReactNode;
+    pressed?: boolean;
+    tone?: keyof typeof PRESSED;
+    remove?: boolean;
+  };
 
 const PRESSED = {
   primary: { background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--on-primary)' },
@@ -20,7 +33,7 @@ export default function FilterChip({
   remove = false,
   sx,
   ...rest
-}) {
+}: FilterChipProps) {
   const on = pressed && !remove;
   const small = size === 'small';
   return (

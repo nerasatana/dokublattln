@@ -3,7 +3,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import { sortAlphabetically } from '#shared/categories.ts';
 
-export default function TagChips({ tags, isActive }) {
+export default function TagChips({ tags, isActive }: { tags: string[]; isActive?: (tag: string) => boolean }) {
   const { t } = useTranslation();
   if (!tags.length) return null;
   return (

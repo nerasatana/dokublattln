@@ -1,4 +1,5 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, type ReactNode, type RefObject } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -10,6 +11,20 @@ import SecondaryButton from './SecondaryButton.tsx';
 
 // Focus deliberately starts on "Cancel" (configurable via initialFocus),
 // so an accidental Enter deletes nothing.
+interface ConfirmDialogProps {
+  isOpen: boolean;
+  title: ReactNode;
+  Icon?: LucideIcon;
+  children?: ReactNode;
+  confirmText: ReactNode;
+  cancelText?: ReactNode;
+  busy?: boolean;
+  tone?: 'danger' | 'primary';
+  initialFocus?: RefObject<HTMLElement | null>;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
 export default function ConfirmDialog({
   isOpen,
   title,
@@ -22,9 +37,9 @@ export default function ConfirmDialog({
   initialFocus,
   onConfirm,
   onCancel,
-}) {
+}: ConfirmDialogProps) {
   const { t } = useTranslation();
-  const cancelRef = useRef(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const id = useId();
 
   return (

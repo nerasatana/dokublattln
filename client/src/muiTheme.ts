@@ -1,10 +1,18 @@
 // Colours come from tokens.css only: MUI's palette needs real values, so they are read from there.
 import { createElement } from 'react';
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
-import { createTheme } from '@mui/material/styles';
+import { createTheme, type PaletteOptions, type ThemeOptions } from '@mui/material/styles';
+import type { TFunction } from 'i18next';
+import type { Theme as Mode } from './theme.ts';
 import { tokens } from './designTokens.ts';
 
-export function paletteFor(mode) {
+declare module '@mui/material/Button' {
+  interface ButtonPropsVariantOverrides {
+    plain: true;
+  }
+}
+
+export function paletteFor(mode: Mode): PaletteOptions {
   const t = tokens[mode];
   return {
     mode,
@@ -47,7 +55,7 @@ const INHERIT_FONT = {
   letterSpacing: 'inherit',
 };
 
-function build(mode) {
+function build(mode: Mode) {
   return createTheme({
     palette: paletteFor(mode),
     shape: { borderRadius: parseFloat(tokens.light['radius-small']) },
@@ -346,7 +354,7 @@ function build(mode) {
 export const muiThemes = { light: build('light'), dark: build('dark') };
 
 /** MUI's built-in texts in the current language; merged into the theme with createTheme(theme, …). */
-export const muiTexts = (t) => ({
+export const muiTexts = (t: TFunction): ThemeOptions => ({
   components: {
     MuiAutocomplete: {
       defaultProps: {

@@ -5,12 +5,12 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import PhotoViewer from './PhotoViewer.tsx';
+import PhotoViewer, { type GalleryPhoto } from './PhotoViewer.tsx';
 
-export default function PhotoGallery({ photos }) {
+export default function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState(0);
-  const [viewerIndex, setViewerIndex] = useState(null);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const current = photos[selected] ?? photos[0];
   if (!current) return null;
   const multiple = photos.length > 1;

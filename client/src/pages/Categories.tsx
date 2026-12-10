@@ -12,7 +12,8 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { createCategory, deleteCategory, updateCategory } from '../api.ts';
 import { categoryStyle, reloadCategories, setCategories, useCategories } from '../categoryStyle.tsx';
-import { usePageTitle } from '../helpers.ts';
+import { errorMessage, usePageTitle } from '../helpers.ts';
+import type { Category, CategoryWithCount } from '#shared/types.ts';
 import CategoryDialog from '../components/CategoryDialog.tsx';
 import ConfirmDialog from '../components/ConfirmDialog.tsx';
 import IconAction from '../components/IconAction.tsx';
@@ -30,24 +31,25 @@ export default function Categories() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   // { category: null | category, key } while the add/edit dialog is open
-  const [editing, setEditing] = useState(null);
-  const [removing, setRemoving] = useState(null);
+  // key: a new one for every opening, so the dialog starts fresh
+  const [editing, setEditing] = useState<{ category: CategoryWithCount | null; key: number } | null>(null);
+  const [removing, setRemoving] = useState<CategoryWithCount | null>(null);
   const [moveTo, setMoveTo] = useState('');
   const [busy, setBusy] = useState(false);
 
   // Fresh counts every time the page opens
   useEffect(() => {
     reloadCategories()
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(errorMessage(err)))
       .finally(() => setLoaded(true));
   }, []);
 
-  async function save(values) {
-    const before = editing.category;
+  async function save(values: Category) {
+    const before = editing?.category;
     try {
       setCategories(before ? await updateCategory(before.name, values) : await createCategory(values));
     } catch (err) {
-      return err.message;
+      return errorMessage(err);
     }
     setEditing(null);
     setError('');
@@ -61,12 +63,13 @@ export default function Categories() {
     return '';
   }
 
-  function askRemove(category) {
+  function askRemove(category: CategoryWithCount) {
     setRemoving(category);
     setMoveTo(categories.find((c) => c.isDefault)?.name ?? '');
   }
 
   async function remove() {
+    if (!removing) return;
     const { name, count } = removing;
     setBusy(true);
     try {
@@ -77,7 +80,7 @@ export default function Categories() {
       );
     } catch (err) {
       setSuccess('');
-      setError(err.message);
+      setError(errorMessage(err));
     } finally {
       setBusy(false);
       setRemoving(null);
@@ -178,12 +181,12 @@ export default function Categories() {
         isOpen={Boolean(removing)}
         title={t('categories.deleteTitle', { name: removing?.name ?? '' })}
         Icon={Trash2}
-        confirmText={removing?.count > 0 ? t('categories.moveAndDelete') : t('categories.delete')}
+        confirmText={removing && removing.count > 0 ? t('categories.moveAndDelete') : t('categories.delete')}
         busy={busy}
         onConfirm={remove}
         onCancel={() => setRemoving(null)}
       >
-        {removing?.count > 0 ? (
+        {removing && removing.count > 0 ? (
           <>
             <Typography>{t('categories.moveQuestion', { count: removing.count })}</Typography>
             <TextField

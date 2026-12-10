@@ -1,9 +1,26 @@
-import { useState } from 'react';
+import { useState, type ComponentPropsWithRef, type ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import Box from '@mui/material/Box';
 
 // The real <input type="file"> lies invisibly over the area: click, drag and keyboard work
 // without extra logic, and screen readers see a normal file input.
-export default function DropZone({ id, Icon, title, note, compact = false, disabled = false, ...inputProps }) {
+type DropZoneProps = ComponentPropsWithRef<'input'> & {
+  id: string;
+  Icon: LucideIcon;
+  title: ReactNode;
+  note?: ReactNode;
+  compact?: boolean;
+};
+
+export default function DropZone({
+  id,
+  Icon,
+  title,
+  note,
+  compact = false,
+  disabled = false,
+  ...inputProps
+}: DropZoneProps) {
   const [dragging, setDragging] = useState(false);
 
   const classes = [

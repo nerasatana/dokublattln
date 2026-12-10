@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Flag, LayoutGrid, Search } from 'lucide-react';
@@ -28,7 +28,7 @@ export default function Home() {
   const category = searchParams.get('category') ?? '';
   const tags = searchParams.getAll('tag');
   const reviewOnly = searchParams.get('review') === '1';
-  const listPage = Number.parseInt(searchParams.get('page'), 10) || 1;
+  const listPage = Number.parseInt(searchParams.get('page') ?? '', 10) || 1;
   usePageTitle(
     q
       ? t('home.titleSearch', { q })
@@ -43,7 +43,7 @@ export default function Home() {
   );
 
   const categories = useCategories();
-  const [reviewCount, setReviewCount] = useState(null);
+  const [reviewCount, setReviewCount] = useState<number | null>(null);
   useEffect(() => {
     loadReviewCount()
       .then((r) => setReviewCount(r.count))
@@ -51,30 +51,30 @@ export default function Home() {
   }, []);
 
   const [inputText, setInputText] = useState(q);
-  const timer = useRef(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     setInputText((prev) => (prev.trim() === q.trim() ? prev : q));
   }, [q]);
 
-  function updateUrl(changes) {
+  function updateUrl(changes: Record<string, string | string[]>) {
     const p = new URLSearchParams(searchParams);
     p.delete('page');
     for (const [key, value] of Object.entries(changes)) {
       p.delete(key);
-      for (const w of [].concat(value)) if (w) p.append(key, w);
+      for (const w of ([] as string[]).concat(value)) if (w) p.append(key, w);
     }
     setSearchParams(p, { replace: true }); // don't store every keystroke in history
   }
 
-  function handleInputChange(event) {
+  function handleInputChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const value = event.target.value;
     setInputText(value);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => updateUrl({ q: value.trim() }), DEBOUNCE_MS);
   }
 
-  function searchNow(event) {
+  function searchNow(event: FormEvent) {
     event.preventDefault();
     clearTimeout(timer.current);
     updateUrl({ q: inputText.trim() });

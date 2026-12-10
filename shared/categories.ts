@@ -40,10 +40,10 @@ export const CATEGORY_ICONS = [
   'book-open',
   'lightbulb',
   'euro',
-];
+] as const;
 
 // Colour pairs defined in client/src/tokens.css (.tone-*), readable in light and dark mode
-export const CATEGORY_TONES = ['blue', 'violet', 'green', 'red', 'orange', 'gray'];
+export const CATEGORY_TONES = ['blue', 'violet', 'green', 'red', 'orange', 'gray'] as const;
 
 export const MAX_CATEGORY_NAME_LENGTH = 40;
 export const MAX_CATEGORIES = 50;

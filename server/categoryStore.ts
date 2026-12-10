@@ -30,8 +30,8 @@ function normalize(data: unknown): Category[] {
     if (!name || list.some((x) => sameName(x.name, name))) continue;
     list.push({
       name,
-      icon: typeof c.icon === 'string' && CATEGORY_ICONS.includes(c.icon) ? c.icon : 'folder',
-      tone: typeof c.tone === 'string' && CATEGORY_TONES.includes(c.tone) ? c.tone : 'gray',
+      icon: typeof c.icon === 'string' && (CATEGORY_ICONS as readonly string[]).includes(c.icon) ? c.icon : 'folder',
+      tone: typeof c.tone === 'string' && (CATEGORY_TONES as readonly string[]).includes(c.tone) ? c.tone : 'gray',
       isDefault: false,
     });
   }

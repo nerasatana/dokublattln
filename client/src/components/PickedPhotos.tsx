@@ -6,8 +6,21 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import IconAction from './IconAction.tsx';
 
+/** A photo chosen in the browser; src is an object URL for the preview. */
+export interface PickedPhoto {
+  key: number;
+  file: File;
+  src: string;
+}
+
+interface PickedPhotosProps {
+  picked: PickedPhoto[];
+  onRemove: (key: number) => void;
+  disabled?: boolean;
+}
+
 /** Photos chosen for a new entry, before they are uploaded. The first one becomes the cover. */
-export default function PickedPhotos({ picked, onRemove, disabled }) {
+export default function PickedPhotos({ picked, onRemove, disabled }: PickedPhotosProps) {
   const { t } = useTranslation();
   if (picked.length === 0) return null;
   return (

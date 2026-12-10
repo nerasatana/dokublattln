@@ -8,9 +8,10 @@ import { formatDate } from '../helpers.ts';
 import { CategoryLabel } from '../categoryStyle.tsx';
 import { sortAlphabetically } from '#shared/categories.ts';
 import Highlighted from './Highlighted.tsx';
+import type { Entry } from '#shared/types.ts';
 
 /** Category, title, dates and tags of an entry on the detail page. */
-export default function EntryHeader({ entry, terms }) {
+export default function EntryHeader({ entry, terms }: { entry: Entry; terms?: string[] }) {
   const { t } = useTranslation();
   return (
     <header className="detail-head detail-head-entry">

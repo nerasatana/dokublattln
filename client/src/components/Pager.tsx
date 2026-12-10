@@ -5,18 +5,39 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Box from '@mui/material/Box';
 import { loadNeighbors } from '../api.ts';
 import SecondaryButton from './SecondaryButton.tsx';
+import type { EntryRef, Neighbors } from '#shared/types.ts';
 
 // From a search: through the passed result list (location.state.pager); otherwise through all
 // entries in the start page's order. Arrow keys ← / → too.
 
-export function usePager(id, searchText) {
+/** Navigation state: the result list it came from, or the start page (with its sort order). */
+export interface PagerState {
+  pager?: { list: EntryRef[]; returnTo?: string };
+  homePage?: string;
+}
+
+interface PagerPosition {
+  previous: EntryRef | null;
+  next: EntryRef | null;
+  position: number;
+  total: number;
+  source: string;
+}
+
+export type PagerInfo = PagerPosition & {
+  target: (entry: EntryRef) => { pathname: string; search: string };
+  state: PagerState | null;
+};
+
+export function usePager(id: string, searchText: string): PagerInfo | null {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const pager = location.state?.pager;
+  const locationState = location.state as PagerState | null;
+  const pager = locationState?.pager;
   const index = pager?.list?.findIndex((e) => e.id === id) ?? -1;
-  const [fromServer, setFromServer] = useState(null);
-  const homePage = location.state?.homePage;
+  const [fromServer, setFromServer] = useState<Neighbors | null>(null);
+  const homePage = locationState?.homePage;
   const sort = new URLSearchParams(homePage?.split('?')[1] ?? '').get('sort') === 'oldest' ? 'oldest' : 'newest';
 
   useEffect(() => {
@@ -31,8 +52,8 @@ export function usePager(id, searchText) {
     };
   }, [id, index, sort]);
 
-  let info = null;
-  if (index >= 0) {
+  let info: PagerPosition | null = null;
+  if (pager && index >= 0) {
     const list = pager.list;
     info = {
       previous: list[index - 1] ?? null,
@@ -42,22 +63,28 @@ export function usePager(id, searchText) {
       source: t('pager.inResults'),
     };
   } else if (fromServer?.position) {
-    info = { ...fromServer, source: t(sort === 'oldest' ? 'pager.allOldest' : 'pager.allNewest') };
+    info = {
+      ...fromServer,
+      position: fromServer.position,
+      source: t(sort === 'oldest' ? 'pager.allOldest' : 'pager.allNewest'),
+    };
   }
 
-  const target = (entry) => ({
+  const target = (entry: EntryRef) => ({
     pathname: `/entry/${entry.id}`,
     search: searchText ? `?q=${encodeURIComponent(searchText)}` : '',
   });
-  const state = index >= 0 ? { pager } : homePage ? { homePage } : null;
+  const state: PagerState | null = index >= 0 ? { pager } : homePage ? { homePage } : null;
 
   useEffect(() => {
     if (!info) return;
-    function handleKey(event) {
+    const { previous, next } = info;
+    function handleKey(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const neighbor = event.key === 'ArrowLeft' ? info.previous : event.key === 'ArrowRight' ? info.next : null;
+      const neighbor = event.key === 'ArrowLeft' ? previous : event.key === 'ArrowRight' ? next : null;
       if (!neighbor) return;
-      if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]'))
+        return;
       // Not while a dialog is open (the photo view uses ← / → itself)
       if (event.defaultPrevented || document.querySelector('dialog[open], .MuiDialog-root')) return;
       event.preventDefault();
@@ -70,7 +97,7 @@ export function usePager(id, searchText) {
   return info && { ...info, target, state };
 }
 
-export function PagerBar({ info }) {
+export function PagerBar({ info }: { info: PagerInfo | null }) {
   const { t } = useTranslation();
   if (!info || info.total < 2) return null;
   return (
@@ -92,7 +119,7 @@ export function PagerBar({ info }) {
   );
 }
 
-export function PagerBottom({ info }) {
+export function PagerBottom({ info }: { info: PagerInfo | null }) {
   const { t } = useTranslation();
   if (!info || (!info.previous && !info.next)) return null;
   return (
@@ -125,7 +152,13 @@ export function PagerBottom({ info }) {
   );
 }
 
-function NeighborLink({ info, entry, direction }) {
+interface NeighborLinkProps {
+  info: PagerInfo;
+  entry: EntryRef | null;
+  direction: 'back' | 'next';
+}
+
+function NeighborLink({ info, entry, direction }: NeighborLinkProps) {
   const { t } = useTranslation();
   const backLink = direction === 'back';
   const Icon = backLink ? ChevronLeft : ChevronRight;

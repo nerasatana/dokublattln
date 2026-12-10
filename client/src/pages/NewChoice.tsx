@@ -26,7 +26,7 @@ const OPTIONS = [
     Icon: ScanText,
     tone: 'tone-green',
   },
-];
+] as const;
 
 export default function NewChoice() {
   const { t } = useTranslation();

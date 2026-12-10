@@ -13,11 +13,20 @@ import ResultCard from './ResultCard.tsx';
 import ViewToggle from './ViewToggle.tsx';
 import { useViewPreference } from '../viewPreference.ts';
 import i18n from '../i18n.ts';
+import { errorMessage } from '../helpers.ts';
+import type { SearchResponse } from '#shared/types.ts';
 
-export default function SearchResults({ q, category, tags, reviewOnly }) {
+interface SearchResultsProps {
+  q: string;
+  category: string;
+  tags: string[];
+  reviewOnly: boolean;
+}
+
+export default function SearchResults({ q, category, tags, reviewOnly }: SearchResultsProps) {
   const { t } = useTranslation();
   const tagKey = JSON.stringify(tags);
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState<SearchResponse | null>(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
@@ -30,7 +39,7 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
     setError('');
     search(q, category, tags, reviewOnly)
       .then((r) => !stale && setResult(r))
-      .catch((err) => !stale && setError(err.message))
+      .catch((err) => !stale && setError(errorMessage(err)))
       .finally(() => !stale && setIsLoading(false));
     return () => {
       stale = true;
@@ -98,8 +107,15 @@ export default function SearchResults({ q, category, tags, reviewOnly }) {
   );
 }
 
-export function resultsText(count, truncated, q, category, tags, reviewOnly) {
-  const t = (key, options) => i18n.t(key, options);
+export function resultsText(
+  count: number,
+  truncated: boolean,
+  q: string,
+  category: string,
+  tags: string[],
+  reviewOnly: boolean,
+): string {
+  const t = i18n.t.bind(i18n);
   if (reviewOnly && !q && !category && !tags.length) {
     return count === 0 ? t('search.reviewNone') : t('search.reviewCount', { count });
   }

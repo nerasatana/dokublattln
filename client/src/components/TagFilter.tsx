@@ -13,9 +13,10 @@ import Typography from '@mui/material/Typography';
 import { loadTagGroups } from '../api.ts';
 import FilterChip from './FilterChip.tsx';
 import { groupLabel, groupStyle } from '../tagGroupStyle.ts';
+import type { TagGroup } from '#shared/types.ts';
 
-const lower = (s) => s.toLocaleLowerCase('de');
-const equalsIgnoreCase = (a, b) => lower(a) === lower(b);
+const lower = (s: string) => s.toLocaleLowerCase('de');
+const equalsIgnoreCase = (a: string, b: string) => lower(a) === lower(b);
 
 const textButton = {
   minWidth: 0,
@@ -44,11 +45,16 @@ const groupSx = {
 };
 
 /** Several tags = OR: the entry needs at least one of them. */
-export default function TagFilter({ selected, onChange }) {
+interface TagFilterProps {
+  selected: string[];
+  onChange: (tags: string[]) => void;
+}
+
+export default function TagFilter({ selected, onChange }: TagFilterProps) {
   const { t } = useTranslation();
-  const [groups, setGroups] = useState([]);
+  const [groups, setGroups] = useState<TagGroup[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [openGroups, setOpenGroups] = useState(() => new Set());
+  const [openGroups, setOpenGroups] = useState(() => new Set<string>());
   const [query, setQuery] = useState('');
   const baseId = useId();
 
@@ -64,10 +70,10 @@ export default function TagFilter({ selected, onChange }) {
   }, []);
 
   const allTags = useMemo(() => groups.flatMap((g) => g.tags), [groups]);
-  const isActive = (tag) => selected.some((a) => equalsIgnoreCase(a, tag));
+  const isActive = (tag: string) => selected.some((a) => equalsIgnoreCase(a, tag));
   // Show the spelling used in the entries ("Checkliste") even if the URL says "checkliste"
-  const displayName = (tag) => allTags.find((item) => equalsIgnoreCase(item.tag, tag))?.tag ?? tag;
-  const toggle = (tag) =>
+  const displayName = (tag: string) => allTags.find((item) => equalsIgnoreCase(item.tag, tag))?.tag ?? tag;
+  const toggle = (tag: string) =>
     onChange(isActive(tag) ? selected.filter((a) => !equalsIgnoreCase(a, tag)) : [...selected, tag]);
 
   function togglePanel() {
@@ -93,7 +99,7 @@ export default function TagFilter({ selected, onChange }) {
     : groups;
 
   const allOpen = groups.length > 0 && groups.every((g) => openGroups.has(g.name));
-  const toggleGroup = (name) =>
+  const toggleGroup = (name: string) =>
     setOpenGroups((prev) => {
       const next = new Set(prev);
       if (next.has(name)) next.delete(name);

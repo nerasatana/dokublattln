@@ -3,11 +3,29 @@ import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormLabel from '@mui/material/FormLabel';
 import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
+import RadioGroup, { type RadioGroupProps } from '@mui/material/RadioGroup';
+import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
+
+export interface Choice {
+  value: string;
+  label: ReactNode;
+  className?: string;
+  title?: string;
+}
+
+interface ChoiceFieldProps {
+  label: ReactNode;
+  name?: string;
+  value: string;
+  onChange: RadioGroupProps['onChange'];
+  options: Choice[];
+  className?: string;
+}
 
 // A radio group shown as tiles or pills: the radio itself is only for screen readers and the keyboard.
 // options: [{ value, label, className, title }]
-export default function ChoiceField({ label, name, value, onChange, options, className }) {
+export default function ChoiceField({ label, name, value, onChange, options, className }: ChoiceFieldProps) {
   return (
     <FormControl component="fieldset" className="choice-field">
       <FormLabel component="legend">{label}</FormLabel>
@@ -29,7 +47,7 @@ export default function ChoiceField({ label, name, value, onChange, options, cla
 }
 
 /** Tile content: the icon, its name only for screen readers. */
-export function IconLabel({ Icon, label }) {
+export function IconLabel({ Icon, label }: { Icon: LucideIcon; label: string }) {
   return (
     <>
       <Icon aria-hidden="true" size={20} />

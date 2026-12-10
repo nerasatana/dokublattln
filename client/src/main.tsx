@@ -9,7 +9,7 @@ import './styles.css';
 // A data router: only it supports useBlocker (asking before leaving unsaved changes).
 const router = createBrowserRouter([{ path: '*', element: <App /> }]);
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     {/* injectFirst: MUI's styles come before styles.css, so its classes win over MUI's defaults */}
     <StyledEngineProvider injectFirst>

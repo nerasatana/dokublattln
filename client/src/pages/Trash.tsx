@@ -9,38 +9,41 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import { purgeTrashEntry, loadTrash, emptyTrash, purgeTrashFile, restoreFromTrash, trashFileUrl } from '../api.ts';
-import { formatDate, formatSize, usePageTitle } from '../helpers.ts';
+import { errorMessage, formatDate, formatSize, usePageTitle } from '../helpers.ts';
 import { CategoryLabel } from '../categoryStyle.tsx';
 import Loading from '../components/Loading.tsx';
 import Message from '../components/Message.tsx';
-import TrashConfirmDialog from '../components/TrashConfirmDialog.tsx';
+import TrashConfirmDialog, { type TrashQuestion } from '../components/TrashConfirmDialog.tsx';
 import TrashPreview from '../components/TrashPreview.tsx';
 import ButtonRow from '../components/ButtonRow.tsx';
 import SecondaryButton from '../components/SecondaryButton.tsx';
 import DangerButton from '../components/DangerButton.tsx';
+import type { TrashContents, TrashEntrySummary } from '#shared/types.ts';
+
+type Success = { text: string; link?: string };
 
 export default function Trash() {
   const { t } = useTranslation();
   usePageTitle(t('nav.trash'));
-  const [content, setContent] = useState(null);
+  const [content, setContent] = useState<TrashContents | null>(null);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState(null);
+  const [success, setSuccess] = useState<Success | null>(null);
   const [busy, setBusy] = useState(false);
-  const [question, setQuestion] = useState(null);
-  const [preview, setPreview] = useState(null);
+  const [question, setQuestion] = useState<TrashQuestion | null>(null);
+  const [preview, setPreview] = useState<TrashEntrySummary | null>(null);
 
   async function load() {
     try {
       setContent(await loadTrash());
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
     }
   }
   useEffect(() => {
     load();
   }, []);
 
-  async function perform(action, successMessage) {
+  async function perform(action: () => Promise<unknown>, successMessage: Success) {
     setBusy(true);
     setError('');
     setSuccess(null);
@@ -48,7 +51,7 @@ export default function Trash() {
       await action();
       setSuccess(successMessage);
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
     } finally {
       setBusy(false);
       setQuestion(null);
@@ -56,20 +59,21 @@ export default function Trash() {
     }
   }
 
-  const restore = (e) =>
+  const restore = (e: TrashEntrySummary) =>
     perform(() => restoreFromTrash(e.id), {
       text: t('trash.restored', { title: e.title }),
       link: `/entry/${e.id}`,
     });
 
   function confirmed() {
+    if (!question) return;
     if (question.kind === 'entry') {
-      perform(() => purgeTrashEntry(question.target.id), {
-        text: t('trash.purged', { title: question.target.title }),
-      });
+      const { id, title } = question.target;
+      perform(() => purgeTrashEntry(id), { text: t('trash.purged', { title }) });
     } else if (question.kind === 'file') {
-      const text = t(question.target.kind === 'photo' ? 'trash.photoPurged' : 'trash.pdfPurged');
-      perform(() => purgeTrashFile(question.target.file), { text });
+      const { kind, file } = question.target;
+      const text = t(kind === 'photo' ? 'trash.photoPurged' : 'trash.pdfPurged');
+      perform(() => purgeTrashFile(file), { text });
     } else {
       perform(() => emptyTrash(), { text: t('trash.emptied') });
     }
@@ -120,7 +124,7 @@ export default function Trash() {
         </Box>
       )}
 
-      {content?.entries.length > 0 && (
+      {content && content.entries.length > 0 && (
         <>
           <Typography variant="h2" className="section-title">
             {t('trash.deletedEntries', { count: content.entries.length })}
@@ -191,7 +195,7 @@ export default function Trash() {
         </>
       )}
 
-      {content?.orphanFiles.length > 0 && (
+      {content && content.orphanFiles.length > 0 && (
         <>
           <Typography variant="h2" className="section-title">
             {t('trash.removedFiles', { count: content.orphanFiles.length })}

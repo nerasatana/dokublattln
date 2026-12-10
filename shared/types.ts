@@ -142,3 +142,85 @@ export interface ExportJob {
   bytes: number | null;
   error: string | null;
 }
+
+export interface TrashEntrySummary {
+  id: string;
+  title: string;
+  category: string;
+  tags: string[];
+  photoCount: number;
+  attachmentCount: number;
+  deletedAt: string | null;
+}
+
+/** Photo or PDF removed while editing an entry that still exists. */
+export interface OrphanFile {
+  file: string;
+  kind: 'pdf' | 'photo';
+  size: number;
+  deletedAt: string;
+}
+
+export interface TrashContents {
+  entries: TrashEntrySummary[];
+  orphanFiles: OrphanFile[];
+}
+
+/** Answer to a photo upload; with OCR unless `noOcr`. */
+export interface AnalyzeResult {
+  inboxId: string;
+  noOcr?: boolean;
+  readable: boolean | null;
+  confidence?: number;
+  text: string;
+  rawText: string;
+  suggestedTitle: string;
+  durationMs: number;
+}
+
+export interface UploadedAttachment {
+  inboxId: string;
+  name: string;
+  size: number;
+  pages: number;
+  textFound: boolean;
+  note: string;
+}
+
+/** Attachment in a save request: `file` = keep, `inboxId` = newly uploaded. */
+export type AttachmentRequest = { file: string; name: string } | { inboxId: string; name: string };
+/** Photo in a save request, in display order: `file` = keep, `inboxId` = newly uploaded. */
+export type PhotoRequest = { file: string } | { inboxId: string };
+
+/** Body of POST /api/entries and PUT /api/entries/:id. */
+export interface EntryRequest {
+  title: string;
+  category: string;
+  /** A list, or the form's text form "a, b" */
+  tags: string | string[];
+  description: string;
+  ocrText: string;
+  attachments: AttachmentRequest[];
+  photos: PhotoRequest[];
+  /** Missing = keep the existing links. */
+  links?: Link[];
+  /** Version the form was loaded with (edit only). */
+  version?: string;
+}
+
+export interface CategoryRequest {
+  name?: string;
+  icon?: string;
+  tone?: string;
+}
+
+export interface TagRequest {
+  name?: string;
+  /** '' = no group */
+  group?: string;
+}
+
+export interface TagGroupRequest {
+  name?: string;
+  icon?: string;
+}

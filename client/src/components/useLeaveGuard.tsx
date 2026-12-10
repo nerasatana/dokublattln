@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { useBlocker } from 'react-router-dom';
+import { useBlocker, type BlockerFunction } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TriangleAlert } from 'lucide-react';
 import Typography from '@mui/material/Typography';
@@ -7,7 +7,7 @@ import ConfirmDialog from './ConfirmDialog.tsx';
 
 // Asks before leaving with unsaved changes (text: what would be lost): in-app dialog, browser question
 // on reload or closing. Call allowLeave(true) right before a navigation that must go through.
-export function useLeaveGuard(active, text) {
+export function useLeaveGuard(active: boolean, text?: string) {
   const { t } = useTranslation();
   const activeRef = useRef(active);
   const allowed = useRef(false);
@@ -16,7 +16,7 @@ export function useLeaveGuard(active, text) {
   }, [active]);
 
   // Reads the refs at navigation time, so a navigate() right after allowLeave(true) goes through
-  const shouldBlock = useCallback(
+  const shouldBlock = useCallback<BlockerFunction>(
     ({ currentLocation, nextLocation }) =>
       activeRef.current && !allowed.current && currentLocation.pathname !== nextLocation.pathname,
     [],
@@ -25,7 +25,7 @@ export function useLeaveGuard(active, text) {
 
   useEffect(() => {
     if (!active) return;
-    const warn = (event) => {
+    const warn = (event: BeforeUnloadEvent) => {
       if (allowed.current) return;
       event.preventDefault();
       event.returnValue = ''; // older browsers only ask when this is set
@@ -50,7 +50,7 @@ export function useLeaveGuard(active, text) {
     </ConfirmDialog>
   );
 
-  const allowLeave = useCallback((value) => {
+  const allowLeave = useCallback((value: boolean) => {
     allowed.current = value;
   }, []);
 

@@ -7,13 +7,14 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import { searchSimilar } from '../api.ts';
+import type { SimilarEntry } from '#shared/types.ts';
 import { CategoryLabel } from '../categoryStyle.tsx';
 
 const DEBOUNCE_MS = 600;
 
-export default function SimilarEntries({ title, tags, text }) {
+export default function SimilarEntries({ title, tags, text }: { title: string; tags: string; text: string }) {
   const { t } = useTranslation();
-  const [results, setResults] = useState([]);
+  const [results, setResults] = useState<SimilarEntry[]>([]);
 
   useEffect(() => {
     let stale = false;

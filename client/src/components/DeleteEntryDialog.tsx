@@ -4,9 +4,18 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import ConfirmDialog from './ConfirmDialog.tsx';
+import type { Entry } from '#shared/types.ts';
+
+interface DeleteEntryDialogProps {
+  entry: Entry;
+  isOpen: boolean;
+  busy: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
 
 /** Asks before an entry with its photos and PDFs goes to the trash. */
-export default function DeleteEntryDialog({ entry, isOpen, busy, onConfirm, onCancel }) {
+export default function DeleteEntryDialog({ entry, isOpen, busy, onConfirm, onCancel }: DeleteEntryDialogProps) {
   const { t } = useTranslation();
   const photoCount = entry.photos.length;
   return (

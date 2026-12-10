@@ -15,11 +15,16 @@ import { categoryNames, defaultCategory, isCategory } from './categoryStore.ts';
 import { MAX_LINKS, MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH, normalizeUrl } from '#shared/links.ts';
 import { setTask } from '#shared/markdown.ts';
 import { MAX_TAG_LENGTH } from '#shared/limits.ts';
-import type { Attachment, Entry, Link } from '#shared/types.ts';
-
-/** Attachment as requested by the form: `file` = keep, `inboxId` = newly uploaded. */
-export type AttachmentRequest = { file: string; name: string } | { inboxId: string; name: string };
-export type PhotoRequest = { file: string } | { inboxId: string };
+import type {
+  Attachment,
+  AttachmentRequest,
+  Entry,
+  Link,
+  OrphanFile,
+  PhotoRequest,
+  TrashContents,
+  TrashEntrySummary,
+} from '#shared/types.ts';
 
 export interface EntryInput {
   title: string;
@@ -30,23 +35,6 @@ export interface EntryInput {
   attachments: AttachmentRequest[];
   photos: PhotoRequest[];
   links?: Link[];
-}
-
-export interface TrashEntrySummary {
-  id: string;
-  title: string;
-  category: string;
-  tags: string[];
-  photoCount: number;
-  attachmentCount: number;
-  deletedAt: string | null;
-}
-
-export interface OrphanFile {
-  file: string;
-  kind: 'pdf' | 'photo';
-  size: number;
-  deletedAt: string;
 }
 
 type Raw = Record<string, unknown>;
@@ -465,7 +453,7 @@ async function readTrashEntry(id: unknown): Promise<Entry> {
 }
 
 /** orphanFiles: photos and PDFs removed while editing entries that still exist */
-export async function getTrashContents() {
+export async function getTrashContents(): Promise<TrashContents> {
   const fileList = await trashFiles();
   const entries: TrashEntrySummary[] = [];
   for (const name of fileList.filter((n) => n.endsWith('.md'))) {

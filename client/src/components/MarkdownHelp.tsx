@@ -15,7 +15,7 @@ import { alpha } from '@mui/material/styles';
 export const MARKDOWN_HINT_ID = 'md-info';
 
 // Rows of the cheat sheet, texts in markdownHelp.<row>.write / .result
-const ROWS = ['emphasis', 'heading', 'list', 'table', 'link'];
+const ROWS = ['emphasis', 'heading', 'list', 'table', 'link'] as const;
 
 export default function MarkdownHelp() {
   const { t } = useTranslation();

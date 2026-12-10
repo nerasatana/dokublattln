@@ -9,7 +9,7 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { trashFileUrl, loadTrashEntry } from '../api.ts';
-import { formatDate } from '../helpers.ts';
+import { errorMessage, formatDate } from '../helpers.ts';
 import { CategoryLabel } from '../categoryStyle.tsx';
 import AttachmentList from './AttachmentList.tsx';
 import MarkdownText from './MarkdownText.tsx';
@@ -20,11 +20,20 @@ import ButtonRow from './ButtonRow.tsx';
 import TagChips from './TagChips.tsx';
 import IconAction from './IconAction.tsx';
 import DangerButton from './DangerButton.tsx';
+import type { Entry, TrashEntrySummary } from '#shared/types.ts';
 
-export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }) {
+interface TrashPreviewProps {
+  entry: TrashEntrySummary | null;
+  onClose: () => void;
+  onRestore: (entry: TrashEntrySummary) => void;
+  onDelete: (entry: TrashEntrySummary) => void;
+  busy: boolean;
+}
+
+export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy }: TrashPreviewProps) {
   const { t } = useTranslation();
-  const closeRef = useRef(null);
-  const [fullEntry, setFullEntry] = useState(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const [fullEntry, setFullEntry] = useState<Entry | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -34,7 +43,7 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
     setError('');
     loadTrashEntry(entry.id)
       .then((e) => !cancelled && setFullEntry(e))
-      .catch((err) => !cancelled && setError(err.message));
+      .catch((err) => !cancelled && setError(errorMessage(err)));
     return () => {
       cancelled = true;
     };

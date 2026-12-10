@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { ExternalLink, Globe, Link2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import Alert from '@mui/material/Alert';
@@ -17,8 +17,17 @@ import SecondaryButton from './SecondaryButton.tsx';
 import { LinkLabelField, UrlField } from './LinkInputs.tsx';
 import { MAX_LINKS } from '#shared/links.ts';
 import IconAction from './IconAction.tsx';
+import { errorMessage } from '../helpers.ts';
+import type { Entry, Link as EntryLink } from '#shared/types.ts';
 
-function shortUrl(url) {
+interface EntryLinksProps {
+  entry: Entry;
+  terms?: string[];
+  onSaved: (entry: Entry) => void;
+  onMessage: (text: string) => void;
+}
+
+function shortUrl(url: string) {
   try {
     const u = new URL(url);
     const rest = (u.pathname + u.search).replace(/\/$/, '');
@@ -28,14 +37,15 @@ function shortUrl(url) {
   }
 }
 
-export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
+export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLinksProps) {
   const { t } = useTranslation();
   const links = entry.links ?? [];
-  const [editing, setEditing] = useState(null); // null | { index: -1 (new) | n, url, label }
-  const [toRemove, setToRemove] = useState(null);
+  // index -1 = new link
+  const [editing, setEditing] = useState<{ index: number; url: string; label: string } | null>(null);
+  const [toRemove, setToRemove] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const urlRef = useRef(null);
+  const urlRef = useRef<HTMLInputElement>(null);
   const formId = useId();
 
   useEffect(() => {
@@ -47,7 +57,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
     if (editing) urlRef.current?.focus();
   }, [editing?.index]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function save(nextLinks, successText) {
+  async function save(nextLinks: EntryLink[], successText: string) {
     setBusy(true);
     setError('');
     try {
@@ -56,15 +66,16 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }) {
       onMessage(successText);
       return true;
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
       return false;
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (!editing) return;
     const item = { url: editing.url.trim(), label: editing.label.trim() };
     if (!item.url) {
       setError(t('links.urlRequired'));

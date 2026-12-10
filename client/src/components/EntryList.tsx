@@ -17,23 +17,25 @@ import PageNav from './PageNav.tsx';
 import ResultCard from './ResultCard.tsx';
 import ViewToggle from './ViewToggle.tsx';
 import { useViewPreference } from '../viewPreference.ts';
+import { errorMessage } from '../helpers.ts';
+import type { EntryPage, Sort } from '#shared/types.ts';
 
 const PAGE_SIZE = 12;
 const SORT_OPTIONS = [
   { value: 'newest', Icon: ArrowDownWideNarrow },
   { value: 'oldest', Icon: ArrowUpNarrowWide },
-];
+] as const;
 
 /** All entries, page by page – shown on the start page while nothing is searched or filtered. */
 export default function EntryList() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const requestedPage = Math.max(Number.parseInt(searchParams.get('page'), 10) || 1, 1);
+  const requestedPage = Math.max(Number.parseInt(searchParams.get('page') ?? '', 10) || 1, 1);
   const sort = searchParams.get('sort') === 'oldest' ? 'oldest' : 'newest';
   const location = useLocation();
   const view = useViewPreference('entry');
-  const listTop = useRef(null);
-  const [data, setData] = useState(null);
+  const listTop = useRef<HTMLDivElement>(null);
+  const [data, setData] = useState<EntryPage | null>(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -42,14 +44,14 @@ export default function EntryList() {
     setIsLoading(true);
     loadEntryPage(requestedPage, PAGE_SIZE, sort)
       .then((d) => !stale && setData(d))
-      .catch((err) => !stale && setError(err.message))
+      .catch((err) => !stale && setError(errorMessage(err)))
       .finally(() => !stale && setIsLoading(false));
     return () => {
       stale = true;
     };
   }, [requestedPage, sort]);
 
-  function changeSort(value) {
+  function changeSort(value: Sort) {
     const p = new URLSearchParams(searchParams);
     p.delete('page');
     if (value === 'oldest') p.set('sort', 'oldest');
@@ -128,7 +130,7 @@ export default function EntryList() {
   );
 }
 
-export function rangeText({ page, pageSize, pageCount, total, entries, sort }) {
+export function rangeText({ page, pageSize, pageCount, total, entries, sort }: EntryPage): string {
   const order = i18n.t(sort === 'oldest' ? 'entries.oldestLower' : 'entries.newestLower');
   if (pageCount < 2) return i18n.t('entries.rangeAll', { count: total, order });
   const first = (page - 1) * pageSize + 1;

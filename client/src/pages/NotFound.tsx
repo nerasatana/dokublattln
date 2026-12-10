@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, House, Search } from 'lucide-react';
@@ -22,7 +22,7 @@ export default function NotFound() {
   // Opened directly (typed or bookmarked) there is nothing in the app to go back to
   const canGoBack = location.key !== 'default';
 
-  function handleSearch(event) {
+  function handleSearch(event: FormEvent) {
     event.preventDefault();
     const q = query.trim();
     navigate(q ? `/?q=${encodeURIComponent(q)}` : '/');

@@ -5,7 +5,19 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import SecondaryButton from './SecondaryButton.tsx';
 
-export default function MarkdownToolbar({ preview, onPreviewChange, onInsertTable, disabled = false }) {
+interface MarkdownToolbarProps {
+  preview: boolean;
+  onPreviewChange: (preview: boolean) => void;
+  onInsertTable: () => void;
+  disabled?: boolean;
+}
+
+export default function MarkdownToolbar({
+  preview,
+  onPreviewChange,
+  onInsertTable,
+  disabled = false,
+}: MarkdownToolbarProps) {
   const { t } = useTranslation();
   return (
     <Stack direction="row" className="md-toolbar" role="group" aria-label={t('toolbar.label')}>

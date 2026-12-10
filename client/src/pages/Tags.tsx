@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
@@ -25,7 +26,7 @@ import {
   updateTag,
   updateTagGroup,
 } from '../api.ts';
-import { usePageTitle } from '../helpers.ts';
+import { errorMessage, usePageTitle } from '../helpers.ts';
 import { groupLabel, groupStyle } from '../tagGroupStyle.ts';
 import ConfirmDialog from '../components/ConfirmDialog.tsx';
 import IconAction from '../components/IconAction.tsx';
@@ -37,9 +38,10 @@ import TagDialog from '../components/TagDialog.tsx';
 import TagGroupDialog from '../components/TagGroupDialog.tsx';
 import ViewToggle from '../components/ViewToggle.tsx';
 import { useViewPreference } from '../viewPreference.ts';
+import type { RemovalImpact, TagGroup, TagInfo } from '#shared/types.ts';
 
-const lower = (s) => s.toLocaleLowerCase('de');
-const quotedList = (t, tags) => {
+const lower = (s: string) => s.toLocaleLowerCase('de');
+const quotedList = (t: TFunction, tags: string[]) => {
   const quoted = tags.map((tag) => t('search.quoted', { text: tag }));
   return quoted.length > 1 ? quoted.slice(0, -1).join(', ') + t('trashConfirm.and') + quoted.at(-1) : quoted[0];
 };
@@ -49,19 +51,19 @@ export default function Tags() {
   const { t } = useTranslation();
   usePageTitle(t('nav.tags'));
   const view = useViewPreference('tag');
-  const [groups, setGroups] = useState(null);
+  const [groups, setGroups] = useState<TagGroup[] | null>(null);
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  // { tag: null | tag, group, key } while the tag dialog is open
-  const [editing, setEditing] = useState(null);
-  // { group: null | group, key } while the group dialog is open
-  const [editingGroup, setEditingGroup] = useState(null);
-  const [removingGroup, setRemovingGroup] = useState(null);
+  // While the tag dialog is open; tag null = new
+  const [editing, setEditing] = useState<{ tag: TagInfo | null; group: string; key: number } | null>(null);
+  // While the group dialog is open; group null = new
+  const [editingGroup, setEditingGroup] = useState<{ group: TagGroup | null; key: number } | null>(null);
+  const [removingGroup, setRemovingGroup] = useState<TagGroup | null>(null);
   const [deleteGroupTags, setDeleteGroupTags] = useState(false);
-  // { tags, entries, orphans } once loaded, when the group's tags are to be deleted too
-  const [groupImpact, setGroupImpact] = useState(null);
-  const [removing, setRemoving] = useState(null);
+  // Once loaded, when the group's tags are to be deleted too
+  const [groupImpact, setGroupImpact] = useState<(RemovalImpact & { tags: number }) | null>(null);
+  const [removing, setRemoving] = useState<TagInfo | null>(null);
   const [replaceWith, setReplaceWith] = useState('');
   const [replaceError, setReplaceError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -71,7 +73,7 @@ export default function Tags() {
       .then(setGroups)
       .catch((err) => {
         setGroups([]);
-        setError(err.message);
+        setError(errorMessage(err));
       });
   }, []);
 
@@ -83,25 +85,25 @@ export default function Tags() {
     .map((g) => ({ ...g, tags: g.tags.filter((item) => lower(item.tag).includes(searchText)) }))
     .filter((g) => g.tags.length || (!searchText && !g.isOther));
 
-  function done(next, message) {
+  function done(next: TagGroup[], message: string) {
     setGroups(next);
     setError('');
     setSuccess(message);
   }
 
   // Runs a save from a dialog: returns the error text for the dialog or '' after closing it
-  async function fromDialog(close, run, message) {
+  async function fromDialog(close: (value: null) => void, run: () => Promise<TagGroup[]>, message: string) {
     try {
       done(await run(), message);
     } catch (err) {
-      return err.message;
+      return errorMessage(err);
     }
     close(null);
     return '';
   }
 
-  function saveTag({ name, group }) {
-    const before = editing.tag;
+  function saveTag({ name, group }: { name: string; group?: string }) {
+    const before = editing?.tag;
     if (!before) return fromDialog(setEditing, () => createTag({ name, group }), t('tagsPage.created', { name }));
     const merged = allTags.some((item) => item !== before && lower(item.tag) === lower(name));
     const message =
@@ -115,8 +117,8 @@ export default function Tags() {
     return fromDialog(setEditing, () => updateTag(before.tag, { name, group }), message);
   }
 
-  function saveGroup(values) {
-    const before = editingGroup.group;
+  function saveGroup(values: { name: string; icon: string }) {
+    const before = editingGroup?.group;
     if (!before) {
       return fromDialog(
         setEditingGroup,
@@ -131,7 +133,7 @@ export default function Tags() {
     return fromDialog(setEditingGroup, () => updateTagGroup(before.name, values), message);
   }
 
-  function askRemoveGroup(group) {
+  function askRemoveGroup(group: TagGroup | null) {
     setRemovingGroup(group);
     setDeleteGroupTags(false);
     setGroupImpact(null);
@@ -139,21 +141,22 @@ export default function Tags() {
     setReplaceError('');
   }
 
-  function chooseDeleteGroupTags(value) {
+  function chooseDeleteGroupTags(value: boolean) {
     setDeleteGroupTags(value);
-    if (value && !groupImpact) {
+    if (value && !groupImpact && removingGroup) {
       loadTagGroupImpact(removingGroup.name)
         .then(setGroupImpact)
-        .catch((err) => setReplaceError(err.message));
+        .catch((err) => setReplaceError(errorMessage(err)));
     }
   }
 
   async function removeGroup() {
+    if (!removingGroup) return;
     const { name, tags } = removingGroup;
     const withTags = deleteGroupTags && tags.length > 0;
     const replacement = replaceWith.trim();
     if (withTags && !groupImpact) return; // still loading
-    if (withTags && groupImpact.orphans > 0 && !replacement) {
+    if (withTags && groupImpact && groupImpact.orphans > 0 && !replacement) {
       setReplaceError(t('tagsPage.replacementMissing'));
       return;
     }
@@ -167,10 +170,10 @@ export default function Tags() {
       );
       setRemovingGroup(null);
     } catch (err) {
-      if (withTags) setReplaceError(err.message);
+      if (withTags) setReplaceError(errorMessage(err));
       else {
         setSuccess('');
-        setError(err.message);
+        setError(errorMessage(err));
         setRemovingGroup(null);
       }
     } finally {
@@ -178,13 +181,14 @@ export default function Tags() {
     }
   }
 
-  function askRemove(tag) {
+  function askRemove(tag: TagInfo) {
     setRemoving(tag);
     setReplaceWith('');
     setReplaceError('');
   }
 
   async function remove() {
+    if (!removing) return;
     const { tag, count, only } = removing;
     const replacement = replaceWith.trim();
     if (only > 0 && !replacement) {
@@ -199,10 +203,10 @@ export default function Tags() {
       );
       setRemoving(null);
     } catch (err) {
-      if (only > 0) setReplaceError(err.message);
+      if (only > 0) setReplaceError(errorMessage(err));
       else {
         setSuccess('');
-        setError(err.message);
+        setError(errorMessage(err));
         setRemoving(null);
       }
     } finally {
@@ -245,7 +249,7 @@ export default function Tags() {
       {groups === null && <Loading>{t('tagsPage.loading')}</Loading>}
       {groups?.length === 0 && !error && <Typography className="hint">{t('tagsPage.empty')}</Typography>}
 
-      {groups?.length > 0 && (
+      {groups && groups.length > 0 && (
         <Stack direction="row" className="tag-page-bar">
           {allTags.length > 0 && (
             <TextField
@@ -294,7 +298,9 @@ export default function Tags() {
                   <IconAction
                     label={t('tagsPage.editGroupNamed', { name: g.name })}
                     title={t('tagsPage.editGroup')}
-                    onClick={() => setEditingGroup({ group: groups.find((x) => x.name === g.name), key: Date.now() })}
+                    onClick={() =>
+                      setEditingGroup({ group: groups?.find((x) => x.name === g.name) ?? null, key: Date.now() })
+                    }
                   >
                     <Pencil aria-hidden="true" size={18} />
                   </IconAction>
@@ -302,7 +308,7 @@ export default function Tags() {
                     tone="danger"
                     label={t('tagsPage.deleteGroupNamed', { name: g.name })}
                     title={t('tagsPage.deleteGroup')}
-                    onClick={() => askRemoveGroup(groups.find((x) => x.name === g.name))}
+                    onClick={() => askRemoveGroup(groups?.find((x) => x.name === g.name) ?? null)}
                   >
                     <Trash2 aria-hidden="true" size={18} />
                   </IconAction>
@@ -445,10 +451,10 @@ export default function Tags() {
                 )}
               </Alert>
             )}
-            {deleteGroupTags && groupImpact?.orphans > 0 && (
+            {deleteGroupTags && groupImpact && groupImpact.orphans > 0 && (
               <Typography>{t('tagsPage.whichTag', { count: groupImpact.orphans })}</Typography>
             )}
-            {deleteGroupTags && groupImpact?.orphans > 0 && (
+            {deleteGroupTags && groupImpact && groupImpact.orphans > 0 && (
               <ReplacementTagField
                 options={allTags.filter((item) => !removingGroup.tags.includes(item)).map((item) => item.tag)}
                 value={replaceWith}
@@ -476,9 +482,11 @@ export default function Tags() {
         onCancel={() => setRemoving(null)}
       >
         <Typography>
-          {removing?.count === 0 ? t('tagsPage.tagUnused') : t('tagsPage.tagRemovedFrom', { count: removing?.count })}
+          {removing?.count === 0
+            ? t('tagsPage.tagUnused')
+            : t('tagsPage.tagRemovedFrom', { count: removing?.count ?? 0 })}
         </Typography>
-        {removing?.only > 0 && (
+        {removing && removing.only > 0 && (
           <>
             <Typography>{t('tagsPage.onlyTag', { count: removing.only })}</Typography>
             <ReplacementTagField

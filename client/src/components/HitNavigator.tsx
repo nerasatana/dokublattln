@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import Box from '@mui/material/Box';
@@ -9,13 +9,18 @@ import Typography from '@mui/material/Typography';
 // Floating bar on the detail page: counts the <mark> elements inside `containerRef` and jumps
 // between them, so every highlighted part works without knowing about it.
 
-function visibleMarks(root) {
+function visibleMarks(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll('mark')].filter((m) => !m.closest('.print-only') && m.getClientRects().length > 0);
 }
 
-export default function HitNavigator({ containerRef, searchText }) {
+interface HitNavigatorProps {
+  containerRef: RefObject<HTMLElement | null>;
+  searchText: string;
+}
+
+export default function HitNavigator({ containerRef, searchText }: HitNavigatorProps) {
   const { t } = useTranslation();
-  const [marks, setMarks] = useState([]);
+  const [marks, setMarks] = useState<HTMLElement[]>([]);
   const [current, setCurrent] = useState(-1);
   const [closed, setClosed] = useState(false);
 
@@ -41,11 +46,11 @@ export default function HitNavigator({ containerRef, searchText }) {
 
   if (closed || marks.length === 0) return null;
 
-  function go(step) {
+  function go(step: number) {
     const next = current < 0 ? (step > 0 ? 0 : marks.length - 1) : (current + step + marks.length) % marks.length;
     setCurrent(next);
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    marks[next].scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+    marks[next]?.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
   }
 
   const count = marks.length;

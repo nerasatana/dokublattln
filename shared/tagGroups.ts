@@ -14,4 +14,4 @@ export const TAG_GROUP_ICONS = [
   'syringe',
   'pill',
   'stethoscope',
-];
+] as const;

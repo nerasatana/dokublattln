@@ -1,10 +1,21 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import HelpText from './HelpText.tsx';
 
-export default function FormSection({ Icon, title, titleId, hint, hintId, actions, children }) {
+interface FormSectionProps {
+  Icon: LucideIcon;
+  title: ReactNode;
+  titleId?: string;
+  hint?: ReactNode;
+  hintId?: string;
+  actions?: ReactNode;
+  children?: ReactNode;
+}
+
+export default function FormSection({ Icon, title, titleId, hint, hintId, actions, children }: FormSectionProps) {
   const ownId = useId();
   const headingId = titleId ?? ownId;
 

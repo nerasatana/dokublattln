@@ -8,12 +8,28 @@ import Typography from '@mui/material/Typography';
 import { photoUrl } from '../api.ts';
 import { CategoryLabel, categoryStyle, useCategories } from '../categoryStyle.tsx';
 import TagChips from './TagChips.tsx';
+import type { EntrySummary, SearchResult } from '#shared/types.ts';
+import type { View } from '../viewPreference.ts';
+
+interface ResultCardProps {
+  entry: EntrySummary & Partial<Pick<SearchResult, 'snippet' | 'fromPdf'>>;
+  view?: View;
+  searchText?: string;
+  activeTags?: string[];
+  linkState?: unknown;
+}
 
 /**
  * view: 'cards' (tile) or 'list' (row with a small picture).
  * entry.snippet is HTML escaped by the server with only <mark> tags – so dangerouslySetInnerHTML is safe.
  */
-export default function ResultCard({ entry, view = 'cards', searchText = '', activeTags = [], linkState }) {
+export default function ResultCard({
+  entry,
+  view = 'cards',
+  searchText = '',
+  activeTags = [],
+  linkState,
+}: ResultCardProps) {
   const { t } = useTranslation();
   const active = new Set(activeTags.map((tag) => tag.toLocaleLowerCase('de')));
   const target = searchText ? `/entry/${entry.id}?q=${encodeURIComponent(searchText)}` : `/entry/${entry.id}`;

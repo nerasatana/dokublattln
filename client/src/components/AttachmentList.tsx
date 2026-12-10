@@ -6,8 +6,15 @@ import ListItem from '@mui/material/ListItem';
 import { attachmentUrl } from '../api.ts';
 import Highlighted from './Highlighted.tsx';
 import SecondaryButton from './SecondaryButton.tsx';
+import type { Attachment } from '#shared/types.ts';
 
-export default function AttachmentList({ attachments, terms, urlFor = attachmentUrl }) {
+interface AttachmentListProps {
+  attachments: Attachment[];
+  terms?: string[];
+  urlFor?: (file: string) => string;
+}
+
+export default function AttachmentList({ attachments, terms, urlFor = attachmentUrl }: AttachmentListProps) {
   const { t } = useTranslation();
   return (
     <List className="attachment-list">

@@ -4,15 +4,18 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Pagination from '@mui/material/Pagination';
 import PaginationItem from '@mui/material/PaginationItem';
 
-export default function PageNav({ page, pageCount }) {
+type NavType = 'previous' | 'next' | 'first' | 'last';
+const isNavType = (type: string): type is NavType => ['previous', 'next', 'first', 'last'].includes(type);
+
+export default function PageNav({ page, pageCount }: { page: number; pageCount: number }) {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
-  const pageLabel = (type) => t(`pageNav.${type}`);
+  const pageLabel = (type: string) => (isNavType(type) ? t(`pageNav.${type}`) : '');
   if (pageCount < 2) return null;
 
-  const pageLink = (n) => {
+  const pageLink = (n: number | null) => {
     const p = new URLSearchParams(searchParams);
-    if (n > 1) p.set('page', String(n));
+    if (n && n > 1) p.set('page', String(n));
     else p.delete('page');
     const s = p.toString();
     return s ? `/?${s}` : '/';

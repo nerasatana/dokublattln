@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tags } from 'lucide-react';
 import Box from '@mui/material/Box';
@@ -13,15 +13,23 @@ import Message from './Message.tsx';
 import SecondaryButton from './SecondaryButton.tsx';
 import { CATEGORY_ICON_COMPONENTS } from '../categoryStyle.tsx';
 import { CATEGORY_ICONS, CATEGORY_TONES, MAX_CATEGORY_NAME_LENGTH } from '#shared/categories.ts';
+import type { Category, CategoryWithCount } from '#shared/types.ts';
+
+interface CategoryDialogProps {
+  open: boolean;
+  category: CategoryWithCount | null;
+  onSave: (values: Category) => Promise<string>;
+  onClose: () => void;
+}
 
 /**
  * Add (category = null) or change a category. onSave({ name, icon, tone }) returns an error text or ''.
  * Mount it with a new key for every opening so it starts from the given values.
  */
-export default function CategoryDialog({ open, category, onSave, onClose }) {
+export default function CategoryDialog({ open, category, onSave, onClose }: CategoryDialogProps) {
   const { t } = useTranslation();
   const id = useId();
-  const nameRef = useRef(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState({
     name: category?.name ?? '',
     icon: category?.icon ?? 'folder',
@@ -29,11 +37,12 @@ export default function CategoryDialog({ open, category, onSave, onClose }) {
   });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const set = (field) => (event) => setValues((v) => ({ ...v, [field]: event.target.value }));
+  const set = (field: 'name' | 'icon' | 'tone') => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setValues((v) => ({ ...v, [field]: event.target.value }));
   const renamed = category && values.name.trim() !== category.name;
   const PreviewIcon = CATEGORY_ICON_COMPONENTS[values.icon];
 
-  async function submit(event) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (!values.name.trim()) {
       setError(t('categories.dialog.nameMissing'));

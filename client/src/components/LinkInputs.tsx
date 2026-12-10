@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import TextField from '@mui/material/TextField';
+import TextField, { type TextFieldProps } from '@mui/material/TextField';
+
 import { MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH } from '#shared/links.ts';
 
-export function UrlField({ ariaLabel, ...rest }) {
+type LinkFieldProps = TextFieldProps & { ariaLabel?: string };
+export function UrlField({ ariaLabel, ...rest }: LinkFieldProps) {
   const { t } = useTranslation();
   return (
     <TextField
@@ -16,7 +18,7 @@ export function UrlField({ ariaLabel, ...rest }) {
   );
 }
 
-export function LinkLabelField({ ariaLabel, ...rest }) {
+export function LinkLabelField({ ariaLabel, ...rest }: LinkFieldProps) {
   return (
     <TextField
       size="small"
