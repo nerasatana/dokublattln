@@ -229,7 +229,11 @@
     "label": "PDF-Anhänge",
     "help": "Z. B. Bedienungsanleitung oder Prüfbericht. Bis zu {{max}} PDFs, je max. {{mb}} MB. Der Text in den PDFs wird durchsuchbar.",
     "uploading": "Wird hochgeladen und gelesen …",
-    "drop": "PDF hinzufügen oder hierher ziehen"
+    "drop": "PDF hinzufügen oder hierher ziehen",
+    "pdfNote": {
+      "encrypted": "Das PDF ist passwortgeschützt – sein Inhalt ist nicht durchsuchbar.",
+      "noText": "Im PDF wurde kein Text gefunden (eingescannt?) – sein Inhalt ist nicht durchsuchbar."
+    }
   },
   "review": {
     "noteChanged": "Hinweis geändert.",
@@ -576,7 +580,8 @@
     "savePdf": "Als PDF speichern",
     "flag": "Zur Kontrolle markieren",
     "photo": "Foto zu „{{title}}“",
-    "photoNumbered": "Foto {{n}} von {{count}} zu „{{title}}“"
+    "photoNumbered": "Foto {{n}} von {{count}} zu „{{title}}“",
+    "printInfo": "Exportiert am {{date}} aus Dokublattln"
   },
   "edit": {
     "pageTitle": "Bearbeiten: {{title}}",
@@ -731,5 +736,135 @@
     "pageOf": "Seite {{n}} von {{count}}",
     "contents": "Inhalt",
     "fileName": "alle_eintraege"
+  },
+  "serverErrors": {
+    "request": {
+      "invalid": "Ungültige Eingabe.",
+      "notFound": "Diese Adresse gibt es nicht.",
+      "localhostOnly": "Zugriff nur über localhost erlaubt.",
+      "otherOrigin": "Anfragen von anderen Websites sind nicht erlaubt.",
+      "internal": "Interner Fehler im Server. Details stehen im Server-Log."
+    },
+    "field": {
+      "invalidFormat": "Das Feld „{{field}}“ hat ein ungültiges Format.",
+      "tooLong": "Das Feld „{{field}}“ ist zu lang (maximal {{max}} Zeichen)."
+    },
+    "name": {
+      "invalidFormat": "Der Name hat ein ungültiges Format.",
+      "tooLong": "Der Name ist zu lang (maximal {{max}} Zeichen).",
+      "iconInvalid": "Bitte ein Symbol aus der Auswahl wählen.",
+      "toneInvalid": "Bitte eine Farbe aus der Auswahl wählen."
+    },
+    "entry": {
+      "invalidId": "Ungültige Eintrags-ID.",
+      "notFound": "Diesen Eintrag gibt es nicht (mehr).",
+      "changedElsewhere": "Der Eintrag wurde inzwischen an anderer Stelle geändert (z. B. in einem anderen Tab). Deine Änderungen wurden nicht gespeichert.",
+      "titleMissing": "Bitte einen Titel eingeben.",
+      "categoryMissing": "Bitte eine Kategorie wählen.",
+      "categoryInvalid": "Bitte eine gültige Kategorie wählen.",
+      "tagsInvalidFormat": "Die Tags haben ein ungültiges Format.",
+      "tagsMissing": "Bitte mindestens einen Tag eingeben.",
+      "tooManyTags": "Bitte höchstens {{max}} Tags angeben.",
+      "tagTooLong": "Der Tag „{{tag}}…“ ist zu lang (maximal {{max}} Zeichen).",
+      "descriptionMissing": "Bitte eine Beschreibung eingeben.",
+      "notFlagged": "Dieser Eintrag ist nicht zur Kontrolle markiert."
+    },
+    "attachment": {
+      "invalidFormat": "Die Anhänge haben ein ungültiges Format.",
+      "tooMany": "Höchstens {{max}} PDF-Anhänge pro Eintrag.",
+      "invalid": "Ungültiger Anhang.",
+      "invalidReference": "Ungültige PDF-Referenz.",
+      "notOwned": "Ein Anhang gehört nicht zu diesem Eintrag.",
+      "gone": "Das PDF „{{name}}“ ist nicht mehr vorhanden. Bitte erneut hinzufügen.",
+      "notFound": "PDF nicht gefunden."
+    },
+    "photo": {
+      "invalidFormat": "Die Fotos haben ein ungültiges Format.",
+      "tooMany": "Höchstens {{max}} Fotos pro Eintrag.",
+      "invalid": "Ungültiges Foto.",
+      "invalidReference": "Ungültige Bild-Referenz.",
+      "notOwned": "Ein Foto gehört nicht zu diesem Eintrag.",
+      "gone": "Ein Foto ist nicht mehr vorhanden. Bitte lade es erneut hoch.",
+      "notFound": "Foto nicht gefunden."
+    },
+    "link": {
+      "invalidFormat": "Die Links haben ein ungültiges Format.",
+      "tooMany": "Höchstens {{max}} Links pro Eintrag.",
+      "urlMissing": "Bitte eine Adresse (URL) eingeben.",
+      "urlInvalid": "„{{url}}“ ist keine gültige Webadresse (z. B. https://www.beispiel.at)."
+    },
+    "task": {
+      "invalid": "Ungültige Checkbox.",
+      "checkedInvalid": "„checked“ muss true oder false sein.",
+      "gone": "Diese Checkbox gibt es nicht mehr. Bitte lade die Seite neu."
+    },
+    "trashed": {
+      "entryNotFound": "Dieser Eintrag liegt nicht (mehr) im Papierkorb.",
+      "idExists": "Ein Eintrag mit derselben ID ist bereits vorhanden – Wiederherstellen nicht möglich.",
+      "invalidFileName": "Ungültiger Dateiname.",
+      "fileNotFound": "Diese Datei liegt nicht im Papierkorb.",
+      "fileMissing": "Datei nicht gefunden."
+    },
+    "upload": {
+      "photoMissing": "Bitte ein Foto auswählen.",
+      "notAnImage": "Die Datei ist kein unterstütztes Bild. Erlaubt sind JPG, PNG und WebP.",
+      "imageInvalid": "Das aufbereitete Bild ist ungültig.",
+      "pdfMissing": "Bitte ein PDF auswählen.",
+      "notAPdf": "Die Datei ist kein PDF.",
+      "pdfUnreadable": "Die Datei ist kein lesbares PDF (beschädigt?).",
+      "pdfTooLarge": "Das PDF ist zu groß (maximal {{mb}} MB).",
+      "imageTooLarge": "Das Bild ist zu groß (maximal {{mb}} MB).",
+      "tooManyFiles": "Zu viele Dateien auf einmal.",
+      "unexpectedField": "Unerwartetes Feld im Upload.",
+      "failed": "Der Upload ist fehlgeschlagen."
+    },
+    "filter": {
+      "unknownCategory": "Unbekannte Kategorie.",
+      "tooManyTags": "Zu viele Tags in der Anfrage (höchstens {{max}})."
+    },
+    "exportJob": {
+      "notFound": "Diesen Export gibt es nicht (mehr).",
+      "notReady": "Der Export ist noch nicht fertig.",
+      "cancelled": "Export abgebrochen.",
+      "failed": "Der Export ist fehlgeschlagen. Details stehen im Server-Log.",
+      "fileGone": "Die Exportdatei ist nicht mehr vorhanden."
+    },
+    "category": {
+      "nameMissing": "Bitte einen Namen für die Kategorie eingeben.",
+      "notFound": "Diese Kategorie gibt es nicht (mehr).",
+      "exists": "Die Kategorie „{{name}}“ gibt es schon.",
+      "tooMany": "Höchstens {{max}} Kategorien.",
+      "defaultNotDeletable": "Die Standardkategorie kann nicht gelöscht werden, nur umbenannt.",
+      "moveTargetMissing": "Bitte wählen, in welche Kategorie die Einträge verschoben werden.",
+      "moveTargetInvalid": "Bitte eine gültige Zielkategorie wählen."
+    },
+    "tagGroup": {
+      "fileBroken": "Die Datei tag-groups.yaml ist fehlerhaft und kann nicht geändert werden.",
+      "notFound": "Diese Tag-Gruppe gibt es nicht (mehr).",
+      "nameMissing": "Bitte einen Namen für die Gruppe eingeben.",
+      "nameReserved": "„{{name}}“ ist für Tags ohne Gruppe reserviert.",
+      "exists": "Die Gruppe „{{name}}“ gibt es schon."
+    },
+    "tag": {
+      "nameMissing": "Bitte einen Namen für den Tag eingeben.",
+      "comma": "Ein Tag darf kein Komma enthalten.",
+      "tooLong": "Der Tag ist zu lang (maximal {{max}} Zeichen).",
+      "notFound": "Diesen Tag gibt es nicht (mehr).",
+      "exists": "Den Tag „{{tag}}“ gibt es schon.",
+      "tooManyKept": "Höchstens {{max}} Tags ohne Einträge.",
+      "replacementSame": "Der Ersatz-Tag muss sich vom gelöschten Tag unterscheiden.",
+      "replacementDeleted": "Der Ersatz-Tag darf nicht selbst zu den gelöschten Tags gehören.",
+      "replacementMissing": "Bitte einen Ersatz-Tag für die Einträge wählen, die sonst keinen Tag mehr hätten."
+    }
+  },
+  "fieldNames": {
+    "title": "Titel",
+    "description": "Beschreibung",
+    "ocrText": "Text",
+    "url": "Adresse",
+    "label": "Bezeichnung",
+    "reviewNote": "Hinweis",
+    "tag": "Name",
+    "replacementTag": "Ersatz-Tag"
   }
 }

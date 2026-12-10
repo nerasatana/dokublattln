@@ -1,4 +1,5 @@
-// Thin wrapper around fetch: on failure it always throws an Error with a readable message.
+// Thin wrapper around fetch: on failure it always throws an Error with a readable message
+// in the current language.
 import i18n from './i18n.ts';
 import type {
   AnalyzeResult,
@@ -22,9 +23,22 @@ import type {
   TrashContents,
   UploadedAttachment,
 } from '#shared/types.ts';
+import type { ErrorCode, ServerError } from '#shared/errors.ts';
 
-/** Error with the HTTP status of the failed request (if there was an answer). */
-export type ApiError = Error & { status?: number };
+/** Error with the HTTP status and the server's error code of the failed request (if there was an answer). */
+export type ApiError = Error & { status?: number; code?: ErrorCode };
+
+/** The text for an error code of the server; codes this client does not know get a general text. */
+export const serverErrorText = ({ code, params = {} }: ServerError, status?: number): string => {
+  const key = `serverErrors.${code}` as const;
+  if (!i18n.exists(key)) return i18n.t('errors.unexpected', { status: status ?? '–' });
+  const field = params.field && i18n.t(`fieldNames.${params.field}`);
+  // i18next cannot narrow the result for a union of keys; every serverErrors key is a text
+  return i18n.t(key, { replace: { ...params, ...(field ? { field } : {}) } }) as string;
+};
+
+const isServerError = (value: unknown): value is ServerError =>
+  Boolean(value) && typeof value === 'object' && typeof (value as ServerError).code === 'string';
 
 // The dev proxy did not reach the API server (connection reset, server restarting).
 const GATEWAY_ERRORS = new Set([502, 503, 504]);
@@ -64,12 +78,16 @@ const request = async <T>(url: string, options: RequestInit = {}): Promise<T> =>
   const data: unknown = isJson ? await response.json() : null;
 
   if (!response.ok) {
-    const message = (data as { error?: string } | null)?.error;
-    if (!message && GATEWAY_ERRORS.has(response.status)) {
-      throw new Error(i18n.t('errors.serverNotResponding'));
+    const error = (data as { error?: unknown } | null)?.error;
+    if (!isServerError(error)) {
+      if (GATEWAY_ERRORS.has(response.status)) throw new Error(i18n.t('errors.serverNotResponding'));
+      throw Object.assign(new Error(i18n.t('errors.unexpected', { status: response.status })), {
+        status: response.status,
+      });
     }
-    throw Object.assign(new Error(message ?? i18n.t('errors.unexpected', { status: response.status })), {
+    throw Object.assign(new Error(serverErrorText(error, response.status)), {
       status: response.status,
+      code: error.code,
     });
   }
   return data as T;

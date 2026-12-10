@@ -8,6 +8,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import { uploadAttachment, attachmentUrl } from '../api.ts';
 import DropZone from './DropZone.tsx';
+import type { PdfNote } from '#shared/errors.ts';
 import { formatSize } from '../helpers.ts';
 import { MAX_ATTACHMENTS, MAX_PDF_BYTES } from '#shared/limits.ts';
 import HelpText, { LimitHint } from './HelpText.tsx';
@@ -21,7 +22,7 @@ export interface AttachmentItem extends UploadItem {
   name: string;
   file?: string;
   inboxId?: string;
-  note?: string;
+  note?: PdfNote;
 }
 
 interface AttachmentsFieldProps {
@@ -87,7 +88,8 @@ const AttachmentsField = ({ attachments, setAttachments, locked, hideLegend = fa
                 <Box component='span' className='attachment-info'>
                   {a.status === 'loading' && t('attachments.uploading')}
                   {a.status === 'error' && a.error}
-                  {!a.status && [formatSize(a.size), a.note].filter(Boolean).join(' · ')}
+                  {!a.status &&
+                    [formatSize(a.size), a.note && t(`attachments.pdfNote.${a.note}`)].filter(Boolean).join(' · ')}
                 </Box>
               </Box>
               <IconAction

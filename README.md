@@ -133,7 +133,7 @@ server/
   categoryStore.ts read/write categories.json
   categories.ts   add, rename and delete categories (moves the entries)
   entries.ts      create/read/update/delete entries, trash
-  entrySchemas.ts checks of entry requests (zod), with the German error messages
+  entrySchemas.ts checks of entry requests (zod), answered with error codes
   markdown.ts     entry ↔ Markdown file
   db.ts           SQLite index and search
   reindex.ts      rebuild the index from the files
@@ -152,7 +152,7 @@ client/src/
   pages/          Home (search), NewChoice, NewEntry, Detail, Edit, Trash, Export, Categories
   components/     form, photos, links, result card, dialogs …
   i18n.ts         i18next setup: start language, language switch, <html lang>
-  api.ts          fetch wrapper (GET with retry); messages from the server stay German
+  api.ts          fetch wrapper (GET with retry); turns the server's error codes into text
   prepareImage.ts rotate, downscale and greyscale photos in the browser for OCR
   tokens.css      design tokens: all colours, shadows, radii (light/dark)
   styles.css      global styles, layout, page and component classes
@@ -190,11 +190,16 @@ sample-data/      sample entries
   `shared/i18n/index.ts`.
 - `test/server/i18n.test.ts` fails if a key used in the code is missing in `en.json` or if the languages differ in
   keys or placeholders.
-- Not translated: messages from the server, the OCR language, and data such as category and tag names.
+- Error messages of the server are translated too: the server sends a code (see API), the client shows the text from
+  `serverErrors` in the message file.
+- Not translated: the OCR language and data such as category and tag names.
 
 ## API
 
-Errors are always returned as `{ "error": "<German message>" }`.
+Errors are always returned as `{ "error": { "code": "<code>", "params": { … } } }`, e.g.
+`{ "error": { "code": "category.exists", "params": { "name": "Gerät" } } }`. The codes are the keys under
+`serverErrors` in `shared/i18n/en.json` (type `ErrorCode` in `shared/errors.ts`); `params.field` names a form field
+(`fieldNames`). `test/server/i18n.test.ts` fails if the server uses a code without a text.
 
 | Method             | Path                                                  | Purpose                                                                                                                                                                |
 | ------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

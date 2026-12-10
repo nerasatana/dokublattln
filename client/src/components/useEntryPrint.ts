@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { RefObject } from 'react';
 import { formatDate, pdfFileName } from '../helpers.ts';
 import type { Entry } from '#shared/types.ts';
@@ -6,6 +7,7 @@ import type { Entry } from '#shared/types.ts';
 // While printing, the page title equals the PDF file name (browsers suggest it);
 // printing always uses the light theme.
 export const useEntryPrint = (entry: Entry | null, printInfoRef: RefObject<HTMLElement | null>) => {
+  const { t } = useTranslation();
   useEffect(() => {
     if (!entry) return;
     let saved: { title: string; currentTheme: string | undefined } | null = null;
@@ -15,7 +17,7 @@ export const useEntryPrint = (entry: Entry | null, printInfoRef: RefObject<HTMLE
       document.title = pdfFileName(entry?.title, now);
       document.documentElement.dataset.theme = 'light';
       if (printInfoRef.current) {
-        printInfoRef.current.textContent = `Exportiert am ${formatDate(now.toISOString())} aus Dokublattln`;
+        printInfoRef.current.textContent = t('detail.printInfo', { date: formatDate(now.toISOString()) });
       }
     };
     const afterPrint = () => {
@@ -30,5 +32,5 @@ export const useEntryPrint = (entry: Entry | null, printInfoRef: RefObject<HTMLE
       window.removeEventListener('beforeprint', beforePrint);
       window.removeEventListener('afterprint', afterPrint);
     };
-  }, [entry, printInfoRef]);
+  }, [entry, printInfoRef, t]);
 };

@@ -32,20 +32,20 @@ describe('create and read', () => {
     expect(data).toMatchObject({ title: 'Kaffeemaschine', tags: ['Küche'], category: 'Sonstiges' });
   });
 
-  it('answers invalid data with 400 and a German message', async () => {
+  it('answers invalid data with 400 and an error code', async () => {
     const { status, data } = await api.post('/entries', entryInput({ title: '' }));
     expect(status).toBe(400);
-    expect(data.error).toMatch(/Titel/);
+    expect(data.error).toEqual({ code: 'entry.titleMissing' });
   });
 
   it.each([
-    ['an unknown entry', '/entries/20261128-999999-abcd', 404],
-    ['an invalid ID', '/entries/gibtsnicht', 400],
-    ['an ID trying to leave the folder', '/entries/..%2F..%2Fpackage', 400],
-  ])('answers %s with %i', async (_, url, expected) => {
+    ['an unknown entry', '/entries/20261128-999999-abcd', 404, 'entry.notFound'],
+    ['an invalid ID', '/entries/gibtsnicht', 400, 'entry.invalidId'],
+    ['an ID trying to leave the folder', '/entries/..%2F..%2Fpackage', 400, 'entry.invalidId'],
+  ])('answers %s with %i', async (_, url, expected, code) => {
     const { status, data } = await api.get(url);
     expect(status).toBe(expected);
-    expect(data.error).toBeTruthy();
+    expect(data.error?.code).toBe(code);
   });
 
   it('answers unknown API addresses with 404', async () => {
