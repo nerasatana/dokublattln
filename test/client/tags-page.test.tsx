@@ -48,7 +48,7 @@ vi.mock('../../client/src/api.ts', async (importOriginal) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  loadTagGroups.mockResolvedValue(GROUPS);
+  vi.mocked(loadTagGroups).mockResolvedValue(GROUPS);
 });
 
 function renderPage() {
@@ -59,7 +59,7 @@ function renderPage() {
   );
 }
 
-async function openDialog(label) {
+async function openDialog(label: string | RegExp) {
   fireEvent.click(await screen.findByLabelText(label));
   return screen.findByRole('dialog');
 }
@@ -80,7 +80,7 @@ describe('tags page', () => {
   });
 
   it('adds a new tag', async () => {
-    createTag.mockResolvedValue(GROUPS);
+    vi.mocked(createTag).mockResolvedValue(GROUPS);
     renderPage();
     fireEvent.click(await screen.findByText('New tag'));
     const dialog = await screen.findByRole('dialog');
@@ -109,7 +109,7 @@ describe('tags page', () => {
   });
 
   it('renames a tag', async () => {
-    updateTag.mockResolvedValue(GROUPS);
+    vi.mocked(updateTag).mockResolvedValue(GROUPS);
     renderPage();
     const dialog = await openDialog('Edit “Lager”');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: ' Lagerraum ' } });
@@ -120,7 +120,7 @@ describe('tags page', () => {
   });
 
   it('says when the new name merges two tags', async () => {
-    updateTag.mockResolvedValue(GROUPS);
+    vi.mocked(updateTag).mockResolvedValue(GROUPS);
     renderPage();
     const dialog = await openDialog('Edit “Lager”');
     fireEvent.change(within(dialog).getByLabelText(/Name/), { target: { value: 'küche' } });
@@ -139,7 +139,7 @@ describe('tags page', () => {
   });
 
   it('deletes a tag that every entry can lose', async () => {
-    deleteTag.mockResolvedValue(GROUPS);
+    vi.mocked(deleteTag).mockResolvedValue(GROUPS);
     renderPage();
     const dialog = await openDialog('Delete “Küche”');
     expect(within(dialog).queryByLabelText(/Replacement tag/)).toBeNull();
@@ -149,7 +149,7 @@ describe('tags page', () => {
   });
 
   it('asks for a replacement when an entry would be left without a tag', async () => {
-    deleteTag.mockResolvedValue(GROUPS);
+    vi.mocked(deleteTag).mockResolvedValue(GROUPS);
     renderPage();
     const dialog = await openDialog('Delete “Wartung”');
     expect(within(dialog).getByText(/One entry has no other tag/)).toBeTruthy();
@@ -164,7 +164,7 @@ describe('tags page', () => {
   });
 
   it('moves a tag into another group', async () => {
-    updateTag.mockResolvedValue(GROUPS);
+    vi.mocked(updateTag).mockResolvedValue(GROUPS);
     renderPage();
     const dialog = await openDialog('Edit “Lager”');
     fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: /Group/ }));
@@ -175,7 +175,7 @@ describe('tags page', () => {
   });
 
   it('adds a group with the chosen icon; "Other tags" cannot be edited', async () => {
-    createTagGroup.mockResolvedValue(GROUPS);
+    vi.mocked(createTagGroup).mockResolvedValue(GROUPS);
     renderPage();
     await screen.findByText('Lager');
     expect(screen.queryByLabelText('Edit group “Other tags”')).toBeNull();
@@ -190,19 +190,19 @@ describe('tags page', () => {
   });
 
   it('deletes a group and keeps its tags by default', async () => {
-    deleteTagGroup.mockResolvedValue(GROUPS);
+    vi.mocked(deleteTagGroup).mockResolvedValue(GROUPS);
     renderPage();
     const dialog = await openDialog('Delete group “Geräte & Wartung”');
     expect(within(dialog).getByText(/The group contains 2 tags/)).toBeTruthy();
-    expect(within(dialog).getByLabelText(/Keep/).checked).toBe(true);
+    expect((within(dialog).getByLabelText(/Keep/) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(within(dialog).getByText('Delete group'));
     await waitFor(() => expect(deleteTagGroup).toHaveBeenCalledWith('Geräte & Wartung', {}));
     expect(loadTagGroupImpact).not.toHaveBeenCalled();
   });
 
   it('deletes a group together with its tags, with a replacement where needed', async () => {
-    deleteTagGroup.mockResolvedValue(GROUPS);
-    loadTagGroupImpact.mockResolvedValue({
+    vi.mocked(deleteTagGroup).mockResolvedValue(GROUPS);
+    vi.mocked(loadTagGroupImpact).mockResolvedValue({
       tags: 2,
       entries: 4,
       orphans: 1,
@@ -212,7 +212,7 @@ describe('tags page', () => {
     const dialog = await openDialog('Delete group “Geräte & Wartung”');
     fireEvent.click(within(dialog).getByLabelText(/Delete them too/));
     const title = await within(dialog).findByText('The tags will be removed from 4 entries.');
-    const impact = title.closest('[role="status"]');
+    const impact = title.closest('[role="status"]')!;
     expect(impact.textContent).toMatch(/But this entry would then have no tag left/);
     expect(loadTagGroupImpact).toHaveBeenCalledWith('Geräte & Wartung');
     const orphans = within(dialog).getByRole('list', { name: /no tag left/ });

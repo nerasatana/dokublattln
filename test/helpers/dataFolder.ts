@@ -15,12 +15,12 @@ export function dataPath() {
   return dir;
 }
 
-export const dataDir = (name) => path.join(dataPath(), name);
+export const dataDir = (name: string) => path.join(dataPath(), name);
 
 export async function copySamples() {
   await fs.cp(sampleDataPath, dataPath(), { recursive: true });
 }
 
-export async function filesIn(name) {
+export async function filesIn(name: string) {
   return (await fs.readdir(dataDir(name)).catch(() => [])).sort();
 }

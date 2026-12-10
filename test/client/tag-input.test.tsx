@@ -1,10 +1,11 @@
 // Tag chips in the entry form: choose existing tags, add new ones, remove, no duplicates, paste a list.
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import EntryForm from '../../client/src/components/EntryForm.tsx';
 import { loadTags } from '../../client/src/api.ts';
+import type { EntryFormInitial, EntryFormResult } from '../../client/src/components/EntryForm.tsx';
 
 vi.mock('../../client/src/api.ts', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -14,39 +15,39 @@ vi.mock('../../client/src/api.ts', async (importOriginal) => ({
 
 const VALID = { title: 'Kühlschrank', category: 'Sonstiges', tags: '', description: 'Temperatur prüfen' };
 
-let onSave;
+let onSave: Mock<(values: EntryFormResult) => Promise<boolean>>;
 beforeEach(() => {
-  loadTags.mockResolvedValue([
-    { tag: 'Küche', count: 3 },
-    { tag: 'Reinigung', count: 1 },
-    { tag: 'Wartung', count: 12 },
+  vi.mocked(loadTags).mockResolvedValue([
+    { tag: 'Küche', count: 3, only: 0 },
+    { tag: 'Reinigung', count: 1, only: 0 },
+    { tag: 'Wartung', count: 12, only: 0 },
   ]);
   onSave = vi.fn(async () => true);
 });
 
-async function renderForm(initial = {}) {
+async function renderForm(initial: EntryFormInitial = {}) {
   const router = createMemoryRouter(
     [{ path: '/', element: <EntryForm initialValues={{ ...VALID, ...initial }} onSave={onSave} /> }],
     { initialEntries: ['/'] },
   );
   render(<RouterProvider router={router} />);
   await waitFor(() => expect(loadTags).toHaveBeenCalled());
-  return screen.getByRole('combobox', { name: /Tags/ });
+  return screen.getByRole('combobox', { name: /Tags/ }) as HTMLInputElement;
 }
 
 const chips = () =>
-  [...document.getElementById('tags').closest('.MuiAutocomplete-root').querySelectorAll('.MuiChip-label')].map(
+  [...document.getElementById('tags')!.closest('.MuiAutocomplete-root')!.querySelectorAll('.MuiChip-label')].map(
     (c) => c.textContent,
   );
 
-function type(input, text) {
+function type(input: HTMLElement, text: string) {
   fireEvent.change(input, { target: { value: text } });
 }
 
 async function savedTags() {
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(onSave).toHaveBeenCalled());
-  return onSave.mock.calls[0][0].tags;
+  return onSave.mock.calls[0]![0].tags;
 }
 
 describe('tag chips', () => {
@@ -113,7 +114,7 @@ describe('tag chips', () => {
 
   it('removes chips with × and Backspace and announces it', async () => {
     const input = await renderForm({ tags: 'Küche, Wartung, Lager' });
-    fireEvent.click(document.querySelector('.MuiChip-deleteIcon'));
+    fireEvent.click(document.querySelector('.MuiChip-deleteIcon')!);
     expect(chips()).toEqual(['Wartung', 'Lager']);
     expect(screen.getByText('Tag “Küche” removed.')).toBeTruthy();
 

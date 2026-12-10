@@ -3,6 +3,9 @@ import { resultsText } from '../../client/src/components/SearchResults.tsx';
 import { rangeText } from '../../client/src/components/EntryList.tsx';
 import { durationText, remainingText, stepText } from '../../client/src/components/exportTexts.ts';
 import i18n from '../../client/src/i18n.ts';
+import type { ExportJob } from '#shared/types.ts';
+
+const job = (fields: Partial<ExportJob>) => fields as ExportJob;
 
 describe('resultsText', () => {
   it.each([
@@ -16,7 +19,7 @@ describe('resultsText', () => {
     [[1, false, '', '', [], true], '1 entry is flagged for review'],
     [[0, false, '', 'Emergency', [], true], 'No entries in Emergency, flagged for review.'],
   ])('%j → %s', (args, expected) => {
-    expect(resultsText(...args)).toBe(expected);
+    expect(resultsText(...(args as Parameters<typeof resultsText>))).toBe(expected);
   });
 
   it.each([
@@ -30,7 +33,7 @@ describe('resultsText', () => {
     [[0, false, '', 'Notfall', [], true], 'Keine Einträge in Notfall, zur Kontrolle markiert.'],
   ])('in German: %j → %s', (args, expected) => {
     i18n.changeLanguage('de');
-    expect(resultsText(...args)).toBe(expected);
+    expect(resultsText(...(args as Parameters<typeof resultsText>))).toBe(expected);
   });
 });
 
@@ -62,17 +65,17 @@ describe('export texts', () => {
   });
 
   it('estimates the remaining time only once there is enough progress', () => {
-    expect(remainingText({ phase: 'entries', progress: 0.01, elapsedMs: 5000 })).toBe(
+    expect(remainingText(job({ phase: 'entries', progress: 0.01, elapsedMs: 5000 }))).toBe(
       'Estimating the remaining time …',
     );
-    expect(remainingText({ phase: 'entries', progress: 0.5, elapsedMs: 20_000 })).toBe('About 20 seconds left');
-    expect(remainingText({ phase: 'entries', progress: 0.9, elapsedMs: 9000 })).toBe('Almost done');
-    expect(remainingText({ phase: 'finish', progress: 1, elapsedMs: 9000 })).toBe('Almost done');
+    expect(remainingText(job({ phase: 'entries', progress: 0.5, elapsedMs: 20_000 }))).toBe('About 20 seconds left');
+    expect(remainingText(job({ phase: 'entries', progress: 0.9, elapsedMs: 9000 }))).toBe('Almost done');
+    expect(remainingText(job({ phase: 'finish', progress: 1, elapsedMs: 9000 }))).toBe('Almost done');
   });
 
   it('describes the current step', () => {
-    expect(stepText({ phase: 'prepare' })).toMatch(/Collecting/);
-    expect(stepText({ phase: 'entries', entriesDone: 4, entriesTotal: 10 })).toBe('Adding entry 5 of 10');
-    expect(stepText({ phase: 'entries', entriesDone: 10, entriesTotal: 10 })).toBe('Adding entry 10 of 10');
+    expect(stepText(job({ phase: 'prepare' }))).toMatch(/Collecting/);
+    expect(stepText(job({ phase: 'entries', entriesDone: 4, entriesTotal: 10 }))).toBe('Adding entry 5 of 10');
+    expect(stepText(job({ phase: 'entries', entriesDone: 10, entriesTotal: 10 }))).toBe('Adding entry 10 of 10');
   });
 });

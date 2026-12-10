@@ -27,8 +27,8 @@ function renderForm(formProps = {}) {
   return router;
 }
 
-const titleField = () => document.getElementById('title');
-const type = (field, value) => fireEvent.change(field, { target: { value } });
+const titleField = () => document.getElementById('title') as HTMLInputElement;
+const type = (field: HTMLElement, value: string) => fireEvent.change(field, { target: { value } });
 const leave = () => fireEvent.click(screen.getByText('Woandershin'));
 const dialog = () => screen.queryByRole('dialog');
 

@@ -3,7 +3,7 @@ import { fireEvent, render } from '@testing-library/react';
 import MarkdownText from '../../client/src/components/MarkdownText.tsx';
 
 const TEXT = 'Offene Punkte:\n\n- [ ] Schlüssel\n- [x] Rundgang\n- normaler Punkt';
-const boxes = (container) => [...container.querySelectorAll('input[type="checkbox"]')];
+const boxes = (container: HTMLElement) => [...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
 
 describe('MarkdownText checklists', () => {
   it('stays read-only without a handler', () => {
@@ -32,7 +32,7 @@ describe('MarkdownText checklists', () => {
   it('ignores clicks elsewhere in the text', () => {
     const onToggleTask = vi.fn();
     const { container } = render(<MarkdownText text={TEXT} onToggleTask={onToggleTask} />);
-    fireEvent.click(container.querySelector('p'));
+    fireEvent.click(container.querySelector('p')!);
     expect(onToggleTask).not.toHaveBeenCalled();
   });
 });

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { markdownToHtml } from '../../client/src/components/MarkdownText.tsx';
 
-function render(text, terms) {
+function render(text: string, terms?: string[]) {
   const root = document.createElement('div');
   root.innerHTML = markdownToHtml(text, terms);
   return root;
@@ -30,7 +30,7 @@ describe('formatting', () => {
   });
 
   it('opens links in a new tab without passing data', () => {
-    const link = render('[Beispiel](https://example.at)').querySelector('a');
+    const link = render('[Beispiel](https://example.at)').querySelector('a')!;
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });
@@ -38,7 +38,7 @@ describe('formatting', () => {
   it('puts tables in their own scrollable box', () => {
     const box = render('| a | b |\n| --- | --- |\n| 1 | 2 |').querySelector('.md-table');
     expect(box?.querySelector('table')).not.toBeNull();
-    expect(box.getAttribute('tabindex')).toBe('0');
+    expect(box!.getAttribute('tabindex')).toBe('0');
   });
 });
 

@@ -22,7 +22,7 @@ vi.mock('../../client/src/api.ts', async (importOriginal) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  loadCategories.mockResolvedValue(LIST);
+  vi.mocked(loadCategories).mockResolvedValue(LIST);
 });
 
 function renderPage() {
@@ -45,7 +45,7 @@ describe('categories page', () => {
   });
 
   it('adds a category with the chosen icon and colour', async () => {
-    createCategory.mockResolvedValue([...LIST, { name: 'Labor', icon: 'syringe', tone: 'green', count: 0 }]);
+    vi.mocked(createCategory).mockResolvedValue([...LIST, { name: 'Labor', icon: 'syringe', tone: 'green', count: 0 }]);
     renderPage();
     fireEvent.click(await screen.findByText('New category'));
     const dialog = await screen.findByRole('dialog');
@@ -60,7 +60,7 @@ describe('categories page', () => {
   });
 
   it('shows the server message, e.g. for a duplicate name, and keeps the dialog open', async () => {
-    createCategory.mockRejectedValue(new Error('Die Kategorie „Gerät“ gibt es schon.'));
+    vi.mocked(createCategory).mockRejectedValue(new Error('Die Kategorie „Gerät“ gibt es schon.'));
     renderPage();
     fireEvent.click(await screen.findByText('New category'));
     const dialog = await screen.findByRole('dialog');
@@ -71,7 +71,7 @@ describe('categories page', () => {
   });
 
   it('asks where the entries go and moves them to the default category unless changed', async () => {
-    deleteCategory.mockResolvedValue(LIST.filter((c) => c.name !== 'Gerät'));
+    vi.mocked(deleteCategory).mockResolvedValue(LIST.filter((c) => c.name !== 'Gerät'));
     renderPage();
     fireEvent.click(await screen.findByLabelText('Delete “Gerät”'));
     const dialog = await screen.findByRole('dialog');
@@ -83,7 +83,7 @@ describe('categories page', () => {
   });
 
   it('deletes an unused category without a target', async () => {
-    deleteCategory.mockResolvedValue(LIST.filter((c) => c.name !== 'Kontakt'));
+    vi.mocked(deleteCategory).mockResolvedValue(LIST.filter((c) => c.name !== 'Kontakt'));
     renderPage();
     fireEvent.click(await screen.findByLabelText('Delete “Kontakt”'));
     fireEvent.click(within(await screen.findByRole('dialog')).getByText('Delete category'));
@@ -93,7 +93,7 @@ describe('categories page', () => {
   it('switches between tiles and a list', async () => {
     renderPage();
     await screen.findByText('3 entries');
-    const list = document.querySelector('.category-list');
+    const list = document.querySelector('.category-list')!;
     expect(list.classList.contains('list-view')).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'List' }));
     expect(list.classList.contains('list-view')).toBe(true);

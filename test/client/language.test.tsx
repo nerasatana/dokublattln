@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../client/src/i18n.ts';
 import LanguageMenu from '../../client/src/components/LanguageMenu.tsx';
 import { muiTexts } from '../../client/src/muiTheme.ts';
+import type { TFunction } from 'i18next';
 
 function Page() {
   const { t } = useTranslation();
@@ -60,14 +61,15 @@ describe('language', () => {
   });
 
   it('passes the texts of MUI components in the language', () => {
-    const props = (t) => muiTexts(t).components.MuiAutocomplete.defaultProps;
-    expect(props(i18n.getFixedT('en')).noOptionsText).toBe('No options');
-    expect(props(i18n.getFixedT('de')).noOptionsText).toBe('Keine Optionen');
+    const props = (t: TFunction) => muiTexts(t).components?.MuiAutocomplete?.defaultProps;
+    expect(props(i18n.getFixedT('en'))?.noOptionsText).toBe('No options');
+    expect(props(i18n.getFixedT('de'))?.noOptionsText).toBe('Keine Optionen');
   });
 
   it('falls back to English for texts missing in a language', () => {
     i18n.addResource('en', 'translation', 'onlyEnglish.text', 'Only in English');
     i18n.changeLanguage('de');
-    expect(i18n.t('onlyEnglish.text')).toBe('Only in English');
+    // A key that is not in the typed messages
+    expect((i18n.t as (key: string) => string)('onlyEnglish.text')).toBe('Only in English');
   });
 });

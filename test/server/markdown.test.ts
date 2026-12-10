@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { entryToMarkdown, markdownToEntry, splitFrontMatter, tagsAsList } from '../../server/markdown.ts';
 import { storedEntry } from '../helpers/factories.ts';
+import type { Entry } from '#shared/types.ts';
 
-const roundTrip = (entry) => markdownToEntry(entryToMarkdown(entry));
+const roundTrip = (entry: Entry) => markdownToEntry(entryToMarkdown(entry));
 
 describe('entry → Markdown → entry', () => {
   it.each([
@@ -39,7 +40,7 @@ describe('entry → Markdown → entry', () => {
 });
 
 describe('reading files written by hand or by older versions', () => {
-  const file = (frontMatter, body = '') => `---\n${frontMatter}\n---\n${body}`;
+  const file = (frontMatter: string, body = '') => `---\n${frontMatter}\n---\n${body}`;
 
   it('ignores a byte order mark and Windows line ends', () => {
     const content = '﻿---\r\nid: x\r\ntitle: Titel\r\n---\r\n## Description\r\n\r\nText\r\n';

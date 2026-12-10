@@ -52,7 +52,7 @@ describe('imageFileError', () => {
     ['a PDF', { type: 'application/pdf', size: 1000 }, 'Not an image in JPG, PNG or WebP format.'],
     ['a huge image', { type: 'image/png', size: 16 * 1024 * 1024 }, 'Too large (at most 15 MB).'],
   ])('%s', (_, file, expected) => {
-    expect(imageFileError(file)).toBe(expected);
+    expect(imageFileError(file as File)).toBe(expected);
   });
 });
 

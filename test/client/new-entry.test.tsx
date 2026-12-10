@@ -5,7 +5,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import NewEntry from '../../client/src/pages/NewEntry.tsx';
 
-const image = (name, type = 'image/jpeg') => new File(['x'], name, { type });
+const image = (name: string, type = 'image/jpeg') => new File(['x'], name, { type });
 
 const { createObjectURL, revokeObjectURL } = URL;
 beforeAll(() => {
@@ -29,7 +29,7 @@ function renderPage() {
   return router;
 }
 
-const pickPhotos = (files) => fireEvent.change(document.getElementById('photo'), { target: { files } });
+const pickPhotos = (files: File[]) => fireEvent.change(document.getElementById('photo')!, { target: { files } });
 
 describe('new entry with photos', () => {
   it('takes valid photos and lists the rejected ones', () => {

@@ -1,21 +1,23 @@
 // With a built frontend every non-API address gets index.html, so React Router can show the page.
 
 import fs from 'node:fs/promises';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../server/app.ts';
 import { dataPath } from '../helpers/dataFolder.ts';
 
-let server;
-let url;
+let server: Server;
+let url: string;
 beforeAll(async () => {
   const distDir = path.join(dataPath(), 'dist');
   await fs.mkdir(distDir);
   await fs.writeFile(path.join(distDir, 'index.html'), '<!doctype html><title>App</title>');
-  server = await new Promise((resolve) => {
+  server = await new Promise<Server>((resolve) => {
     const s = createApp({ distDir }).listen(0, '127.0.0.1', () => resolve(s));
   });
-  url = `http://127.0.0.1:${server.address().port}`;
+  url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 afterAll(
   () =>
@@ -35,7 +37,7 @@ describe('createApp with a built frontend', () => {
   it('keeps answering unknown API addresses with JSON 404', async () => {
     const response = await fetch(`${url}/api/gibtsnicht`);
     expect(response.status).toBe(404);
-    expect((await response.json()).error).toBeTruthy();
+    expect(((await response.json()) as { error?: string }).error).toBeTruthy();
   });
 
   it('does not reveal the framework', async () => {

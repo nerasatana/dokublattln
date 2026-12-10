@@ -1,26 +1,28 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startTestServer } from '../helpers/testServer.ts';
+import { startTestServer, type TestServer, type TestApi } from '../helpers/testServer.ts';
 import { dataDir, dataPath } from '../helpers/dataFolder.ts';
 import { entryInput } from '../helpers/factories.ts';
+import type { Category } from '#shared/types.ts';
 
-let server;
-let api;
+let server: TestServer;
+let api: TestApi;
 beforeAll(async () => {
   server = await startTestServer();
   api = server.api;
 });
 afterAll(() => server.close());
 
-const categoryUrl = (name, moveTo) =>
+const categoryUrl = (name: string, moveTo?: string): `/categories/${string}` =>
   `/categories/${encodeURIComponent(name)}${moveTo ? `?moveTo=${encodeURIComponent(moveTo)}` : ''}`;
 const names = async () => (await api.get('/categories')).data.map((c) => c.name);
-const storedFile = async () => JSON.parse(await fs.readFile(path.join(dataPath(), 'categories.json'), 'utf8'));
-const markdownOf = (id, folder = 'entries') => fs.readFile(path.join(dataDir(folder), `${id}.md`), 'utf8');
-const searchIds = async (query) => (await api.get(`/search?${query}`)).data.results.map((r) => r.id);
+const storedFile = async (): Promise<Category[]> =>
+  JSON.parse(await fs.readFile(path.join(dataPath(), 'categories.json'), 'utf8'));
+const markdownOf = (id: string, folder = 'entries') => fs.readFile(path.join(dataDir(folder), `${id}.md`), 'utf8');
+const searchIds = async (query: string) => (await api.get(`/search?${query}`)).data.results.map((r) => r.id);
 
-async function newEntry(category, title = 'Eintrag') {
+async function newEntry(category: string, title = 'Eintrag') {
   const { status, data } = await api.post('/entries', entryInput({ title, category }));
   expect(status).toBe(201);
   return data;
@@ -30,7 +32,7 @@ describe('categories file', () => {
   it('starts with the default categories, Sonstiges as default', async () => {
     const list = (await api.get('/categories')).data;
     expect(list.map((c) => c.name)).toEqual(['Ablauf', 'Gerät', 'Hygiene', 'Kontakt', 'Notfall', 'Sonstiges']);
-    expect(list.find((c) => c.isDefault).name).toBe('Sonstiges');
+    expect(list.find((c) => c.isDefault)?.name).toBe('Sonstiges');
     expect(list[1]).toMatchObject({ icon: 'wrench', tone: 'blue', count: 0 });
     expect((await storedFile()).length).toBe(6);
   });
@@ -86,8 +88,8 @@ describe('rename', () => {
 
   it('can rename the default category, which stays the default', async () => {
     const { data } = await api.put(categoryUrl('Sonstiges'), { name: 'Allgemeines' });
-    expect(data.find((c) => c.isDefault).name).toBe('Allgemeines');
-    expect((await storedFile()).find((c) => c.isDefault).name).toBe('Allgemeines');
+    expect(data.find((c) => c.isDefault)?.name).toBe('Allgemeines');
+    expect((await storedFile()).find((c) => c.isDefault)?.name).toBe('Allgemeines');
     await api.put(categoryUrl('Allgemeines'), { name: 'Sonstiges' });
   });
 

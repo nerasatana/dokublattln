@@ -1,25 +1,26 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startTestServer } from '../helpers/testServer.ts';
+import { startTestServer, type TestServer, type TestApi } from '../helpers/testServer.ts';
 import { dataDir, filesIn } from '../helpers/dataFolder.ts';
 import { entryInput } from '../helpers/factories.ts';
 
-let server;
-let api;
+let server: TestServer;
+let api: TestApi;
 beforeAll(async () => {
   server = await startTestServer();
   api = server.api;
 });
 afterAll(() => server.close());
 
-async function createAndDelete(title) {
+async function createAndDelete(title: string) {
   const { data: entry } = await api.post('/entries', entryInput({ title, description: `Inhalt von ${title}` }));
   expect((await api.delete(`/entries/${entry.id}`)).status).toBe(204);
   return entry;
 }
 
-const searchIds = async (q) => (await api.get(`/search?q=${encodeURIComponent(q)}`)).data.results.map((r) => r.id);
+const searchIds = async (q: string) =>
+  (await api.get(`/search?q=${encodeURIComponent(q)}`)).data.results.map((r) => r.id);
 
 describe('delete', () => {
   it('moves the entry to the trash: gone from search, listed in the trash', async () => {

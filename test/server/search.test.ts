@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildFtsQuery, editDistance } from '../../server/db.ts';
-import { startTestServer } from '../helpers/testServer.ts';
+import { startTestServer, type TestApi, type TestServer } from '../helpers/testServer.ts';
 import { entryInput } from '../helpers/factories.ts';
 import { SEARCH_CASES } from '../fixtures/searchCases.ts';
+import type { Entry } from '#shared/types.ts';
 
 describe('buildFtsQuery', () => {
   it.each([
@@ -29,9 +30,9 @@ describe('editDistance', () => {
 });
 
 describe('search through the API', () => {
-  let server;
-  let api;
-  const ids = new Map();
+  let server: TestServer;
+  let api: TestApi;
+  const ids = new Map<number, string>();
   const search = async (query = '') => (await api.get(`/search?${query}`)).data.results.map((r) => r.id);
 
   beforeAll(async () => {
@@ -44,10 +45,10 @@ describe('search through the API', () => {
   });
   afterAll(() => server.close());
 
-  // Same rows as test/client/highlight.test.js
+  // Same rows as test/client/highlight.test.ts
   it.each(SEARCH_CASES.map((c, i) => [c.rule, c.query, c.found, i]))('%s: "%s" → found: %s', async (_, q, found, i) => {
     const results = await search(`q=${encodeURIComponent(q)}`);
-    expect(results.includes(ids.get(i))).toBe(found);
+    expect(results.includes(ids.get(i)!)).toBe(found);
   });
 
   it('needs every word when searching for several', async () => {
@@ -74,8 +75,8 @@ describe('search through the API', () => {
   });
 
   describe('misspelled words', () => {
-    let entry;
-    const searchFor = async (q) => (await api.get(`/search?q=${encodeURIComponent(q)}`)).data;
+    let entry: Entry;
+    const searchFor = async (q: string) => (await api.get(`/search?q=${encodeURIComponent(q)}`)).data;
 
     beforeAll(async () => {
       ({ data: entry } = await api.post(

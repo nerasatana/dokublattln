@@ -10,9 +10,10 @@ afterEach(() => {
 });
 
 Element.prototype.scrollIntoView ??= vi.fn();
-window.matchMedia ??= (query) => ({
-  matches: false,
-  media: query,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-});
+window.matchMedia ??= (query: string) =>
+  ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }) as unknown as MediaQueryList;

@@ -1,6 +1,61 @@
 // A real API server on a free port, working on the temp data folder of the test file.
 
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { copySamples, dataPath } from './dataFolder.ts';
+import type {
+  CategoryWithCount,
+  Entry,
+  EntryPage,
+  Neighbors,
+  RemovalImpact,
+  SearchResponse,
+  TagGroup,
+  TagInfo,
+  TrashContents,
+} from '#shared/types.ts';
+
+/** Success body with the error text an error answer has instead. */
+export type ApiData<T> = T & { error?: string };
+
+type Deleted = { deletedFiles: number };
+
+// The answer type follows from method and path, like the routes in server/routes.ts
+type GetAnswer<P extends string> = P extends `/entries/${string}/neighbors${string}`
+  ? Neighbors
+  : P extends '/entries' | `/entries?${string}`
+    ? EntryPage
+    : P extends `/entries/${string}` | `/trash/${string}`
+      ? Entry
+      : P extends `/search${string}`
+        ? SearchResponse
+        : P extends '/tags'
+          ? TagInfo[]
+          : P extends `/tag-groups/${string}/impact`
+            ? RemovalImpact & { tags: number }
+            : P extends '/tag-groups'
+              ? TagGroup[]
+              : P extends '/trash'
+                ? TrashContents
+                : P extends '/categories'
+                  ? CategoryWithCount[]
+                  : P extends '/review-count'
+                    ? { count: number }
+                    : object;
+type ChangeAnswer<P extends string> = P extends `/entries${string}` | `/trash/${string}/restore`
+  ? Entry
+  : P extends `/tags${string}` | `/tag-groups${string}`
+    ? TagGroup[]
+    : P extends `/categories${string}`
+      ? CategoryWithCount[]
+      : P extends `/trash${string}`
+        ? Deleted
+        : object;
+
+export interface ApiResponse<T> {
+  status: number;
+  data: ApiData<T>;
+}
 
 export async function startTestServer({ samples = false } = {}) {
   dataPath();
@@ -13,10 +68,10 @@ export async function startTestServer({ samples = false } = {}) {
 
   createDirs();
   await reindex();
-  const server = await new Promise((resolve) => {
+  const server = await new Promise<Server>((resolve) => {
     const s = createApp().listen(0, '127.0.0.1', () => resolve(s));
   });
-  const url = `http://127.0.0.1:${server.address().port}`;
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
   return {
     url,
@@ -29,26 +84,29 @@ export async function startTestServer({ samples = false } = {}) {
   };
 }
 
-function apiClient(base) {
-  async function call(method, path, body) {
+function apiClient(base: string) {
+  async function call<T>(method: string, path: string, body?: unknown): Promise<ApiResponse<T>> {
     const response = await fetch(base + path, {
       method,
       headers: body === undefined ? {} : { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const text = await response.text();
-    let data = text || null;
+    let data: unknown = text || null;
     try {
       data = text ? JSON.parse(text) : null;
     } catch {
       // not JSON – keep the text
     }
-    return { status: response.status, data };
+    return { status: response.status, data: data as ApiData<T> };
   }
   return {
-    get: (path) => call('GET', path),
-    post: (path, body) => call('POST', path, body),
-    put: (path, body) => call('PUT', path, body),
-    delete: (path, body) => call('DELETE', path, body),
+    get: <P extends string>(path: P) => call<GetAnswer<P>>('GET', path),
+    post: <P extends string>(path: P, body?: unknown) => call<ChangeAnswer<P>>('POST', path, body),
+    put: <P extends string>(path: P, body?: unknown) => call<ChangeAnswer<P>>('PUT', path, body),
+    delete: <P extends string>(path: P, body?: unknown) => call<ChangeAnswer<P>>('DELETE', path, body),
   };
 }
+
+export type TestServer = Awaited<ReturnType<typeof startTestServer>>;
+export type TestApi = TestServer['api'];

@@ -1,26 +1,26 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startTestServer } from '../helpers/testServer.ts';
+import { startTestServer, type TestServer, type TestApi } from '../helpers/testServer.ts';
 import { dataDir, dataPath } from '../helpers/dataFolder.ts';
 import { entryInput } from '../helpers/factories.ts';
 
-let server;
-let api;
+let server: TestServer;
+let api: TestApi;
 beforeAll(async () => {
   server = await startTestServer();
   api = server.api;
 });
 afterAll(() => server.close());
 
-const tagUrl = (tag, replaceWith) =>
+const tagUrl = (tag: string, replaceWith?: string): `/tags/${string}` =>
   `/tags/${encodeURIComponent(tag)}${replaceWith ? `?replaceWith=${encodeURIComponent(replaceWith)}` : ''}`;
 const allTags = async () => (await api.get('/tags')).data;
-const tagsOf = async (id) => (await api.get(`/entries/${id}`)).data.tags;
+const tagsOf = async (id: string) => (await api.get(`/entries/${id}`)).data.tags;
 const groupsFile = () => fs.readFile(path.join(dataPath(), 'tag-groups.yaml'), 'utf8');
-const trashMarkdown = (id) => fs.readFile(path.join(dataDir('trash'), `${id}.md`), 'utf8');
+const trashMarkdown = (id: string) => fs.readFile(path.join(dataDir('trash'), `${id}.md`), 'utf8');
 
-async function newEntry(tags, title = 'Eintrag') {
+async function newEntry(tags: string[], title = 'Eintrag') {
   const { status, data } = await api.post('/entries', entryInput({ title, tags }));
   expect(status).toBe(201);
   return data;
@@ -153,8 +153,8 @@ describe('delete', () => {
 });
 
 describe('tag groups', () => {
-  const groupUrl = (name) => `/tag-groups/${encodeURIComponent(name)}`;
-  const groupOf = async (tag) =>
+  const groupUrl = (name: string): `/tag-groups/${string}` => `/tag-groups/${encodeURIComponent(name)}`;
+  const groupOf = async (tag: string) =>
     (await api.get('/tag-groups')).data.find((g) => g.tags.some((t) => t.tag === tag))?.name;
 
   it('creates a group that is listed even while empty', async () => {
@@ -208,8 +208,8 @@ describe('tag groups', () => {
 });
 
 describe('delete a tag group together with its tags', () => {
-  const groupUrl = (name) => `/tag-groups/${encodeURIComponent(name)}`;
-  const del = (name, body) => api.delete(groupUrl(name), body);
+  const groupUrl = (name: string): `/tag-groups/${string}` => `/tag-groups/${encodeURIComponent(name)}`;
+  const del = (name: string, body?: unknown) => api.delete(groupUrl(name), body);
 
   it('reports the impact, needs a replacement for entries left without tags, then deletes all', async () => {
     await api.post('/tag-groups', { name: 'Altlasten', icon: 'file' });

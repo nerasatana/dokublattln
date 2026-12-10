@@ -2,7 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setTask, taskPositions } from '#shared/markdown.ts';
-import { startTestServer } from '../helpers/testServer.ts';
+import { startTestServer, type TestApi, type TestServer } from '../helpers/testServer.ts';
+import type { Entry } from '#shared/types.ts';
 import { dataDir } from '../helpers/dataFolder.ts';
 import { entryInput } from '../helpers/factories.ts';
 
@@ -30,9 +31,9 @@ describe('setTask', () => {
 });
 
 describe('PUT /api/entries/:id/tasks/:index', () => {
-  let server;
-  let api;
-  let entry;
+  let server: TestServer;
+  let api: TestApi;
+  let entry: Entry;
   const file = () => fs.readFile(path.join(dataDir('entries'), `${entry.id}.md`), 'utf8');
 
   beforeAll(async () => {

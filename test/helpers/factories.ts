@@ -1,6 +1,9 @@
 // Test data with sensible defaults – only override what a test is about.
 
-export function entryInput(overrides = {}) {
+import type { Entry } from '#shared/types.ts';
+
+// Overrides may also be invalid on purpose (validation tests)
+export function entryInput(overrides: Record<string, unknown> = {}) {
   return {
     title: 'Testeintrag',
     category: 'Sonstiges',
@@ -11,7 +14,7 @@ export function entryInput(overrides = {}) {
   };
 }
 
-export function storedEntry(overrides = {}) {
+export function storedEntry(overrides: Partial<Entry> = {}): Entry {
   return {
     id: '20261128-090000-test',
     title: 'Testeintrag',

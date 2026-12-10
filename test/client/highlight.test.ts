@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { highlightRanges, searchTerms } from '../../client/src/components/Highlighted.tsx';
 import { SEARCH_CASES } from '../fixtures/searchCases.ts';
 
-const marked = (text, query, anywhere) =>
+const marked = (text: string, query: string, anywhere = false) =>
   highlightRanges(text, searchTerms(query), anywhere).map(([start, end]) => text.slice(start, end));
 
 describe('same rules as the server search', () => {
-  // Same rows as test/server/search.test.js
+  // Same rows as test/server/search.test.ts
   it.each(SEARCH_CASES.map((c) => [c.rule, c.query, c.found, c.text]))('%s: "%s" → found: %s', (_, q, found, text) => {
     expect(marked(text, q).length > 0).toBe(found);
   });

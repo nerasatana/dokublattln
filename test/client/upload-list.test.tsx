@@ -1,10 +1,21 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { pickFiles, useUploadList } from '../../client/src/components/useUploadList.ts';
+import { pickFiles, useUploadList, type UploadItem } from '../../client/src/components/useUploadList.ts';
 
-const file = (name, size = 100) => ({ name, size });
-const pick = (files) => ({ target: { files, value: 'C:\\fakepath\\x' } });
+type Item = UploadItem & { file?: string; inboxId?: string; src?: string };
+
+const file = (name: string, size = 100) => ({ name, size }) as File;
+const pick = (files: File[]) =>
+  ({ target: { files, value: 'C:\\fakepath\\x' } }) as unknown as ChangeEvent<HTMLInputElement>;
+
+interface SetupOptions {
+  initial?: Item[];
+  max?: number;
+  check?: (file: File) => string;
+  prepare?: (file: File) => Partial<Item>;
+  upload?: (file: File) => Promise<Partial<Item>>;
+}
 
 function setup({
   initial = [],
@@ -12,7 +23,7 @@ function setup({
   check = () => '',
   prepare,
   upload = async (f) => ({ inboxId: `in-${f.name}` }),
-} = {}) {
+}: SetupOptions = {}) {
   return renderHook(() => {
     const [items, setItems] = useState(initial);
     const list = useUploadList({ items, setItems, max, tooMany: 'Zu viele.', check, prepare, upload });
@@ -22,8 +33,8 @@ function setup({
 
 describe('useUploadList', () => {
   it('shows picked files at once as loading and stores the upload result', async () => {
-    let finish;
-    const upload = vi.fn(() => new Promise((resolve) => (finish = resolve)));
+    let finish: (value: Partial<Item>) => void = () => {};
+    const upload = vi.fn(() => new Promise<Partial<Item>>((resolve) => (finish = resolve)));
     const { result } = setup({ upload });
 
     act(() => result.current.handleFilesSelected(pick([file('a.pdf')])));
@@ -96,7 +107,7 @@ describe('useUploadList', () => {
 
 describe('pickFiles', () => {
   it('checks every file and accepts only as many as fit', () => {
-    const check = (f) => (f.name.endsWith('.exe') ? 'Kein Bild.' : '');
+    const check = (f: File) => (f.name.endsWith('.exe') ? 'Kein Bild.' : '');
     const result = pickFiles([file('a.jpg'), file('b.exe'), file('c.jpg'), file('d.jpg')], {
       room: 2,
       check,

@@ -2,9 +2,17 @@
 
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import OcrResultNotice from '../../client/src/components/OcrResultNotice.tsx';
+import OcrResultNotice, { type OcrResult } from '../../client/src/components/OcrResultNotice.tsx';
 
-const unreadable = { total: 1, readableCount: 0, rawText: 'Uncertain text' };
+const unreadable: OcrResult = {
+  total: 1,
+  readableCount: 0,
+  rawText: 'Uncertain text',
+  noOcr: false,
+  seconds: '1.0',
+  text: '',
+  suggestedTitle: '',
+};
 
 describe('OcrResultNotice', () => {
   it('shows the uncertain text only after opening the accordion', () => {

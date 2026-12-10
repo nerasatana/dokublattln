@@ -8,12 +8,12 @@ import { usePager } from '../../client/src/components/Pager.tsx';
 const pager = { list: ['a', 'b', 'c'].map((id) => ({ id, title: `Eintrag ${id}` })), returnTo: '/?q=x' };
 
 function Probe() {
-  const { id } = useParams();
+  const { id = '' } = useParams();
   const info = usePager(id, '');
   return <p data-testid="current">{`${id} (${info?.position} von ${info?.total})`}</p>;
 }
 
-function renderAt(id) {
+function renderAt(id: string) {
   render(
     <MemoryRouter initialEntries={[{ pathname: `/entry/${id}`, state: { pager } }]}>
       <Routes>
@@ -24,7 +24,8 @@ function renderAt(id) {
 }
 
 const current = () => screen.getByTestId('current').textContent;
-const press = (key, options) => act(() => fireEvent.keyDown(window, { key, ...options }));
+const press = (key: string, options: Record<string, boolean> = {}) =>
+  act(() => fireEvent.keyDown(window, { key, ...options }));
 
 describe('arrow keys on the detail page', () => {
   it('→ and ← change to the next and previous entry', () => {

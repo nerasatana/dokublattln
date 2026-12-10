@@ -5,13 +5,13 @@ import HitNavigator from '../../client/src/components/HitNavigator.tsx';
 
 // jsdom has no layout: simulate that everything is visible except inside [hidden].
 beforeEach(() => {
-  vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function () {
-    return this.closest('[hidden]') ? [] : [{}];
+  vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function (this: Element) {
+    return (this.closest('[hidden]') ? [] : [{}]) as unknown as DOMRectList;
   });
 });
 
-function Page({ hits, hiddenHits = [] }) {
-  const ref = useRef(null);
+function Page({ hits, hiddenHits = [] }: { hits: string[]; hiddenHits?: string[] }) {
+  const ref = useRef<HTMLElement>(null);
   return (
     <article ref={ref}>
       <p>
@@ -31,7 +31,7 @@ function Page({ hits, hiddenHits = [] }) {
 
 const status = () => screen.getByRole('status').textContent;
 const current = () => document.querySelector('mark.mark-current')?.textContent;
-const click = (label) => fireEvent.click(screen.getByRole('button', { name: label }));
+const click = (label: string) => fireEvent.click(screen.getByRole('button', { name: label }));
 
 describe('HitNavigator', () => {
   it('shows how many hits there are', () => {
@@ -61,7 +61,7 @@ describe('HitNavigator', () => {
   it('scrolls the hit into view', () => {
     render(<Page hits={['a', 'b']} />);
     click('Next hit');
-    expect(document.querySelector('mark.mark-current').scrollIntoView).toHaveBeenCalled();
+    expect(document.querySelector('mark.mark-current')!.scrollIntoView).toHaveBeenCalled();
   });
 
   it('can be closed', () => {

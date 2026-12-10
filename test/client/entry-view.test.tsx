@@ -19,12 +19,21 @@ const ENTRY = {
   category: 'Gerät',
   tags: ['Küche'],
   needsReview: true,
+  photo: null,
   photoCount: 0,
   attachmentCount: 0,
+  created: '2026-11-28T10:00:00.000Z',
 };
 
 beforeEach(() => {
-  loadEntryPage.mockResolvedValue({ entries: [ENTRY], page: 1, pageSize: 12, pageCount: 1, total: 1, sort: 'newest' });
+  vi.mocked(loadEntryPage).mockResolvedValue({
+    entries: [ENTRY],
+    page: 1,
+    pageSize: 12,
+    pageCount: 1,
+    total: 1,
+    sort: 'newest',
+  });
 });
 afterEach(() => {
   setViewPreference('entry', 'cards');
@@ -38,7 +47,7 @@ async function renderList() {
     </MemoryRouter>,
   );
   await screen.findByText('Kaffeemaschine entkalken');
-  return document.querySelector('.cards');
+  return document.querySelector('.cards')!;
 }
 
 describe('entry view', () => {

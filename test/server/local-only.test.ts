@@ -1,9 +1,9 @@
 import http from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startTestServer } from '../helpers/testServer.ts';
+import { startTestServer, type TestServer } from '../helpers/testServer.ts';
 
-let server;
-let port;
+let server: TestServer;
+let port: string;
 
 beforeAll(async () => {
   server = await startTestServer();
@@ -11,8 +11,8 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-function request(method, path, headers = {}, body) {
-  return new Promise((resolve, reject) => {
+function request(method: string, path: string, headers: Record<string, string> = {}, body?: string) {
+  return new Promise<number | undefined>((resolve, reject) => {
     const req = http.request(
       { host: '127.0.0.1', port, method, path, agent: false, headers: { host: `127.0.0.1:${port}`, ...headers } },
       (res) => {
@@ -26,7 +26,7 @@ function request(method, path, headers = {}, body) {
 }
 
 const json = { 'content-type': 'application/json' };
-const similar = (headers) =>
+const similar = (headers: Record<string, string>) =>
   request('POST', '/api/similar', { ...json, ...headers }, JSON.stringify({ title: 'Test' }));
 
 describe('Host check (DNS rebinding)', () => {

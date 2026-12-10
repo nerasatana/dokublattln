@@ -13,10 +13,10 @@ vi.mock('../../client/src/api.ts', async (importOriginal) => ({
   loadNeighbors: vi.fn(() => new Promise(() => {})),
 }));
 
-const failWith = (status, message = 'Error from the server') =>
-  loadEntry.mockImplementation(() => Promise.reject(Object.assign(new Error(message), { status })));
+const failWith = (status: number, message = 'Error from the server') =>
+  vi.mocked(loadEntry).mockImplementation(() => Promise.reject(Object.assign(new Error(message), { status })));
 
-function renderPage(path) {
+function renderPage(path: string) {
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -29,7 +29,7 @@ function renderPage(path) {
 
 // Braces matter: a function returned from beforeEach would be run as cleanup after the test
 beforeEach(() => {
-  loadEntry.mockReset();
+  vi.mocked(loadEntry).mockReset();
 });
 
 describe.each([

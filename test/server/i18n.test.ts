@@ -10,19 +10,21 @@ import { TAG_GROUP_ICONS } from '#shared/tagGroups.ts';
 import { projectRoot } from '../../server/config.ts';
 import { pdfTexts } from '../../server/exportPdf.ts';
 
-const flatten = (messages, prefix = '') =>
-  Object.entries(messages).flatMap(([key, value]) =>
+type Messages = { [key: string]: string | Messages };
+
+const flatten = (messages: Messages, prefix = ''): [string, string][] =>
+  Object.entries(messages).flatMap(([key, value]): [string, string][] =>
     typeof value === 'object' ? flatten(value, `${prefix}${key}.`) : [[`${prefix}${key}`, value]],
   );
 
 const english = new Map(flatten(LANGUAGES.en.messages));
 const namespaces = new Set(Object.keys(LANGUAGES.en.messages));
 // A key used with { count } is stored as key_one / key_other
-const exists = (key) => english.has(key) || english.has(`${key}_other`);
+const exists = (key: string) => english.has(key) || english.has(`${key}_other`);
 
-const sourceFiles = (dir) =>
+const sourceFiles = (dir: string) =>
   fs
-    .readdirSync(path.join(projectRoot, dir), { recursive: true })
+    .readdirSync(path.join(projectRoot, dir), { recursive: true, encoding: 'utf8' })
     .filter((file) => /\.tsx?$/.test(file))
     .map((file) => path.join(projectRoot, dir, file));
 
@@ -47,7 +49,7 @@ const keyPrefixes = sources.flatMap(({ file, text }) =>
     .map((prefix) => ({ file, prefix })),
 );
 
-const placeholders = (text) => [...text.matchAll(/\{\{\s*(\w+)/g)].map((m) => m[1]).sort();
+const placeholders = (text: string) => [...text.matchAll(/\{\{\s*(\w+)/g)].map((m) => m[1]).sort();
 
 describe('message keys', () => {
   it('finds the keys used in the code', () => {
@@ -78,7 +80,7 @@ describe('message keys', () => {
   it.each(Object.keys(LANGUAGES).filter((code) => code !== 'en'))(
     '%s has the same keys and placeholders as English',
     (code) => {
-      const other = new Map(flatten(LANGUAGES[code].messages));
+      const other = new Map(flatten(LANGUAGES[code]!.messages));
       expect([...other.keys()].sort()).toEqual([...english.keys()].sort());
       const different = [...english].filter(
         ([key, text]) => placeholders(text).join() !== placeholders(other.get(key) ?? '').join(),

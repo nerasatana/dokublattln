@@ -1,19 +1,19 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startTestServer } from '../helpers/testServer.ts';
+import { startTestServer, type TestServer, type TestApi } from '../helpers/testServer.ts';
 import { dataDir } from '../helpers/dataFolder.ts';
 import { entryInput } from '../helpers/factories.ts';
 
-let server;
-let api;
+let server: TestServer;
+let api: TestApi;
 beforeAll(async () => {
   server = await startTestServer();
   api = server.api;
 });
 afterAll(() => server.close());
 
-const file = (id) => path.join(dataDir('entries'), `${id}.md`);
+const file = (id: string) => path.join(dataDir('entries'), `${id}.md`);
 
 async function create() {
   const { data } = await api.post('/entries', entryInput({ title: 'Original', ocrText: '- [ ] eins' }));
