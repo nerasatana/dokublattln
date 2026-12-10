@@ -93,10 +93,10 @@ describe('categories page', () => {
   it('switches between tiles and a list', async () => {
     renderPage();
     await screen.findByText('3 entries');
-    const list = document.querySelector('.category-list')!;
-    expect(list.classList.contains('list-view')).toBe(false);
+    const list = screen.getByText('3 entries').closest('ul')!;
+    expect(getComputedStyle(list).gridTemplateColumns).toContain('auto-fill');
     fireEvent.click(screen.getByRole('button', { name: 'List' }));
-    expect(list.classList.contains('list-view')).toBe(true);
+    expect(getComputedStyle(list).gridTemplateColumns).toBe('minmax(0px, 1fr)');
     expect(localStorage.getItem('doku-category-view')).toBe('list');
     setViewPreference('category', 'cards');
   });

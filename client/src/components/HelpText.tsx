@@ -1,13 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import Typography, { type TypographyProps } from '@mui/material/Typography';
+import type { TypographyProps } from '@mui/material/Typography';
+import StyledHelpText from './StyledHelpText.tsx';
 
-const HelpText = ({ className, children, ...rest }: TypographyProps) => {
-  return (
-    <Typography className={className ? `field-help ${className}` : 'field-help'} {...rest}>
-      {children}
-    </Typography>
-  );
-};
+const HelpText = (props: TypographyProps) => <StyledHelpText {...props} />;
 
 export default HelpText;
 

@@ -4,10 +4,7 @@ import { ExternalLink, Globe, Link2, Pencil, Plus, Trash2, X } from 'lucide-reac
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Link from '@mui/material/Link';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { saveLinks } from '../api.ts';
 import ConfirmDialog from './ConfirmDialog.tsx';
@@ -17,6 +14,22 @@ import { LinkLabelField, UrlField } from './LinkInputs.tsx';
 import { MAX_LINKS } from '#shared/links.ts';
 import IconAction from './IconAction.tsx';
 import { errorMessage } from '../helpers.ts';
+import StyledVisuallyHidden from './shared/StyledVisuallyHidden.tsx';
+import { StyledPanelHead } from './shared/StyledPanel.tsx';
+import {
+  StyledEntryLinks,
+  StyledLinkActions,
+  StyledLinkForm,
+  StyledLinkFormFields,
+  StyledLinkIcon,
+  StyledLinkItem,
+  StyledLinkList,
+  StyledLinksEmpty,
+  StyledLinkText,
+  StyledLinkTitle,
+  StyledLinkUrl,
+  StyledLinkUrlPrint,
+} from './StyledEntryLinks.tsx';
 import type { Entry, Link as EntryLink } from '#shared/types.ts';
 
 interface EntryLinksProps {
@@ -102,12 +115,8 @@ const EntryLinks = ({ entry, terms, onSaved, onMessage }: EntryLinksProps) => {
   };
 
   const form = editing && (
-    <form
-      className='link-form'
-      onSubmit={handleSubmit}
-      aria-label={editing.index === -1 ? t('links.add') : t('links.edit')}
-    >
-      <Box className='link-form-fields'>
+    <StyledLinkForm onSubmit={handleSubmit} aria-label={editing.index === -1 ? t('links.add') : t('links.edit')}>
+      <StyledLinkFormFields>
         <UrlField
           id={`${formId}-url`}
           inputRef={urlRef}
@@ -123,7 +132,7 @@ const EntryLinks = ({ entry, terms, onSaved, onMessage }: EntryLinksProps) => {
           onChange={(e) => setEditing({ ...editing, label: e.target.value })}
           placeholder={t('links.labelPlaceholder')}
         />
-      </Box>
+      </StyledLinkFormFields>
       {error && <Alert severity='error'>{error}</Alert>}
       <ButtonRow>
         <Button type='submit' size='small' variant='contained' loading={busy}>
@@ -143,12 +152,12 @@ const EntryLinks = ({ entry, terms, onSaved, onMessage }: EntryLinksProps) => {
           {t('common.cancel')}
         </Button>
       </ButtonRow>
-    </form>
+    </StyledLinkForm>
   );
 
   return (
-    <section className='panel entry-links' aria-labelledby='title-links'>
-      <Stack direction='row' className='panel-head'>
+    <StyledEntryLinks component='section' variant='outlined' aria-labelledby='title-links'>
+      <StyledPanelHead>
         <Typography variant='h2' id='title-links'>
           {t('links.label')}
         </Typography>
@@ -163,40 +172,31 @@ const EntryLinks = ({ entry, terms, onSaved, onMessage }: EntryLinksProps) => {
             {t('links.add')}
           </Button>
         )}
-      </Stack>
+      </StyledPanelHead>
 
-      {links.length === 0 && !editing && <Typography className='links-empty'>{t('links.empty')}</Typography>}
+      {links.length === 0 && !editing && <StyledLinksEmpty>{t('links.empty')}</StyledLinksEmpty>}
 
       {links.length > 0 && (
-        <List className='link-list'>
+        <StyledLinkList>
           {links.map((l, i) =>
             editing?.index === i ? (
               <ListItem key={i}>{form}</ListItem>
             ) : (
-              <ListItem key={i} className='link-item'>
-                <Box component='span' className='link-icon' aria-hidden='true'>
+              <StyledLinkItem key={i}>
+                <StyledLinkIcon aria-hidden='true'>
                   <Globe size={18} />
-                </Box>
-                <Box component='span' className='link-text'>
-                  <Link href={l.url} target='_blank' rel='noopener noreferrer' className='link-title'>
+                </StyledLinkIcon>
+                <StyledLinkText>
+                  <StyledLinkTitle href={l.url} target='_blank' rel='noopener noreferrer' underline='hover'>
                     <Highlighted text={l.label || shortUrl(l.url)} terms={terms} />
-                    <ExternalLink aria-hidden='true' size={14} className='link-external' />
-                    <Box component='span' className='sr-only'>
-                      {' '}
-                      {t('common.opensInNewTab')}
-                    </Box>
-                  </Link>
-                  {l.label && (
-                    <Box component='span' className='link-url' title={l.url}>
-                      {shortUrl(l.url)}
-                    </Box>
-                  )}
-                  <Box component='span' className='link-url-print print-only'>
-                    {l.url}
-                  </Box>
-                </Box>
+                    <ExternalLink aria-hidden='true' size={14} />
+                    <StyledVisuallyHidden component='span'> {t('common.opensInNewTab')}</StyledVisuallyHidden>
+                  </StyledLinkTitle>
+                  {l.label && <StyledLinkUrl title={l.url}>{shortUrl(l.url)}</StyledLinkUrl>}
+                  <StyledLinkUrlPrint>{l.url}</StyledLinkUrlPrint>
+                </StyledLinkText>
                 {!editing && (
-                  <Box component='span' className='link-actions'>
+                  <StyledLinkActions>
                     <IconAction
                       label={t('links.editNamed', { name: l.label || shortUrl(l.url) })}
                       title={t('common.edit')}
@@ -215,12 +215,12 @@ const EntryLinks = ({ entry, terms, onSaved, onMessage }: EntryLinksProps) => {
                     >
                       <Trash2 size={16} aria-hidden='true' />
                     </IconAction>
-                  </Box>
+                  </StyledLinkActions>
                 )}
-              </ListItem>
+              </StyledLinkItem>
             ),
           )}
-        </List>
+        </StyledLinkList>
       )}
 
       {editing?.index === -1 && form}
@@ -239,12 +239,12 @@ const EntryLinks = ({ entry, terms, onSaved, onMessage }: EntryLinksProps) => {
             <Trans
               i18nKey='links.removeText'
               values={{ name: links[toRemove].label || shortUrl(links[toRemove].url) }}
-              components={{ strong: <strong /> }}
+              components={{ strong: <Box component='strong' /> }}
             />
           </Typography>
         )}
       </ConfirmDialog>
-    </section>
+    </StyledEntryLinks>
   );
 };
 

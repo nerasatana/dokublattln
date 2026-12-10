@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import Box from '@mui/material/Box';
-import List from '@mui/material/List';
+import Chip from '@mui/material/Chip';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import { formatDate } from '../helpers.ts';
@@ -9,36 +8,41 @@ import { CategoryLabel } from '../categoryStyle.tsx';
 import { sortAlphabetically } from '#shared/categories.ts';
 import Highlighted from './Highlighted.tsx';
 import type { Entry } from '#shared/types.ts';
+import { StyledPageHead, StyledPageTitleBlock } from './shared/StyledPageHead.tsx';
+import StyledTagChips from './shared/StyledTagChips.tsx';
 
 const EntryHeader = ({ entry, terms }: { entry: Entry; terms?: string[] }) => {
   const { t } = useTranslation();
   return (
-    <header className='detail-head detail-head-entry'>
-      <Box className='detail-title-block'>
-        <Link to={`/?category=${encodeURIComponent(entry.category)}`} className='category-label-link'>
-          <CategoryLabel name={entry.category} />
-        </Link>
+    <StyledPageHead divided>
+      <StyledPageTitleBlock>
+        <CategoryLabel name={entry.category} to={`/?category=${encodeURIComponent(entry.category)}`} />
         <Typography variant='h1'>
           <Highlighted text={entry.title} terms={terms} anywhere />
         </Typography>
-        <Typography className='detail-date'>
+        <Typography variant='body2' color='text.secondary'>
           {t('entry.created', { date: formatDate(entry.created) })}
           {entry.updated !== entry.created && <> · {t('entry.updated', { date: formatDate(entry.updated) })}</>}
           {entry.lastReviewed && <> · {t('entry.lastReviewed', { date: formatDate(entry.lastReviewed) })}</>}
         </Typography>
         {entry.tags.length > 0 && (
-          <List className='tags' aria-label={t('tags.label')}>
+          <StyledTagChips aria-label={t('tags.label')}>
             {sortAlphabetically(entry.tags).map((tag) => (
               <ListItem key={tag}>
-                <Link to={`/?tag=${encodeURIComponent(tag)}`} title={t('entry.tagLink', { tag })}>
-                  <Highlighted text={tag} terms={terms} />
-                </Link>
+                <Chip
+                  component={Link}
+                  to={`/?tag=${encodeURIComponent(tag)}`}
+                  title={t('entry.tagLink', { tag })}
+                  clickable
+                  variant='outlined'
+                  label={<Highlighted text={tag} terms={terms} />}
+                />
               </ListItem>
             ))}
-          </List>
+          </StyledTagChips>
         )}
-      </Box>
-    </header>
+      </StyledPageTitleBlock>
+    </StyledPageHead>
   );
 };
 

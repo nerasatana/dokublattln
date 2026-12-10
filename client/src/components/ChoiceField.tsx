@@ -1,11 +1,10 @@
-import Box from '@mui/material/Box';
 import FormControl from '@mui/material/FormControl';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import FormLabel from '@mui/material/FormLabel';
-import Radio from '@mui/material/Radio';
-import RadioGroup, { type RadioGroupProps } from '@mui/material/RadioGroup';
+import type { RadioGroupProps } from '@mui/material/RadioGroup';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import StyledVisuallyHidden from './shared/StyledVisuallyHidden.tsx';
+import { StyledChoice, StyledChoiceRadio, StyledChoices } from './StyledChoiceField.tsx';
 
 export interface Choice {
   value: string;
@@ -20,28 +19,28 @@ interface ChoiceFieldProps {
   value: string;
   onChange: RadioGroupProps['onChange'];
   options: Choice[];
-  className?: string;
+  variant: 'icons' | 'tones';
 }
 
 // A radio group shown as tiles or pills: the radio itself is only for screen readers and the keyboard.
-// options: [{ value, label, className, title }]
-const ChoiceField = ({ label, name, value, onChange, options, className }: ChoiceFieldProps) => {
+const ChoiceField = ({ label, name, value, onChange, options, variant }: ChoiceFieldProps) => {
   return (
-    <FormControl component='fieldset' className='choice-field'>
+    <FormControl component='fieldset'>
       <FormLabel component='legend'>{label}</FormLabel>
-      <RadioGroup row name={name} value={value} onChange={onChange} className={className}>
+      <StyledChoices row name={name} value={value} onChange={onChange} variant={variant}>
         {options.map((option) => (
-          <FormControlLabel
+          <StyledChoice
             key={option.value}
             value={option.value}
             className={option.className}
             title={option.title}
-            control={<Radio className='sr-only' disableRipple />}
+            control={<StyledChoiceRadio disableRipple />}
             label={option.label}
             disableTypography
+            variant={variant}
           />
         ))}
-      </RadioGroup>
+      </StyledChoices>
     </FormControl>
   );
 };
@@ -53,9 +52,7 @@ export const IconLabel = ({ Icon, label }: { Icon: LucideIcon; label: string }) 
   return (
     <>
       <Icon aria-hidden='true' size={20} />
-      <Box component='span' className='sr-only'>
-        {label}
-      </Box>
+      <StyledVisuallyHidden component='span'>{label}</StyledVisuallyHidden>
     </>
   );
 };

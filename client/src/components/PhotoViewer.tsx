@@ -3,8 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, ExternalLink, RotateCcw, RotateCw, X } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
-import AppDialog from './AppDialog.tsx';
+import {
+  StyledPhotoBar,
+  StyledPhotoDialog,
+  StyledPhotoNav,
+  StyledPhotoRotate,
+  StyledRotatedBox,
+} from './StyledPhotoViewer.tsx';
 import IconAction from './IconAction.tsx';
 
 // index = null → closed. ← / → switch photos; R / Shift+R rotate the view (the file stays unchanged).
@@ -52,23 +57,19 @@ const PhotoViewer = ({ photos, index, onIndexChange, onClose }: PhotoViewerProps
   };
 
   return (
-    <AppDialog
+    <StyledPhotoDialog
       open={photo}
       onClose={close}
       initialFocusRef={closeRef}
       onKeyDown={handleKey}
       maxWidth={false}
-      paperProps={{ className: 'photo-dialog', 'aria-label': photo?.alt }}
-      paperSx={{ m: 0, border: 'none', boxShadow: 'none' }}
-      backdropSx={{
-        '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'var(--backdrop-strong)', backdropFilter: 'blur(3px)' },
-      }}
+      paperProps={{ 'aria-label': photo?.alt }}
     >
       {photo && (
         <>
-          <Stack direction='row' className='photo-dialog-bar'>
+          <StyledPhotoBar>
             {count > 1 && (
-              <Box className='photo-dialog-nav'>
+              <StyledPhotoNav>
                 <IconAction label={t('photos.previous')} onClick={() => go(-1)}>
                   <ChevronLeft aria-hidden='true' size={20} />
                 </IconAction>
@@ -78,9 +79,9 @@ const PhotoViewer = ({ photos, index, onIndexChange, onClose }: PhotoViewerProps
                 <IconAction label={t('photos.next')} onClick={() => go(1)}>
                   <ChevronRight aria-hidden='true' size={20} />
                 </IconAction>
-              </Box>
+              </StyledPhotoNav>
             )}
-            <Box className='photo-dialog-rotate'>
+            <StyledPhotoRotate>
               <IconAction label={t('photos.rotateLeft')} title={t('photos.rotateLeftHint')} onClick={() => rotate(-90)}>
                 <RotateCcw aria-hidden='true' size={20} />
               </IconAction>
@@ -91,7 +92,7 @@ const PhotoViewer = ({ photos, index, onIndexChange, onClose }: PhotoViewerProps
               >
                 <RotateCw aria-hidden='true' size={20} />
               </IconAction>
-            </Box>
+            </StyledPhotoRotate>
             <Button
               variant='outlined'
               color='inherit'
@@ -112,11 +113,11 @@ const PhotoViewer = ({ photos, index, onIndexChange, onClose }: PhotoViewerProps
             >
               {t('common.close')}
             </Button>
-          </Stack>
+          </StyledPhotoBar>
           <RotatedImage photo={photo} rotation={rotation} />
         </>
       )}
-    </AppDialog>
+    </StyledPhotoDialog>
   );
 };
 
@@ -151,8 +152,9 @@ const RotatedImage = ({ photo, rotation }: { photo: GalleryPhoto; rotation: numb
   const boxH = sideways ? natural.w : natural.h;
   const scale = Math.min(1, space.w / boxW, space.h / boxH);
   return (
-    <Box className='photo-dialog-rotated' style={{ width: boxW * scale, height: boxH * scale }}>
-      <img
+    <StyledRotatedBox style={{ width: boxW * scale, height: boxH * scale }}>
+      <Box
+        component='img'
         src={photo.src}
         alt={photo.alt}
         onLoad={onLoad}
@@ -162,6 +164,6 @@ const RotatedImage = ({ photo, rotation }: { photo: GalleryPhoto; rotation: numb
           transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
         }}
       />
-    </Box>
+    </StyledRotatedBox>
   );
 };

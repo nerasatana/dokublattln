@@ -1,13 +1,13 @@
-import IconButton, { type IconButtonProps } from '@mui/material/IconButton';
+import type { IconButtonProps } from '@mui/material/IconButton';
+import StyledIconAction from './StyledIconAction.tsx';
 
 type IconActionProps = IconButtonProps & { label: string; tone?: 'neutral' | 'danger' };
 
-const IconAction = ({ label, tone = 'neutral', sx, children, ...rest }: IconActionProps) => {
-  const hover = { '&:hover': { color: tone === 'danger' ? 'var(--danger)' : 'var(--text)' } };
+const IconAction = ({ label, tone = 'neutral', children, ...rest }: IconActionProps) => {
   return (
-    <IconButton aria-label={label} sx={[hover, ...(Array.isArray(sx) ? sx : sx ? [sx] : [])]} {...rest}>
+    <StyledIconAction aria-label={label} tone={tone} {...rest}>
       {children}
-    </IconButton>
+    </StyledIconAction>
   );
 };
 

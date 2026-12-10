@@ -1,16 +1,14 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
-import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
-import Paper from '@mui/material/Paper';
-import Typography from '@mui/material/Typography';
+import { StyledHitBar, StyledHitCount, StyledHitSpacer } from './StyledHitNavigator.tsx';
 
 // Floating bar on the detail page: counts the <mark> elements inside `containerRef` and jumps
 // between them, so every highlighted part works without knowing about it.
 
 const visibleMarks = (root: HTMLElement): HTMLElement[] => {
-  return [...root.querySelectorAll('mark')].filter((m) => !m.closest('.print-only') && m.getClientRects().length > 0);
+  return [...root.querySelectorAll('mark')].filter((m) => m.getClientRects().length > 0);
 };
 
 interface HitNavigatorProps {
@@ -56,17 +54,12 @@ const HitNavigator = ({ containerRef, searchText }: HitNavigatorProps) => {
   const count = marks.length;
   return (
     <>
-      <Box aria-hidden='true' className='hit-bar-spacer' />
-      <Paper component='nav' aria-label={t('hits.label')} elevation={0} className='hit-bar'>
-        <Search aria-hidden='true' size={16} style={{ flex: 'none', color: 'var(--text-muted)' }} />
-        <Typography
-          component='span'
-          role='status'
-          className='hit-bar-count'
-          title={t('hits.searchedFor', { text: searchText })}
-        >
+      <StyledHitSpacer aria-hidden='true' />
+      <StyledHitBar component='nav' aria-label={t('hits.label')} elevation={6}>
+        <Search aria-hidden='true' size={16} />
+        <StyledHitCount component='span' role='status' title={t('hits.searchedFor', { text: searchText })}>
           {current < 0 ? t('hits.count', { count }) : t('hits.position', { current: current + 1, count })}
-        </Typography>
+        </StyledHitCount>
         <IconButton onClick={() => go(-1)} aria-label={t('hits.previous')} title={t('hits.previous')}>
           <ChevronUp aria-hidden='true' size={18} />
         </IconButton>
@@ -76,7 +69,7 @@ const HitNavigator = ({ containerRef, searchText }: HitNavigatorProps) => {
         <IconButton onClick={() => setClosed(true)} aria-label={t('hits.close')} title={t('hits.closeShort')}>
           <X aria-hidden='true' size={16} />
         </IconButton>
-      </Paper>
+      </StyledHitBar>
     </>
   );
 };

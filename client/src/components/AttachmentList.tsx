@@ -1,11 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { Download, ExternalLink, FileText } from 'lucide-react';
-import Box from '@mui/material/Box';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 import Button from '@mui/material/Button';
 import { attachmentUrl } from '../api.ts';
 import Highlighted from './Highlighted.tsx';
+import StyledVisuallyHidden from './shared/StyledVisuallyHidden.tsx';
+import {
+  StyledAttachment,
+  StyledAttachmentActions,
+  StyledAttachmentIcon,
+  StyledAttachmentList,
+  StyledAttachmentText,
+} from './shared/StyledAttachment.tsx';
 import type { Attachment } from '#shared/types.ts';
 
 interface AttachmentListProps {
@@ -17,18 +22,16 @@ interface AttachmentListProps {
 const AttachmentList = ({ attachments, terms, urlFor = attachmentUrl }: AttachmentListProps) => {
   const { t } = useTranslation();
   return (
-    <List className='attachment-list'>
+    <StyledAttachmentList>
       {attachments.map((a) => (
-        <ListItem key={a.file} className='attachment'>
-          <Box component='span' className='attachment-icon' aria-hidden='true'>
+        <StyledAttachment key={a.file}>
+          <StyledAttachmentIcon aria-hidden='true'>
             <FileText size={20} />
-          </Box>
-          <Box component='span' className='attachment-text'>
-            <Box component='span' className='attachment-name'>
-              <Highlighted text={a.name} terms={terms} />
-            </Box>
-          </Box>
-          <Box component='span' className='attachment-actions'>
+          </StyledAttachmentIcon>
+          <StyledAttachmentText>
+            <Highlighted text={a.name} terms={terms} />
+          </StyledAttachmentText>
+          <StyledAttachmentActions>
             <Button
               variant='outlined'
               color='inherit'
@@ -39,10 +42,10 @@ const AttachmentList = ({ attachments, terms, urlFor = attachmentUrl }: Attachme
               startIcon={<ExternalLink aria-hidden='true' size={16} />}
             >
               {t('common.open')}
-              <Box component='span' className='sr-only'>
+              <StyledVisuallyHidden component='span'>
                 {' '}
                 {t('attachments.openHidden', { name: a.name })}
-              </Box>
+              </StyledVisuallyHidden>
             </Button>
             <Button
               variant='outlined'
@@ -53,15 +56,12 @@ const AttachmentList = ({ attachments, terms, urlFor = attachmentUrl }: Attachme
               startIcon={<Download aria-hidden='true' size={16} />}
             >
               {t('common.download')}
-              <Box component='span' className='sr-only'>
-                {' '}
-                {a.name}
-              </Box>
+              <StyledVisuallyHidden component='span'> {a.name}</StyledVisuallyHidden>
             </Button>
-          </Box>
-        </ListItem>
+          </StyledAttachmentActions>
+        </StyledAttachment>
       ))}
-    </List>
+    </StyledAttachmentList>
   );
 };
 

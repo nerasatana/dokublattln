@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
@@ -14,7 +13,6 @@ import {
 } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import { exportFileUrl, loadExportInfo, serverErrorText } from '../api.ts';
@@ -26,7 +24,14 @@ import { durationText } from '../components/exportTexts.ts';
 import { currentLocale } from '../i18n.ts';
 import { useExportJob } from '../components/useExportJob.ts';
 import ButtonRow from '../components/ButtonRow.tsx';
+import StyledFormActions from '../components/shared/StyledFormActions.tsx';
 import type { ExportInfo } from '#shared/types.ts';
+import StyledBackLink from '../components/shared/StyledBackLink.tsx';
+import StyledNote from '../components/shared/StyledNote.tsx';
+import { StyledPageHead, StyledPageTitleBlock } from '../components/shared/StyledPageHead.tsx';
+import { StyledPanel } from '../components/shared/StyledPanel.tsx';
+import StyledVisuallyHidden from '../components/shared/StyledVisuallyHidden.tsx';
+import { StyledExportFeatures, StyledExportResult, StyledExportStats } from './StyledExport.tsx';
 
 const Export = () => {
   const { t } = useTranslation();
@@ -44,28 +49,28 @@ const Export = () => {
   const showProgress = job?.status === 'running';
 
   return (
-    <section className='export-page'>
-      <Link to='/' className='back'>
+    <Box component='section'>
+      <StyledBackLink to='/'>
         <ArrowLeft aria-hidden='true' size={18} />
         {t('notFound.home')}
-      </Link>
+      </StyledBackLink>
 
-      <header className='detail-head'>
-        <Box className='detail-title-block'>
+      <StyledPageHead>
+        <StyledPageTitleBlock>
           <Typography variant='h1'>{t('exportPage.title')}</Typography>
-          <Typography className='detail-date'>{t('exportPage.intro')}</Typography>
-        </Box>
-      </header>
+          <Typography color='text.secondary'>{t('exportPage.intro')}</Typography>
+        </StyledPageTitleBlock>
+      </StyledPageHead>
 
-      <Typography className='sr-only' role='status' aria-live='polite'>
+      <StyledVisuallyHidden role='status' aria-live='polite'>
         {announcement}
-      </Typography>
+      </StyledVisuallyHidden>
       <Message>{error}</Message>
 
       {!info && !error && <Loading>{t('exportPage.calculating')}</Loading>}
 
       {info && (
-        <Box className='export-stats' aria-label={t('exportPage.size')}>
+        <StyledExportStats aria-label={t('exportPage.size')}>
           <ExportStat
             Icon={FileStack}
             value={info.entries.toLocaleString(currentLocale())}
@@ -83,19 +88,19 @@ const Export = () => {
             label={t('exportPage.fileSize')}
             note={t('exportPage.fileSizeNote')}
           />
-        </Box>
+        </StyledExportStats>
       )}
 
-      {info && info.entries === 0 && <Typography className='hint'>{t('exportPage.nothing')}</Typography>}
+      {info && info.entries === 0 && <Typography color='text.secondary'>{t('exportPage.nothing')}</Typography>}
 
       {info && info.entries > 0 && !job && (
-        <Box className='panel export-panel'>
+        <StyledPanel variant='outlined'>
           <Typography variant='h2'>{t('exportPage.contents')}</Typography>
-          <List className='export-features'>
+          <StyledExportFeatures>
             <ListItem>
               <ListOrdered aria-hidden='true' size={18} />
               <Box component='span'>
-                <Trans i18nKey='exportPage.featureToc' components={{ strong: <strong /> }} />
+                <Trans i18nKey='exportPage.featureToc' components={{ strong: <Box component='strong' /> }} />
               </Box>
             </ListItem>
             <ListItem>
@@ -106,9 +111,9 @@ const Export = () => {
               <Bookmark aria-hidden='true' size={18} />
               <Box component='span'>{t('exportPage.featureBookmarks')}</Box>
             </ListItem>
-          </List>
-          <Typography className='hint export-note'>{t('exportPage.note')}</Typography>
-          <ButtonRow className='form-actions'>
+          </StyledExportFeatures>
+          <StyledNote>{t('exportPage.note')}</StyledNote>
+          <StyledFormActions>
             <Button
               variant='contained'
               startIcon={<Download aria-hidden='true' size={18} strokeWidth={2.5} />}
@@ -117,17 +122,15 @@ const Export = () => {
             >
               {starting ? t('exportPage.starting') : t('exportPage.create')}
             </Button>
-          </ButtonRow>
-        </Box>
+          </StyledFormActions>
+        </StyledPanel>
       )}
 
       {showProgress && <ExportProgress job={job} onCancel={cancel} />}
 
       {job?.status === 'done' && (
-        <Box className='panel export-panel export-result'>
-          <Box className='export-result-icon' aria-hidden='true'>
-            <CircleCheck size={30} />
-          </Box>
+        <StyledExportResult variant='outlined'>
+          <CircleCheck aria-hidden='true' size={40} />
           <Typography variant='h2' ref={resultHeading} tabIndex={-1}>
             {t('exportPage.done')}
           </Typography>
@@ -157,12 +160,12 @@ const Export = () => {
               {t('exportPage.again')}
             </Button>
           </ButtonRow>
-          <Typography className='hint export-note'>{t('exportPage.kept')}</Typography>
-        </Box>
+          <StyledNote>{t('exportPage.kept')}</StyledNote>
+        </StyledExportResult>
       )}
 
       {(job?.status === 'cancelled' || job?.status === 'error') && (
-        <Box className='panel export-panel'>
+        <StyledPanel variant='outlined'>
           <Message kind={job.status === 'error' ? 'error' : 'success'}>
             {job.status === 'error' && job.error ? serverErrorText({ code: job.error }) : t('exportPage.cancelled')}
           </Message>
@@ -171,9 +174,9 @@ const Export = () => {
               {t('common.back')}
             </Button>
           </ButtonRow>
-        </Box>
+        </StyledPanel>
       )}
-    </section>
+    </Box>
   );
 };
 

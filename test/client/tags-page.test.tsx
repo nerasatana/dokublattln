@@ -234,9 +234,9 @@ describe('tags page', () => {
     renderPage();
     await screen.findByText('Lager');
     fireEvent.click(screen.getByRole('button', { name: 'List' }));
-    const lists = [...document.querySelectorAll('.tag-list')];
+    const lists = screen.getAllByRole('region').map((group) => group.querySelector('ul')!);
     expect(lists.length).toBe(2);
-    expect(lists.every((l) => l.classList.contains('list-view'))).toBe(true);
+    expect(lists.every((l) => getComputedStyle(l).gridTemplateColumns === 'minmax(0px, 1fr)')).toBe(true);
     expect(localStorage.getItem('doku-tag-view')).toBe('list');
     setViewPreference('tag', 'cards');
   });

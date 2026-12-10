@@ -1,6 +1,6 @@
 import { useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import Box from '@mui/material/Box';
+import { StyledDropZone, StyledDropZoneHint, StyledDropZoneInput, StyledDropZoneText } from './StyledDropZone.tsx';
 
 // The real <input type="file"> lies invisibly over the area: click, drag and keyboard work
 // without extra logic, and screen readers see a normal file input.
@@ -15,39 +15,23 @@ type DropZoneProps = ComponentPropsWithRef<'input'> & {
 const DropZone = ({ id, Icon, title, note, compact = false, disabled = false, ...inputProps }: DropZoneProps) => {
   const [dragging, setDragging] = useState(false);
 
-  const classes = [
-    'drop-zone',
-    compact && 'drop-zone-compact',
-    dragging && 'drop-zone-active',
-    disabled && 'drop-zone-disabled',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
   return (
-    <Box component='label' className={classes} htmlFor={id}>
-      <Icon className='drop-zone-icon' aria-hidden='true' size={compact ? 22 : 32} />
-      <Box component='span' className='drop-zone-text'>
-        <Box component='span' className='drop-zone-title'>
-          {title}
-        </Box>
-        {note && (
-          <Box component='span' className='drop-zone-hint'>
-            {note}
-          </Box>
-        )}
-      </Box>
-      <input
+    <StyledDropZone htmlFor={id} compact={compact} active={dragging} disabled={disabled}>
+      <Icon aria-hidden='true' size={compact ? 22 : 32} />
+      <StyledDropZoneText>
+        {title}
+        {note && <StyledDropZoneHint>{note}</StyledDropZoneHint>}
+      </StyledDropZoneText>
+      <StyledDropZoneInput
         id={id}
         type='file'
-        className='drop-zone-input'
         disabled={disabled}
         onDragEnter={() => setDragging(true)}
         onDragLeave={() => setDragging(false)}
         onDrop={() => setDragging(false)}
         {...inputProps}
       />
-    </Box>
+    </StyledDropZone>
   );
 };
 

@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArchiveRestore, ArrowLeft, Camera, Eye, FileText, Image, Paperclip, Trash2 } from 'lucide-react';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import ButtonBase from '@mui/material/ButtonBase';
-import MuiLink from '@mui/material/Link';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import { purgeTrashEntry, loadTrash, emptyTrash, purgeTrashFile, restoreFromTrash, trashFileUrl } from '../api.ts';
 import { errorMessage, formatDate, formatSize, usePageTitle } from '../helpers.ts';
@@ -18,6 +12,22 @@ import TrashConfirmDialog, { type TrashQuestion } from '../components/TrashConfi
 import TrashPreview from '../components/TrashPreview.tsx';
 import ButtonRow from '../components/ButtonRow.tsx';
 import type { TrashContents, TrashEntrySummary } from '#shared/types.ts';
+import StyledBackLink from '../components/shared/StyledBackLink.tsx';
+import StyledEmptyState from '../components/shared/StyledEmptyState.tsx';
+import { StyledPageHead, StyledPageTitleBlock } from '../components/shared/StyledPageHead.tsx';
+import StyledSectionTitle from '../components/shared/StyledSectionTitle.tsx';
+import StyledVisuallyHidden from '../components/shared/StyledVisuallyHidden.tsx';
+import {
+  StyledMessageLink,
+  StyledTrashExplanation,
+  StyledTrashFile,
+  StyledTrashInfo,
+  StyledTrashItem,
+  StyledTrashList,
+  StyledTrashMeta,
+  StyledTrashSymbol,
+  StyledTrashTitle,
+} from './StyledTrash.tsx';
 
 type Success = { text: string; link?: string };
 
@@ -82,16 +92,18 @@ const Trash = () => {
 
   return (
     <section>
-      <Link to='/' className='back'>
+      <StyledBackLink to='/'>
         <ArrowLeft aria-hidden='true' size={18} />
         {t('notFound.home')}
-      </Link>
+      </StyledBackLink>
 
-      <header className='detail-head'>
-        <Box className='detail-title-block'>
+      <StyledPageHead>
+        <StyledPageTitleBlock>
           <Typography variant='h1'>{t('nav.trash')}</Typography>
-          <Typography className='detail-date'>{t('trash.intro')}</Typography>
-        </Box>
+          <Typography variant='body2' color='text.secondary'>
+            {t('trash.intro')}
+          </Typography>
+        </StyledPageTitleBlock>
         {content && !isEmpty && (
           <Button
             variant='outlined'
@@ -102,16 +114,12 @@ const Trash = () => {
             {t('trash.empty')}
           </Button>
         )}
-      </header>
+      </StyledPageHead>
 
       {success && (
         <Message kind='success'>
           {success.text}{' '}
-          {success.link && (
-            <Link to={success.link} className='message-link'>
-              {t('trash.openEntry')}
-            </Link>
-          )}
+          {success.link && <StyledMessageLink to={success.link}>{t('trash.openEntry')}</StyledMessageLink>}
         </Message>
       )}
       <Message>{error}</Message>
@@ -119,39 +127,39 @@ const Trash = () => {
       {!content && !error && <Loading>{t('trash.loading')}</Loading>}
 
       {isEmpty && (
-        <Box className='empty-state'>
-          <Trash2 className='empty-icon' aria-hidden='true' size={40} />
-          <Typography className='empty-title'>{t('trash.isEmpty')}</Typography>
-        </Box>
+        <StyledEmptyState variant='outlined'>
+          <Trash2 aria-hidden='true' size={40} />
+          <Typography variant='h6' component='p'>
+            {t('trash.isEmpty')}
+          </Typography>
+        </StyledEmptyState>
       )}
 
       {content && content.entries.length > 0 && (
         <>
-          <Typography variant='h2' className='section-title'>
+          <StyledSectionTitle variant='overline' component='h2'>
             {t('trash.deletedEntries', { count: content.entries.length })}
-          </Typography>
-          <List className='trash-list'>
+          </StyledSectionTitle>
+          <StyledTrashList>
             {content.entries.map((e) => (
-              <ListItem key={e.id} className='trash-item'>
-                <Box className='trash-info'>
+              <StyledTrashItem key={e.id}>
+                <StyledTrashInfo>
                   {e.category && <CategoryLabel name={e.category} />}
-                  <ButtonBase className='trash-title trash-title-button' onClick={() => setPreview(e)}>
-                    {e.title}
-                  </ButtonBase>
-                  <Box component='span' className='trash-meta'>
+                  <StyledTrashTitle onClick={() => setPreview(e)}>{e.title}</StyledTrashTitle>
+                  <StyledTrashMeta component='span' variant='body2'>
                     {e.deletedAt && t('trash.deletedOn', { date: formatDate(e.deletedAt) })}
                     {e.photoCount > 0 && (
-                      <Box component='span' className='trash-symbol'>
+                      <StyledTrashSymbol>
                         <Camera aria-hidden='true' size={14} /> {t('trash.photos', { count: e.photoCount })}
-                      </Box>
+                      </StyledTrashSymbol>
                     )}
                     {e.attachmentCount > 0 && (
-                      <Box component='span' className='trash-symbol'>
+                      <StyledTrashSymbol>
                         <Paperclip aria-hidden='true' size={14} /> {t('card.pdfs', { count: e.attachmentCount })}
-                      </Box>
+                      </StyledTrashSymbol>
                     )}
-                  </Box>
-                </Box>
+                  </StyledTrashMeta>
+                </StyledTrashInfo>
                 <ButtonRow>
                   <Button
                     variant='outlined'
@@ -162,10 +170,7 @@ const Trash = () => {
                     disabled={busy}
                   >
                     {t('trash.view')}
-                    <Box component='span' className='sr-only'>
-                      {' '}
-                      {e.title}
-                    </Box>
+                    <StyledVisuallyHidden component='span'> {e.title}</StyledVisuallyHidden>
                   </Button>
                   <Button
                     variant='outlined'
@@ -176,10 +181,7 @@ const Trash = () => {
                     disabled={busy}
                   >
                     {t('trash.restore')}
-                    <Box component='span' className='sr-only'>
-                      {' '}
-                      {e.title}
-                    </Box>
+                    <StyledVisuallyHidden component='span'> {e.title}</StyledVisuallyHidden>
                   </Button>
                   <Button
                     variant='outlined'
@@ -190,45 +192,37 @@ const Trash = () => {
                     disabled={busy}
                   >
                     {t('trashConfirm.confirm')}
-                    <Box component='span' className='sr-only'>
-                      {' '}
-                      {e.title}
-                    </Box>
+                    <StyledVisuallyHidden component='span'> {e.title}</StyledVisuallyHidden>
                   </Button>
                 </ButtonRow>
-              </ListItem>
+              </StyledTrashItem>
             ))}
-          </List>
+          </StyledTrashList>
         </>
       )}
 
       {content && content.orphanFiles.length > 0 && (
         <>
-          <Typography variant='h2' className='section-title'>
+          <StyledSectionTitle variant='overline' component='h2'>
             {t('trash.removedFiles', { count: content.orphanFiles.length })}
-          </Typography>
-          <Typography className='hint trash-explanation'>{t('trash.removedFilesHint')}</Typography>
-          <List className='trash-list'>
+          </StyledSectionTitle>
+          <StyledTrashExplanation>{t('trash.removedFilesHint')}</StyledTrashExplanation>
+          <StyledTrashList>
             {content.orphanFiles.map((p) => (
-              <ListItem key={p.file} className='trash-item'>
-                <Box className='trash-info'>
-                  <MuiLink
-                    href={trashFileUrl(p.file)}
-                    target='_blank'
-                    rel='noreferrer'
-                    className='trash-title trash-file'
-                  >
+              <StyledTrashItem key={p.file}>
+                <StyledTrashInfo>
+                  <StyledTrashFile href={trashFileUrl(p.file)} target='_blank' rel='noreferrer'>
                     {p.kind === 'photo' ? (
                       <Image aria-hidden='true' size={16} />
                     ) : (
                       <FileText aria-hidden='true' size={16} />
                     )}{' '}
                     {p.file}
-                  </MuiLink>
-                  <Box component='span' className='trash-meta'>
+                  </StyledTrashFile>
+                  <StyledTrashMeta component='span' variant='body2'>
                     {formatSize(p.size)} · {t('trash.removedOn', { date: formatDate(p.deletedAt) })}
-                  </Box>
-                </Box>
+                  </StyledTrashMeta>
+                </StyledTrashInfo>
                 <Button
                   variant='outlined'
                   color='error'
@@ -238,14 +232,11 @@ const Trash = () => {
                   disabled={busy}
                 >
                   {t('trashConfirm.confirm')}
-                  <Box component='span' className='sr-only'>
-                    {' '}
-                    {p.file}
-                  </Box>
+                  <StyledVisuallyHidden component='span'> {p.file}</StyledVisuallyHidden>
                 </Button>
-              </ListItem>
+              </StyledTrashItem>
             ))}
-          </List>
+          </StyledTrashList>
         </>
       )}
 

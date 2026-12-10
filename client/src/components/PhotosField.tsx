@@ -1,15 +1,8 @@
 import { useState, type Dispatch, type DragEvent, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, TriangleAlert, Upload, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImagePlus, TriangleAlert, Upload, X } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import ButtonBase from '@mui/material/ButtonBase';
-import FormControl from '@mui/material/FormControl';
-import FormLabel from '@mui/material/FormLabel';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { photoUrl, uploadPhotoOnly } from '../api.ts';
 import { imageFileError } from '../helpers.ts';
 import { MAX_PHOTOS, MAX_PHOTO_BYTES } from '#shared/limits.ts';
@@ -18,6 +11,23 @@ import HelpText, { LimitHint } from './HelpText.tsx';
 import IconAction from './IconAction.tsx';
 import { newKey, usePreviewUrls, useUploadList, type UploadItem } from './useUploadList.ts';
 import type { PhotoRequest } from '#shared/types.ts';
+import StyledSpinner from './shared/StyledSpinner.tsx';
+import StyledVisuallyHidden from './shared/StyledVisuallyHidden.tsx';
+import { StyledFieldset, StyledLegend } from './shared/StyledFieldset.tsx';
+import {
+  StyledHiddenInput,
+  StyledPhotoDrop,
+  StyledPhotoDropActions,
+  StyledPhotoDropEmpty,
+  StyledPhotoDropHint,
+  StyledPhotoGrid,
+  StyledPhotoTile,
+  StyledPhotoTileActions,
+  StyledPhotoTileBadge,
+  StyledPhotoTileImage,
+  StyledPhotoTileLoading,
+  StyledPhotoTileMessage,
+} from './shared/StyledPhotoTiles.tsx';
 
 /** A photo in the form: `file` = saved, `inboxId` = newly uploaded; src for the preview. */
 export interface PhotoItem extends UploadItem {
@@ -85,46 +95,39 @@ const PhotosField = ({ photos, setPhotos, locked, title = '' }: PhotosFieldProps
     title ? t('photos.numberedOf', { n: i + 1, title }) : t('photos.numbered', { n: i + 1 });
 
   return (
-    <FormControl component='fieldset' className='photos-field'>
-      <FormLabel component='legend'>{t('photos.label')}</FormLabel>
+    <StyledFieldset component='fieldset'>
+      <StyledLegend component='legend'>{t('photos.label')}</StyledLegend>
       <HelpText id='photos-help'>{t('photos.help', { max: MAX_PHOTOS, mb: MAX_PHOTO_BYTES / 1024 / 1024 })}</HelpText>
 
-      <Box className={dragging ? 'photo-drop photo-drop-active' : 'photo-drop'} {...dropHandlers}>
+      <StyledPhotoDrop active={dragging} {...dropHandlers}>
         {photos.length > 0 ? (
-          <List className='photo-grid' aria-live='polite'>
+          <StyledPhotoGrid aria-live='polite'>
             {photos.map((p, i) => (
-              <ListItem key={p.key} className={p.status === 'error' ? 'photo-tile photo-tile-error' : 'photo-tile'}>
+              <StyledPhotoTile key={p.key} failed={p.status === 'error'}>
                 {p.status === 'error' ? (
-                  <Box component='span' className='photo-tile-message'>
+                  <StyledPhotoTileMessage>
                     <TriangleAlert aria-hidden='true' size={18} />
                     <Box component='span'>
-                      <strong>{p.name}</strong>: {p.error}
+                      <Box component='strong'>{p.name}</Box>: {p.error}
                     </Box>
-                  </Box>
+                  </StyledPhotoTileMessage>
                 ) : (
-                  <ButtonBase
-                    className='photo-tile-image'
+                  <StyledPhotoTileImage
                     onClick={() => setViewerIndex(shown.indexOf(p))}
                     disabled={p.status === 'loading'}
                     aria-label={t('photos.enlargeNamed', { name: label(i) })}
                   >
                     <Box component='img' src={p.src} alt='' />
                     {p.status === 'loading' && (
-                      <Box component='span' className='photo-tile-loading'>
-                        <LoaderCircle className='spinning' aria-hidden='true' size={22} />
-                        <Box component='span' className='sr-only'>
-                          {t('photos.uploading')}
-                        </Box>
-                      </Box>
+                      <StyledPhotoTileLoading>
+                        <StyledSpinner aria-hidden='true' size={22} />
+                        <StyledVisuallyHidden component='span'>{t('photos.uploading')}</StyledVisuallyHidden>
+                      </StyledPhotoTileLoading>
                     )}
-                    {i === 0 && (
-                      <Box component='span' className='photo-tile-badge'>
-                        {t('photos.cover')}
-                      </Box>
-                    )}
-                  </ButtonBase>
+                    {i === 0 && <StyledPhotoTileBadge>{t('photos.cover')}</StyledPhotoTileBadge>}
+                  </StyledPhotoTileImage>
                 )}
-                <Stack direction='row' className='photo-tile-actions'>
+                <StyledPhotoTileActions>
                   {p.status !== 'error' && (
                     <>
                       <IconAction
@@ -158,31 +161,29 @@ const PhotosField = ({ photos, setPhotos, locked, title = '' }: PhotosFieldProps
                   >
                     <X aria-hidden='true' size={16} />
                   </IconAction>
-                </Stack>
-              </ListItem>
+                </StyledPhotoTileActions>
+              </StyledPhotoTile>
             ))}
-          </List>
+          </StyledPhotoGrid>
         ) : (
-          <Typography className='photo-drop-empty'>
+          <StyledPhotoDropEmpty>
             <ImagePlus aria-hidden='true' size={28} />
             {t('photos.empty')}
-          </Typography>
+          </StyledPhotoDropEmpty>
         )}
-        <Box className='photo-drop-actions'>
+        <StyledPhotoDropActions>
           <Button
             variant='outlined'
             color='inherit'
             component='label'
-            className='photo-upload-button'
             startIcon={<Upload aria-hidden='true' size={16} />}
             disabled={disabled}
           >
             {valid.length ? t('photos.uploadMore') : t('photos.upload')}
-            <input
+            <StyledHiddenInput
               id='photo-picker'
               ref={inputRef}
               type='file'
-              className='sr-only'
               accept='image/jpeg,image/png,image/webp'
               multiple
               onChange={handleFilesSelected}
@@ -190,11 +191,9 @@ const PhotosField = ({ photos, setPhotos, locked, title = '' }: PhotosFieldProps
               aria-describedby='photos-help'
             />
           </Button>
-          <Box component='span' className='photo-drop-hint'>
-            {t('photos.dropHint')}
-          </Box>
-        </Box>
-      </Box>
+          <StyledPhotoDropHint>{t('photos.dropHint')}</StyledPhotoDropHint>
+        </StyledPhotoDropActions>
+      </StyledPhotoDrop>
       {full && <LimitHint max={MAX_PHOTOS} kind='photos' />}
 
       <PhotoViewer
@@ -203,7 +202,7 @@ const PhotosField = ({ photos, setPhotos, locked, title = '' }: PhotosFieldProps
         onIndexChange={setViewerIndex}
         onClose={() => setViewerIndex(null)}
       />
-    </FormControl>
+    </StyledFieldset>
   );
 };
 

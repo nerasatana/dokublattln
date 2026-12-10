@@ -66,7 +66,7 @@ const TrashConfirmDialog = ({ question, content, busy, onConfirm, onCancel }: Tr
       {question?.kind === 'file' && (
         <Typography>{t('trashConfirm.fileText', { file: question.target.file })}</Typography>
       )}
-      <Typography className='warning-text'>
+      <Typography color='error'>
         <strong>{t('trashConfirm.irreversible')}</strong>
       </Typography>
     </ConfirmDialog>

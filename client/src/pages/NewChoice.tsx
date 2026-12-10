@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, FilePlus, ImagePlus, ScanText } from 'lucide-react';
-import Box from '@mui/material/Box';
-import List from '@mui/material/List';
+import CardActionArea from '@mui/material/CardActionArea';
 import ListItem from '@mui/material/ListItem';
 import Typography from '@mui/material/Typography';
 import { usePageTitle } from '../helpers.ts';
+import StyledSubtitle from '../components/shared/StyledSubtitle.tsx';
+import StyledToneIcon from '../components/shared/StyledToneIcon.tsx';
+import { StyledOption, StyledOptions, StyledOptionText } from './StyledNewChoice.tsx';
 
 const OPTIONS = [
   {
@@ -35,28 +37,30 @@ const NewChoice = () => {
   return (
     <section>
       <Typography variant='h1'>{t('nav.newEntry')}</Typography>
-      <Typography className='subtitle'>{t('newChoice.question')}</Typography>
+      <StyledSubtitle>{t('newChoice.question')}</StyledSubtitle>
 
-      <List className='options'>
+      <StyledOptions>
         {OPTIONS.map(({ filePath, key, Icon, tone }) => (
-          <ListItem key={filePath}>
-            <Link to={filePath} className='option'>
-              <Box component='span' className={`option-icon ${tone}`} aria-hidden='true'>
-                <Icon size={26} />
-              </Box>
-              <Box component='span' className='option-text'>
-                <Box component='span' className='option-title'>
-                  {t(`newChoice.${key}.title`)}
-                </Box>
-                <Box component='span' className='option-description'>
-                  {t(`newChoice.${key}.text`)}
-                </Box>
-              </Box>
-              <ChevronRight className='option-arrow' aria-hidden='true' size={22} />
-            </Link>
+          <ListItem key={filePath} disablePadding>
+            <StyledOption variant='outlined'>
+              <CardActionArea component={Link} to={filePath}>
+                <StyledToneIcon size={3.4} className={tone} aria-hidden='true'>
+                  <Icon size={26} />
+                </StyledToneIcon>
+                <StyledOptionText>
+                  <Typography variant='h6' component='span'>
+                    {t(`newChoice.${key}.title`)}
+                  </Typography>
+                  <Typography component='span' color='text.secondary'>
+                    {t(`newChoice.${key}.text`)}
+                  </Typography>
+                </StyledOptionText>
+                <ChevronRight aria-hidden='true' size={22} />
+              </CardActionArea>
+            </StyledOption>
           </ListItem>
         ))}
-      </List>
+      </StyledOptions>
     </section>
   );
 };

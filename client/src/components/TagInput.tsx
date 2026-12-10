@@ -5,6 +5,8 @@ import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import { loadTags } from '../api.ts';
 import type { TagInfo } from '#shared/types.ts';
+import StyledVisuallyHidden from './shared/StyledVisuallyHidden.tsx';
+import StyledTagOptionCount from './StyledTagInput.tsx';
 
 type TagOption = { tag: string; count?: number; isNew?: boolean };
 
@@ -97,18 +99,16 @@ const TagInput = ({ id, label, value, onChange, error, helperText, inputRef, req
         isOptionEqualToValue={(a, b) => sameKey(textOf(a)) === sameKey(textOf(b))}
         getOptionLabel={textOf}
         renderOption={({ key, ...props }, o) => (
-          <li key={key} {...props}>
+          <Box component='li' key={key} {...props}>
             {o.isNew ? (
               t('tagInput.addNew', { tag: o.tag })
             ) : (
               <>
                 {o.tag}
-                <Box component='span' className='tag-option-count'>
-                  ({o.count})
-                </Box>
+                <StyledTagOptionCount>({o.count})</StyledTagOptionCount>
               </>
             )}
-          </li>
+          </Box>
         )}
         renderInput={(params) => (
           <TextField
@@ -135,9 +135,9 @@ const TagInput = ({ id, label, value, onChange, error, helperText, inputRef, req
           />
         )}
       />
-      <Box component='span' className='sr-only' role='status'>
+      <StyledVisuallyHidden component='span' role='status'>
         {announcement}
-      </Box>
+      </StyledVisuallyHidden>
     </>
   );
 };

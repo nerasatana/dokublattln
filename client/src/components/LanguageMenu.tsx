@@ -19,7 +19,7 @@ const LanguageMenu = () => {
   return (
     <>
       <IconButton
-        className='nav-link nav-icon-button'
+        color='inherit'
         onClick={(event) => setAnchor(event.currentTarget)}
         aria-label={t('nav.language')}
         title={t('nav.language')}

@@ -3,12 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { FolderTree } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
+import DialogActions from '@mui/material/DialogActions';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import ChoiceField, { IconLabel } from './ChoiceField.tsx';
 import AppDialog from './AppDialog.tsx';
-import ButtonRow from './ButtonRow.tsx';
+import { StyledDialogFields, StyledDialogIcon, StyledDialogTitle } from './shared/StyledDialog.tsx';
 import Message from './Message.tsx';
 import { groupStyle } from '../tagGroupStyle.ts';
 import { MAX_TAG_GROUP_NAME_LENGTH, TAG_GROUP_ICONS } from '#shared/tagGroups.ts';
@@ -57,55 +56,52 @@ const TagGroupDialog = ({ open, group, onSave, onClose }: TagGroupDialogProps) =
       aria-labelledby={`${id}-title`}
       fullWidth
     >
-      <Box component='form' className='confirm-body category-dialog' onSubmit={submit} noValidate>
-        <Stack direction='row' className='confirm-head'>
-          <Box component='span' className='confirm-icon confirm-icon-neutral' aria-hidden='true'>
+      <Box component='form' onSubmit={submit} noValidate>
+        <StyledDialogTitle id={`${id}-title`}>
+          <StyledDialogIcon tone='neutral' aria-hidden='true'>
             <FolderTree size={22} />
-          </Box>
-          <Typography variant='h2' id={`${id}-title`}>
-            {group ? t('tagGroups.dialog.editTitle') : t('tagGroups.dialog.newTitle')}
-          </Typography>
-        </Stack>
+          </StyledDialogIcon>
+          {group ? t('tagGroups.dialog.editTitle') : t('tagGroups.dialog.newTitle')}
+        </StyledDialogTitle>
+        <StyledDialogFields>
+          <Message>{error}</Message>
 
-        <Message>{error}</Message>
+          <TextField
+            label={t('common.name')}
+            required
+            value={values.name}
+            onChange={set('name')}
+            inputRef={nameRef}
+            error={Boolean(error) && !values.name.trim()}
+            helperText={group?.tags.length ? t('tagGroups.dialog.tagsStay') : ' '}
+            slotProps={{ htmlInput: { maxLength: MAX_TAG_GROUP_NAME_LENGTH } }}
+          />
 
-        <TextField
-          label={t('common.name')}
-          required
-          value={values.name}
-          onChange={set('name')}
-          inputRef={nameRef}
-          error={Boolean(error) && !values.name.trim()}
-          helperText={group?.tags.length ? t('tagGroups.dialog.tagsStay') : ' '}
-          slotProps={{ htmlInput: { maxLength: MAX_TAG_GROUP_NAME_LENGTH } }}
-        />
-
-        <ChoiceField
-          label={t('common.icon')}
-          name={`${id}-icon`}
-          value={values.icon}
-          onChange={set('icon')}
-          className='icon-choices'
-          options={TAG_GROUP_ICONS.map((key) => {
-            const { Icon } = groupStyle(key);
-            const label = t(`icons.${key}`);
-            return {
-              value: key,
-              label: <IconLabel Icon={Icon} label={label} />,
-              className: 'icon-choice',
-              title: label,
-            };
-          })}
-        />
-
-        <ButtonRow className='confirm-buttons'>
+          <ChoiceField
+            label={t('common.icon')}
+            name={`${id}-icon`}
+            value={values.icon}
+            onChange={set('icon')}
+            variant='icons'
+            options={TAG_GROUP_ICONS.map((key) => {
+              const { Icon } = groupStyle(key);
+              const label = t(`icons.${key}`);
+              return {
+                value: key,
+                label: <IconLabel Icon={Icon} label={label} />,
+                title: label,
+              };
+            })}
+          />
+        </StyledDialogFields>
+        <DialogActions>
           <Button variant='outlined' color='inherit' onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </Button>
           <Button type='submit' variant='contained' loading={busy}>
             {group ? t('common.saveChanges') : t('tagGroups.dialog.create')}
           </Button>
-        </ButtonRow>
+        </DialogActions>
       </Box>
     </AppDialog>
   );

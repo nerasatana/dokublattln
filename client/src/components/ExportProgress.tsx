@@ -1,12 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import Box from '@mui/material/Box';
-import LinearProgress from '@mui/material/LinearProgress';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import { durationText, remainingText, stepText } from './exportTexts.ts';
-import ButtonRow from './ButtonRow.tsx';
+import StyledFormActions from './shared/StyledFormActions.tsx';
+import StyledNote from './shared/StyledNote.tsx';
+import {
+  StyledExportAnimation,
+  StyledExportBar,
+  StyledExportFigures,
+  StyledExportProgress,
+  StyledExportStat,
+  StyledExportStatIcon,
+  StyledExportStatText,
+  StyledExportStatValue,
+  StyledExportStep,
+} from './StyledExportProgress.tsx';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { ExportJob } from '#shared/types.ts';
@@ -16,42 +26,39 @@ const ExportProgress = ({ job, onCancel }: { job: ExportJob; onCancel: () => voi
   const percent = Math.round((job.progress ?? 0) * 100);
   const remaining = remainingText(job);
   return (
-    <Box className='panel export-panel export-progress' aria-busy='true'>
-      <Box className='export-animation' aria-hidden='true'>
-        <Box component='span' className='export-sheet sheet-1' />
-        <Box component='span' className='export-sheet sheet-2' />
-        <Box component='span' className='export-sheet sheet-3' />
-        <Box component='span' className='export-stack' />
-      </Box>
+    <StyledExportProgress variant='outlined' aria-busy='true'>
+      <StyledExportAnimation aria-hidden='true'>
+        <Box component='span' />
+        <Box component='span' />
+        <Box component='span' />
+        <Box component='span' />
+      </StyledExportAnimation>
 
-      <Typography variant='h2'>{t('export.creating')}</Typography>
-      <Typography className='export-step'>{stepText(job)}</Typography>
+      <Typography variant='h2' gutterBottom>
+        {t('export.creating')}
+      </Typography>
+      <StyledExportStep>{stepText(job)}</StyledExportStep>
 
-      <LinearProgress
+      <StyledExportBar
         variant='determinate'
         value={percent}
         aria-label={t('export.progress')}
         aria-valuetext={`${percent} Prozent. ${remaining}.`}
-        className='export-bar'
       />
 
-      <Stack direction='row' className='export-figures'>
-        <Box component='span' className='export-percent'>
-          {t('export.percent', { percent })}
-        </Box>
+      <StyledExportFigures>
+        <Box component='span'>{t('export.percent', { percent })}</Box>
         <Box component='span'>{remaining}</Box>
-        <Box component='span' className='export-elapsed'>
-          {t('export.elapsed', { duration: durationText(job.elapsedMs) })}
-        </Box>
-      </Stack>
+        <Box component='span'>{t('export.elapsed', { duration: durationText(job.elapsedMs) })}</Box>
+      </StyledExportFigures>
 
-      <Typography className='hint export-note'>{t('export.keepsRunning')}</Typography>
-      <ButtonRow className='form-actions'>
+      <StyledNote>{t('export.keepsRunning')}</StyledNote>
+      <StyledFormActions centered>
         <Button variant='outlined' color='inherit' startIcon={<X aria-hidden='true' size={16} />} onClick={onCancel}>
           {t('common.cancel')}
         </Button>
-      </ButtonRow>
-    </Box>
+      </StyledFormActions>
+    </StyledExportProgress>
   );
 };
 
@@ -66,24 +73,17 @@ interface ExportStatProps {
 
 export const ExportStat = ({ Icon, value, label, note }: ExportStatProps) => {
   return (
-    <Stack direction='row' className='export-stat'>
-      <Box component='span' className='export-stat-icon' aria-hidden='true'>
+    <StyledExportStat>
+      <StyledExportStatIcon aria-hidden='true'>
         <Icon size={20} />
-      </Box>
-      <Box component='span' className='export-stat-text'>
-        <Box component='span' className='export-stat-value'>
-          {value}
-        </Box>
-        <Box component='span' className='export-stat-label'>
+      </StyledExportStatIcon>
+      <StyledExportStatText>
+        <StyledExportStatValue>{value}</StyledExportStatValue>
+        <Box component='span'>
           {label}
-          {note && (
-            <Box component='span' className='export-stat-note'>
-              {' '}
-              · {note}
-            </Box>
-          )}
+          {note && <> · {note}</>}
         </Box>
-      </Box>
-    </Stack>
+      </StyledExportStatText>
+    </StyledExportStat>
   );
 };

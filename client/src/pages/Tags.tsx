@@ -1,20 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import InputAdornment from '@mui/material/InputAdornment';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
-import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import {
   createTag,
@@ -37,6 +30,29 @@ import TagDialog from '../components/TagDialog.tsx';
 import TagGroupDialog from '../components/TagGroupDialog.tsx';
 import ViewToggle from '../components/ViewToggle.tsx';
 import { useViewPreference } from '../viewPreference.ts';
+import StyledBackLink from '../components/shared/StyledBackLink.tsx';
+import {
+  StyledItemCount,
+  StyledItemCountLink,
+  StyledItemName,
+  StyledItemText,
+} from '../components/shared/StyledItemText.tsx';
+import { StyledPageActions, StyledPageHead, StyledPageTitleBlock } from '../components/shared/StyledPageHead.tsx';
+import StyledToneIcon from '../components/shared/StyledToneIcon.tsx';
+import {
+  StyledGroupDeleteChoice,
+  StyledGroupDeleteImpact,
+  StyledOrphanList,
+  StyledTagActions,
+  StyledTagBar,
+  StyledTagItem,
+  StyledTagList,
+  StyledTagSearch,
+  StyledTagSection,
+  StyledTagSectionBar,
+  StyledTagSectionBody,
+  StyledTagSectionHead,
+} from './StyledTags.tsx';
 import type { RemovalImpact, TagGroup, TagInfo } from '#shared/types.ts';
 
 const lower = (s: string) => s.toLocaleLowerCase('de');
@@ -215,17 +231,19 @@ const Tags = () => {
 
   return (
     <section>
-      <Link to='/' className='back'>
+      <StyledBackLink to='/'>
         <ArrowLeft aria-hidden='true' size={18} />
         {t('notFound.home')}
-      </Link>
+      </StyledBackLink>
 
-      <header className='detail-head'>
-        <Box className='detail-title-block'>
+      <StyledPageHead>
+        <StyledPageTitleBlock>
           <Typography variant='h1'>{t('nav.tags')}</Typography>
-          <Typography className='detail-date'>{t('tagsPage.intro')}</Typography>
-        </Box>
-        <Stack direction='row' className='tag-page-actions'>
+          <Typography variant='body2' color='text.secondary'>
+            {t('tagsPage.intro')}
+          </Typography>
+        </StyledPageTitleBlock>
+        <StyledPageActions>
           <Button
             variant='outlined'
             color='inherit'
@@ -241,31 +259,30 @@ const Tags = () => {
           >
             {t('tagDialog.new')}
           </Button>
-        </Stack>
-      </header>
+        </StyledPageActions>
+      </StyledPageHead>
 
       <Message kind='success'>{success}</Message>
       <Message>{error}</Message>
 
       {groups === null && <Loading>{t('tagsPage.loading')}</Loading>}
-      {groups?.length === 0 && !error && <Typography className='hint'>{t('tagsPage.empty')}</Typography>}
+      {groups?.length === 0 && !error && <Typography color='text.secondary'>{t('tagsPage.empty')}</Typography>}
 
       {groups && groups.length > 0 && (
-        <Stack direction='row' className='tag-page-bar'>
+        <StyledTagBar>
           {allTags.length > 0 && (
-            <TextField
+            <StyledTagSearch
               type='search'
               size='small'
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('tagFilter.searchPlaceholder')}
               autoComplete='off'
-              className='tag-page-search'
               slotProps={{
                 htmlInput: { 'aria-label': t('tagFilter.search') },
                 input: {
                   startAdornment: (
-                    <InputAdornment position='start' sx={{ color: 'var(--text-muted)' }}>
+                    <InputAdornment position='start'>
                       <Search aria-hidden='true' size={16} />
                     </InputAdornment>
                   ),
@@ -274,28 +291,28 @@ const Tags = () => {
             />
           )}
           <ViewToggle page='tag' />
-        </Stack>
+        </StyledTagBar>
       )}
       {searchText && visibleGroups.length === 0 && (
-        <Typography className='hint'>{t('tagFilter.noMatch', { query: query.trim() })}</Typography>
+        <Typography color='text.secondary'>{t('tagFilter.noMatch', { query: query.trim() })}</Typography>
       )}
 
       {visibleGroups.map((g) => {
         const { Icon, tone } = groupStyle(g.icon);
         return (
-          <section key={g.name} className='tag-section' aria-label={groupLabel(g)}>
-            <Stack direction='row' className='tag-section-bar'>
-              <Typography variant='h2' className='tag-section-head'>
-                <Box component='span' className={`tag-group-icon ${tone}`} aria-hidden='true'>
+          <StyledTagSection key={g.name} component='section' variant='outlined' aria-label={groupLabel(g)}>
+            <StyledTagSectionBar>
+              <StyledTagSectionHead variant='h2'>
+                <StyledToneIcon className={tone} aria-hidden='true'>
                   <Icon size={18} />
-                </Box>
+                </StyledToneIcon>
                 {groupLabel(g)}
-                <Box component='span' className='tag-section-count'>
+                <Typography component='span' variant='body2' color='text.secondary'>
                   {t('tags.count', { count: g.tags.length })}
-                </Box>
-              </Typography>
+                </Typography>
+              </StyledTagSectionHead>
               {!g.isOther && (
-                <Box component='span' className='tag-item-actions'>
+                <StyledTagActions>
                   <IconAction
                     label={t('tagsPage.editGroupNamed', { name: g.name })}
                     title={t('tagsPage.editGroup')}
@@ -313,31 +330,29 @@ const Tags = () => {
                   >
                     <Trash2 aria-hidden='true' size={18} />
                   </IconAction>
-                </Box>
+                </StyledTagActions>
               )}
-            </Stack>
-            <Box className='tag-section-body'>
+            </StyledTagSectionBar>
+            <StyledTagSectionBody>
               {g.tags.length === 0 && (
-                <Typography className='hint tag-section-empty'>{t('tagsPage.groupEmpty')}</Typography>
+                <Typography variant='body2' color='text.secondary'>
+                  {t('tagsPage.groupEmpty')}
+                </Typography>
               )}
-              <List className={view === 'list' ? 'tag-list list-view' : 'tag-list'}>
+              <StyledTagList view={view}>
                 {g.tags.map((item) => (
-                  <ListItem key={item.tag} className='tag-item'>
-                    <Box className='category-item-text'>
-                      <Box component='span' className='category-item-name'>
-                        {item.tag}
-                      </Box>
+                  <StyledTagItem key={item.tag} view={view}>
+                    <StyledItemText inline={view === 'list'}>
+                      <StyledItemName>{item.tag}</StyledItemName>
                       {item.count > 0 ? (
-                        <Link to={`/?tag=${encodeURIComponent(item.tag)}`} className='category-item-count'>
+                        <StyledItemCountLink to={`/?tag=${encodeURIComponent(item.tag)}`}>
                           {t('tags.entryCount', { count: item.count })}
-                        </Link>
+                        </StyledItemCountLink>
                       ) : (
-                        <Box component='span' className='category-item-count'>
-                          {t('categories.noEntries')}
-                        </Box>
+                        <StyledItemCount>{t('categories.noEntries')}</StyledItemCount>
                       )}
-                    </Box>
-                    <Box component='span' className='tag-item-actions'>
+                    </StyledItemText>
+                    <StyledTagActions>
                       <IconAction
                         label={t('common.editNamed', { name: item.tag })}
                         title={t('common.edit')}
@@ -353,12 +368,12 @@ const Tags = () => {
                       >
                         <Trash2 aria-hidden='true' size={18} />
                       </IconAction>
-                    </Box>
-                  </ListItem>
+                    </StyledTagActions>
+                  </StyledTagItem>
                 ))}
-              </List>
-            </Box>
-          </section>
+              </StyledTagList>
+            </StyledTagSectionBody>
+          </StyledTagSection>
         );
       })}
 
@@ -399,11 +414,10 @@ const Tags = () => {
         {removingGroup?.tags.length ? (
           <>
             <Typography>{t('tagsPage.groupContains', { count: removingGroup.tags.length })}</Typography>
-            <RadioGroup
+            <StyledGroupDeleteChoice
               aria-label={t('tagsPage.groupTags')}
               value={deleteGroupTags ? 'delete' : 'keep'}
               onChange={(event) => chooseDeleteGroupTags(event.target.value === 'delete')}
-              className='group-delete-choice'
             >
               <FormControlLabel
                 value='keep'
@@ -411,14 +425,10 @@ const Tags = () => {
                 label={t('tagsPage.keepTags', { other: t('tags.otherGroup') })}
               />
               <FormControlLabel value='delete' control={<Radio />} label={t('tagsPage.deleteTags')} />
-            </RadioGroup>
+            </StyledGroupDeleteChoice>
             {deleteGroupTags && !groupImpact && !replaceError && <Loading>{t('tagsPage.counting')}</Loading>}
             {deleteGroupTags && groupImpact && (
-              <Alert
-                severity={groupImpact.entries === 0 ? 'info' : 'warning'}
-                role='status'
-                className='group-delete-impact'
-              >
+              <StyledGroupDeleteImpact severity={groupImpact.entries === 0 ? 'info' : 'warning'} role='status'>
                 {groupImpact.entries === 0 ? (
                   t('tagsPage.tagsUnused')
                 ) : (
@@ -429,28 +439,28 @@ const Tags = () => {
                       <>
                         {' '}
                         {t('tagsPage.orphans', { count: groupImpact.orphans })}
-                        <List className='orphan-list' aria-label={t('tagsPage.orphanList')}>
+                        <StyledOrphanList aria-label={t('tagsPage.orphanList')}>
                           {groupImpact.orphanEntries.slice(0, MAX_LISTED_ENTRIES).map((e) => (
                             <ListItem key={e.id}>
-                              <Box component='span' className='orphan-title'>
+                              <Typography component='span' variant='subtitle2'>
                                 {e.title}
-                              </Box>
-                              <Box component='span' className='orphan-tags'>
+                              </Typography>
+                              <Typography component='span' variant='body2' color='text.secondary'>
                                 {t('tagsPage.onlyTags', { count: e.tags.length, tags: quotedList(t, e.tags) })}
-                              </Box>
+                              </Typography>
                             </ListItem>
                           ))}
                           {groupImpact.orphans > MAX_LISTED_ENTRIES && (
-                            <ListItem className='orphan-more'>
+                            <ListItem>
                               {t('tagsPage.andMore', { count: groupImpact.orphans - MAX_LISTED_ENTRIES })}
                             </ListItem>
                           )}
-                        </List>
+                        </StyledOrphanList>
                       </>
                     )}
                   </>
                 )}
-              </Alert>
+              </StyledGroupDeleteImpact>
             )}
             {deleteGroupTags && groupImpact && groupImpact.orphans > 0 && (
               <Typography>{t('tagsPage.whichTag', { count: groupImpact.orphans })}</Typography>
