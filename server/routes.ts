@@ -31,7 +31,6 @@ import {
   setTaskChecked,
   completeReview,
   clearReview,
-  ATTACHMENT_PATTERN,
   getTrashContents,
   getTrashEntry,
   trashFilePath,
@@ -40,6 +39,7 @@ import {
   purgeTrashFile,
   emptyTrash,
 } from './entries.ts';
+import { ATTACHMENT_PATTERN } from './entrySchemas.ts';
 import { entryPage, search, similarEntries, getNeighbors, countNeedingReview } from './db.ts';
 import { reindex } from './reindex.ts';
 import { isCategory } from './categoryStore.ts';

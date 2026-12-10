@@ -28,9 +28,9 @@ export function detectImageType(buffer: Buffer | null | undefined): ImageExt | n
 }
 
 export const ID_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}$/;
-const IMAGE_FILE_PATTERN = /^(\d{8}-\d{6}-[a-z0-9]{4})\.(jpg|png|webp)$/;
+export const IMAGE_FILE_PATTERN = /^(\d{8}-\d{6}-[a-z0-9]{4})\.(jpg|png|webp)$/;
 export const PHOTO_FILE_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}(-[a-z0-9]{6})?\.(jpg|png|webp)$/;
-const PDF_INBOX_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}\.pdf$/;
+export const PDF_INBOX_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}\.pdf$/;
 const INBOX_FILE_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}\.(jpg|png|webp|pdf|txt)$/;
 
 export function randomChars(n: number): string {

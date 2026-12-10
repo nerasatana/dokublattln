@@ -8,13 +8,21 @@ import { config } from './config.ts';
 import { UserError, errorCode, errorMessage } from './errors.ts';
 import { exists } from './files.ts';
 import { ID_PATTERN, PHOTO_FILE_PATTERN, inboxPath, inboxIdParts, newId, randomChars, textPath } from './inbox.ts';
-import { entryToMarkdown, markdownToEntry, tagsAsList } from './markdown.ts';
+import { entryToMarkdown, markdownToEntry } from './markdown.ts';
+import {
+  ATTACHMENT_PATTERN,
+  LIMITS,
+  entrySchema,
+  linksSchema,
+  parseOrThrow,
+  taskSchema,
+  text,
+  type EntryInput,
+} from './entrySchemas.ts';
 import { readPdfText } from './pdf.ts';
 import { writeToIndex, removeFromIndex } from './db.ts';
 import { categoryNames, defaultCategory, isCategory } from './categoryStore.ts';
-import { MAX_LINKS, MAX_LINK_LABEL_LENGTH, MAX_URL_LENGTH, normalizeUrl } from '#shared/links.ts';
 import { setTask } from '#shared/markdown.ts';
-import { MAX_TAG_LENGTH } from '#shared/limits.ts';
 import type {
   Attachment,
   AttachmentRequest,
@@ -26,134 +34,16 @@ import type {
   TrashEntrySummary,
 } from '#shared/types.ts';
 
-export interface EntryInput {
-  title: string;
-  category: string;
-  tags: string[];
-  description: string;
-  ocrText: string;
-  attachments: AttachmentRequest[];
-  photos: PhotoRequest[];
-  links?: Link[];
-}
-
 type Raw = Record<string, unknown>;
-const isRaw = (value: unknown): value is Raw => Boolean(value) && typeof value === 'object';
 
-const LIMITS = {
-  title: 200,
-  tag: MAX_TAG_LENGTH,
-  tags: 30,
-  description: 20_000,
-  ocrText: 100_000,
-  attachmentName: 150,
-  reviewNote: 500,
-};
-
-// Stored PDF attachment: <entry-id>-<6 chars>.pdf
-export const ATTACHMENT_PATTERN = /^\d{8}-\d{6}-[a-z0-9]{4}-[a-z0-9]{6}\.pdf$/;
-
-function textField(value: unknown, name: string, max: number): string {
-  if (value == null) return '';
-  if (typeof value !== 'string') throw new UserError(`Das Feld „${name}“ hat ein ungültiges Format.`);
-  const text = value.replace(/\r\n/g, '\n').trim();
-  if (text.length > max) throw new UserError(`Das Feld „${name}“ ist zu lang (maximal ${max} Zeichen).`);
-  return text;
-}
-
-function cleanAttachmentName(name: unknown): string {
-  const cleaned = String(name ?? '')
-    .replace(/^.*[\\/]/, '')
-    .replace(/[\p{Cc}\p{Cf}]/gu, '')
-    .trim()
-    .slice(0, LIMITS.attachmentName);
-  return cleaned || 'Dokument.pdf';
-}
-
-// Expects the DESIRED list: { file, name } = keep, { inboxId, name } = newly uploaded.
-// Anything in the old list but missing here gets removed.
-function validateAttachments(raw: unknown): AttachmentRequest[] {
-  if (raw == null) return [];
-  if (!Array.isArray(raw)) throw new UserError('Die Anhänge haben ein ungültiges Format.');
-  if (raw.length > config.maxAttachments) {
-    throw new UserError(`Höchstens ${config.maxAttachments} PDF-Anhänge pro Eintrag.`);
-  }
-  return raw.map((a: unknown): AttachmentRequest => {
-    if (!isRaw(a)) throw new UserError('Die Anhänge haben ein ungültiges Format.');
-    const name = cleanAttachmentName(a.name);
-    if (a.file != null) {
-      if (typeof a.file !== 'string' || !ATTACHMENT_PATTERN.test(a.file)) throw new UserError('Ungültiger Anhang.');
-      return { file: a.file, name };
-    }
-    inboxPath(a.inboxId, 'pdf'); // throws on an invalid reference
-    return { inboxId: a.inboxId as string, name };
-  });
-}
-
-// Same idea as attachments: { file } = keep, { inboxId } = newly uploaded; order = display order.
-function validatePhotos(raw: unknown): PhotoRequest[] {
-  if (raw == null) return [];
-  if (!Array.isArray(raw)) throw new UserError('Die Fotos haben ein ungültiges Format.');
-  if (raw.length > config.maxPhotos) throw new UserError(`Höchstens ${config.maxPhotos} Fotos pro Eintrag.`);
-  return raw.map((f: unknown): PhotoRequest => {
-    if (!isRaw(f)) throw new UserError('Die Fotos haben ein ungültiges Format.');
-    if (f.file != null) {
-      if (typeof f.file !== 'string' || !PHOTO_FILE_PATTERN.test(f.file)) throw new UserError('Ungültiges Foto.');
-      return { file: f.file };
-    }
-    inboxPath(f.inboxId, 'image'); // throws on an invalid reference
-    return { inboxId: f.inboxId as string };
-  });
-}
-
-// "www.example.at" becomes "https://www.example.at"; only http(s) is allowed (no javascript:, file: …).
 export function validateLinks(raw: unknown): Link[] {
-  if (raw == null) return [];
-  if (!Array.isArray(raw)) throw new UserError('Die Links haben ein ungültiges Format.');
-  if (raw.length > MAX_LINKS) throw new UserError(`Höchstens ${MAX_LINKS} Links pro Eintrag.`);
-  return raw.map((l: unknown) => {
-    if (!isRaw(l)) throw new UserError('Die Links haben ein ungültiges Format.');
-    const input = textField(l.url, 'Adresse', MAX_URL_LENGTH).replace(/\s+/g, '');
-    if (!input) throw new UserError('Bitte eine Adresse (URL) eingeben.');
-    const url = normalizeUrl(input);
-    if (!url)
-      throw new UserError(`„${input.slice(0, 60)}“ ist keine gültige Webadresse (z. B. https://www.beispiel.at).`);
-    const label = textField(l.label, 'Bezeichnung', MAX_LINK_LABEL_LENGTH).replace(/\s+/g, ' ');
-    return { url, label };
-  });
+  return parseOrThrow(linksSchema, raw);
 }
 
-export function validateInput(raw: Raw = {}): EntryInput {
-  const title = textField(raw.title, 'Titel', LIMITS.title).replace(/\s+/g, ' ');
-  if (!title) throw new UserError('Bitte einen Titel eingeben.');
-
-  if (!raw.category) throw new UserError('Bitte eine Kategorie wählen.');
-  if (typeof raw.category !== 'string' || !isCategory(raw.category))
-    throw new UserError('Bitte eine gültige Kategorie wählen.');
-
-  if (raw.tags != null && typeof raw.tags !== 'string' && !Array.isArray(raw.tags)) {
-    throw new UserError('Die Tags haben ein ungültiges Format.');
-  }
-  const tags = tagsAsList(raw.tags);
-  if (tags.length === 0) throw new UserError('Bitte mindestens einen Tag eingeben.');
-  if (tags.length > LIMITS.tags) throw new UserError(`Bitte höchstens ${LIMITS.tags} Tags angeben.`);
-  const tooLong = tags.find((t) => t.length > LIMITS.tag);
-  if (tooLong) throw new UserError(`Der Tag „${tooLong.slice(0, 20)}…“ ist zu lang (maximal ${LIMITS.tag} Zeichen).`);
-
-  const description = textField(raw.description, 'Beschreibung', LIMITS.description);
-  if (!description) throw new UserError('Bitte eine Beschreibung eingeben.');
-
-  return {
-    title,
-    category: raw.category,
-    tags,
-    description,
-    ocrText: textField(raw.ocrText, 'Text', LIMITS.ocrText),
-    attachments: validateAttachments(raw.attachments),
-    photos: validatePhotos(raw.photos),
-    // Missing = keep the existing links (the edit form does not send them)
-    ...(raw.links !== undefined ? { links: validateLinks(raw.links) } : {}),
-  };
+export function validateInput(raw: unknown = {}): EntryInput {
+  // Anything but an object counts as an empty form
+  const body = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  return parseOrThrow(entrySchema, body);
 }
 
 function mdPath(id: unknown): string {
@@ -313,7 +203,7 @@ export async function readEntry(id: unknown): Promise<Entry> {
 }
 
 /** The ID comes from the first newly uploaded photo (inbox name), otherwise a new one. */
-export async function createEntry(raw: Raw = {}): Promise<Entry> {
+export async function createEntry(raw: unknown = {}): Promise<Entry> {
   const { attachments: requested, photos: requestedPhotos, ...data } = validateInput(raw);
   const now = new Date().toISOString();
 
@@ -373,10 +263,9 @@ export async function updateEntry(id: unknown, raw: Raw = {}): Promise<Entry> {
 }
 
 export async function setTaskChecked(id: unknown, index: unknown, checked: unknown): Promise<Entry> {
-  if (typeof index !== 'number' || !Number.isInteger(index) || index < 0) throw new UserError('Ungültige Checkbox.');
-  if (typeof checked !== 'boolean') throw new UserError('„checked“ muss true oder false sein.');
+  const task = parseOrThrow(taskSchema, { index, checked });
   const prev = await readEntry(id);
-  const ocrText = setTask(prev.ocrText, index, checked);
+  const ocrText = setTask(prev.ocrText, task.index, task.checked);
   if (ocrText === null) throw new UserError('Diese Checkbox gibt es nicht mehr. Bitte lade die Seite neu.', 409);
   const entry = { ...prev, ocrText, updated: new Date().toISOString() };
   await writeEntryFile(entry);
@@ -396,7 +285,7 @@ export async function setLinks(id: unknown, rawLinks: unknown): Promise<Entry> {
 // Only changes the flag; "updated" stays because the content did not change.
 
 export async function flagForReview(id: unknown, rawNote: unknown): Promise<Entry> {
-  const note = textField(rawNote, 'Hinweis', LIMITS.reviewNote);
+  const note = parseOrThrow(text('Hinweis', LIMITS.reviewNote), rawNote);
   const prev = await readEntry(id);
   const entry = { ...prev, review: { flaggedAt: prev.review?.flaggedAt || new Date().toISOString(), note } };
   await writeEntryFile(entry);
