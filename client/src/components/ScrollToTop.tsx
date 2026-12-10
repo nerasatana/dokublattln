@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp } from 'lucide-react';
-import IconButton from '@mui/material/IconButton';
+import StyledScrollToTop from './StyledScrollToTop.tsx';
 
 const ScrollToTop = () => {
   const { t } = useTranslation();
@@ -30,14 +30,15 @@ const ScrollToTop = () => {
   };
 
   return (
-    <IconButton
-      className={visible ? 'scroll-top scroll-top-visible' : 'scroll-top'}
+    <StyledScrollToTop
+      visible={visible}
+      color='primary'
       onClick={toTop}
       aria-label={t('common.toTop')}
       title={t('common.toTop')}
     >
       <ArrowUp aria-hidden='true' size={22} />
-    </IconButton>
+    </StyledScrollToTop>
   );
 };
 

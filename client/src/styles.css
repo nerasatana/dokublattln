@@ -45,8 +45,8 @@ a {
   text-underline-offset: 2px;
 }
 
-/* MUI buttons get the same ring from the MUI theme, but keep their own corner radius */
-:focus-visible:not(.MuiButtonBase-root) {
+/* MUI buttons get the same ring from the MUI theme; MUI fields show focus with their frame */
+:focus-visible:not(.MuiButtonBase-root, .MuiInputBase-input) {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
   border-radius: var(--radius-tiny);
@@ -381,47 +381,6 @@ mark.mark-current {
 }
 
 /* ---------- Forms ---------- */
-
-label {
-  display: block;
-  font-weight: 600;
-  font-size: var(--font-md);
-  margin-bottom: 0.35rem;
-}
-
-input,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-small);
-  background: var(--surface);
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-input:hover,
-textarea:hover,
-select:hover {
-  border-color: var(--text-muted);
-}
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent);
-}
-textarea {
-  resize: vertical;
-}
-[aria-invalid='true'] {
-  border-color: var(--danger);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 15%, transparent);
-}
 
 .entry-form {
   display: grid;
@@ -2652,58 +2611,8 @@ a.category-item-count:hover {
   }
 }
 
-/* ---------- "Nach oben" button ---------- */
+/* ---------- Focus target of "back to top" ---------- */
 
-/* Hidden = visibility too, so it can't be reached with Tab; the delay keeps the fade-out visible */
-.scroll-top.MuiIconButton-root {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 16;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--on-primary);
-  box-shadow: var(--shadow-2);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(0.5rem);
-  transition:
-    opacity 0.2s,
-    transform 0.2s,
-    visibility 0s 0.2s;
-}
-.scroll-top.MuiIconButton-root:hover {
-  background: var(--primary-hover);
-}
-.scroll-top.MuiIconButton-root:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-}
-.scroll-top.scroll-top-visible {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity 0.2s,
-    transform 0.2s;
-}
-/* Above the search hit bar, which sits centred at the bottom */
-body:has(.hit-bar) .scroll-top.MuiIconButton-root {
-  bottom: 4.75rem;
-}
-@media (prefers-reduced-motion: reduce) {
-  .scroll-top.MuiIconButton-root,
-  .scroll-top.scroll-top-visible {
-    transition: none;
-  }
-}
-@media print {
-  .scroll-top.MuiIconButton-root {
-    display: none;
-  }
-}
 h1[tabindex='-1']:focus {
   outline: none;
 }

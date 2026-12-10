@@ -16,10 +16,9 @@ const renderPage = () => {
       <ScrollToTop />
     </main>,
   );
-  return screen.getByRole('button', { name: 'Back to top', hidden: true });
 };
 
-const isVisible = (button: HTMLElement) => button.classList.contains('scroll-top-visible');
+const isVisible = () => screen.queryByRole('button', { name: 'Back to top' }) !== null;
 
 beforeEach(() => {
   window.innerHeight = 800;
@@ -31,20 +30,20 @@ afterEach(() => {
 
 describe('scroll to top', () => {
   it('appears only after scrolling down more than one screen height', () => {
-    const button = renderPage();
-    expect(isVisible(button)).toBe(false);
+    renderPage();
+    expect(isVisible()).toBe(false);
     scrollTo(500);
-    expect(isVisible(button)).toBe(false);
+    expect(isVisible()).toBe(false);
     scrollTo(1200);
-    expect(isVisible(button)).toBe(true);
+    expect(isVisible()).toBe(true);
     scrollTo(100);
-    expect(isVisible(button)).toBe(false);
+    expect(isVisible()).toBe(false);
   });
 
   it('scrolls to the top and moves the focus to the title', () => {
-    const button = renderPage();
+    renderPage();
     scrollTo(2000);
-    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to top' }));
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Langer Eintrag' }));
   });
@@ -53,9 +52,9 @@ describe('scroll to top', () => {
     const matchMedia = window.matchMedia;
     window.matchMedia = (query) => ({ ...matchMedia(query), matches: query.includes('reduce') });
     try {
-      const button = renderPage();
+      renderPage();
       scrollTo(2000);
-      fireEvent.click(button);
+      fireEvent.click(screen.getByRole('button', { name: 'Back to top' }));
       expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     } finally {
       window.matchMedia = matchMedia;

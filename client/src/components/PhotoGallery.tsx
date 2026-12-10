@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Maximize2 } from 'lucide-react';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
+import ButtonBase from '@mui/material/ButtonBase';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import PhotoViewer, { type GalleryPhoto } from './PhotoViewer.tsx';
@@ -17,7 +17,7 @@ const PhotoGallery = ({ photos }: { photos: GalleryPhoto[] }) => {
 
   return (
     <Box className={multiple ? 'gallery gallery-multiple' : 'gallery'}>
-      <Button variant='plain' className='photo-button' onClick={() => setViewerIndex(selected)}>
+      <ButtonBase className='photo-button' onClick={() => setViewerIndex(selected)}>
         <Box component='img' src={current.src} alt={current.alt} />
         <Box component='span' className='photo-button-hint'>
           <Maximize2 aria-hidden='true' size={14} />
@@ -25,21 +25,20 @@ const PhotoGallery = ({ photos }: { photos: GalleryPhoto[] }) => {
             {multiple ? t('photos.enlargeNumbered', { n: selected + 1, count: photos.length }) : t('photos.enlarge')}
           </Box>
         </Box>
-      </Button>
+      </ButtonBase>
 
       {multiple && (
         <List className='thumbs' aria-label={t('photos.all')}>
           {photos.map((p, i) => (
             <ListItem key={p.src}>
-              <Button
-                variant='plain'
+              <ButtonBase
                 className='thumb'
                 onClick={() => setSelected(i)}
                 aria-current={i === selected ? 'true' : undefined}
                 aria-label={t('photos.show', { n: i + 1, count: photos.length })}
               >
                 <Box component='img' src={p.src} alt='' loading='lazy' decoding='async' />
-              </Button>
+              </ButtonBase>
             </ListItem>
           ))}
         </List>
