@@ -4,16 +4,16 @@
 npm test                # all tests once
 npm run test:watch      # re-run on every change
 npm run test:coverage   # plus a coverage report in coverage/index.html
-npx vitest run test/server/search.test.js   # a single file
+npx vitest run test/server/search.test.ts   # a single file
 npx vitest run -t "restore"                  # only tests whose name contains "restore"
 ```
 
-Runner: [Vitest](https://vitest.dev). Configuration: `vitest.config.js` with two projects:
+Runner: [Vitest](https://vitest.dev). Configuration: `vitest.config.ts` with two projects:
 
 | Project  | Files                       | Runs in                   | Setup                  |
 | -------- | --------------------------- | ------------------------- | ---------------------- |
-| `server` | `test/server/**/*.test.js`  | Node                      | `test/setup/server.js` |
-| `client` | `test/client/**/*.test.jsx` | simulated browser (jsdom) | `test/setup/client.js` |
+| `server` | `test/server/**/*.test.ts`  | Node                      | `test/setup/server.ts` |
+| `client` | `test/client/**/*.test.tsx` | simulated browser (jsdom) | `test/setup/client.ts` |
 
 A new file only needs to match the pattern – it is picked up automatically.
 
@@ -30,7 +30,7 @@ test/
 
 ## Real data is safe
 
-Every server test file gets its **own empty temp data folder** (`DOKU_DATA`, set in `test/setup/server.js`
+Every server test file gets its **own empty temp data folder** (`DOKU_DATA`, set in `test/setup/server.ts`
 before any server code loads) which is deleted afterwards. `dataPath()` refuses anything outside the
 system temp folder. So nothing ever touches `data/`.
 
@@ -52,10 +52,10 @@ system temp folder. So nothing ever touches `data/`.
 **A new rule or edge case:** most tests are tables (`it.each`). Add a row – done. Examples:
 
 ```js
-// test/server/validation.test.js – one more invalid input
+// test/server/validation.test.ts – one more invalid input
 ['tag with only spaces', { tags: ['   '] }, /mindestens einen Tag/],
 
-// test/fixtures/searchCases.js – one more search rule, checked on server AND in the browser
+// test/fixtures/searchCases.ts – one more search rule, checked on server AND in the browser
 { rule: 'finds hyphenated words', query: 'e-mail', text: 'Per E-Mail senden', found: true },
 ```
 
@@ -63,8 +63,8 @@ system temp folder. So nothing ever touches `data/`.
 
 ```js
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { startTestServer } from '../helpers/testServer.js';
-import { entryInput } from '../helpers/factories.js';
+import { startTestServer } from '../helpers/testServer.ts';
+import { entryInput } from '../helpers/factories.ts';
 
 let server;
 beforeAll(async () => (server = await startTestServer()));
@@ -82,8 +82,8 @@ itself and don't rely on others.
 
 **A component:** render it with `@testing-library/react`, find elements like a user would
 (`screen.getByRole('button', { name: 'Nächster Treffer' })`). Replace the API with `vi.mock` (see
-`missing-entry.test.jsx`). jsdom has no layout: `scrollIntoView` and `matchMedia` are stubbed in the
-setup; `getClientRects` per test where needed (see `hit-navigator.test.jsx`).
+`missing-entry.test.tsx`). jsdom has no layout: `scrollIntoView` and `matchMedia` are stubbed in the
+setup; `getClientRects` per test where needed (see `hit-navigator.test.tsx`).
 
 **A bug fix:** first write a test that fails because of the bug, then fix it – so the test is proven to
 catch exactly this bug.

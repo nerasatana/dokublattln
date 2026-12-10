@@ -2061,7 +2061,7 @@ a.category-item-count:hover {
   display: inline-flex;
   gap: 0.3rem;
 }
-/* Rotated view: box sized in PhotoViewer.jsx, image centered in it and turned */
+/* Rotated view: box sized in PhotoViewer.tsx, image centered in it and turned */
 .photo-dialog-rotated {
   position: relative;
   margin: 0 auto;

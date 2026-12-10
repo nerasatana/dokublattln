@@ -1,0 +1,19 @@
+// Server, shared code, scripts, configs and server tests (Node).
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": [
+    "server",
+    "shared",
+    "scripts",
+    "test/server",
+    "test/helpers",
+    "test/fixtures",
+    "test/setup/server.ts",
+    "*.config.ts"
+  ]
+}

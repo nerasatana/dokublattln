@@ -25,14 +25,16 @@ npm run dev      # → http://localhost:5173
 | `npm run seed`               | Copy missing sample entries from `sample-data/` (not if you have own entries)        |
 | `npm run import -- <folder>` | Import existing entries, e.g. from a backup, into the data folder                    |
 | `npm run lint`               | Check the code with ESLint (`lint:fix` fixes what it can)                            |
+| `npm run typecheck`          | Check the TypeScript types of server, browser and tests (`tsc -b`)                   |
 | `npm run format`             | Format all files with Prettier (`format:check` only checks)                          |
 | `npm test`                   | Run all tests (`test:watch`, `test:coverage`) – see [test/README.md](test/README.md) |
 
 ## Stack
 
-Node 22 · Express 5 · React 19 · React Router 7 · Vite.
+TypeScript (strict) · Node 22 · Express 5 · React 19 · React Router 7 · Vite.
 SQLite via `node:sqlite` (FTS5) · OCR with `tesseract.js` (German language data as an npm package) ·
 PDF text with `unpdf` · images with `sharp` · PDF export with `pdfkit` · Markdown with `marked` + DOMPurify.
+The server runs its TypeScript directly with `tsx` (no build step); Vite compiles the browser code.
 
 ## Configuration
 
@@ -106,48 +108,50 @@ Markdown (GFM, line breaks are preserved), e.g. tables and lists.
 
 - Categories are managed on the page "Kategorien" and stored in `<data>/categories.json` (name, icon, colour, one
   default). Missing file = the starting set `Ablauf`, `Gerät`, `Hygiene`, `Kontakt`, `Notfall`, `Sonstiges`
-  (`shared/categories.js`). They are data, so they keep their German names in every UI language. Renaming or deleting one rewrites the Markdown files
+  (`shared/categories.ts`). They are data, so they keep their German names in every UI language. Renaming or deleting one rewrites the Markdown files
   of the affected entries (also in the trash); the default category can only be renamed. An entry with an unknown
   category is filed under the default one.
 - Required when saving through the app: title, category, at least one tag, description.
 - File names are assigned by the server: first photo = `<id>.<ext>`, further ones `<id>-<6 chars>.<ext>`.
-- Limits (`shared/limits.js`): 20 photos of up to 15 MB, 10 PDFs of up to 50 MB, 20 links per entry.
+- Limits (`shared/limits.ts`): 20 photos of up to 15 MB, 10 PDFs of up to 50 MB, 20 links per entry.
 - Deleting moves the file, photos and PDFs to `trash/`. Permanent deletion only happens there, after confirmation.
 
 ## Project structure
 
 ```
 server/
-  index.js        startup: create folders, build index, Express
-  config.js       paths, port, OCR threshold (no side effects, also used by vite.config.js)
-  migrate.js      normalises folder and field names in the data folder on start
-  routes.js       API routes, error handling
-  categoryStore.js read/write categories.json
-  categories.js   add, rename and delete categories (moves the entries)
-  entries.js      create/read/update/delete entries, validation, trash
-  markdown.js     entry ↔ Markdown file
-  db.js           SQLite index and search
-  reindex.js      rebuild the index from the files
-  inbox.js        accept uploads (check type, assign names)
-  ocr.js          text recognition (tesseract.js worker)
-  pdf.js          text from PDF attachments
-  exportPdf.js    all entries as one PDF (table of contents, bookmarks, page numbers)
-  markdownPdf.js  render Markdown in the PDF export
-  pdfPhotos.js    downscaled photos for the PDF exports (sharp, cache)
-  tagGroups.js    parent groups for the tag filter
-  stopwords.js    filler words for "similar entries"
-shared/           used by server and browser: categories, limits, link rules, Markdown settings, imported as `#shared/…`
+  index.ts        startup: create folders, build index, Express
+  config.ts       paths, port, OCR threshold (no side effects, also used by vite.config.ts)
+  migrate.ts      normalises folder and field names in the data folder on start
+  routes.ts       API routes, error handling
+  categoryStore.ts read/write categories.json
+  categories.ts   add, rename and delete categories (moves the entries)
+  entries.ts      create/read/update/delete entries, trash
+  entrySchemas.ts checks of entry requests (zod), with the German error messages
+  markdown.ts     entry ↔ Markdown file
+  db.ts           SQLite index and search
+  reindex.ts      rebuild the index from the files
+  inbox.ts        accept uploads (check type, assign names)
+  ocr.ts          text recognition (tesseract.js worker)
+  pdf.ts          text from PDF attachments
+  exportPdf.ts    all entries as one PDF (table of contents, bookmarks, page numbers)
+  markdownPdf.ts  render Markdown in the PDF export
+  pdfPhotos.ts    downscaled photos for the PDF exports (sharp, cache)
+  tagGroups.ts    parent groups for the tag filter
+  stopwords.ts    filler words for "similar entries"
+shared/           used by server and browser: API types (types.ts), categories, limits, link rules, Markdown settings,
+                  imported as `#shared/…`
   i18n/           UI and PDF texts per language (en.json, de.json) and the list of languages
 client/src/
   pages/          Home (search), NewChoice, NewEntry, Detail, Edit, Trash, Export, Categories
   components/     form, photos, links, result card, dialogs …
-  i18n.js         i18next setup: start language, language switch, <html lang>
-  api.js          fetch wrapper (GET with retry); messages from the server stay German
-  prepareImage.js rotate, downscale and greyscale photos in the browser for OCR
+  i18n.ts         i18next setup: start language, language switch, <html lang>
+  api.ts          fetch wrapper (GET with retry); messages from the server stay German
+  prepareImage.ts rotate, downscale and greyscale photos in the browser for OCR
   tokens.css      design tokens: all colours, shadows, radii (light/dark)
   styles.css      global styles, layout, page and component classes
-  muiTheme.js     look of the MUI components; palette derived from tokens.css
-scripts/          seed.js, import.js
+  muiTheme.ts     look of the MUI components; palette derived from tokens.css
+scripts/          seed.ts, import.ts
 sample-data/      sample entries
 ```
 
@@ -157,16 +161,16 @@ sample-data/      sample entries
 | ------------------------------------------------------- | ------------------------------------------------------------------------ |
 | Colours, shadows, radii, font sizes (light and dark)    | `tokens.css` only – everywhere else `var(--…)`                           |
 | Global styles, layout, classes for pages and components | `styles.css`                                                             |
-| Look of MUI components everywhere (Button, Dialog, …)   | `muiTheme.js` (`components`), values as `var(--…)`                       |
+| Look of MUI components everywhere (Button, Dialog, …)   | `muiTheme.ts` (`components`), values as `var(--…)`                       |
 | Styles of one component that depend on its props/state  | `sx` in that component, values as `var(--…)`; long or page-level → class |
 
 - Scales instead of single values:
   - radii `--radius-tiny` (marks, code) · `-small` (buttons, fields) · `--radius` (cards) · `-large` (panels, dialogs) · `-pill`
   - font sizes `--font-2xs` … `--font-2xl`, plus `--font-body` (reading text), `--font-h1`, `--font-display`, `--font-hero`
   - allowed besides the tokens: `0`, `50%` (circles), `inherit`, `1rem` and `em` (relative to the surrounding text)
-- The MUI palette and `shape.borderRadius` are read from `tokens.css` (`designTokens.js`), so a value is changed in one place.
+- The MUI palette and `shape.borderRadius` are read from `tokens.css` (`designTokens.ts`), so a value is changed in one place.
 - Print styles (`@media print`) may use fixed colours and sizes – paper is always white.
-- `test/client/design-tokens.test.js` fails if a colour, radius or font size is written as a fixed value outside `tokens.css`.
+- `test/client/design-tokens.test.ts` fails if a colour, radius or font size is written as a fixed value outside `tokens.css`.
 
 ### Languages
 
@@ -174,11 +178,11 @@ sample-data/      sample entries
   (outside components: `i18n.t`). Plurals use `_one` / `_other` with `{ count }`.
 - Start language: the last choice (localStorage `doku-language`), else the browser language, else English.
   Texts missing in a language fall back to English.
-- Dates and numbers follow the language (`currentLocale()` in `i18n.js`), and so do the MUI texts (`muiTexts` in
-  `muiTheme.js`) and the full PDF export (the client sends `?language=`).
+- Dates and numbers follow the language (`currentLocale()` in `i18n.ts`), and so do the MUI texts (`muiTexts` in
+  `muiTheme.ts`) and the full PDF export (the client sends `?language=`).
 - New language: copy `en.json` to `<code>.json`, translate it and add one line to `LANGUAGES` in
-  `shared/i18n/index.js`.
-- `test/server/i18n.test.js` fails if a key used in the code is missing in `en.json` or if the languages differ in
+  `shared/i18n/index.ts`.
+- `test/server/i18n.test.ts` fails if a key used in the code is missing in `en.json` or if the languages differ in
   keys or placeholders.
 - Not translated: messages from the server, the OCR language, and data such as category and tag names.
 
@@ -248,7 +252,7 @@ terms with at least one from title/tags.
 - Single entry: the browser's print dialog with print CSS and downscaled photos (`/print`).
 - All entries: server-side with pdfkit, one export at a time, file kept in the system temp folder for 30 min.
   Photos max. 2000 px, JPEG quality 80 (≈ 1/7 of the original size), pre-computed in the background.
-  Font Noto Sans; characters it lacks (arrows, ≥ …) are replaced (`printable()` in `exportPdf.js`).
+  Font Noto Sans; characters it lacks (arrows, ≥ …) are replaced (`printable()` in `exportPdf.ts`).
 
 ## Limitations
 
