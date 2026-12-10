@@ -18,7 +18,6 @@ const renderPage = () => {
   );
 };
 
-// While hidden (visibility: hidden) the button is not in the accessibility tree
 const isVisible = () => screen.queryByRole('button', { name: 'Back to top' }) !== null;
 
 beforeEach(() => {

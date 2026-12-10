@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp } from 'lucide-react';
-import StyledScrollToTop from './styled/StyledScrollToTop.tsx';
+import StyledScrollToTop from './StyledScrollToTop.tsx';
 
 const ScrollToTop = () => {
   const { t } = useTranslation();

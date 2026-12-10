@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArchiveRestore, ArrowLeft, Camera, Eye, FileText, Image, Paperclip, Trash2 } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import ButtonBase from '@mui/material/ButtonBase';
 import MuiLink from '@mui/material/Link';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -134,9 +135,9 @@ const Trash = () => {
               <ListItem key={e.id} className='trash-item'>
                 <Box className='trash-info'>
                   {e.category && <CategoryLabel name={e.category} />}
-                  <Button variant='plain' className='trash-title trash-title-button' onClick={() => setPreview(e)}>
+                  <ButtonBase className='trash-title trash-title-button' onClick={() => setPreview(e)}>
                     {e.title}
-                  </Button>
+                  </ButtonBase>
                   <Box component='span' className='trash-meta'>
                     {e.deletedAt && t('trash.deletedOn', { date: formatDate(e.deletedAt) })}
                     {e.photoCount > 0 && (

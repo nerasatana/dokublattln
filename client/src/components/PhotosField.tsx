@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, TriangleAlert, Upload, X } from 'lucide-react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import ButtonBase from '@mui/material/ButtonBase';
 import FormControl from '@mui/material/FormControl';
 import FormLabel from '@mui/material/FormLabel';
 import List from '@mui/material/List';
@@ -101,8 +102,7 @@ const PhotosField = ({ photos, setPhotos, locked, title = '' }: PhotosFieldProps
                     </Box>
                   </Box>
                 ) : (
-                  <Button
-                    variant='plain'
+                  <ButtonBase
                     className='photo-tile-image'
                     onClick={() => setViewerIndex(shown.indexOf(p))}
                     disabled={p.status === 'loading'}
@@ -122,7 +122,7 @@ const PhotosField = ({ photos, setPhotos, locked, title = '' }: PhotosFieldProps
                         {t('photos.cover')}
                       </Box>
                     )}
-                  </Button>
+                  </ButtonBase>
                 )}
                 <Stack direction='row' className='photo-tile-actions'>
                   {p.status !== 'error' && (
