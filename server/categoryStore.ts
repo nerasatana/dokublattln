@@ -22,7 +22,7 @@ const filePath = () => path.join(config.dataPath, 'categories.json');
 export const sameName = (a: string, b: string) => a.toLocaleLowerCase('de') === b.toLocaleLowerCase('de');
 
 // Tolerates hand edits: unknown icons/colours fall back, duplicates are dropped, there is always one default.
-function normalize(data: unknown): Category[] {
+const normalize = (data: unknown): Category[] => {
   const list: Category[] = [];
   const items = Array.isArray(data) ? data.filter(isRaw) : [];
   for (const c of items) {
@@ -42,10 +42,10 @@ function normalize(data: unknown): Category[] {
   if (fallback) fallback.isDefault = true;
   else list.push({ name: DEFAULT_CATEGORY, icon: 'folder', tone: 'gray', isDefault: true });
   return sortAlphabetically(list, (c) => c.name);
-}
+};
 
 /** All categories, alphabetical: { name, icon, tone, isDefault } */
-export function readCategories(): Category[] {
+export const readCategories = (): Category[] => {
   let text: string;
   try {
     text = fs.readFileSync(filePath(), 'utf8');
@@ -59,9 +59,9 @@ export function readCategories(): Category[] {
   } catch (err) {
     throw new Error(`categories.json is not valid JSON: ${errorMessage(err)}`, { cause: err });
   }
-}
+};
 
-export function writeCategories(list: Category[]) {
+export const writeCategories = (list: Category[]) => {
   const data = sortAlphabetically(list, (c) => c.name).map(({ name, icon, tone, isDefault }) => ({
     name,
     icon,
@@ -72,7 +72,7 @@ export function writeCategories(list: Category[]) {
   const tmp = `${filePath()}.tmp`;
   fs.writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
   fs.renameSync(tmp, filePath());
-}
+};
 
 export const categoryNames = () => readCategories().map((c) => c.name);
 export const isCategory = (name: unknown): name is string => typeof name === 'string' && categoryNames().includes(name);

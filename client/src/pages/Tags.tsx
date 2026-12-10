@@ -46,7 +46,7 @@ const quotedList = (t: TFunction, tags: string[]) => {
 };
 const MAX_LISTED_ENTRIES = 8;
 
-export default function Tags() {
+const Tags = () => {
   const { t } = useTranslation();
   usePageTitle(t('nav.tags'));
   const view = useViewPreference('tag');
@@ -84,14 +84,14 @@ export default function Tags() {
     .map((g) => ({ ...g, tags: g.tags.filter((item) => lower(item.tag).includes(searchText)) }))
     .filter((g) => g.tags.length || (!searchText && !g.isOther));
 
-  function done(next: TagGroup[], message: string) {
+  const done = (next: TagGroup[], message: string) => {
     setGroups(next);
     setError('');
     setSuccess(message);
-  }
+  };
 
   // Runs a save from a dialog: returns the error text for the dialog or '' after closing it
-  async function fromDialog(close: (value: null) => void, run: () => Promise<TagGroup[]>, message: string) {
+  const fromDialog = async (close: (value: null) => void, run: () => Promise<TagGroup[]>, message: string) => {
     try {
       done(await run(), message);
     } catch (err) {
@@ -99,9 +99,9 @@ export default function Tags() {
     }
     close(null);
     return '';
-  }
+  };
 
-  function saveTag({ name, group }: { name: string; group?: string }) {
+  const saveTag = ({ name, group }: { name: string; group?: string }) => {
     const before = editing?.tag;
     if (!before) return fromDialog(setEditing, () => createTag({ name, group }), t('tagsPage.created', { name }));
     const merged = allTags.some((item) => item !== before && lower(item.tag) === lower(name));
@@ -114,9 +114,9 @@ export default function Tags() {
           ? t('tagsPage.inGroup', { name, group })
           : t('tagsPage.noGroup', { name });
     return fromDialog(setEditing, () => updateTag(before.tag, { name, group }), message);
-  }
+  };
 
-  function saveGroup(values: { name: string; icon: string }) {
+  const saveGroup = (values: { name: string; icon: string }) => {
     const before = editingGroup?.group;
     if (!before) {
       return fromDialog(
@@ -130,26 +130,26 @@ export default function Tags() {
         ? t('categories.renamed', { from: before.name, to: values.name })
         : t('categories.saved', { name: values.name });
     return fromDialog(setEditingGroup, () => updateTagGroup(before.name, values), message);
-  }
+  };
 
-  function askRemoveGroup(group: TagGroup | null) {
+  const askRemoveGroup = (group: TagGroup | null) => {
     setRemovingGroup(group);
     setDeleteGroupTags(false);
     setGroupImpact(null);
     setReplaceWith('');
     setReplaceError('');
-  }
+  };
 
-  function chooseDeleteGroupTags(value: boolean) {
+  const chooseDeleteGroupTags = (value: boolean) => {
     setDeleteGroupTags(value);
     if (value && !groupImpact && removingGroup) {
       loadTagGroupImpact(removingGroup.name)
         .then(setGroupImpact)
         .catch((err) => setReplaceError(errorMessage(err)));
     }
-  }
+  };
 
-  async function removeGroup() {
+  const removeGroup = async () => {
     if (!removingGroup) return;
     const { name, tags } = removingGroup;
     const withTags = deleteGroupTags && tags.length > 0;
@@ -178,15 +178,15 @@ export default function Tags() {
     } finally {
       setBusy(false);
     }
-  }
+  };
 
-  function askRemove(tag: TagInfo) {
+  const askRemove = (tag: TagInfo) => {
     setRemoving(tag);
     setReplaceWith('');
     setReplaceError('');
-  }
+  };
 
-  async function remove() {
+  const remove = async () => {
     if (!removing) return;
     const { tag, count, only } = removing;
     const replacement = replaceWith.trim();
@@ -211,32 +211,32 @@ export default function Tags() {
     } finally {
       setBusy(false);
     }
-  }
+  };
 
   return (
     <section>
-      <Link to="/" className="back">
-        <ArrowLeft aria-hidden="true" size={18} />
+      <Link to='/' className='back'>
+        <ArrowLeft aria-hidden='true' size={18} />
         {t('notFound.home')}
       </Link>
 
-      <header className="detail-head">
-        <Box className="detail-title-block">
-          <Typography variant="h1">{t('nav.tags')}</Typography>
-          <Typography className="detail-date">{t('tagsPage.intro')}</Typography>
+      <header className='detail-head'>
+        <Box className='detail-title-block'>
+          <Typography variant='h1'>{t('nav.tags')}</Typography>
+          <Typography className='detail-date'>{t('tagsPage.intro')}</Typography>
         </Box>
-        <Stack direction="row" className="tag-page-actions">
+        <Stack direction='row' className='tag-page-actions'>
           <Button
-            variant="outlined"
-            color="inherit"
-            startIcon={<Plus aria-hidden="true" size={16} />}
+            variant='outlined'
+            color='inherit'
+            startIcon={<Plus aria-hidden='true' size={16} />}
             onClick={() => setEditingGroup({ group: null, key: Date.now() })}
           >
             {t('tagsPage.newGroup')}
           </Button>
           <Button
-            variant="contained"
-            startIcon={<Plus aria-hidden="true" size={16} />}
+            variant='contained'
+            startIcon={<Plus aria-hidden='true' size={16} />}
             onClick={() => setEditing({ tag: null, group: '', key: Date.now() })}
           >
             {t('tagDialog.new')}
@@ -244,58 +244,58 @@ export default function Tags() {
         </Stack>
       </header>
 
-      <Message kind="success">{success}</Message>
+      <Message kind='success'>{success}</Message>
       <Message>{error}</Message>
 
       {groups === null && <Loading>{t('tagsPage.loading')}</Loading>}
-      {groups?.length === 0 && !error && <Typography className="hint">{t('tagsPage.empty')}</Typography>}
+      {groups?.length === 0 && !error && <Typography className='hint'>{t('tagsPage.empty')}</Typography>}
 
       {groups && groups.length > 0 && (
-        <Stack direction="row" className="tag-page-bar">
+        <Stack direction='row' className='tag-page-bar'>
           {allTags.length > 0 && (
             <TextField
-              type="search"
-              size="small"
+              type='search'
+              size='small'
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('tagFilter.searchPlaceholder')}
-              autoComplete="off"
-              className="tag-page-search"
+              autoComplete='off'
+              className='tag-page-search'
               slotProps={{
                 htmlInput: { 'aria-label': t('tagFilter.search') },
                 input: {
                   startAdornment: (
-                    <InputAdornment position="start" sx={{ color: 'var(--text-muted)' }}>
-                      <Search aria-hidden="true" size={16} />
+                    <InputAdornment position='start' sx={{ color: 'var(--text-muted)' }}>
+                      <Search aria-hidden='true' size={16} />
                     </InputAdornment>
                   ),
                 },
               }}
             />
           )}
-          <ViewToggle page="tag" />
+          <ViewToggle page='tag' />
         </Stack>
       )}
       {searchText && visibleGroups.length === 0 && (
-        <Typography className="hint">{t('tagFilter.noMatch', { query: query.trim() })}</Typography>
+        <Typography className='hint'>{t('tagFilter.noMatch', { query: query.trim() })}</Typography>
       )}
 
       {visibleGroups.map((g) => {
         const { Icon, tone } = groupStyle(g.icon);
         return (
-          <section key={g.name} className="tag-section" aria-label={groupLabel(g)}>
-            <Stack direction="row" className="tag-section-bar">
-              <Typography variant="h2" className="tag-section-head">
-                <Box component="span" className={`tag-group-icon ${tone}`} aria-hidden="true">
+          <section key={g.name} className='tag-section' aria-label={groupLabel(g)}>
+            <Stack direction='row' className='tag-section-bar'>
+              <Typography variant='h2' className='tag-section-head'>
+                <Box component='span' className={`tag-group-icon ${tone}`} aria-hidden='true'>
                   <Icon size={18} />
                 </Box>
                 {groupLabel(g)}
-                <Box component="span" className="tag-section-count">
+                <Box component='span' className='tag-section-count'>
                   {t('tags.count', { count: g.tags.length })}
                 </Box>
               </Typography>
               {!g.isOther && (
-                <Box component="span" className="tag-item-actions">
+                <Box component='span' className='tag-item-actions'>
                   <IconAction
                     label={t('tagsPage.editGroupNamed', { name: g.name })}
                     title={t('tagsPage.editGroup')}
@@ -303,55 +303,55 @@ export default function Tags() {
                       setEditingGroup({ group: groups?.find((x) => x.name === g.name) ?? null, key: Date.now() })
                     }
                   >
-                    <Pencil aria-hidden="true" size={18} />
+                    <Pencil aria-hidden='true' size={18} />
                   </IconAction>
                   <IconAction
-                    tone="danger"
+                    tone='danger'
                     label={t('tagsPage.deleteGroupNamed', { name: g.name })}
                     title={t('tagsPage.deleteGroup')}
                     onClick={() => askRemoveGroup(groups?.find((x) => x.name === g.name) ?? null)}
                   >
-                    <Trash2 aria-hidden="true" size={18} />
+                    <Trash2 aria-hidden='true' size={18} />
                   </IconAction>
                 </Box>
               )}
             </Stack>
-            <Box className="tag-section-body">
+            <Box className='tag-section-body'>
               {g.tags.length === 0 && (
-                <Typography className="hint tag-section-empty">{t('tagsPage.groupEmpty')}</Typography>
+                <Typography className='hint tag-section-empty'>{t('tagsPage.groupEmpty')}</Typography>
               )}
               <List className={view === 'list' ? 'tag-list list-view' : 'tag-list'}>
                 {g.tags.map((item) => (
-                  <ListItem key={item.tag} className="tag-item">
-                    <Box className="category-item-text">
-                      <Box component="span" className="category-item-name">
+                  <ListItem key={item.tag} className='tag-item'>
+                    <Box className='category-item-text'>
+                      <Box component='span' className='category-item-name'>
                         {item.tag}
                       </Box>
                       {item.count > 0 ? (
-                        <Link to={`/?tag=${encodeURIComponent(item.tag)}`} className="category-item-count">
+                        <Link to={`/?tag=${encodeURIComponent(item.tag)}`} className='category-item-count'>
                           {t('tags.entryCount', { count: item.count })}
                         </Link>
                       ) : (
-                        <Box component="span" className="category-item-count">
+                        <Box component='span' className='category-item-count'>
                           {t('categories.noEntries')}
                         </Box>
                       )}
                     </Box>
-                    <Box component="span" className="tag-item-actions">
+                    <Box component='span' className='tag-item-actions'>
                       <IconAction
                         label={t('common.editNamed', { name: item.tag })}
                         title={t('common.edit')}
                         onClick={() => setEditing({ tag: item, group: g.isOther ? '' : g.name, key: Date.now() })}
                       >
-                        <Pencil aria-hidden="true" size={18} />
+                        <Pencil aria-hidden='true' size={18} />
                       </IconAction>
                       <IconAction
-                        tone="danger"
+                        tone='danger'
                         label={t('common.deleteNamed', { name: item.tag })}
                         title={t('common.delete')}
                         onClick={() => askRemove(item)}
                       >
-                        <Trash2 aria-hidden="true" size={18} />
+                        <Trash2 aria-hidden='true' size={18} />
                       </IconAction>
                     </Box>
                   </ListItem>
@@ -403,21 +403,21 @@ export default function Tags() {
               aria-label={t('tagsPage.groupTags')}
               value={deleteGroupTags ? 'delete' : 'keep'}
               onChange={(event) => chooseDeleteGroupTags(event.target.value === 'delete')}
-              className="group-delete-choice"
+              className='group-delete-choice'
             >
               <FormControlLabel
-                value="keep"
+                value='keep'
                 control={<Radio />}
                 label={t('tagsPage.keepTags', { other: t('tags.otherGroup') })}
               />
-              <FormControlLabel value="delete" control={<Radio />} label={t('tagsPage.deleteTags')} />
+              <FormControlLabel value='delete' control={<Radio />} label={t('tagsPage.deleteTags')} />
             </RadioGroup>
             {deleteGroupTags && !groupImpact && !replaceError && <Loading>{t('tagsPage.counting')}</Loading>}
             {deleteGroupTags && groupImpact && (
               <Alert
                 severity={groupImpact.entries === 0 ? 'info' : 'warning'}
-                role="status"
-                className="group-delete-impact"
+                role='status'
+                className='group-delete-impact'
               >
                 {groupImpact.entries === 0 ? (
                   t('tagsPage.tagsUnused')
@@ -429,19 +429,19 @@ export default function Tags() {
                       <>
                         {' '}
                         {t('tagsPage.orphans', { count: groupImpact.orphans })}
-                        <List className="orphan-list" aria-label={t('tagsPage.orphanList')}>
+                        <List className='orphan-list' aria-label={t('tagsPage.orphanList')}>
                           {groupImpact.orphanEntries.slice(0, MAX_LISTED_ENTRIES).map((e) => (
                             <ListItem key={e.id}>
-                              <Box component="span" className="orphan-title">
+                              <Box component='span' className='orphan-title'>
                                 {e.title}
                               </Box>
-                              <Box component="span" className="orphan-tags">
+                              <Box component='span' className='orphan-tags'>
                                 {t('tagsPage.onlyTags', { count: e.tags.length, tags: quotedList(t, e.tags) })}
                               </Box>
                             </ListItem>
                           ))}
                           {groupImpact.orphans > MAX_LISTED_ENTRIES && (
-                            <ListItem className="orphan-more">
+                            <ListItem className='orphan-more'>
                               {t('tagsPage.andMore', { count: groupImpact.orphans - MAX_LISTED_ENTRIES })}
                             </ListItem>
                           )}
@@ -504,4 +504,6 @@ export default function Tags() {
       </ConfirmDialog>
     </section>
   );
-}
+};
+
+export default Tags;

@@ -10,7 +10,7 @@ interface ReplacementTagFieldProps {
   error?: string;
 }
 
-export default function ReplacementTagField({ options, value, onChange, error }: ReplacementTagFieldProps) {
+const ReplacementTagField = ({ options, value, onChange, error }: ReplacementTagFieldProps) => {
   const { t } = useTranslation();
   return (
     <Autocomplete
@@ -30,4 +30,6 @@ export default function ReplacementTagField({ options, value, onChange, error }:
       sx={{ mt: '1rem' }}
     />
   );
-}
+};
+
+export default ReplacementTagField;

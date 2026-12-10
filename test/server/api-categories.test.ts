@@ -22,11 +22,11 @@ const storedFile = async (): Promise<Category[]> =>
 const markdownOf = (id: string, folder = 'entries') => fs.readFile(path.join(dataDir(folder), `${id}.md`), 'utf8');
 const searchIds = async (query: string) => (await api.get(`/search?${query}`)).data.results.map((r) => r.id);
 
-async function newEntry(category: string, title = 'Eintrag') {
+const newEntry = async (category: string, title = 'Eintrag') => {
   const { status, data } = await api.post('/entries', entryInput({ title, category }));
   expect(status).toBe(201);
   return data;
-}
+};
 
 describe('categories file', () => {
   it('starts with the default categories, Sonstiges as default', async () => {

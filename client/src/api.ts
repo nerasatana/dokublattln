@@ -32,7 +32,7 @@ const RETRY_DELAYS_MS = [300, 1000, 2500];
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // GET requests are retried on short connection problems; changes are not.
-async function fetchWithRetry(url: string, options: RequestInit): Promise<Response> {
+const fetchWithRetry = async (url: string, options: RequestInit): Promise<Response> => {
   const canRetry = (options.method ?? 'GET').toUpperCase() === 'GET';
   for (let attempt = 0; ; attempt++) {
     const last = !canRetry || attempt >= RETRY_DELAYS_MS.length;
@@ -44,7 +44,7 @@ async function fetchWithRetry(url: string, options: RequestInit): Promise<Respon
     }
     await wait(RETRY_DELAYS_MS[attempt] ?? 0);
   }
-}
+};
 
 export const isNotFoundError = (err: unknown) => {
   const status = (err as ApiError | null)?.status;
@@ -52,7 +52,7 @@ export const isNotFoundError = (err: unknown) => {
 };
 
 // The answer is not checked at runtime: server and client are built from the same types.
-async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
+const request = async <T>(url: string, options: RequestInit = {}): Promise<T> => {
   let response: Response;
   try {
     response = await fetchWithRetry(url, options);
@@ -73,32 +73,32 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
     });
   }
   return data as T;
-}
+};
 
-function asJson(method: string, data: unknown): RequestInit {
+const asJson = (method: string, data: unknown): RequestInit => {
   return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) };
-}
+};
 
 const entryUrl = (id: string) => `/api/entries/${encodeURIComponent(id)}`;
 
-export function analyze(photo: Blob, ocrImage?: Blob | null) {
+export const analyze = (photo: Blob, ocrImage?: Blob | null) => {
   const form = new FormData();
   form.append('photo', photo);
   if (ocrImage) form.append('ocrImage', ocrImage, 'ocr.png');
   return request<AnalyzeResult>('/api/analyze', { method: 'POST', body: form });
-}
+};
 
-export function uploadPhotoOnly(photo: Blob) {
+export const uploadPhotoOnly = (photo: Blob) => {
   const form = new FormData();
   form.append('photo', photo);
   return request<AnalyzeResult>('/api/analyze?ocr=no', { method: 'POST', body: form });
-}
+};
 
-export function uploadAttachment(file: Blob) {
+export const uploadAttachment = (file: Blob) => {
   const form = new FormData();
   form.append('pdf', file);
   return request<UploadedAttachment>('/api/attachments', { method: 'POST', body: form });
-}
+};
 
 export const attachmentUrl = (file: string) => `/api/attachments/${encodeURIComponent(file)}`;
 
@@ -122,14 +122,14 @@ export const loadEntryPage = (page: number, pageSize: number, sort: Sort = 'newe
 export const loadNeighbors = (id: string, sort: Sort = 'newest') =>
   request<Neighbors>(`/api/entries/${encodeURIComponent(id)}/neighbors?sort=${sort}`);
 
-export function search(q: string, category: string, tags: string[] = [], reviewOnly = false) {
+export const search = (q: string, category: string, tags: string[] = [], reviewOnly = false) => {
   const searchParams = new URLSearchParams();
   if (q) searchParams.set('q', q);
   if (category) searchParams.set('category', category);
   for (const t of tags) searchParams.append('tag', t);
   if (reviewOnly) searchParams.set('review', '1');
   return request<SearchResponse>(`/api/search?${searchParams}`);
-}
+};
 
 export const loadTrash = () => request<TrashContents>('/api/trash');
 export const loadTrashEntry = (id: string) => request<Entry>(`/api/trash/${encodeURIComponent(id)}`);

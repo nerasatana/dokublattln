@@ -24,7 +24,7 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-export default function ConfirmDialog({
+const ConfirmDialog = ({
   isOpen,
   title,
   Icon,
@@ -36,7 +36,7 @@ export default function ConfirmDialog({
   initialFocus,
   onConfirm,
   onCancel,
-}: ConfirmDialogProps) {
+}: ConfirmDialogProps) => {
   const { t } = useTranslation();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -51,28 +51,28 @@ export default function ConfirmDialog({
       aria-describedby={`${id}-text`}
       fullWidth
     >
-      <Box className="confirm-body">
-        <Stack direction="row" className="confirm-head">
+      <Box className='confirm-body'>
+        <Stack direction='row' className='confirm-head'>
           {Icon && (
-            <Box component="span" className="confirm-icon" aria-hidden="true">
+            <Box component='span' className='confirm-icon' aria-hidden='true'>
               <Icon size={22} />
             </Box>
           )}
-          <Typography variant="h2" id={`${id}-title`}>
+          <Typography variant='h2' id={`${id}-title`}>
             {title}
           </Typography>
         </Stack>
 
-        <Box id={`${id}-text`} className="confirm-text">
+        <Box id={`${id}-text`} className='confirm-text'>
           {children}
         </Box>
 
-        <ButtonRow className="confirm-buttons">
-          <Button variant="outlined" color="inherit" ref={cancelRef} onClick={onCancel} disabled={busy}>
+        <ButtonRow className='confirm-buttons'>
+          <Button variant='outlined' color='inherit' ref={cancelRef} onClick={onCancel} disabled={busy}>
             {cancelText ?? t('common.cancel')}
           </Button>
           <Button
-            variant="contained"
+            variant='contained'
             color={tone === 'danger' ? 'error' : 'primary'}
             onClick={onConfirm}
             loading={busy}
@@ -83,4 +83,6 @@ export default function ConfirmDialog({
       </Box>
     </AppDialog>
   );
-}
+};
+
+export default ConfirmDialog;

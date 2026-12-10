@@ -23,7 +23,7 @@ interface SearchResultsProps {
   reviewOnly: boolean;
 }
 
-export default function SearchResults({ q, category, tags, reviewOnly }: SearchResultsProps) {
+const SearchResults = ({ q, category, tags, reviewOnly }: SearchResultsProps) => {
   const { t } = useTranslation();
   const tagKey = JSON.stringify(tags);
   const [result, setResult] = useState<SearchResponse | null>(null);
@@ -62,28 +62,28 @@ export default function SearchResults({ q, category, tags, reviewOnly }: SearchR
   };
   return (
     <Box className={isLoading ? 'results loading' : 'results'} aria-busy={isLoading}>
-      <Stack direction="row" className="results-head">
-        <Typography className="result-count" role="status">
+      <Stack direction='row' className='results-head'>
+        <Typography className='result-count' role='status'>
           {corrected && (
-            <Box component="span" className="correction-note">
+            <Box component='span' className='correction-note'>
               {t('search.corrected', { q })}
             </Box>
           )}{' '}
           {resultsText(results.length, truncated, searched, category, tags, reviewOnly)}
         </Typography>
-        {results.length > 0 && <ViewToggle page="entry" />}
+        {results.length > 0 && <ViewToggle page='entry' />}
       </Stack>
 
       {results.length === 0 ? (
-        <Box className="empty-state">
-          <Search className="empty-icon" aria-hidden="true" size={40} />
-          <Typography className="empty-title">{t('search.emptyTitle')}</Typography>
-          {q && <Typography className="hint">{t('search.tip')}</Typography>}
+        <Box className='empty-state'>
+          <Search className='empty-icon' aria-hidden='true' size={40} />
+          <Typography className='empty-title'>{t('search.emptyTitle')}</Typography>
+          {q && <Typography className='hint'>{t('search.tip')}</Typography>}
           <Button
             component={Link}
-            to="/new"
-            variant="contained"
-            startIcon={<Plus aria-hidden="true" size={18} strokeWidth={2.5} />}
+            to='/new'
+            variant='contained'
+            startIcon={<Plus aria-hidden='true' size={18} strokeWidth={2.5} />}
           >
             {t('nav.newEntry')}
           </Button>
@@ -102,19 +102,21 @@ export default function SearchResults({ q, category, tags, reviewOnly }: SearchR
           ))}
         </List>
       )}
-      {truncated && <Typography className="hint">{t('search.truncated')}</Typography>}
+      {truncated && <Typography className='hint'>{t('search.truncated')}</Typography>}
     </Box>
   );
-}
+};
 
-export function resultsText(
+export default SearchResults;
+
+export const resultsText = (
   count: number,
   truncated: boolean,
   q: string,
   category: string,
   tags: string[],
   reviewOnly: boolean,
-): string {
+): string => {
   const t = i18n.t.bind(i18n);
   if (reviewOnly && !q && !category && !tags.length) {
     return count === 0 ? t('search.reviewNone') : t('search.reviewCount', { count });
@@ -134,4 +136,4 @@ export function resultsText(
   }
   if (count === 0) return t('search.noHits', { q, filter });
   return t(truncated ? 'search.hitsMore' : 'search.hits', { count, q, filter });
-}
+};

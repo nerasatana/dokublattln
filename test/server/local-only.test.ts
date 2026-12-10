@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-function request(method: string, path: string, headers: Record<string, string> = {}, body?: string) {
+const request = (method: string, path: string, headers: Record<string, string> = {}, body?: string) => {
   return new Promise<number | undefined>((resolve, reject) => {
     const req = http.request(
       { host: '127.0.0.1', port, method, path, agent: false, headers: { host: `127.0.0.1:${port}`, ...headers } },
@@ -23,7 +23,7 @@ function request(method: string, path: string, headers: Record<string, string> =
     req.on('error', reject);
     req.end(body);
   });
-}
+};
 
 const json = { 'content-type': 'application/json' };
 const similar = (headers: Record<string, string>) =>

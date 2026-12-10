@@ -7,21 +7,21 @@ import { usePager } from '../../client/src/components/Pager.tsx';
 
 const pager = { list: ['a', 'b', 'c'].map((id) => ({ id, title: `Eintrag ${id}` })), returnTo: '/?q=x' };
 
-function Probe() {
+const Probe = () => {
   const { id = '' } = useParams();
   const info = usePager(id, '');
-  return <p data-testid="current">{`${id} (${info?.position} von ${info?.total})`}</p>;
-}
+  return <p data-testid='current'>{`${id} (${info?.position} von ${info?.total})`}</p>;
+};
 
-function renderAt(id: string) {
+const renderAt = (id: string) => {
   render(
     <MemoryRouter initialEntries={[{ pathname: `/entry/${id}`, state: { pager } }]}>
       <Routes>
-        <Route path="/entry/:id" element={<Probe />} />
+        <Route path='/entry/:id' element={<Probe />} />
       </Routes>
     </MemoryRouter>,
   );
-}
+};
 
 const current = () => screen.getByTestId('current').textContent;
 const press = (key: string, options: Record<string, boolean> = {}) =>

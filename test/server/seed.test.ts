@@ -11,22 +11,22 @@ const run = promisify(execFile);
 const samples = (await fs.readdir(path.join(sampleDataPath, 'entries'))).filter((f) => f.endsWith('.md')).sort();
 
 let folderCount = 0;
-async function dataFolder(files: Record<string, string> = {}) {
+const dataFolder = async (files: Record<string, string> = {}) => {
   const dir = path.join(dataPath(), `seed-${++folderCount}`);
   for (const [name, content] of Object.entries(files)) {
     await fs.mkdir(path.dirname(path.join(dir, name)), { recursive: true });
     await fs.writeFile(path.join(dir, name), content);
   }
   return dir;
-}
+};
 
-async function seed(dir: string) {
+const seed = async (dir: string) => {
   const { stdout } = await run(process.execPath, ['--import', 'tsx', 'scripts/seed.ts'], {
     cwd: projectRoot,
     env: { ...process.env, DOKU_DATA: dir },
   });
   return stdout;
-}
+};
 
 const entriesIn = async (dir: string) => (await fs.readdir(path.join(dir, 'entries')).catch(() => [])).sort();
 

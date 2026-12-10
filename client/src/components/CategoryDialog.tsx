@@ -25,7 +25,7 @@ interface CategoryDialogProps {
  * Add (category = null) or change a category. onSave({ name, icon, tone }) returns an error text or ''.
  * Mount it with a new key for every opening so it starts from the given values.
  */
-export default function CategoryDialog({ open, category, onSave, onClose }: CategoryDialogProps) {
+const CategoryDialog = ({ open, category, onSave, onClose }: CategoryDialogProps) => {
   const { t } = useTranslation();
   const id = useId();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -41,7 +41,7 @@ export default function CategoryDialog({ open, category, onSave, onClose }: Cate
   const renamed = category && values.name.trim() !== category.name;
   const PreviewIcon = CATEGORY_ICON_COMPONENTS[values.icon];
 
-  async function submit(event: FormEvent) {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!values.name.trim()) {
       setError(t('categories.dialog.nameMissing'));
@@ -52,7 +52,7 @@ export default function CategoryDialog({ open, category, onSave, onClose }: Cate
     const message = await onSave({ ...values, name: values.name.trim() });
     setBusy(false);
     if (message) setError(message);
-  }
+  };
 
   return (
     <AppDialog
@@ -63,12 +63,12 @@ export default function CategoryDialog({ open, category, onSave, onClose }: Cate
       aria-labelledby={`${id}-title`}
       fullWidth
     >
-      <Box component="form" className="confirm-body category-dialog" onSubmit={submit} noValidate>
-        <Stack direction="row" className="confirm-head">
-          <Box component="span" className="confirm-icon confirm-icon-neutral" aria-hidden="true">
+      <Box component='form' className='confirm-body category-dialog' onSubmit={submit} noValidate>
+        <Stack direction='row' className='confirm-head'>
+          <Box component='span' className='confirm-icon confirm-icon-neutral' aria-hidden='true'>
             <Tags size={22} />
           </Box>
-          <Typography variant="h2" id={`${id}-title`}>
+          <Typography variant='h2' id={`${id}-title`}>
             {category ? t('categories.dialog.editTitle') : t('categories.dialog.newTitle')}
           </Typography>
         </Stack>
@@ -93,7 +93,7 @@ export default function CategoryDialog({ open, category, onSave, onClose }: Cate
           name={`${id}-icon`}
           value={values.icon}
           onChange={set('icon')}
-          className="icon-choices"
+          className='icon-choices'
           options={CATEGORY_ICONS.map((key) => {
             const Icon = CATEGORY_ICON_COMPONENTS[key];
             const label = t(`icons.${key}`);
@@ -111,7 +111,7 @@ export default function CategoryDialog({ open, category, onSave, onClose }: Cate
           name={`${id}-tone`}
           value={values.tone}
           onChange={set('tone')}
-          className="tone-choices"
+          className='tone-choices'
           options={CATEGORY_TONES.map((tone) => ({
             value: tone,
             label: t(`tones.${tone}`),
@@ -119,25 +119,27 @@ export default function CategoryDialog({ open, category, onSave, onClose }: Cate
           }))}
         />
 
-        <Stack direction="row" className="category-preview">
-          <Box component="span" className="hint">
+        <Stack direction='row' className='category-preview'>
+          <Box component='span' className='hint'>
             {t('categories.dialog.preview')}
           </Box>
-          <Box component="span" className={`category-label tone-${values.tone}`}>
-            <PreviewIcon aria-hidden="true" size={14} strokeWidth={2.25} />
+          <Box component='span' className={`category-label tone-${values.tone}`}>
+            <PreviewIcon aria-hidden='true' size={14} strokeWidth={2.25} />
             {values.name.trim() || t('common.name')}
           </Box>
         </Stack>
 
-        <ButtonRow className="confirm-buttons">
-          <Button variant="outlined" color="inherit" onClick={onClose} disabled={busy}>
+        <ButtonRow className='confirm-buttons'>
+          <Button variant='outlined' color='inherit' onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" variant="contained" loading={busy}>
+          <Button type='submit' variant='contained' loading={busy}>
             {category ? t('common.saveChanges') : t('categories.dialog.create')}
           </Button>
         </ButtonRow>
       </Box>
     </AppDialog>
   );
-}
+};
+
+export default CategoryDialog;

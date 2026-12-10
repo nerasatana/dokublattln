@@ -29,7 +29,7 @@ const sameKey = (t: string) => t.toLocaleLowerCase('de');
  * Add (tag = null) or change a tag; renaming to another tag's name merges both. groups: names of
  * the tag groups, group: the tag's group ('' = none). onSave({ name, group? }) returns an error text or ''.
  */
-export default function TagDialog({ open, tag, allTags, groups, group = '', onSave, onClose }: TagDialogProps) {
+const TagDialog = ({ open, tag, allTags, groups, group = '', onSave, onClose }: TagDialogProps) => {
   const { t } = useTranslation();
   const id = useId();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -45,7 +45,7 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
   else if (mergeWith) hint = t('tagDialog.mergeHint', { tag: mergeWith.tag });
   else if (trimmed && trimmed !== tag.tag && tag.count > 0) hint = t('tagDialog.renameHint', { count: tag.count });
 
-  async function submit(event: FormEvent) {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const message = !trimmed
       ? t('tagDialog.nameMissing')
@@ -65,7 +65,7 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
     const serverMessage = await onSave({ name: trimmed, ...(groupChanged ? { group: chosenGroup } : {}) });
     setBusy(false);
     if (serverMessage) setError(serverMessage);
-  }
+  };
 
   return (
     <AppDialog
@@ -76,12 +76,12 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
       aria-labelledby={`${id}-title`}
       fullWidth
     >
-      <Box component="form" className="confirm-body tag-dialog" onSubmit={submit} noValidate>
-        <Stack direction="row" className="confirm-head">
-          <Box component="span" className="confirm-icon confirm-icon-neutral" aria-hidden="true">
+      <Box component='form' className='confirm-body tag-dialog' onSubmit={submit} noValidate>
+        <Stack direction='row' className='confirm-head'>
+          <Box component='span' className='confirm-icon confirm-icon-neutral' aria-hidden='true'>
             <Tag size={22} />
           </Box>
-          <Typography variant="h2" id={`${id}-title`}>
+          <Typography variant='h2' id={`${id}-title`}>
             {tag ? t('tagDialog.edit') : t('tagDialog.new')}
           </Typography>
         </Stack>
@@ -106,7 +106,7 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
           onChange={(event) => setChosenGroup(event.target.value)}
           helperText={t('tagDialog.groupHelp')}
         >
-          <MenuItem value="">{t('tagDialog.noGroup')}</MenuItem>
+          <MenuItem value=''>{t('tagDialog.noGroup')}</MenuItem>
           {groups.map((g) => (
             <MenuItem key={g} value={g}>
               {g}
@@ -114,15 +114,17 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
           ))}
         </TextField>
 
-        <ButtonRow className="confirm-buttons">
-          <Button variant="outlined" color="inherit" onClick={onClose} disabled={busy}>
+        <ButtonRow className='confirm-buttons'>
+          <Button variant='outlined' color='inherit' onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" variant="contained" loading={busy}>
+          <Button type='submit' variant='contained' loading={busy}>
             {!tag ? t('tagDialog.create') : mergeWith ? t('tagDialog.merge') : t('common.save')}
           </Button>
         </ButtonRow>
       </Box>
     </AppDialog>
   );
-}
+};
+
+export default TagDialog;

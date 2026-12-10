@@ -33,7 +33,7 @@ interface PhotosFieldProps {
 }
 
 // Items: { file } = saved, { inboxId } = newly uploaded. The first photo is the card image.
-export default function PhotosField({ photos, setPhotos, locked, title = '' }: PhotosFieldProps) {
+const PhotosField = ({ photos, setPhotos, locked, title = '' }: PhotosFieldProps) => {
   const { t } = useTranslation();
   const previewUrl = usePreviewUrls();
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
@@ -50,7 +50,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }: P
     upload: async (file) => ({ inboxId: (await uploadPhotoOnly(file)).inboxId }),
   });
 
-  function move(key: number, delta: number) {
+  const move = (key: number, delta: number) => {
     setPhotos((prev) => {
       const list = [...prev];
       const from = list.findIndex((p) => p.key === key);
@@ -59,7 +59,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }: P
       [list[from], list[to]] = [list[to] as PhotoItem, list[from] as PhotoItem];
       return list;
     });
-  }
+  };
 
   const disabled = locked || full;
 
@@ -84,47 +84,47 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }: P
     title ? t('photos.numberedOf', { n: i + 1, title }) : t('photos.numbered', { n: i + 1 });
 
   return (
-    <FormControl component="fieldset" className="photos-field">
-      <FormLabel component="legend">{t('photos.label')}</FormLabel>
-      <HelpText id="photos-help">{t('photos.help', { max: MAX_PHOTOS, mb: MAX_PHOTO_BYTES / 1024 / 1024 })}</HelpText>
+    <FormControl component='fieldset' className='photos-field'>
+      <FormLabel component='legend'>{t('photos.label')}</FormLabel>
+      <HelpText id='photos-help'>{t('photos.help', { max: MAX_PHOTOS, mb: MAX_PHOTO_BYTES / 1024 / 1024 })}</HelpText>
 
       <Box className={dragging ? 'photo-drop photo-drop-active' : 'photo-drop'} {...dropHandlers}>
         {photos.length > 0 ? (
-          <List className="photo-grid" aria-live="polite">
+          <List className='photo-grid' aria-live='polite'>
             {photos.map((p, i) => (
               <ListItem key={p.key} className={p.status === 'error' ? 'photo-tile photo-tile-error' : 'photo-tile'}>
                 {p.status === 'error' ? (
-                  <Box component="span" className="photo-tile-message">
-                    <TriangleAlert aria-hidden="true" size={18} />
-                    <Box component="span">
+                  <Box component='span' className='photo-tile-message'>
+                    <TriangleAlert aria-hidden='true' size={18} />
+                    <Box component='span'>
                       <strong>{p.name}</strong>: {p.error}
                     </Box>
                   </Box>
                 ) : (
                   <Button
-                    variant="plain"
-                    className="photo-tile-image"
+                    variant='plain'
+                    className='photo-tile-image'
                     onClick={() => setViewerIndex(shown.indexOf(p))}
                     disabled={p.status === 'loading'}
                     aria-label={t('photos.enlargeNamed', { name: label(i) })}
                   >
-                    <Box component="img" src={p.src} alt="" />
+                    <Box component='img' src={p.src} alt='' />
                     {p.status === 'loading' && (
-                      <Box component="span" className="photo-tile-loading">
-                        <LoaderCircle className="spinning" aria-hidden="true" size={22} />
-                        <Box component="span" className="sr-only">
+                      <Box component='span' className='photo-tile-loading'>
+                        <LoaderCircle className='spinning' aria-hidden='true' size={22} />
+                        <Box component='span' className='sr-only'>
                           {t('photos.uploading')}
                         </Box>
                       </Box>
                     )}
                     {i === 0 && (
-                      <Box component="span" className="photo-tile-badge">
+                      <Box component='span' className='photo-tile-badge'>
                         {t('photos.cover')}
                       </Box>
                     )}
                   </Button>
                 )}
-                <Stack direction="row" className="photo-tile-actions">
+                <Stack direction='row' className='photo-tile-actions'>
                   {p.status !== 'error' && (
                     <>
                       <IconAction
@@ -133,7 +133,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }: P
                         onClick={() => move(p.key, -1)}
                         disabled={locked || i === 0}
                       >
-                        <ArrowLeft aria-hidden="true" size={16} />
+                        <ArrowLeft aria-hidden='true' size={16} />
                       </IconAction>
                       <IconAction
                         label={t('photos.moveBackNamed', { name: label(i) })}
@@ -141,12 +141,12 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }: P
                         onClick={() => move(p.key, 1)}
                         disabled={locked || i === photos.length - 1}
                       >
-                        <ArrowRight aria-hidden="true" size={16} />
+                        <ArrowRight aria-hidden='true' size={16} />
                       </IconAction>
                     </>
                   )}
                   <IconAction
-                    tone="danger"
+                    tone='danger'
                     label={
                       p.status === 'error'
                         ? t('photos.removeNotice', { name: p.name })
@@ -156,46 +156,46 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }: P
                     onClick={() => remove(p.key)}
                     disabled={locked || p.status === 'loading'}
                   >
-                    <X aria-hidden="true" size={16} />
+                    <X aria-hidden='true' size={16} />
                   </IconAction>
                 </Stack>
               </ListItem>
             ))}
           </List>
         ) : (
-          <Typography className="photo-drop-empty">
-            <ImagePlus aria-hidden="true" size={28} />
+          <Typography className='photo-drop-empty'>
+            <ImagePlus aria-hidden='true' size={28} />
             {t('photos.empty')}
           </Typography>
         )}
-        <Box className="photo-drop-actions">
+        <Box className='photo-drop-actions'>
           <Button
-            variant="outlined"
-            color="inherit"
-            component="label"
-            className="photo-upload-button"
-            startIcon={<Upload aria-hidden="true" size={16} />}
+            variant='outlined'
+            color='inherit'
+            component='label'
+            className='photo-upload-button'
+            startIcon={<Upload aria-hidden='true' size={16} />}
             disabled={disabled}
           >
             {valid.length ? t('photos.uploadMore') : t('photos.upload')}
             <input
-              id="photo-picker"
+              id='photo-picker'
               ref={inputRef}
-              type="file"
-              className="sr-only"
-              accept="image/jpeg,image/png,image/webp"
+              type='file'
+              className='sr-only'
+              accept='image/jpeg,image/png,image/webp'
               multiple
               onChange={handleFilesSelected}
               disabled={disabled}
-              aria-describedby="photos-help"
+              aria-describedby='photos-help'
             />
           </Button>
-          <Box component="span" className="photo-drop-hint">
+          <Box component='span' className='photo-drop-hint'>
             {t('photos.dropHint')}
           </Box>
         </Box>
       </Box>
-      {full && <LimitHint max={MAX_PHOTOS} kind="photos" />}
+      {full && <LimitHint max={MAX_PHOTOS} kind='photos' />}
 
       <PhotoViewer
         photos={shown.map((p) => ({ src: p.src ?? '', alt: label(photos.indexOf(p)) }))}
@@ -205,16 +205,18 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }: P
       />
     </FormControl>
   );
-}
+};
 
-export function photosForServer(photos: PhotoItem[]): PhotoRequest[] {
+export default PhotosField;
+
+export const photosForServer = (photos: PhotoItem[]): PhotoRequest[] => {
   return photos.filter((p) => !p.status).map((p) => (p.file ? { file: p.file } : { inboxId: p.inboxId ?? '' }));
-}
+};
 
-export function photosForForm(files: string[] = []): PhotoItem[] {
+export const photosForForm = (files: string[] = []): PhotoItem[] => {
   return files.map((file) => ({ key: newKey(), file, src: photoUrl(file) }));
-}
+};
 
-export function uploadedPhotosForForm(uploads: { inboxId: string; src: string }[]): PhotoItem[] {
+export const uploadedPhotosForForm = (uploads: { inboxId: string; src: string }[]): PhotoItem[] => {
   return uploads.map(({ inboxId, src }) => ({ key: newKey(), inboxId, src }));
-}
+};

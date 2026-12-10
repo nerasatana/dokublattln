@@ -7,7 +7,7 @@ import { migrateData } from './migrate.ts';
 import { readAllEntries, readAttachmentTexts } from './entries.ts';
 import { rebuildIndex, closeDb } from './db.ts';
 
-export async function reindex() {
+export const reindex = async () => {
   const { entries, warnings } = await readAllEntries();
   const data = [];
   for (const entry of entries) {
@@ -15,7 +15,7 @@ export async function reindex() {
   }
   rebuildIndex(data);
   return { count: entries.length, warnings };
-}
+};
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   await migrateData();

@@ -14,46 +14,46 @@ interface AttachmentListProps {
   urlFor?: (file: string) => string;
 }
 
-export default function AttachmentList({ attachments, terms, urlFor = attachmentUrl }: AttachmentListProps) {
+const AttachmentList = ({ attachments, terms, urlFor = attachmentUrl }: AttachmentListProps) => {
   const { t } = useTranslation();
   return (
-    <List className="attachment-list">
+    <List className='attachment-list'>
       {attachments.map((a) => (
-        <ListItem key={a.file} className="attachment">
-          <Box component="span" className="attachment-icon" aria-hidden="true">
+        <ListItem key={a.file} className='attachment'>
+          <Box component='span' className='attachment-icon' aria-hidden='true'>
             <FileText size={20} />
           </Box>
-          <Box component="span" className="attachment-text">
-            <Box component="span" className="attachment-name">
+          <Box component='span' className='attachment-text'>
+            <Box component='span' className='attachment-name'>
               <Highlighted text={a.name} terms={terms} />
             </Box>
           </Box>
-          <Box component="span" className="attachment-actions">
+          <Box component='span' className='attachment-actions'>
             <Button
-              variant="outlined"
-              color="inherit"
-              size="small"
+              variant='outlined'
+              color='inherit'
+              size='small'
               href={urlFor(a.file)}
-              target="_blank"
-              rel="noreferrer"
-              startIcon={<ExternalLink aria-hidden="true" size={16} />}
+              target='_blank'
+              rel='noreferrer'
+              startIcon={<ExternalLink aria-hidden='true' size={16} />}
             >
               {t('common.open')}
-              <Box component="span" className="sr-only">
+              <Box component='span' className='sr-only'>
                 {' '}
                 {t('attachments.openHidden', { name: a.name })}
               </Box>
             </Button>
             <Button
-              variant="outlined"
-              color="inherit"
-              size="small"
+              variant='outlined'
+              color='inherit'
+              size='small'
               href={urlFor(a.file)}
               download={a.name}
-              startIcon={<Download aria-hidden="true" size={16} />}
+              startIcon={<Download aria-hidden='true' size={16} />}
             >
               {t('common.download')}
-              <Box component="span" className="sr-only">
+              <Box component='span' className='sr-only'>
                 {' '}
                 {a.name}
               </Box>
@@ -63,4 +63,6 @@ export default function AttachmentList({ attachments, terms, urlFor = attachment
       ))}
     </List>
   );
-}
+};
+
+export default AttachmentList;

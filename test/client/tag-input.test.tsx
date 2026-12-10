@@ -25,7 +25,7 @@ beforeEach(() => {
   onSave = vi.fn(async () => true);
 });
 
-async function renderForm(initial: EntryFormInitial = {}) {
+const renderForm = async (initial: EntryFormInitial = {}) => {
   const router = createMemoryRouter(
     [{ path: '/', element: <EntryForm initialValues={{ ...VALID, ...initial }} onSave={onSave} /> }],
     { initialEntries: ['/'] },
@@ -33,22 +33,22 @@ async function renderForm(initial: EntryFormInitial = {}) {
   render(<RouterProvider router={router} />);
   await waitFor(() => expect(loadTags).toHaveBeenCalled());
   return screen.getByRole('combobox', { name: /Tags/ }) as HTMLInputElement;
-}
+};
 
 const chips = () =>
   [...document.getElementById('tags')!.closest('.MuiAutocomplete-root')!.querySelectorAll('.MuiChip-label')].map(
     (c) => c.textContent,
   );
 
-function type(input: HTMLElement, text: string) {
+const type = (input: HTMLElement, text: string) => {
   fireEvent.change(input, { target: { value: text } });
-}
+};
 
-async function savedTags() {
+const savedTags = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(onSave).toHaveBeenCalled());
   return onSave.mock.calls[0]![0].tags;
-}
+};
 
 describe('tag chips', () => {
   it('shows the existing tags with their counts and lets you choose one', async () => {

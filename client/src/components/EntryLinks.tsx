@@ -26,7 +26,7 @@ interface EntryLinksProps {
   onMessage: (text: string) => void;
 }
 
-function shortUrl(url: string) {
+const shortUrl = (url: string) => {
   try {
     const u = new URL(url);
     const rest = (u.pathname + u.search).replace(/\/$/, '');
@@ -34,9 +34,9 @@ function shortUrl(url: string) {
   } catch {
     return url;
   }
-}
+};
 
-export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLinksProps) {
+const EntryLinks = ({ entry, terms, onSaved, onMessage }: EntryLinksProps) => {
   const { t } = useTranslation();
   const links = entry.links ?? [];
   // index -1 = new link
@@ -56,7 +56,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
     if (editing) urlRef.current?.focus();
   }, [editing?.index]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function save(nextLinks: EntryLink[], successText: string) {
+  const save = async (nextLinks: EntryLink[], successText: string) => {
     setBusy(true);
     setError('');
     try {
@@ -70,9 +70,9 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
     } finally {
       setBusy(false);
     }
-  }
+  };
 
-  async function handleSubmit(event: FormEvent) {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!editing) return;
     const item = { url: editing.url.trim(), label: editing.label.trim() };
@@ -84,16 +84,16 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
     const isNew = editing.index === -1;
     const next = isNew ? [...links, item] : links.map((l, i) => (i === editing.index ? item : l));
     if (await save(next, isNew ? t('links.added') : t('links.changed'))) setEditing(null);
-  }
+  };
 
-  async function handleRemove() {
+  const handleRemove = async () => {
     const index = toRemove;
     await save(
       links.filter((_, i) => i !== index),
       t('links.removed'),
     );
     setToRemove(null);
-  }
+  };
 
   const canAdd = links.length < MAX_LINKS;
   const startNew = () => {
@@ -103,11 +103,11 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
 
   const form = editing && (
     <form
-      className="link-form"
+      className='link-form'
       onSubmit={handleSubmit}
       aria-label={editing.index === -1 ? t('links.add') : t('links.edit')}
     >
-      <Box className="link-form-fields">
+      <Box className='link-form-fields'>
         <UrlField
           id={`${formId}-url`}
           inputRef={urlRef}
@@ -124,16 +124,16 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
           placeholder={t('links.labelPlaceholder')}
         />
       </Box>
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && <Alert severity='error'>{error}</Alert>}
       <ButtonRow>
-        <Button type="submit" size="small" variant="contained" loading={busy}>
+        <Button type='submit' size='small' variant='contained' loading={busy}>
           {editing.index === -1 ? t('links.save') : t('links.saveChange')}
         </Button>
         <Button
-          variant="outlined"
-          color="inherit"
-          size="small"
-          startIcon={<X aria-hidden="true" size={14} />}
+          variant='outlined'
+          color='inherit'
+          size='small'
+          startIcon={<X aria-hidden='true' size={14} />}
           onClick={() => {
             setEditing(null);
             setError('');
@@ -147,17 +147,17 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
   );
 
   return (
-    <section className="panel entry-links" aria-labelledby="title-links">
-      <Stack direction="row" className="panel-head">
-        <Typography variant="h2" id="title-links">
+    <section className='panel entry-links' aria-labelledby='title-links'>
+      <Stack direction='row' className='panel-head'>
+        <Typography variant='h2' id='title-links'>
           {t('links.label')}
         </Typography>
         {canAdd && !editing && (
           <Button
-            variant="outlined"
-            color="inherit"
-            size="small"
-            startIcon={<Plus aria-hidden="true" size={16} />}
+            variant='outlined'
+            color='inherit'
+            size='small'
+            startIcon={<Plus aria-hidden='true' size={16} />}
             onClick={startNew}
           >
             {t('links.add')}
@@ -165,38 +165,38 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
         )}
       </Stack>
 
-      {links.length === 0 && !editing && <Typography className="links-empty">{t('links.empty')}</Typography>}
+      {links.length === 0 && !editing && <Typography className='links-empty'>{t('links.empty')}</Typography>}
 
       {links.length > 0 && (
-        <List className="link-list">
+        <List className='link-list'>
           {links.map((l, i) =>
             editing?.index === i ? (
               <ListItem key={i}>{form}</ListItem>
             ) : (
-              <ListItem key={i} className="link-item">
-                <Box component="span" className="link-icon" aria-hidden="true">
+              <ListItem key={i} className='link-item'>
+                <Box component='span' className='link-icon' aria-hidden='true'>
                   <Globe size={18} />
                 </Box>
-                <Box component="span" className="link-text">
-                  <Link href={l.url} target="_blank" rel="noopener noreferrer" className="link-title">
+                <Box component='span' className='link-text'>
+                  <Link href={l.url} target='_blank' rel='noopener noreferrer' className='link-title'>
                     <Highlighted text={l.label || shortUrl(l.url)} terms={terms} />
-                    <ExternalLink aria-hidden="true" size={14} className="link-external" />
-                    <Box component="span" className="sr-only">
+                    <ExternalLink aria-hidden='true' size={14} className='link-external' />
+                    <Box component='span' className='sr-only'>
                       {' '}
                       {t('common.opensInNewTab')}
                     </Box>
                   </Link>
                   {l.label && (
-                    <Box component="span" className="link-url" title={l.url}>
+                    <Box component='span' className='link-url' title={l.url}>
                       {shortUrl(l.url)}
                     </Box>
                   )}
-                  <Box component="span" className="link-url-print print-only">
+                  <Box component='span' className='link-url-print print-only'>
                     {l.url}
                   </Box>
                 </Box>
                 {!editing && (
-                  <Box component="span" className="link-actions">
+                  <Box component='span' className='link-actions'>
                     <IconAction
                       label={t('links.editNamed', { name: l.label || shortUrl(l.url) })}
                       title={t('common.edit')}
@@ -205,15 +205,15 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
                         setEditing({ index: i, url: l.url, label: l.label });
                       }}
                     >
-                      <Pencil size={16} aria-hidden="true" />
+                      <Pencil size={16} aria-hidden='true' />
                     </IconAction>
                     <IconAction
-                      tone="danger"
+                      tone='danger'
                       label={t('links.removeNamed', { name: l.label || shortUrl(l.url) })}
                       title={t('common.remove')}
                       onClick={() => setToRemove(i)}
                     >
-                      <Trash2 size={16} aria-hidden="true" />
+                      <Trash2 size={16} aria-hidden='true' />
                     </IconAction>
                   </Box>
                 )}
@@ -237,7 +237,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
         {toRemove != null && links[toRemove] && (
           <Typography>
             <Trans
-              i18nKey="links.removeText"
+              i18nKey='links.removeText'
               values={{ name: links[toRemove].label || shortUrl(links[toRemove].url) }}
               components={{ strong: <strong /> }}
             />
@@ -246,4 +246,6 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
       </ConfirmDialog>
     </section>
   );
-}
+};
+
+export default EntryLinks;

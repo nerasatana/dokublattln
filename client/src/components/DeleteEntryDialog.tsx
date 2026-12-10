@@ -15,7 +15,7 @@ interface DeleteEntryDialogProps {
 }
 
 /** Asks before an entry with its photos and PDFs goes to the trash. */
-export default function DeleteEntryDialog({ entry, isOpen, busy, onConfirm, onCancel }: DeleteEntryDialogProps) {
+const DeleteEntryDialog = ({ entry, isOpen, busy, onConfirm, onCancel }: DeleteEntryDialogProps) => {
   const { t } = useTranslation();
   const photoCount = entry.photos.length;
   return (
@@ -29,7 +29,7 @@ export default function DeleteEntryDialog({ entry, isOpen, busy, onConfirm, onCa
       onCancel={onCancel}
     >
       <Typography>{t('deleteEntry.intro')}</Typography>
-      <List className="confirm-list">
+      <List className='confirm-list'>
         <ListItem>{t('deleteEntry.entry')}</ListItem>
         {photoCount > 0 && <ListItem>{t('deleteEntry.photos', { count: photoCount })}</ListItem>}
         {entry.attachments.length > 0 && (
@@ -40,8 +40,10 @@ export default function DeleteEntryDialog({ entry, isOpen, busy, onConfirm, onCa
         )}
       </List>
       <Typography>
-        <Trans i18nKey="deleteEntry.restore" components={{ strong: <strong />, code: <code /> }} />
+        <Trans i18nKey='deleteEntry.restore' components={{ strong: <strong />, code: <code /> }} />
       </Typography>
     </ConfirmDialog>
   );
-}
+};
+
+export default DeleteEntryDialog;

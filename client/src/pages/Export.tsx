@@ -28,7 +28,7 @@ import { useExportJob } from '../components/useExportJob.ts';
 import ButtonRow from '../components/ButtonRow.tsx';
 import type { ExportInfo } from '#shared/types.ts';
 
-export default function Export() {
+const Export = () => {
   const { t } = useTranslation();
   usePageTitle(t('exportPage.title'));
   const [info, setInfo] = useState<ExportInfo | null>(null);
@@ -44,20 +44,20 @@ export default function Export() {
   const showProgress = job?.status === 'running';
 
   return (
-    <section className="export-page">
-      <Link to="/" className="back">
-        <ArrowLeft aria-hidden="true" size={18} />
+    <section className='export-page'>
+      <Link to='/' className='back'>
+        <ArrowLeft aria-hidden='true' size={18} />
         {t('notFound.home')}
       </Link>
 
-      <header className="detail-head">
-        <Box className="detail-title-block">
-          <Typography variant="h1">{t('exportPage.title')}</Typography>
-          <Typography className="detail-date">{t('exportPage.intro')}</Typography>
+      <header className='detail-head'>
+        <Box className='detail-title-block'>
+          <Typography variant='h1'>{t('exportPage.title')}</Typography>
+          <Typography className='detail-date'>{t('exportPage.intro')}</Typography>
         </Box>
       </header>
 
-      <Typography className="sr-only" role="status" aria-live="polite">
+      <Typography className='sr-only' role='status' aria-live='polite'>
         {announcement}
       </Typography>
       <Message>{error}</Message>
@@ -65,7 +65,7 @@ export default function Export() {
       {!info && !error && <Loading>{t('exportPage.calculating')}</Loading>}
 
       {info && (
-        <Box className="export-stats" aria-label={t('exportPage.size')}>
+        <Box className='export-stats' aria-label={t('exportPage.size')}>
           <ExportStat
             Icon={FileStack}
             value={info.entries.toLocaleString(currentLocale())}
@@ -86,32 +86,32 @@ export default function Export() {
         </Box>
       )}
 
-      {info && info.entries === 0 && <Typography className="hint">{t('exportPage.nothing')}</Typography>}
+      {info && info.entries === 0 && <Typography className='hint'>{t('exportPage.nothing')}</Typography>}
 
       {info && info.entries > 0 && !job && (
-        <Box className="panel export-panel">
-          <Typography variant="h2">{t('exportPage.contents')}</Typography>
-          <List className="export-features">
+        <Box className='panel export-panel'>
+          <Typography variant='h2'>{t('exportPage.contents')}</Typography>
+          <List className='export-features'>
             <ListItem>
-              <ListOrdered aria-hidden="true" size={18} />
-              <Box component="span">
-                <Trans i18nKey="exportPage.featureToc" components={{ strong: <strong /> }} />
+              <ListOrdered aria-hidden='true' size={18} />
+              <Box component='span'>
+                <Trans i18nKey='exportPage.featureToc' components={{ strong: <strong /> }} />
               </Box>
             </ListItem>
             <ListItem>
-              <FileText aria-hidden="true" size={18} />
-              <Box component="span">{t('exportPage.featureEntries')}</Box>
+              <FileText aria-hidden='true' size={18} />
+              <Box component='span'>{t('exportPage.featureEntries')}</Box>
             </ListItem>
             <ListItem>
-              <Bookmark aria-hidden="true" size={18} />
-              <Box component="span">{t('exportPage.featureBookmarks')}</Box>
+              <Bookmark aria-hidden='true' size={18} />
+              <Box component='span'>{t('exportPage.featureBookmarks')}</Box>
             </ListItem>
           </List>
-          <Typography className="hint export-note">{t('exportPage.note')}</Typography>
-          <ButtonRow className="form-actions">
+          <Typography className='hint export-note'>{t('exportPage.note')}</Typography>
+          <ButtonRow className='form-actions'>
             <Button
-              variant="contained"
-              startIcon={<Download aria-hidden="true" size={18} strokeWidth={2.5} />}
+              variant='contained'
+              startIcon={<Download aria-hidden='true' size={18} strokeWidth={2.5} />}
               onClick={begin}
               disabled={starting}
             >
@@ -124,11 +124,11 @@ export default function Export() {
       {showProgress && <ExportProgress job={job} onCancel={cancel} />}
 
       {job?.status === 'done' && (
-        <Box className="panel export-panel export-result">
-          <Box className="export-result-icon" aria-hidden="true">
+        <Box className='panel export-panel export-result'>
+          <Box className='export-result-icon' aria-hidden='true'>
             <CircleCheck size={30} />
           </Box>
-          <Typography variant="h2" ref={resultHeading} tabIndex={-1}>
+          <Typography variant='h2' ref={resultHeading} tabIndex={-1}>
             {t('exportPage.done')}
           </Typography>
           <Typography>
@@ -141,33 +141,33 @@ export default function Export() {
           </Typography>
           <ButtonRow>
             <Button
-              variant="contained"
+              variant='contained'
               href={exportFileUrl(job.id)}
               download
-              startIcon={<Download aria-hidden="true" size={18} strokeWidth={2.5} />}
+              startIcon={<Download aria-hidden='true' size={18} strokeWidth={2.5} />}
             >
               {t('exportPage.download')}
             </Button>
             <Button
-              variant="outlined"
-              color="inherit"
-              startIcon={<RotateCcw aria-hidden="true" size={16} />}
+              variant='outlined'
+              color='inherit'
+              startIcon={<RotateCcw aria-hidden='true' size={16} />}
               onClick={reset}
             >
               {t('exportPage.again')}
             </Button>
           </ButtonRow>
-          <Typography className="hint export-note">{t('exportPage.kept')}</Typography>
+          <Typography className='hint export-note'>{t('exportPage.kept')}</Typography>
         </Box>
       )}
 
       {(job?.status === 'cancelled' || job?.status === 'error') && (
-        <Box className="panel export-panel">
+        <Box className='panel export-panel'>
           <Message kind={job.status === 'error' ? 'error' : 'success'}>
             {job.status === 'error' ? job.error : t('exportPage.cancelled')}
           </Message>
           <ButtonRow>
-            <Button variant="contained" startIcon={<RotateCcw aria-hidden="true" size={16} />} onClick={reset}>
+            <Button variant='contained' startIcon={<RotateCcw aria-hidden='true' size={16} />} onClick={reset}>
               {t('common.back')}
             </Button>
           </ButtonRow>
@@ -175,4 +175,6 @@ export default function Export() {
       )}
     </section>
   );
-}
+};
+
+export default Export;

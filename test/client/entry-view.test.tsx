@@ -40,7 +40,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-async function renderList() {
+const renderList = async () => {
   render(
     <MemoryRouter>
       <EntryList />
@@ -48,7 +48,7 @@ async function renderList() {
   );
   await screen.findByText('Kaffeemaschine entkalken');
   return document.querySelector('.cards')!;
-}
+};
 
 describe('entry view', () => {
   it('shows tiles by default and switches to the list', async () => {

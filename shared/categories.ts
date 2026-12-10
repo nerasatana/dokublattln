@@ -50,6 +50,6 @@ export const MAX_CATEGORIES = 50;
 
 const comparison = new Intl.Collator('de', { sensitivity: 'base', numeric: true }).compare;
 
-export function sortAlphabetically<T>(list: readonly T[], key: (item: T) => string = String): T[] {
+export const sortAlphabetically = <T>(list: readonly T[], key: (item: T) => string = String): T[] => {
   return [...list].sort((a, b) => comparison(key(a), key(b)));
-}
+};

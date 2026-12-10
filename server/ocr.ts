@@ -11,7 +11,7 @@ const LANG_PATH = path.join(path.dirname(require.resolve('@tesseract.js-data/deu
 let workerPromise: Promise<Worker> | null = null;
 let queue: Promise<unknown> = Promise.resolve();
 
-function getWorker(): Promise<Worker> {
+const getWorker = (): Promise<Worker> => {
   if (!workerPromise) {
     workerPromise = createWorker('deu', OEM.LSTM_ONLY, {
       langPath: LANG_PATH,
@@ -23,13 +23,13 @@ function getWorker(): Promise<Worker> {
     });
   }
   return workerPromise;
-}
+};
 
-export function warmUpOcr() {
+export const warmUpOcr = () => {
   return getWorker();
-}
+};
 
-export function recognizeText(imageBuffer: ImageLike): Promise<{ text: string; confidence: number }> {
+export const recognizeText = (imageBuffer: ImageLike): Promise<{ text: string; confidence: number }> => {
   const job = queue.then(async () => {
     const worker = await getWorker();
     const { data } = await worker.recognize(imageBuffer);
@@ -37,23 +37,23 @@ export function recognizeText(imageBuffer: ImageLike): Promise<{ text: string; c
   });
   queue = job.catch(() => {});
   return job;
-}
+};
 
-export async function stopOcr() {
+export const stopOcr = async () => {
   if (workerPromise) await (await workerPromise).terminate();
-}
+};
 
-function cleanText(text: string): string {
+const cleanText = (text: string): string => {
   return text
     .split('\n')
     .map((line) => line.replace(/\s+$/, ''))
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
-}
+};
 
 /** First line with ≥ 3 letters that is mostly letters/digits (OCR often yields "| ~ —" from frames). */
-export function suggestTitle(text: string): string {
+export const suggestTitle = (text: string): string => {
   for (const raw of text.split('\n')) {
     const line = raw.trim().replace(/\s+/g, ' ');
     const letters = (line.match(/\p{L}/gu) ?? []).length;
@@ -64,4 +64,4 @@ export function suggestTitle(text: string): string {
     }
   }
   return '';
-}
+};

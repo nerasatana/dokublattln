@@ -20,7 +20,7 @@ import ScrollToTop from '../components/ScrollToTop.tsx';
 const DEBOUNCE_MS = 200;
 
 // Search text and filters live in the URL – so "back" from the detail page returns to the same results.
-export default function Home() {
+const Home = () => {
   const { t } = useTranslation();
   const message = useFlashMessage();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -57,7 +57,7 @@ export default function Home() {
     setInputText((prev) => (prev.trim() === q.trim() ? prev : q));
   }, [q]);
 
-  function updateUrl(changes: Record<string, string | string[]>) {
+  const updateUrl = (changes: Record<string, string | string[]>) => {
     const p = new URLSearchParams(searchParams);
     p.delete('page');
     for (const [key, value] of Object.entries(changes)) {
@@ -65,20 +65,20 @@ export default function Home() {
       for (const w of ([] as string[]).concat(value)) if (w) p.append(key, w);
     }
     setSearchParams(p, { replace: true }); // don't store every keystroke in history
-  }
+  };
 
-  function handleInputChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  const handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const value = event.target.value;
     setInputText(value);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => updateUrl({ q: value.trim() }), DEBOUNCE_MS);
-  }
+  };
 
-  function searchNow(event: FormEvent) {
+  const searchNow = (event: FormEvent) => {
     event.preventDefault();
     clearTimeout(timer.current);
     updateUrl({ q: inputText.trim() });
-  }
+  };
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -86,29 +86,29 @@ export default function Home() {
 
   return (
     <section>
-      <Typography variant="h1" className="sr-only">
+      <Typography variant='h1' className='sr-only'>
         {t('home.heading')}
       </Typography>
-      <Message kind="success">{message}</Message>
+      <Message kind='success'>{message}</Message>
 
-      <form className="search-area" role="search" onSubmit={searchNow}>
-        <Box component="label" htmlFor="search" className="search-heading">
+      <form className='search-area' role='search' onSubmit={searchNow}>
+        <Box component='label' htmlFor='search' className='search-heading'>
           {t('home.searchHeading')}
         </Box>
         <TextField
-          id="search"
-          type="search"
+          id='search'
+          type='search'
           fullWidth
           value={inputText}
           onChange={handleInputChange}
           placeholder={t('home.searchPlaceholder')}
-          autoComplete="off"
+          autoComplete='off'
           autoFocus
           slotProps={{
             input: {
               startAdornment: (
-                <InputAdornment position="start" sx={{ color: 'var(--text-muted)', ml: '0.3rem', mr: '0.85rem' }}>
-                  <Search aria-hidden="true" size={22} />
+                <InputAdornment position='start' sx={{ color: 'var(--text-muted)', ml: '0.3rem', mr: '0.85rem' }}>
+                  <Search aria-hidden='true' size={22} />
                 </InputAdornment>
               ),
             },
@@ -123,13 +123,13 @@ export default function Home() {
           }}
         />
 
-        <Stack direction="row" className="chips" role="group" aria-label={t('home.filterLabel')}>
+        <Stack direction='row' className='chips' role='group' aria-label={t('home.filterLabel')}>
           {['', ...categories.map((c) => c.name)].map((k) => {
             const Icon = k ? categoryStyle(k, categories).Icon : LayoutGrid;
             return (
               <Chip
                 key={k || 'all'}
-                icon={<Icon aria-hidden="true" size={16} />}
+                icon={<Icon aria-hidden='true' size={16} />}
                 label={k || t('home.all')}
                 variant={category === k ? 'filled' : 'outlined'}
                 color={category === k ? 'primary' : 'default'}
@@ -138,9 +138,9 @@ export default function Home() {
               />
             );
           })}
-          <Box component="span" className="chips-divider" aria-hidden="true" />
+          <Box component='span' className='chips-divider' aria-hidden='true' />
           <Chip
-            icon={<Flag aria-hidden="true" size={16} />}
+            icon={<Flag aria-hidden='true' size={16} />}
             label={reviewCount ? `${t('review.badge')} (${reviewCount})` : t('review.badge')}
             variant={reviewOnly ? 'filled' : 'outlined'}
             color={reviewOnly ? 'warning' : 'default'}
@@ -160,4 +160,6 @@ export default function Home() {
       <ScrollToTop />
     </section>
   );
-}
+};
+
+export default Home;

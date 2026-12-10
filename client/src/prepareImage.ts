@@ -2,7 +2,7 @@
 
 const MAX_EDGE = 2000;
 
-export async function prepareImageForOcr(file: Blob): Promise<Blob | null> {
+export const prepareImageForOcr = async (file: Blob): Promise<Blob | null> => {
   let bitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -34,4 +34,4 @@ export async function prepareImageForOcr(file: Blob): Promise<Blob | null> {
 
   // PNG: JPEG artifacts would hurt recognition
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-}
+};

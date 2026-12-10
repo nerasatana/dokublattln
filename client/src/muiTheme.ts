@@ -12,7 +12,7 @@ declare module '@mui/material/Button' {
   }
 }
 
-export function paletteFor(mode: Mode): PaletteOptions {
+export const paletteFor = (mode: Mode): PaletteOptions => {
   const t = tokens[mode];
   return {
     mode,
@@ -23,7 +23,7 @@ export function paletteFor(mode: Mode): PaletteOptions {
     text: { primary: t.text, secondary: t['text-muted'] },
     divider: t.border,
   };
-}
+};
 
 // Inside MUI fields MUI draws the frame itself, so the styles.css rules for bare inputs are switched
 // off. Two classes beat those element rules, including :hover / :focus-visible / [aria-invalid].
@@ -56,7 +56,7 @@ const INHERIT_FONT = {
   letterSpacing: 'inherit',
 };
 
-function build(mode: Mode) {
+const build = (mode: Mode) => {
   return createTheme({
     palette: paletteFor(mode),
     shape: { borderRadius: parseFloat(tokens.light['radius-small']) },
@@ -350,7 +350,7 @@ function build(mode: Mode) {
       },
     },
   });
-}
+};
 
 export const muiThemes = { light: build('light'), dark: build('dark') };
 

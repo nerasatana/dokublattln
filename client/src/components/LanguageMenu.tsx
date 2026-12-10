@@ -8,26 +8,26 @@ import { LANGUAGES } from '#shared/i18n/index.ts';
 import { setLanguage } from '../i18n.ts';
 
 /** Header button that opens the list of languages; the choice is remembered. */
-export default function LanguageMenu() {
+const LanguageMenu = () => {
   const { t, i18n } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
-  function choose(code: string) {
+  const choose = (code: string) => {
     setLanguage(code);
     setAnchor(null);
-  }
+  };
 
   return (
     <>
       <IconButton
-        className="nav-link nav-icon-button"
+        className='nav-link nav-icon-button'
         onClick={(event) => setAnchor(event.currentTarget)}
         aria-label={t('nav.language')}
         title={t('nav.language')}
-        aria-haspopup="menu"
+        aria-haspopup='menu'
         aria-expanded={anchor ? 'true' : undefined}
       >
-        <Languages aria-hidden="true" size={18} />
+        <Languages aria-hidden='true' size={18} />
       </IconButton>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
         {Object.entries(LANGUAGES).map(([code, { name }]) => (
@@ -38,4 +38,6 @@ export default function LanguageMenu() {
       </Menu>
     </>
   );
-}
+};
+
+export default LanguageMenu;

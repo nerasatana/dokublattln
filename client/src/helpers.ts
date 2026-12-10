@@ -3,26 +3,26 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { MAX_PHOTO_BYTES } from '#shared/limits.ts';
 import i18n, { currentLocale } from './i18n.ts';
 
-export function formatDate(iso: string | number | Date): string {
+export const formatDate = (iso: string | number | Date): string => {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '–';
   return date.toLocaleString(currentLocale(), { dateStyle: 'medium', timeStyle: 'short' });
-}
+};
 
-export function formatSize(bytes: number | null | undefined): string {
+export const formatSize = (bytes: number | null | undefined): string => {
   if (bytes == null) return '';
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / 1024 / 1024).toLocaleString(currentLocale(), { maximumFractionDigits: 1 })} MB`;
-}
+};
 
-export function usePageTitle(title: string | null | undefined) {
+export const usePageTitle = (title: string | null | undefined) => {
   useEffect(() => {
     document.title = title ? `Dokublattln – ${title}` : 'Dokublattln';
   }, [title]);
-}
+};
 
 /** Reads a message passed via navigate state and removes it from history, so a reload does not repeat it. */
-export function useFlashMessage() {
+export const useFlashMessage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const state = location.state as { message?: string } | null;
@@ -37,9 +37,9 @@ export function useFlashMessage() {
   }, []);
 
   return message;
-}
+};
 
-export function pdfFileName(title: string | null | undefined, date = new Date()): string {
+export const pdfFileName = (title: string | null | undefined, date = new Date()): string => {
   const twoDigits = (n: number) => String(n).padStart(2, '0');
   const day = `${date.getFullYear()}${twoDigits(date.getMonth() + 1)}${twoDigits(date.getDate())}`;
   const part = String(title ?? '')
@@ -55,15 +55,15 @@ export function pdfFileName(title: string | null | undefined, date = new Date())
     .slice(0, 80)
     .replace(/_+$/, '');
   return part ? `${day}_${part}` : day;
-}
+};
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-export function imageFileError(file: File): string {
+export const imageFileError = (file: File): string => {
   if (!IMAGE_TYPES.includes(file.type)) return i18n.t('files.notAnImage');
   if (file.size > MAX_PHOTO_BYTES) return i18n.t('files.tooLarge', { mb: MAX_PHOTO_BYTES / 1024 / 1024 });
   return '';
-}
+};
 
 /** Text of a caught error (the API always throws Errors with a readable message). */
 export const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));

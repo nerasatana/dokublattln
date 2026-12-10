@@ -7,7 +7,7 @@ import PaginationItem from '@mui/material/PaginationItem';
 type NavType = 'previous' | 'next' | 'first' | 'last';
 const isNavType = (type: string): type is NavType => ['previous', 'next', 'first', 'last'].includes(type);
 
-export default function PageNav({ page, pageCount }: { page: number; pageCount: number }) {
+const PageNav = ({ page, pageCount }: { page: number; pageCount: number }) => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const pageLabel = (type: string) => (isNavType(type) ? t(`pageNav.${type}`) : '');
@@ -23,7 +23,7 @@ export default function PageNav({ page, pageCount }: { page: number; pageCount: 
 
   return (
     <Pagination
-      className="page-nav"
+      className='page-nav'
       aria-label={t('pageNav.label')}
       page={page}
       count={pageCount}
@@ -45,4 +45,6 @@ export default function PageNav({ page, pageCount }: { page: number; pageCount: 
       }
     />
   );
-}
+};
+
+export default PageNav;

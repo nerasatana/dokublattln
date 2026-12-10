@@ -25,7 +25,7 @@ interface TagGroupDialogProps {
   onClose: () => void;
 }
 
-export default function TagGroupDialog({ open, group, onSave, onClose }: TagGroupDialogProps) {
+const TagGroupDialog = ({ open, group, onSave, onClose }: TagGroupDialogProps) => {
   const { t } = useTranslation();
   const id = useId();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -35,7 +35,7 @@ export default function TagGroupDialog({ open, group, onSave, onClose }: TagGrou
   const set = (field: 'name' | 'icon') => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setValues((v) => ({ ...v, [field]: event.target.value }));
 
-  async function submit(event: FormEvent) {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!values.name.trim()) {
       setError(t('tagGroups.dialog.nameMissing'));
@@ -46,7 +46,7 @@ export default function TagGroupDialog({ open, group, onSave, onClose }: TagGrou
     const message = await onSave({ ...values, name: values.name.trim() });
     setBusy(false);
     if (message) setError(message);
-  }
+  };
 
   return (
     <AppDialog
@@ -57,12 +57,12 @@ export default function TagGroupDialog({ open, group, onSave, onClose }: TagGrou
       aria-labelledby={`${id}-title`}
       fullWidth
     >
-      <Box component="form" className="confirm-body category-dialog" onSubmit={submit} noValidate>
-        <Stack direction="row" className="confirm-head">
-          <Box component="span" className="confirm-icon confirm-icon-neutral" aria-hidden="true">
+      <Box component='form' className='confirm-body category-dialog' onSubmit={submit} noValidate>
+        <Stack direction='row' className='confirm-head'>
+          <Box component='span' className='confirm-icon confirm-icon-neutral' aria-hidden='true'>
             <FolderTree size={22} />
           </Box>
-          <Typography variant="h2" id={`${id}-title`}>
+          <Typography variant='h2' id={`${id}-title`}>
             {group ? t('tagGroups.dialog.editTitle') : t('tagGroups.dialog.newTitle')}
           </Typography>
         </Stack>
@@ -85,7 +85,7 @@ export default function TagGroupDialog({ open, group, onSave, onClose }: TagGrou
           name={`${id}-icon`}
           value={values.icon}
           onChange={set('icon')}
-          className="icon-choices"
+          className='icon-choices'
           options={TAG_GROUP_ICONS.map((key) => {
             const { Icon } = groupStyle(key);
             const label = t(`icons.${key}`);
@@ -98,15 +98,17 @@ export default function TagGroupDialog({ open, group, onSave, onClose }: TagGrou
           })}
         />
 
-        <ButtonRow className="confirm-buttons">
-          <Button variant="outlined" color="inherit" onClick={onClose} disabled={busy}>
+        <ButtonRow className='confirm-buttons'>
+          <Button variant='outlined' color='inherit' onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" variant="contained" loading={busy}>
+          <Button type='submit' variant='contained' loading={busy}>
             {group ? t('common.saveChanges') : t('tagGroups.dialog.create')}
           </Button>
         </ButtonRow>
       </Box>
     </AppDialog>
   );
-}
+};
+
+export default TagGroupDialog;

@@ -4,7 +4,7 @@ import { ArrowUp } from 'lucide-react';
 import IconButton from '@mui/material/IconButton';
 
 /** Round "back to top" button; shows up after scrolling down more than one screen height. */
-export default function ScrollToTop() {
+const ScrollToTop = () => {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
@@ -19,7 +19,7 @@ export default function ScrollToTop() {
     };
   }, []);
 
-  function toTop() {
+  const toTop = () => {
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
     // Keyboard and screen reader users continue at the page title
@@ -28,7 +28,7 @@ export default function ScrollToTop() {
       title.setAttribute('tabindex', '-1');
       title.focus({ preventScroll: true });
     }
-  }
+  };
 
   return (
     <IconButton
@@ -37,7 +37,9 @@ export default function ScrollToTop() {
       aria-label={t('common.toTop')}
       title={t('common.toTop')}
     >
-      <ArrowUp aria-hidden="true" size={22} />
+      <ArrowUp aria-hidden='true' size={22} />
     </IconButton>
   );
-}
+};
+
+export default ScrollToTop;

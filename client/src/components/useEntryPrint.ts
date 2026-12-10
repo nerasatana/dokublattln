@@ -5,11 +5,11 @@ import type { Entry } from '#shared/types.ts';
 
 // While printing, the page title equals the PDF file name (browsers suggest it);
 // printing always uses the light theme.
-export function useEntryPrint(entry: Entry | null, printInfoRef: RefObject<HTMLElement | null>) {
+export const useEntryPrint = (entry: Entry | null, printInfoRef: RefObject<HTMLElement | null>) => {
   useEffect(() => {
     if (!entry) return;
     let saved: { title: string; currentTheme: string | undefined } | null = null;
-    function beforePrint() {
+    const beforePrint = () => {
       saved = { title: document.title, currentTheme: document.documentElement.dataset.theme };
       const now = new Date();
       document.title = pdfFileName(entry?.title, now);
@@ -17,13 +17,13 @@ export function useEntryPrint(entry: Entry | null, printInfoRef: RefObject<HTMLE
       if (printInfoRef.current) {
         printInfoRef.current.textContent = `Exportiert am ${formatDate(now.toISOString())} aus Dokublattln`;
       }
-    }
-    function afterPrint() {
+    };
+    const afterPrint = () => {
       if (!saved) return;
       document.title = saved.title;
       document.documentElement.dataset.theme = saved.currentTheme;
       saved = null;
-    }
+    };
     window.addEventListener('beforeprint', beforePrint);
     window.addEventListener('afterprint', afterPrint);
     return () => {
@@ -31,4 +31,4 @@ export function useEntryPrint(entry: Entry | null, printInfoRef: RefObject<HTMLE
       window.removeEventListener('afterprint', afterPrint);
     };
   }, [entry, printInfoRef]);
-}
+};

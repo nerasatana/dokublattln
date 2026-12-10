@@ -8,7 +8,7 @@ import LanguageMenu from '../../client/src/components/LanguageMenu.tsx';
 import { muiTexts } from '../../client/src/muiTheme.ts';
 import type { TFunction } from 'i18next';
 
-function Page() {
+const Page = () => {
   const { t } = useTranslation();
   return (
     <>
@@ -16,7 +16,7 @@ function Page() {
       <h1>{t('nav.newEntry')}</h1>
     </>
   );
-}
+};
 
 afterEach(() => {
   localStorage.clear();

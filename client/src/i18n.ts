@@ -5,15 +5,15 @@ import { DEFAULT_LANGUAGE, LANGUAGES, i18nResources, supportedLanguage } from '#
 
 const STORAGE_KEY = 'doku-language';
 
-function storedLanguage(): string | null {
+const storedLanguage = (): string | null => {
   try {
     return supportedLanguage(localStorage.getItem(STORAGE_KEY));
   } catch {
     return null; // e.g. private mode with blocked storage
   }
-}
+};
 
-function startLanguage(): string {
+const startLanguage = (): string => {
   const stored = storedLanguage();
   if (stored) return stored;
   for (const code of navigator.languages ?? [navigator.language]) {
@@ -21,7 +21,7 @@ function startLanguage(): string {
     if (language) return language;
   }
   return DEFAULT_LANGUAGE;
-}
+};
 
 void i18n.use(initReactI18next).init({
   resources: i18nResources(),
@@ -37,14 +37,14 @@ const applyLanguage = (code: string) => {
 applyLanguage(i18n.language);
 i18n.on('languageChanged', applyLanguage);
 
-export function setLanguage(code: string) {
+export const setLanguage = (code: string) => {
   try {
     localStorage.setItem(STORAGE_KEY, code);
   } catch {
     // the choice then only lasts until reload
   }
   void i18n.changeLanguage(code);
-}
+};
 
 /** BCP 47 tag of the current language, for Intl and toLocaleString. */
 export const currentLocale = (): string =>

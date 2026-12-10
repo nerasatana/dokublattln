@@ -29,6 +29,12 @@ npm run dev      # → http://localhost:5173
 | `npm run format`             | Format all files with Prettier (`format:check` only checks)                          |
 | `npm test`                   | Run all tests (`test:watch`, `test:coverage`) – see [test/README.md](test/README.md) |
 
+Code style, checked by `npm run format:check` and `npm run lint`:
+
+- Single quotes everywhere, also in JSX attributes (Prettier `singleQuote`, `jsxSingleQuote`). Prettier only uses
+  double quotes for a string that contains a single quote; JSON files (e.g. translations) keep them anyway.
+- Arrow functions only (`const name = (…) => …`); ESLint reports `function`. Methods in classes and objects are fine.
+
 ## Stack
 
 TypeScript (strict) · Node 22 · Express 5 · React 19 · React Router 7 · Vite.

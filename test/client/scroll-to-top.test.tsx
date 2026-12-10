@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import ScrollToTop from '../../client/src/components/ScrollToTop.tsx';
 
-function scrollTo(y: number) {
+const scrollTo = (y: number) => {
   window.scrollY = y;
   act(() => window.dispatchEvent(new Event('scroll')));
-}
+};
 
-function renderPage() {
+const renderPage = () => {
   render(
     <main>
       <h1>Langer Eintrag</h1>
@@ -17,7 +17,7 @@ function renderPage() {
     </main>,
   );
   return screen.getByRole('button', { name: 'Back to top', hidden: true });
-}
+};
 
 const isVisible = (button: HTMLElement) => button.classList.contains('scroll-top-visible');
 

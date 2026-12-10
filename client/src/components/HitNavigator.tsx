@@ -9,16 +9,16 @@ import Typography from '@mui/material/Typography';
 // Floating bar on the detail page: counts the <mark> elements inside `containerRef` and jumps
 // between them, so every highlighted part works without knowing about it.
 
-function visibleMarks(root: HTMLElement): HTMLElement[] {
+const visibleMarks = (root: HTMLElement): HTMLElement[] => {
   return [...root.querySelectorAll('mark')].filter((m) => !m.closest('.print-only') && m.getClientRects().length > 0);
-}
+};
 
 interface HitNavigatorProps {
   containerRef: RefObject<HTMLElement | null>;
   searchText: string;
 }
 
-export default function HitNavigator({ containerRef, searchText }: HitNavigatorProps) {
+const HitNavigator = ({ containerRef, searchText }: HitNavigatorProps) => {
   const { t } = useTranslation();
   const [marks, setMarks] = useState<HTMLElement[]>([]);
   const [current, setCurrent] = useState(-1);
@@ -46,37 +46,39 @@ export default function HitNavigator({ containerRef, searchText }: HitNavigatorP
 
   if (closed || marks.length === 0) return null;
 
-  function go(step: number) {
+  const go = (step: number) => {
     const next = current < 0 ? (step > 0 ? 0 : marks.length - 1) : (current + step + marks.length) % marks.length;
     setCurrent(next);
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     marks[next]?.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
-  }
+  };
 
   const count = marks.length;
   return (
     <>
-      <Box aria-hidden="true" className="hit-bar-spacer" />
-      <Paper component="nav" aria-label={t('hits.label')} elevation={0} className="hit-bar">
-        <Search aria-hidden="true" size={16} style={{ flex: 'none', color: 'var(--text-muted)' }} />
+      <Box aria-hidden='true' className='hit-bar-spacer' />
+      <Paper component='nav' aria-label={t('hits.label')} elevation={0} className='hit-bar'>
+        <Search aria-hidden='true' size={16} style={{ flex: 'none', color: 'var(--text-muted)' }} />
         <Typography
-          component="span"
-          role="status"
-          className="hit-bar-count"
+          component='span'
+          role='status'
+          className='hit-bar-count'
           title={t('hits.searchedFor', { text: searchText })}
         >
           {current < 0 ? t('hits.count', { count }) : t('hits.position', { current: current + 1, count })}
         </Typography>
         <IconButton onClick={() => go(-1)} aria-label={t('hits.previous')} title={t('hits.previous')}>
-          <ChevronUp aria-hidden="true" size={18} />
+          <ChevronUp aria-hidden='true' size={18} />
         </IconButton>
         <IconButton onClick={() => go(1)} aria-label={t('hits.next')} title={t('hits.next')}>
-          <ChevronDown aria-hidden="true" size={18} />
+          <ChevronDown aria-hidden='true' size={18} />
         </IconButton>
         <IconButton onClick={() => setClosed(true)} aria-label={t('hits.close')} title={t('hits.closeShort')}>
-          <X aria-hidden="true" size={16} />
+          <X aria-hidden='true' size={16} />
         </IconButton>
       </Paper>
     </>
   );
-}
+};
+
+export default HitNavigator;

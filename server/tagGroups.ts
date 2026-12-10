@@ -44,16 +44,16 @@ const HEADER = `# Überkategorien für die Tags (Tag-Seite und Tag-Filter auf de
 
 let cache: { mtimeMs: number; groups: GroupDefinition[] } = { mtimeMs: -1, groups: DEFAULT_GROUPS };
 
-function ensureFile() {
+const ensureFile = () => {
   if (fs.existsSync(TAG_GROUPS_FILE)) return;
   fs.mkdirSync(path.dirname(TAG_GROUPS_FILE), { recursive: true });
   const doc = new YAML.Document(DEFAULT_GROUPS);
   for (const item of (doc.contents as YAMLSeq<GroupNode>).items) flowStyle(item.get('tags', true));
   fs.writeFileSync(TAG_GROUPS_FILE, HEADER + doc.toString({ lineWidth: 110 }), 'utf8');
-}
+};
 
 // Re-read when the file changes; a broken file falls back to the last good version.
-function readGroups(): GroupDefinition[] {
+const readGroups = (): GroupDefinition[] => {
   try {
     ensureFile();
     const { mtimeMs } = fs.statSync(TAG_GROUPS_FILE);
@@ -73,12 +73,12 @@ function readGroups(): GroupDefinition[] {
     console.warn(`tag-groups.yaml could not be read (${errorMessage(err)}) – using the last good version.`);
   }
   return cache.groups;
-}
+};
 
 const norm = (t: string) => t.toLocaleLowerCase('de');
 
 // Changes the file as a YAML document, so comments and the order stay. change() returns false = no change.
-function editFile(change: (doc: Document, groups: GroupNode[]) => boolean | void) {
+const editFile = (change: (doc: Document, groups: GroupNode[]) => boolean | void) => {
   ensureFile();
   const doc = YAML.parseDocument(fs.readFileSync(TAG_GROUPS_FILE, 'utf8'));
   if (doc.errors.length)
@@ -88,10 +88,10 @@ function editFile(change: (doc: Document, groups: GroupNode[]) => boolean | void
   if (change(doc, groups) === false) return;
   fs.writeFileSync(TAG_GROUPS_FILE, doc.toString({ lineWidth: 110 }), 'utf8');
   cache.mtimeMs = -1;
-}
+};
 
 // Tag list of a group as a YAML sequence; a hand-written "a, b" string is converted
-function tagsOf(doc: Document, group: GroupNode): YAMLSeq {
+const tagsOf = (doc: Document, group: GroupNode): YAMLSeq => {
   const tags = group.get('tags', true);
   if (!YAML.isSeq(tags)) {
     const list = String(group.get('tags') ?? '')
@@ -104,12 +104,12 @@ function tagsOf(doc: Document, group: GroupNode): YAMLSeq {
     return seq;
   }
   return tags;
-}
+};
 
 const scalarText = (item: unknown) => (YAML.isScalar(item) ? String(item.value) : '');
 
 /** Renames a tag in the groups file (to = null removes it). */
-export function renameInGroups(from: string, to: string | null) {
+export const renameInGroups = (from: string, to: string | null) => {
   try {
     editFile((doc, groups) => {
       const keys = new Set([norm(from), ...(to ? [norm(to)] : [])]);
@@ -133,10 +133,10 @@ export function renameInGroups(from: string, to: string | null) {
   } catch (err) {
     console.warn(`tag-groups.yaml could not be updated (${errorMessage(err)}).`);
   }
-}
+};
 
 /** Moves a tag into a group (group = '' → no group, i.e. "Weitere Tags"). */
-export function setTagGroup(tag: string, groupName: string) {
+export const setTagGroup = (tag: string, groupName: string) => {
   editFile((doc, groups) => {
     const target = groupName ? findGroup(groups, groupName) : null;
     for (const group of groups) {
@@ -145,22 +145,26 @@ export function setTagGroup(tag: string, groupName: string) {
     }
     if (target) tagsOf(doc, target).add(doc.createNode(tag));
   });
-}
+};
 
 /** Throws unless the group exists ('' = no group is fine). */
-export function checkGroup(name: unknown) {
+export const checkGroup = (name: unknown) => {
   if (name !== '' && (typeof name !== 'string' || !readGroups().some((g) => g.name === name))) {
     throw new UserError('Diese Tag-Gruppe gibt es nicht (mehr).', 404);
   }
-}
+};
 
-function findGroup(groups: GroupNode[], name: unknown): GroupNode {
+const findGroup = (groups: GroupNode[], name: unknown): GroupNode => {
   const found = groups.find((g) => String(g.get('name')).trim() === name);
   if (!found) throw new UserError('Diese Tag-Gruppe gibt es nicht (mehr).', 404);
   return found;
-}
+};
 
-function cleanGroup(raw: Raw, groups: GroupNode[], current: GroupNode | null = null): { name: string; icon: string } {
+const cleanGroup = (
+  raw: Raw,
+  groups: GroupNode[],
+  current: GroupNode | null = null,
+): { name: string; icon: string } => {
   if (raw.name != null && typeof raw.name !== 'string') throw new UserError('Der Name hat ein ungültiges Format.');
   const name = ((raw.name as string | undefined) ?? (current ? String(current.get('name')) : ''))
     .replace(/[\p{Cc}\p{Cf}]/gu, '')
@@ -178,37 +182,37 @@ function cleanGroup(raw: Raw, groups: GroupNode[], current: GroupNode | null = n
   if (typeof icon !== 'string' || !(TAG_GROUP_ICONS as readonly string[]).includes(icon))
     throw new UserError('Bitte ein Symbol aus der Auswahl wählen.');
   return { name, icon };
-}
+};
 
-export function createGroup(raw: Raw = {}) {
+export const createGroup = (raw: Raw = {}) => {
   editFile((doc, groups) => {
     const { name, icon } = cleanGroup(raw, groups);
     const group = doc.createNode({ name, icon, tags: [] }) as GroupNode;
     flowStyle(group.get('tags', true));
     (doc.contents as YAMLSeq).add(group);
   });
-}
+};
 
-export function updateGroup(oldName: unknown, raw: Raw = {}) {
+export const updateGroup = (oldName: unknown, raw: Raw = {}) => {
   editFile((doc, groups) => {
     const current = findGroup(groups, oldName);
     const { name, icon } = cleanGroup(raw, groups, current);
     current.set('name', name);
     current.set('icon', icon);
   });
-}
+};
 
 /** Its tags then appear under "Weitere Tags"; the tags and entries themselves stay. */
-export function deleteGroup(name: unknown) {
+export const deleteGroup = (name: unknown) => {
   editFile((doc, groups) => {
     const current = findGroup(groups, name);
     const list = doc.contents as YAMLSeq;
     list.items = list.items.filter((g) => g !== current);
   });
-}
+};
 
 // Every group from the file, also empty ones; A tag listed twice counts for its first group.
-export function groupTags(allTags: TagInfo[]): TagGroup[] {
+export const groupTags = (allTags: TagInfo[]): TagGroup[] => {
   const byNorm = new Map(allTags.map((t) => [norm(t.tag), t]));
   const placed = new Set<string>();
   const result: TagGroup[] = [];
@@ -226,6 +230,6 @@ export function groupTags(allTags: TagInfo[]): TagGroup[] {
   const rest = allTags.filter((t) => !placed.has(norm(t.tag)));
   if (rest.length) result.push({ name: OTHER_TAG_GROUP, icon: 'tag', tags: sortTags(rest), isOther: true });
   return result;
-}
+};
 
 const sortTags = (tags: TagInfo[]) => [...tags].sort((a, b) => a.tag.localeCompare(b.tag, 'de'));

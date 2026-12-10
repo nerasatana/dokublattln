@@ -14,7 +14,7 @@ type AppDialogProps = Omit<DialogProps, 'open' | 'onClose'> & {
 };
 
 // Focus starts on initialFocusRef once the dialog is visible; while busy it cannot be closed.
-export default function AppDialog({
+const AppDialog = ({
   open,
   busy = false,
   onClose,
@@ -24,7 +24,7 @@ export default function AppDialog({
   backdropSx,
   children,
   ...rest
-}: AppDialogProps) {
+}: AppDialogProps) => {
   return (
     <Dialog
       open={Boolean(open)}
@@ -42,4 +42,6 @@ export default function AppDialog({
       {children}
     </Dialog>
   );
-}
+};
+
+export default AppDialog;

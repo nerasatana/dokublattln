@@ -42,7 +42,7 @@ const isEmpty = (l: LinkRow) => !l.url.trim() && !l.label.trim();
 export const linksForServer = (rows: LinkRow[]): Link[] =>
   rows.filter((l) => !isEmpty(l)).map((l) => ({ url: l.url.trim(), label: l.label.trim() }));
 
-export function linkErrors(rows: LinkRow[]): LinkErrors {
+export const linkErrors = (rows: LinkRow[]): LinkErrors => {
   const errors: LinkErrors = {};
   for (const l of rows) {
     if (isEmpty(l)) continue;
@@ -50,18 +50,11 @@ export function linkErrors(rows: LinkRow[]): LinkErrors {
     else if (!normalizeUrl(l.url)) errors[l.key] = i18n.t('links.urlInvalid');
   }
   return errors;
-}
+};
 
 const PHONE = '@media (max-width: 560px)';
 
-export default function LinksField({
-  links,
-  setLinks,
-  errors = {},
-  onFix,
-  locked = false,
-  hideLegend = false,
-}: LinksFieldProps) {
+const LinksField = ({ links, setLinks, errors = {}, onFix, locked = false, hideLegend = false }: LinksFieldProps) => {
   const { t } = useTranslation();
   const update =
     (key: string, field: 'url' | 'label') => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -70,29 +63,29 @@ export default function LinksField({
       if (errors[key]) onFix?.(key);
     };
 
-  function add() {
+  const add = () => {
     const row = withKey({});
     setLinks((prev) => [...prev, row]);
     requestAnimationFrame(() => document.getElementById(`${row.key}-url`)?.focus());
-  }
+  };
 
-  function remove(key: string) {
+  const remove = (key: string) => {
     setLinks((prev) => prev.filter((l) => l.key !== key));
     if (errors[key]) onFix?.(key);
-  }
+  };
 
   return (
-    <FormControl component="fieldset" className="attachments-field links-field">
-      <FormLabel component="legend" className={hideLegend ? 'sr-only' : undefined}>
+    <FormControl component='fieldset' className='attachments-field links-field'>
+      <FormLabel component='legend' className={hideLegend ? 'sr-only' : undefined}>
         {t('links.label')}
       </FormLabel>
-      <HelpText id="links-help">{t('links.help')}</HelpText>
+      <HelpText id='links-help'>{t('links.help')}</HelpText>
 
       {links.length > 0 && (
-        <List className="links-field-list">
+        <List className='links-field-list'>
           {links.map((l, i) => (
-            <ListItem key={l.key} className="links-field-row">
-              <Box className="links-field-inputs">
+            <ListItem key={l.key} className='links-field-row'>
+              <Box className='links-field-inputs'>
                 <UrlField
                   id={`${l.key}-url`}
                   label={t('links.url')}
@@ -113,14 +106,14 @@ export default function LinksField({
                   sx={{ alignSelf: 'start', [PHONE]: { gridColumn: 1, gridRow: 2 } }}
                 />
                 <IconAction
-                  tone="danger"
+                  tone='danger'
                   label={t('links.removeNumbered', { n: i + 1 })}
                   title={t('common.remove')}
                   onClick={() => remove(l.key)}
                   disabled={locked}
                   sx={{ alignSelf: 'start', [PHONE]: { gridColumn: 2, gridRow: '1 / span 2', alignSelf: 'center' } }}
                 >
-                  <Trash2 size={16} aria-hidden="true" />
+                  <Trash2 size={16} aria-hidden='true' />
                 </IconAction>
               </Box>
             </ListItem>
@@ -131,10 +124,10 @@ export default function LinksField({
       {links.length < MAX_LINKS ? (
         <Box>
           <Button
-            variant="outlined"
-            color="inherit"
-            size="small"
-            startIcon={<Plus aria-hidden="true" size={16} />}
+            variant='outlined'
+            color='inherit'
+            size='small'
+            startIcon={<Plus aria-hidden='true' size={16} />}
             onClick={add}
             disabled={locked}
           >
@@ -142,8 +135,10 @@ export default function LinksField({
           </Button>
         </Box>
       ) : (
-        <LimitHint max={MAX_LINKS} kind="links" />
+        <LimitHint max={MAX_LINKS} kind='links' />
       )}
     </FormControl>
   );
-}
+};
+
+export default LinksField;

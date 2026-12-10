@@ -10,7 +10,7 @@ const VIEWS: { value: View; Icon: typeof List }[] = [
 ];
 
 /** Switches a page's items between tiles and a list; page: 'entry', 'category' or 'tag'. */
-export default function ViewToggle({ page }: { page: Parameters<typeof useViewPreference>[0] }) {
+const ViewToggle = ({ page }: { page: Parameters<typeof useViewPreference>[0] }) => {
   const { t } = useTranslation();
   const view = useViewPreference(page);
   return (
@@ -19,13 +19,15 @@ export default function ViewToggle({ page }: { page: Parameters<typeof useViewPr
       value={view}
       onChange={(_, value: View | null) => value && setViewPreference(page, value)}
       aria-label={t('view.label')}
-      className="view-toggle"
+      className='view-toggle'
     >
       {VIEWS.map(({ value, Icon }) => (
         <ToggleButton key={value} value={value} aria-label={t(`view.${value}`)} title={t(`view.${value}`)}>
-          <Icon aria-hidden="true" size={16} />
+          <Icon aria-hidden='true' size={16} />
         </ToggleButton>
       ))}
     </ToggleButtonGroup>
   );
-}
+};
+
+export default ViewToggle;
