@@ -234,7 +234,6 @@ export default function TagFilter({ selected, onChange }: TagFilterProps) {
                             {g.tags.map(({ tag, count }) => (
                               <Chip
                                 key={tag}
-                                size="small"
                                 label={`${tag} (${count})`}
                                 title={t('tags.entryCount', { count })}
                                 variant={isActive(tag) ? 'filled' : 'outlined'}
