@@ -10,7 +10,6 @@ import Typography from '@mui/material/Typography';
 import AppDialog from './AppDialog.tsx';
 import ButtonRow from './ButtonRow.tsx';
 import Message from './Message.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 import { MAX_TAG_LENGTH } from '#shared/limits.ts';
 import type { TagInfo } from '#shared/types.ts';
 
@@ -116,9 +115,9 @@ export default function TagDialog({ open, tag, allTags, groups, group = '', onSa
         </TextField>
 
         <ButtonRow className="confirm-buttons">
-          <SecondaryButton onClick={onClose} disabled={busy}>
+          <Button variant="outlined" color="inherit" onClick={onClose} disabled={busy}>
             {t('common.cancel')}
-          </SecondaryButton>
+          </Button>
           <Button type="submit" variant="contained" loading={busy}>
             {!tag ? t('tagDialog.create') : mergeWith ? t('tagDialog.merge') : t('common.save')}
           </Button>

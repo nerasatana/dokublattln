@@ -15,7 +15,6 @@ import { MAX_PHOTOS, MAX_PHOTO_BYTES } from '#shared/limits.ts';
 import PhotoViewer from './PhotoViewer.tsx';
 import HelpText, { LimitHint } from './HelpText.tsx';
 import IconAction from './IconAction.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 import { newKey, usePreviewUrls, useUploadList, type UploadItem } from './useUploadList.ts';
 import type { PhotoRequest } from '#shared/types.ts';
 
@@ -170,7 +169,9 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }: P
           </Typography>
         )}
         <Box className="photo-drop-actions">
-          <SecondaryButton
+          <Button
+            variant="outlined"
+            color="inherit"
             component="label"
             className="photo-upload-button"
             startIcon={<Upload aria-hidden="true" size={16} />}
@@ -188,7 +189,7 @@ export default function PhotosField({ photos, setPhotos, locked, title = '' }: P
               disabled={disabled}
               aria-describedby="photos-help"
             />
-          </SecondaryButton>
+          </Button>
           <Box component="span" className="photo-drop-hint">
             {t('photos.dropHint')}
           </Box>

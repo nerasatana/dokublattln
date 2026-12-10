@@ -11,7 +11,6 @@ import Typography from '@mui/material/Typography';
 import { usePageTitle } from '../helpers.ts';
 import Logo from '../components/Logo.tsx';
 import ButtonRow from '../components/ButtonRow.tsx';
-import SecondaryButton from '../components/SecondaryButton.tsx';
 
 export default function NotFound() {
   const { t } = useTranslation();
@@ -65,9 +64,14 @@ export default function NotFound() {
           {t('notFound.home')}
         </Button>
         {canGoBack && (
-          <SecondaryButton onClick={() => navigate(-1)} startIcon={<ArrowLeft aria-hidden="true" size={18} />}>
+          <Button
+            variant="outlined"
+            color="inherit"
+            onClick={() => navigate(-1)}
+            startIcon={<ArrowLeft aria-hidden="true" size={18} />}
+          >
             {t('common.back')}
-          </SecondaryButton>
+          </Button>
         )}
       </ButtonRow>
     </Paper>

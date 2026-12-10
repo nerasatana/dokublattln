@@ -16,8 +16,6 @@ import Message from '../components/Message.tsx';
 import TrashConfirmDialog, { type TrashQuestion } from '../components/TrashConfirmDialog.tsx';
 import TrashPreview from '../components/TrashPreview.tsx';
 import ButtonRow from '../components/ButtonRow.tsx';
-import SecondaryButton from '../components/SecondaryButton.tsx';
-import DangerButton from '../components/DangerButton.tsx';
 import type { TrashContents, TrashEntrySummary } from '#shared/types.ts';
 
 type Success = { text: string; link?: string };
@@ -94,12 +92,14 @@ export default function Trash() {
           <Typography className="detail-date">{t('trash.intro')}</Typography>
         </Box>
         {content && !isEmpty && (
-          <DangerButton
+          <Button
+            variant="outlined"
+            color="error"
             startIcon={<Trash2 aria-hidden="true" size={16} />}
             onClick={() => setQuestion({ kind: 'empty' })}
           >
             {t('trash.empty')}
-          </DangerButton>
+          </Button>
         )}
       </header>
 
@@ -152,7 +152,9 @@ export default function Trash() {
                   </Box>
                 </Box>
                 <ButtonRow>
-                  <SecondaryButton
+                  <Button
+                    variant="outlined"
+                    color="inherit"
                     size="small"
                     startIcon={<Eye aria-hidden="true" size={16} />}
                     onClick={() => setPreview(e)}
@@ -163,8 +165,10 @@ export default function Trash() {
                       {' '}
                       {e.title}
                     </Box>
-                  </SecondaryButton>
-                  <SecondaryButton
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    color="inherit"
                     size="small"
                     startIcon={<ArchiveRestore aria-hidden="true" size={16} />}
                     onClick={() => restore(e)}
@@ -175,8 +179,10 @@ export default function Trash() {
                       {' '}
                       {e.title}
                     </Box>
-                  </SecondaryButton>
-                  <DangerButton
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    color="error"
                     size="small"
                     startIcon={<Trash2 aria-hidden="true" size={16} />}
                     onClick={() => setQuestion({ kind: 'entry', target: e })}
@@ -187,7 +193,7 @@ export default function Trash() {
                       {' '}
                       {e.title}
                     </Box>
-                  </DangerButton>
+                  </Button>
                 </ButtonRow>
               </ListItem>
             ))}
@@ -222,7 +228,9 @@ export default function Trash() {
                     {formatSize(p.size)} · {t('trash.removedOn', { date: formatDate(p.deletedAt) })}
                   </Box>
                 </Box>
-                <DangerButton
+                <Button
+                  variant="outlined"
+                  color="error"
                   size="small"
                   startIcon={<Trash2 aria-hidden="true" size={16} />}
                   onClick={() => setQuestion({ kind: 'file', target: p })}
@@ -233,7 +241,7 @@ export default function Trash() {
                     {' '}
                     {p.file}
                   </Box>
-                </DangerButton>
+                </Button>
               </ListItem>
             ))}
           </List>

@@ -3,8 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import { loadNeighbors } from '../api.ts';
-import SecondaryButton from './SecondaryButton.tsx';
 import type { EntryRef, Neighbors } from '#shared/types.ts';
 
 // From a search: through the passed result list (location.state.pager); otherwise through all
@@ -181,13 +181,15 @@ function NeighborLink({ info, entry, direction }: NeighborLinkProps) {
   // At the end of the list: visible but disabled – so the bar doesn't jump
   if (!entry) {
     return (
-      <SecondaryButton size="small" className="pager-button" disabled sx={sx}>
+      <Button variant="outlined" color="inherit" size="small" className="pager-button" disabled sx={sx}>
         {content}
-      </SecondaryButton>
+      </Button>
     );
   }
   return (
-    <SecondaryButton
+    <Button
+      variant="outlined"
+      color="inherit"
       component={Link}
       to={info.target(entry)}
       state={info.state}
@@ -199,6 +201,6 @@ function NeighborLink({ info, entry, direction }: NeighborLinkProps) {
       sx={sx}
     >
       {content}
-    </SecondaryButton>
+    </Button>
   );
 }

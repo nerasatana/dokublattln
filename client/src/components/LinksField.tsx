@@ -5,9 +5,9 @@ import FormControl from '@mui/material/FormControl';
 import FormLabel from '@mui/material/FormLabel';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import Button from '@mui/material/Button';
 import { MAX_LINKS, normalizeUrl } from '#shared/links.ts';
 import HelpText, { LimitHint } from './HelpText.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 import { LinkLabelField, UrlField } from './LinkInputs.tsx';
 import IconAction from './IconAction.tsx';
 import i18n from '../i18n.ts';
@@ -130,14 +130,16 @@ export default function LinksField({
 
       {links.length < MAX_LINKS ? (
         <Box>
-          <SecondaryButton
+          <Button
+            variant="outlined"
+            color="inherit"
             size="small"
             startIcon={<Plus aria-hidden="true" size={16} />}
             onClick={add}
             disabled={locked}
           >
             {t('links.add')}
-          </SecondaryButton>
+          </Button>
         </Box>
       ) : (
         <LimitHint max={MAX_LINKS} kind="links" />

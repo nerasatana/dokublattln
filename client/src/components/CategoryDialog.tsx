@@ -10,7 +10,6 @@ import ChoiceField, { IconLabel } from './ChoiceField.tsx';
 import AppDialog from './AppDialog.tsx';
 import ButtonRow from './ButtonRow.tsx';
 import Message from './Message.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 import { CATEGORY_ICON_COMPONENTS } from '../categoryStyle.tsx';
 import { CATEGORY_ICONS, CATEGORY_TONES, MAX_CATEGORY_NAME_LENGTH } from '#shared/categories.ts';
 import type { Category, CategoryWithCount } from '#shared/types.ts';
@@ -131,9 +130,9 @@ export default function CategoryDialog({ open, category, onSave, onClose }: Cate
         </Stack>
 
         <ButtonRow className="confirm-buttons">
-          <SecondaryButton onClick={onClose} disabled={busy}>
+          <Button variant="outlined" color="inherit" onClick={onClose} disabled={busy}>
             {t('common.cancel')}
-          </SecondaryButton>
+          </Button>
           <Button type="submit" variant="contained" loading={busy}>
             {category ? t('common.saveChanges') : t('categories.dialog.create')}
           </Button>

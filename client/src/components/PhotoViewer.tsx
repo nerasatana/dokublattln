@@ -6,7 +6,6 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import AppDialog from './AppDialog.tsx';
 import IconAction from './IconAction.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 
 // index = null → closed. ← / → switch photos; R / Shift+R rotate the view (the file stays unchanged).
 export interface GalleryPhoto {
@@ -93,7 +92,9 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }: P
                 <RotateCw aria-hidden="true" size={20} />
               </IconAction>
             </Box>
-            <SecondaryButton
+            <Button
+              variant="outlined"
+              color="inherit"
               size="small"
               href={photo.src}
               target="_blank"
@@ -101,7 +102,7 @@ export default function PhotoViewer({ photos, index, onIndexChange, onClose }: P
               startIcon={<ExternalLink aria-hidden="true" size={16} />}
             >
               {t('common.openInNewTab')}
-            </SecondaryButton>
+            </Button>
             <Button
               ref={closeRef}
               variant="contained"

@@ -9,7 +9,6 @@ import { clearReview, completeReview, flagForReview } from '../api.ts';
 import { errorMessage, formatDate } from '../helpers.ts';
 import ButtonRow from './ButtonRow.tsx';
 import ConfirmDialog from './ConfirmDialog.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 import type { Entry } from '#shared/types.ts';
 
 interface EntryReviewOptions {
@@ -88,15 +87,19 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }: EntryR
         >
           {t('review.markDone')}
         </Button>
-        <SecondaryButton
+        <Button
+          variant="outlined"
+          color="inherit"
           size="small"
           startIcon={<Pencil aria-hidden="true" size={14} />}
           onClick={openFlagDialog}
           disabled={busy}
         >
           {t('review.editNote')}
-        </SecondaryButton>
-        <SecondaryButton
+        </Button>
+        <Button
+          variant="outlined"
+          color="inherit"
           size="small"
           startIcon={<FlagOff aria-hidden="true" size={14} />}
           onClick={() => handleReviewDone(true)}
@@ -104,7 +107,7 @@ export function useEntryReview({ entry, setEntry, setError, setSuccess }: EntryR
           title={t('review.unflagHint')}
         >
           {t('review.unflag')}
-        </SecondaryButton>
+        </Button>
       </ButtonRow>
     </section>
   );

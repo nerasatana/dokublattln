@@ -19,7 +19,6 @@ import AppDialog from './AppDialog.tsx';
 import ButtonRow from './ButtonRow.tsx';
 import TagChips from './TagChips.tsx';
 import IconAction from './IconAction.tsx';
-import DangerButton from './DangerButton.tsx';
 import type { Entry, TrashEntrySummary } from '#shared/types.ts';
 
 interface TrashPreviewProps {
@@ -146,13 +145,15 @@ export default function TrashPreview({ entry, onClose, onRestore, onDelete, busy
             >
               {t('trash.restore')}
             </Button>
-            <DangerButton
+            <Button
+              variant="outlined"
+              color="error"
               startIcon={<Trash2 aria-hidden="true" size={16} />}
               onClick={() => onDelete(entry)}
               disabled={busy}
             >
               {t('trashConfirm.confirm')}
-            </DangerButton>
+            </Button>
           </ButtonRow>
         </Stack>
       )}

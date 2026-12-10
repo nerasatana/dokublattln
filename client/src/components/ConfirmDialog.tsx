@@ -7,7 +7,6 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AppDialog from './AppDialog.tsx';
 import ButtonRow from './ButtonRow.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 
 // Focus deliberately starts on "Cancel" (configurable via initialFocus),
 // so an accidental Enter deletes nothing.
@@ -69,9 +68,9 @@ export default function ConfirmDialog({
         </Box>
 
         <ButtonRow className="confirm-buttons">
-          <SecondaryButton ref={cancelRef} onClick={onCancel} disabled={busy}>
+          <Button variant="outlined" color="inherit" ref={cancelRef} onClick={onCancel} disabled={busy}>
             {cancelText ?? t('common.cancel')}
-          </SecondaryButton>
+          </Button>
           <Button
             variant="contained"
             color={tone === 'danger' ? 'error' : 'primary'}

@@ -3,9 +3,9 @@ import { Download, ExternalLink, FileText } from 'lucide-react';
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import Button from '@mui/material/Button';
 import { attachmentUrl } from '../api.ts';
 import Highlighted from './Highlighted.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 import type { Attachment } from '#shared/types.ts';
 
 interface AttachmentListProps {
@@ -29,7 +29,9 @@ export default function AttachmentList({ attachments, terms, urlFor = attachment
             </Box>
           </Box>
           <Box component="span" className="attachment-actions">
-            <SecondaryButton
+            <Button
+              variant="outlined"
+              color="inherit"
               size="small"
               href={urlFor(a.file)}
               target="_blank"
@@ -41,8 +43,10 @@ export default function AttachmentList({ attachments, terms, urlFor = attachment
                 {' '}
                 {t('attachments.openHidden', { name: a.name })}
               </Box>
-            </SecondaryButton>
-            <SecondaryButton
+            </Button>
+            <Button
+              variant="outlined"
+              color="inherit"
               size="small"
               href={urlFor(a.file)}
               download={a.name}
@@ -53,7 +57,7 @@ export default function AttachmentList({ attachments, terms, urlFor = attachment
                 {' '}
                 {a.name}
               </Box>
-            </SecondaryButton>
+            </Button>
           </Box>
         </ListItem>
       ))}

@@ -33,7 +33,6 @@ import IconAction from '../components/IconAction.tsx';
 import Loading from '../components/Loading.tsx';
 import Message from '../components/Message.tsx';
 import ReplacementTagField from '../components/ReplacementTagField.tsx';
-import SecondaryButton from '../components/SecondaryButton.tsx';
 import TagDialog from '../components/TagDialog.tsx';
 import TagGroupDialog from '../components/TagGroupDialog.tsx';
 import ViewToggle from '../components/ViewToggle.tsx';
@@ -227,12 +226,14 @@ export default function Tags() {
           <Typography className="detail-date">{t('tagsPage.intro')}</Typography>
         </Box>
         <Stack direction="row" className="tag-page-actions">
-          <SecondaryButton
+          <Button
+            variant="outlined"
+            color="inherit"
             startIcon={<Plus aria-hidden="true" size={16} />}
             onClick={() => setEditingGroup({ group: null, key: Date.now() })}
           >
             {t('tagsPage.newGroup')}
-          </SecondaryButton>
+          </Button>
           <Button
             variant="contained"
             startIcon={<Plus aria-hidden="true" size={16} />}

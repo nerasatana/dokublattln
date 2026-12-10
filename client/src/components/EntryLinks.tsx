@@ -13,7 +13,6 @@ import { saveLinks } from '../api.ts';
 import ConfirmDialog from './ConfirmDialog.tsx';
 import Highlighted from './Highlighted.tsx';
 import ButtonRow from './ButtonRow.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 import { LinkLabelField, UrlField } from './LinkInputs.tsx';
 import { MAX_LINKS } from '#shared/links.ts';
 import IconAction from './IconAction.tsx';
@@ -130,7 +129,9 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
         <Button type="submit" size="small" variant="contained" loading={busy}>
           {editing.index === -1 ? t('links.save') : t('links.saveChange')}
         </Button>
-        <SecondaryButton
+        <Button
+          variant="outlined"
+          color="inherit"
           size="small"
           startIcon={<X aria-hidden="true" size={14} />}
           onClick={() => {
@@ -140,7 +141,7 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
           disabled={busy}
         >
           {t('common.cancel')}
-        </SecondaryButton>
+        </Button>
       </ButtonRow>
     </form>
   );
@@ -152,9 +153,15 @@ export default function EntryLinks({ entry, terms, onSaved, onMessage }: EntryLi
           {t('links.label')}
         </Typography>
         {canAdd && !editing && (
-          <SecondaryButton size="small" startIcon={<Plus aria-hidden="true" size={16} />} onClick={startNew}>
+          <Button
+            variant="outlined"
+            color="inherit"
+            size="small"
+            startIcon={<Plus aria-hidden="true" size={16} />}
+            onClick={startNew}
+          >
             {t('links.add')}
-          </SecondaryButton>
+          </Button>
         )}
       </Stack>
 

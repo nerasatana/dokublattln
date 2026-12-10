@@ -3,7 +3,7 @@ import { Eye, PencilLine, Table } from 'lucide-react';
 import Stack from '@mui/material/Stack';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import SecondaryButton from './SecondaryButton.tsx';
+import Button from '@mui/material/Button';
 
 interface MarkdownToolbarProps {
   preview: boolean;
@@ -21,14 +21,16 @@ export default function MarkdownToolbar({
   const { t } = useTranslation();
   return (
     <Stack direction="row" className="md-toolbar" role="group" aria-label={t('toolbar.label')}>
-      <SecondaryButton
+      <Button
+        variant="outlined"
+        color="inherit"
         size="small"
         startIcon={<Table aria-hidden="true" size={16} />}
         onClick={onInsertTable}
         disabled={disabled}
       >
         {t('toolbar.insertTable')}
-      </SecondaryButton>
+      </Button>
       <ToggleButtonGroup
         size="small"
         color="primary"

@@ -4,9 +4,9 @@ import Box from '@mui/material/Box';
 import LinearProgress from '@mui/material/LinearProgress';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
 import { durationText, remainingText, stepText } from './exportTexts.ts';
 import ButtonRow from './ButtonRow.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { ExportJob } from '#shared/types.ts';
@@ -47,9 +47,9 @@ export default function ExportProgress({ job, onCancel }: { job: ExportJob; onCa
 
       <Typography className="hint export-note">{t('export.keepsRunning')}</Typography>
       <ButtonRow className="form-actions">
-        <SecondaryButton startIcon={<X aria-hidden="true" size={16} />} onClick={onCancel}>
+        <Button variant="outlined" color="inherit" startIcon={<X aria-hidden="true" size={16} />} onClick={onCancel}>
           {t('common.cancel')}
-        </SecondaryButton>
+        </Button>
       </ButtonRow>
     </Box>
   );

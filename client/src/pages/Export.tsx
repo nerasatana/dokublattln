@@ -26,7 +26,6 @@ import { durationText } from '../components/exportTexts.ts';
 import { currentLocale } from '../i18n.ts';
 import { useExportJob } from '../components/useExportJob.ts';
 import ButtonRow from '../components/ButtonRow.tsx';
-import SecondaryButton from '../components/SecondaryButton.tsx';
 import type { ExportInfo } from '#shared/types.ts';
 
 export default function Export() {
@@ -149,9 +148,14 @@ export default function Export() {
             >
               {t('exportPage.download')}
             </Button>
-            <SecondaryButton startIcon={<RotateCcw aria-hidden="true" size={16} />} onClick={reset}>
+            <Button
+              variant="outlined"
+              color="inherit"
+              startIcon={<RotateCcw aria-hidden="true" size={16} />}
+              onClick={reset}
+            >
               {t('exportPage.again')}
-            </SecondaryButton>
+            </Button>
           </ButtonRow>
           <Typography className="hint export-note">{t('exportPage.kept')}</Typography>
         </Box>

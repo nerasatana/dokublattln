@@ -24,8 +24,6 @@ import { setTask } from '#shared/markdown.ts';
 import NotFound from './NotFound.tsx';
 import HitNavigator from '../components/HitNavigator.tsx';
 import { PagerBar, PagerBottom, usePager, type PagerState } from '../components/Pager.tsx';
-import SecondaryButton from '../components/SecondaryButton.tsx';
-import DangerButton from '../components/DangerButton.tsx';
 import type { Entry } from '#shared/types.ts';
 
 export default function Detail() {
@@ -157,25 +155,34 @@ export default function Detail() {
         >
           {t('common.edit')}
         </Button>
-        <SecondaryButton
+        <Button
+          variant="outlined"
+          color="inherit"
           onClick={() => window.print()}
           title={t('detail.savePdfHint')}
           startIcon={<FileDown aria-hidden="true" size={16} />}
         >
           {t('detail.savePdf')}
-        </SecondaryButton>
+        </Button>
         {!entry.review && (
-          <SecondaryButton onClick={review.openFlagDialog} startIcon={<Flag aria-hidden="true" size={16} />}>
+          <Button
+            variant="outlined"
+            color="inherit"
+            onClick={review.openFlagDialog}
+            startIcon={<Flag aria-hidden="true" size={16} />}
+          >
             {t('detail.flag')}
-          </SecondaryButton>
+          </Button>
         )}
-        <DangerButton
+        <Button
+          variant="outlined"
+          color="error"
           className="detail-actions-end"
           onClick={() => setConfirmDelete(true)}
           startIcon={<Trash2 aria-hidden="true" size={16} />}
         >
           {t('common.delete')}
-        </DangerButton>
+        </Button>
       </Stack>
 
       {review.notice}

@@ -17,7 +17,6 @@ import MarkdownToolbar from './MarkdownToolbar.tsx';
 import MarkdownHelp, { MARKDOWN_HINT_ID } from './MarkdownHelp.tsx';
 import FormSection from './FormSection.tsx';
 import ButtonRow from './ButtonRow.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 import { useLeaveGuard } from './useLeaveGuard.tsx';
 import type { AttachmentRequest, Link } from '#shared/types.ts';
 
@@ -333,9 +332,9 @@ export default function EntryForm({
               : waitingFor || buttonText || t('common.save')}
         </Button>
         {onCancel && (
-          <SecondaryButton onClick={onCancel} disabled={saving}>
+          <Button variant="outlined" color="inherit" onClick={onCancel} disabled={saving}>
             {t('common.cancel')}
-          </SecondaryButton>
+          </Button>
         )}
       </ButtonRow>
       {guard.dialog}

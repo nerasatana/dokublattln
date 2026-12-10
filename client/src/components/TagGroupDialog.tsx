@@ -10,7 +10,6 @@ import ChoiceField, { IconLabel } from './ChoiceField.tsx';
 import AppDialog from './AppDialog.tsx';
 import ButtonRow from './ButtonRow.tsx';
 import Message from './Message.tsx';
-import SecondaryButton from './SecondaryButton.tsx';
 import { groupStyle } from '../tagGroupStyle.ts';
 import { MAX_TAG_GROUP_NAME_LENGTH, TAG_GROUP_ICONS } from '#shared/tagGroups.ts';
 import type { TagGroup } from '#shared/types.ts';
@@ -100,9 +99,9 @@ export default function TagGroupDialog({ open, group, onSave, onClose }: TagGrou
         />
 
         <ButtonRow className="confirm-buttons">
-          <SecondaryButton onClick={onClose} disabled={busy}>
+          <Button variant="outlined" color="inherit" onClick={onClose} disabled={busy}>
             {t('common.cancel')}
-          </SecondaryButton>
+          </Button>
           <Button type="submit" variant="contained" loading={busy}>
             {group ? t('common.saveChanges') : t('tagGroups.dialog.create')}
           </Button>
