@@ -44,7 +44,6 @@ const NewEntry = () => {
 
   const [picked, setPicked] = useState<PickedPhoto[]>([]);
   const [rejected, setRejected] = useState<string[]>([]);
-  // The photo being processed
   const [progress, setProgress] = useState<Progress | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');

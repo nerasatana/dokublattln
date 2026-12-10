@@ -41,7 +41,6 @@ export const validateLinks = (raw: unknown): Link[] => {
 };
 
 export const validateInput = (raw: unknown = {}): EntryInput => {
-  // Anything but an object counts as an empty form
   const body = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   return parseOrThrow(entrySchema, body);
 };

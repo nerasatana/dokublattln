@@ -46,7 +46,6 @@ export const setLanguage = (code: string) => {
   void i18n.changeLanguage(code);
 };
 
-/** BCP 47 tag of the current language, for Intl and toLocaleString. */
 export const currentLocale = (): string =>
   LANGUAGES[i18n.resolvedLanguage ?? DEFAULT_LANGUAGE]?.locale ?? LANGUAGES[DEFAULT_LANGUAGE]?.locale ?? 'en-GB';
 

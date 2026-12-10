@@ -1,4 +1,3 @@
-// Icons and colours of the tag groups from tag-groups.yaml
 import {
   Building,
   CalendarDays,

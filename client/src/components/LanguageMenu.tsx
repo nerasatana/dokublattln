@@ -7,7 +7,6 @@ import MenuItem from '@mui/material/MenuItem';
 import { LANGUAGES } from '#shared/i18n/index.ts';
 import { setLanguage } from '../i18n.ts';
 
-/** Header button that opens the list of languages; the choice is remembered. */
 const LanguageMenu = () => {
   const { t, i18n } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);

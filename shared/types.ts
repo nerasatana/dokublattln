@@ -47,7 +47,6 @@ export interface CategoryWithCount extends Category {
 
 export interface TagInfo {
   tag: string;
-  /** Entries with this tag. */
   count: number;
   /** Entries with no other tag. */
   only: number;

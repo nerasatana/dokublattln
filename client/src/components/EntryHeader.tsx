@@ -10,7 +10,6 @@ import { sortAlphabetically } from '#shared/categories.ts';
 import Highlighted from './Highlighted.tsx';
 import type { Entry } from '#shared/types.ts';
 
-/** Category, title, dates and tags of an entry on the detail page. */
 const EntryHeader = ({ entry, terms }: { entry: Entry; terms?: string[] }) => {
   const { t } = useTranslation();
   return (
